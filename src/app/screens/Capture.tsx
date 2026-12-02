@@ -1,3 +1,4 @@
+import { BookmarkCheck, Check } from "lucide-react";
 import { useState } from "react";
 import { useData } from "../data";
 import { href } from "../router";
@@ -29,45 +30,66 @@ export function Capture() {
   }
 
   return (
-    <section>
-      <h1>Capture</h1>
-      <p className="muted">
-        Add a word you met while reading. The sentence becomes its first example.
-      </p>
-      <form className="form" onSubmit={onSubmit}>
+    <section className="stack">
+      <header>
+        <h1>Capture</h1>
+        <p className="muted">
+          Add a word you met while reading. Its sentence becomes the word's first example.
+        </p>
+      </header>
+      {saved && (
+        <div className="card success" role="status">
+          <BookmarkCheck size={20} aria-hidden />
+          <p>
+            Saved <a href={href({ name: "word", id: saved })}>{saved}</a>.{" "}
+            {index.words.has(saved)
+              ? "It's in your words now."
+              : "It isn't in the dictionary yet, so it's kept with your captures."}
+          </p>
+        </div>
+      )}
+      <form className="card form" onSubmit={onSubmit}>
         <label>
           Word
           <input
+            className="input word-input"
             value={word}
             onChange={(e) => setWord(e.target.value)}
             autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             required
           />
         </label>
         <label>
           Sentence
-          <textarea value={sentence} onChange={(e) => setSentence(e.target.value)} rows={3} />
+          <textarea
+            className="input usage-input"
+            value={sentence}
+            onChange={(e) => setSentence(e.target.value)}
+            rows={3}
+            placeholder="The sentence you found it in"
+          />
         </label>
-        <div className="row">
+        <div className="row nowrap">
           <label className="grow">
             Book
-            <input value={book} onChange={(e) => setBook(e.target.value)} />
+            <input className="input" value={book} onChange={(e) => setBook(e.target.value)} />
           </label>
           <label className="narrow">
             Page
-            <input value={page} onChange={(e) => setPage(e.target.value)} inputMode="numeric" />
+            <input
+              className="input"
+              value={page}
+              onChange={(e) => setPage(e.target.value)}
+              inputMode="numeric"
+            />
           </label>
         </div>
-        <button type="submit">Save</button>
+        <button type="submit" className="button">
+          <Check size={18} aria-hidden /> Save word
+        </button>
       </form>
-      {saved && (
-        <p role="status">
-          Saved <a href={href({ name: "word", id: saved })}>{saved}</a>.{" "}
-          {index.words.has(saved)
-            ? "It's in your words now."
-            : "It isn't in Etymon's data yet, so it's kept with your captures for later."}
-        </p>
-      )}
     </section>
   );
 }

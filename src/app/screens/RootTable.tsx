@@ -1,7 +1,8 @@
+import { Check } from "lucide-react";
 import { useState } from "react";
 import type { Origin, PartKind } from "../../core/model";
 import { overview } from "../../core/progress";
-import { ROOT_STATE_LABEL } from "../components/bits";
+import { Progress, ROOT_STATE_LABEL } from "../components/bits";
 import { useData } from "../data";
 import { href } from "../router";
 
@@ -26,12 +27,20 @@ export function RootTable() {
   });
 
   return (
-    <section>
-      <h1>Roots</h1>
-      <p className="muted">
-        {o.rootsComplete} of {o.rootsCounted} complete · {o.wordsKnown} words known
-      </p>
-      <div className="filters" role="tablist">
+    <section className="stack">
+      <header>
+        <h1>Roots</h1>
+        <div className="summary">
+          <span>
+            <strong>{o.rootsComplete}</strong> of {o.rootsCounted} complete
+          </span>
+          <span>
+            <strong>{o.wordsKnown}</strong> words known
+          </span>
+        </div>
+        <Progress value={o.rootsComplete} max={o.rootsCounted} label="Roots complete" />
+      </header>
+      <div className="filters" role="tablist" aria-label="Filter roots">
         {FILTERS.map((f) => (
           <button
             key={f.id}
@@ -48,23 +57,27 @@ export function RootTable() {
         {shown.map(({ root, known, target, state }) => (
           <a
             key={root.id}
-            className={`tile tile-${state}`}
+            className={`tile tile-${state} tile-kind-${root.kind}`}
             href={href({ name: "root", id: root.id })}
-            title={ROOT_STATE_LABEL[state]}
+            aria-label={`${root.forms[0]}, ${root.meaning}: ${ROOT_STATE_LABEL[state]}, ${known} of ${target}`}
           >
-            <span className="tile-form">{root.forms[0]}</span>
+            <span className="tile-form">
+              {root.kind === "prefix" ? `${root.forms[0]}-` : root.forms[0]}
+            </span>
             <span className="tile-meaning">{root.meaning}</span>
             <span className="tile-count">
+              {state === "complete" ? <Check size={14} strokeWidth={2.5} aria-hidden /> : null}
               {known}/{target}
             </span>
           </a>
         ))}
-        {shown.length === 0 && <p className="muted">No roots here yet.</p>}
       </div>
-      <p className="legend small">
-        <span className="tile-complete swatch" /> Complete <span className="tile-most swatch" />{" "}
-        Most <span className="tile-started swatch" /> Started{" "}
-        <span className="tile-not-yet swatch" /> Not yet
+      {shown.length === 0 && <p className="empty">No roots in this group yet.</p>}
+      <p className="legend">
+        <span className="swatch tile-complete" /> Complete
+        <span className="swatch tile-most" /> Most
+        <span className="swatch tile-started" /> Started
+        <span className="swatch tile-not-yet" /> Not yet
       </p>
     </section>
   );

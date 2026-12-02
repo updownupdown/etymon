@@ -5,6 +5,8 @@ describe("router", () => {
   it.each([
     ["", { name: "today" }],
     ["#/roots", { name: "roots" }],
+    ["#/settings", { name: "settings" }],
+    ["#/about", { name: "settings" }],
     ["#/root/loqu", { name: "root", id: "loqu" }],
     ["#/word/circumlocution", { name: "word", id: "circumlocution" }],
     ["#/nowhere", { name: "today" }],

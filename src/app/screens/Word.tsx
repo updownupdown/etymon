@@ -1,6 +1,7 @@
+import { BookOpen, Plus } from "lucide-react";
 import { wordStatus } from "../../core/progress";
 import { etymonlineUrl, wiktionaryUrl } from "../../core/sources";
-import { Credit, Parts, Status } from "../components/bits";
+import { Credit, ExternalLink, Parts, Status } from "../components/bits";
 import { useData } from "../data";
 import { href } from "../router";
 
@@ -10,13 +11,13 @@ export function Word({ id }: { id: string }) {
   const word = index.words.get(id);
   if (!word) {
     return (
-      <section>
-        <h1>{id}</h1>
-        <p className="muted">This word isn't in Etymon's data yet.</p>
-        <p>
-          <a href={wiktionaryUrl(id)}>Look it up on Wiktionary</a> ·{" "}
-          <a href={etymonlineUrl(id)}>Etymonline</a>
-        </p>
+      <section className="stack">
+        <h1 className="headword">{id}</h1>
+        <p className="muted">This word isn't in Etymon's dictionary yet.</p>
+        <div className="row">
+          <ExternalLink to={wiktionaryUrl(id)}>Wiktionary</ExternalLink>
+          <ExternalLink to={etymonlineUrl(id)}>Etymonline</ExternalLink>
+        </div>
       </section>
     );
   }
@@ -27,11 +28,12 @@ export function Word({ id }: { id: string }) {
   ].filter((w) => w !== id);
 
   return (
-    <article className="word">
+    <article className="stack">
       <header className="word-head">
         <h1 className="headword">{word.id}</h1>
-        <p className="muted">
-          {word.ipa?.value} · {word.senses[0]?.partOfSpeech}
+        <p className="pron">
+          {word.ipa && <span className="ipa">{word.ipa.value}</span>}
+          <span className="pos">{word.senses[0]?.partOfSpeech}</span>
         </p>
         {word.review === "unreviewed" && (
           <p className="unreviewed">From Wiktionary, not reviewed. Doesn't count toward roots.</p>
@@ -40,35 +42,44 @@ export function Word({ id }: { id: string }) {
           {cards.has(id) ? (
             <Status status={status} />
           ) : (
-            <button onClick={() => addWord(id, "explore")}>Add to my words</button>
+            <button className="button" onClick={() => addWord(id, "explore")}>
+              <Plus size={18} aria-hidden /> Add to my words
+            </button>
           )}
         </div>
       </header>
 
       {word.parts && (
-        <section>
+        <section className="card">
           <h2>Word parts</h2>
           <Parts parts={word.parts.value} />
-          {word.literal && <p className="literal">Literally “{word.literal}”</p>}
+          {word.literal && (
+            <p className="literal">
+              Literally <q>{word.literal}</q>
+            </p>
+          )}
         </section>
       )}
 
-      <section>
+      <section className="card">
         <h2>Meaning</h2>
         {word.senses.map((s, i) => (
           <div key={i} className="sense">
-            <p>{s.definition.value}</p>
+            <p className="definition">{s.definition.value}</p>
             {s.examples.map((e, j) => (
-              <blockquote key={j}>{e.value}</blockquote>
+              <blockquote key={j} className="usage">
+                {e.value}
+              </blockquote>
             ))}
             <Credit from={s.definition.from} />
           </div>
         ))}
         {mine.map((c) => (
           <div key={c.id} className="sense">
-            <blockquote>{c.sentence}</blockquote>
+            <blockquote className="usage">{c.sentence}</blockquote>
             <span className="credit">
-              From your reading{c.book && <> · {c.book}</>}
+              <BookOpen size={13} aria-hidden /> From your reading
+              {c.book && <> · {c.book}</>}
               {c.page && <>, p. {c.page}</>}
             </span>
           </div>
@@ -76,30 +87,31 @@ export function Word({ id }: { id: string }) {
       </section>
 
       {word.etymology && (
-        <section>
+        <section className="card">
           <h2>How it reached English</h2>
           <ol className="timeline">
             {word.etymology.value.map((step, i) => (
               <li key={i}>
-                <span className="lang">{step.language}</span> <em>{step.form}</em>
-                {step.gloss && <> “{step.gloss}”</>}
-                {step.note && <div className="muted small">{step.note}</div>}
+                <span className="lang">{step.language}</span>
+                <span className="step-form">{step.form}</span>
+                {step.gloss && <span className="step-gloss">“{step.gloss}”</span>}
+                {step.note && <span className="step-note">{step.note}</span>}
               </li>
             ))}
           </ol>
-          <Credit from={word.etymology.from} />{" "}
-          <a className="small" href={etymonlineUrl(id)}>
-            More on Etymonline
-          </a>
+          <div className="card-foot">
+            <Credit from={word.etymology.from} />
+            <ExternalLink to={etymonlineUrl(id)}>Etymonline</ExternalLink>
+          </div>
         </section>
       )}
 
       {family.length > 0 && (
-        <section>
+        <section className="card">
           <h2>Same family</h2>
           <div className="chips">
             {family.map((w) => (
-              <a key={w} className="chip" href={href({ name: "word", id: w })}>
+              <a key={w} className="chip word-chip" href={href({ name: "word", id: w })}>
                 {w}
               </a>
             ))}

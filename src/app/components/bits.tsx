@@ -1,3 +1,5 @@
+import { ArrowUpRight, Check, Circle, Sprout } from "lucide-react";
+import type { ReactNode } from "react";
 import type { WordPart } from "../../core/model";
 import type { RootState, WordStatus } from "../../core/progress";
 import { SOURCES, type Source } from "../../core/sources";
@@ -20,6 +22,7 @@ export function Parts({ parts, size = "large" }: { parts: WordPart[]; size?: "la
       {parts.map((p, i) => {
         const body = (
           <>
+            <span className="part-kind">{p.kind}</span>
             <span className="part-text">{p.text}</span>
             <span className="part-gloss">{p.gloss}</span>
           </>
@@ -38,14 +41,20 @@ export function Parts({ parts, size = "large" }: { parts: WordPart[]; size?: "la
   );
 }
 
-const STATUS_LABEL: Record<WordStatus, string> = {
-  known: "Known",
-  learning: "Learning",
-  "not-yet": "Not yet",
+const STATUS: Record<WordStatus, { label: string; icon: ReactNode }> = {
+  known: { label: "Known", icon: <Check size={13} strokeWidth={2.5} aria-hidden /> },
+  learning: { label: "Learning", icon: <Sprout size={13} strokeWidth={2.25} aria-hidden /> },
+  "not-yet": { label: "Not yet", icon: <Circle size={11} strokeWidth={2.25} aria-hidden /> },
 };
 
 export function Status({ status }: { status: WordStatus }) {
-  return <span className={`status status-${status}`}>{STATUS_LABEL[status]}</span>;
+  const s = STATUS[status];
+  return (
+    <span className={`status status-${status}`}>
+      {s.icon}
+      {s.label}
+    </span>
+  );
 }
 
 export const ROOT_STATE_LABEL: Record<RootState, string> = {
@@ -59,16 +68,38 @@ export function Credit({ from }: { from: Source }) {
   const info = SOURCES[from.source];
   return (
     <span className="credit">
-      Source: {from.url ? <a href={from.url}>{info.name}</a> : info.name}
-      {info.licence !== "Yours" && <>, {info.licence}</>}
+      {from.url ? (
+        <a href={from.url} target="_blank" rel="noreferrer">
+          {info.name}
+        </a>
+      ) : (
+        info.name
+      )}
+      {info.licence !== "Yours" && <> · {info.licence}</>}
       {from.citation && <> · {from.citation}</>}
     </span>
   );
 }
 
-export function Progress({ value, max }: { value: number; max: number }) {
+export function ExternalLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <div className="bar" role="progressbar" aria-valuenow={value} aria-valuemax={max}>
+    <a className="external" href={to} target="_blank" rel="noreferrer">
+      {children}
+      <ArrowUpRight size={14} aria-hidden />
+    </a>
+  );
+}
+
+export function Progress({ value, max, label }: { value: number; max: number; label?: string }) {
+  return (
+    <div
+      className="bar"
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={max}
+    >
       <div style={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%` }} />
     </div>
   );

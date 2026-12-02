@@ -12,7 +12,7 @@ export type Route =
   | { name: "roots" }
   | { name: "root"; id: string }
   | { name: "capture" }
-  | { name: "about" };
+  | { name: "settings" };
 
 export function parseRoute(hash: string): Route {
   const [first = "", second] = hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
@@ -30,8 +30,9 @@ export function parseRoute(hash: string): Route {
       return second ? { name: "root", id: second } : { name: "roots" };
     case "capture":
       return { name: "capture" };
+    case "settings":
     case "about":
-      return { name: "about" };
+      return { name: "settings" };
     default:
       return { name: "today" };
   }
