@@ -1,6 +1,6 @@
-# Wordkin — project brief
+# Etymon — project brief
 
-Wordkin is a vocabulary builder web app where **etymology is the learning
+Etymon is a vocabulary builder web app where **etymology is the learning
 method, not trivia**. You learn English words through the roots they share,
 one root family at a time, and fill in a table of roots until the set is
 complete. Words you meet in your own reading feed into the same loop.
@@ -11,6 +11,25 @@ final; the open questions at the end come first.
 Mockups (six phone screens):
 https://claude.ai/artifact/K467NfUd8KEQNt7z9vbqyS — each screen is also
 described in words below, since an agent can't open that link.
+
+## Decisions so far (2026-12-02)
+
+- **Name:** Etymon (a word's original form). Renamed from Wordkin.
+- **Shape (proposed, awaiting confirmation): explore and collect.** The
+  word-tree encyclopedia stays in full: every word and root page is
+  browsable and linked. Anything you look up or capture can be added to your
+  words and files into its root family; a short daily review (spaced
+  repetition) makes it stick; the root table is the measurable goal. The
+  "root of the week" becomes a suggestion for days with no reading.
+- **Progress (proposed):** a word is *known* after a correct review at an
+  interval of three weeks or more plus a correct "meaning from parts"
+  answer; a root is *complete* when 6–10 of its most frequent members are
+  known.
+- **Content tiers (proposed):** a reviewed core (~250 roots, ~2,000 words)
+  that alone counts toward progress, and an unreviewed long tail from
+  Wiktionary, labelled as such. The app never invents an etymology.
+- **Hosting:** GitHub Pages via a custom Actions workflow, no custom domain
+  (served at `/etymon/`).
 
 ---
 

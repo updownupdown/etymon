@@ -1,4 +1,4 @@
-# Wordkin — notes for agents
+# Etymon — notes for agents
 
 Read `docs/BRIEF.md` first. It holds the concept, the existing apps and the
 gap, the core loop, a description of each mocked-up screen, data sources and
