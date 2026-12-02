@@ -72,6 +72,8 @@ export interface WordEntry {
 export interface Bundle {
   version: number;
   generated: string;
+  /** True for the hand-written development sample, shown with a banner. */
+  sample?: boolean;
   roots: Root[];
   words: WordEntry[];
 }

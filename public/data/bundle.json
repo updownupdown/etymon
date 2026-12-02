@@ -1,0 +1,981 @@
+{
+ "version": 1,
+ "generated": "sample",
+ "sample": true,
+ "roots": [
+  {
+   "id": "loqu",
+   "forms": [
+    "loqu",
+    "locut"
+   ],
+   "meaning": "speak",
+   "origin": "latin",
+   "kind": "root",
+   "family": [
+    "eloquent",
+    "colloquial",
+    "loquacious",
+    "soliloquy",
+    "interlocutor",
+    "ventriloquist",
+    "elocution",
+    "circumlocution",
+    "obloquy"
+   ],
+   "completeAt": 6,
+   "review": "reviewed",
+   "note": {
+    "value": "From Latin loquī \"to speak\" and its past participle locūtus.",
+    "from": {
+     "source": "etymon"
+    }
+   }
+  },
+  {
+   "id": "sol",
+   "forms": [
+    "sol",
+    "soli"
+   ],
+   "meaning": "alone",
+   "origin": "latin",
+   "kind": "root",
+   "family": [
+    "solitary",
+    "solitude",
+    "desolate",
+    "soliloquy"
+   ],
+   "completeAt": 3,
+   "review": "reviewed",
+   "note": {
+    "value": "From Latin sōlus \"alone\".",
+    "from": {
+     "source": "etymon"
+    }
+   }
+  },
+  {
+   "id": "circum",
+   "forms": [
+    "circum"
+   ],
+   "meaning": "around",
+   "origin": "latin",
+   "kind": "prefix",
+   "family": [
+    "circumlocution"
+   ],
+   "completeAt": 1,
+   "review": "reviewed"
+  },
+  {
+   "id": "ex",
+   "forms": [
+    "ex",
+    "e"
+   ],
+   "meaning": "out",
+   "origin": "latin",
+   "kind": "prefix",
+   "family": [
+    "eloquent",
+    "elocution"
+   ],
+   "completeAt": 2,
+   "review": "reviewed"
+  },
+  {
+   "id": "com",
+   "forms": [
+    "com",
+    "col",
+    "con",
+    "cor",
+    "co"
+   ],
+   "meaning": "together, with",
+   "origin": "latin",
+   "kind": "prefix",
+   "family": [
+    "colloquial"
+   ],
+   "completeAt": 1,
+   "review": "reviewed"
+  },
+  {
+   "id": "inter",
+   "forms": [
+    "inter"
+   ],
+   "meaning": "between",
+   "origin": "latin",
+   "kind": "prefix",
+   "family": [
+    "interlocutor"
+   ],
+   "completeAt": 1,
+   "review": "reviewed"
+  },
+  {
+   "id": "ob",
+   "forms": [
+    "ob"
+   ],
+   "meaning": "against, toward",
+   "origin": "latin",
+   "kind": "prefix",
+   "family": [
+    "obloquy"
+   ],
+   "completeAt": 1,
+   "review": "reviewed"
+  },
+  {
+   "id": "ventr",
+   "forms": [
+    "ventr",
+    "ventri"
+   ],
+   "meaning": "belly",
+   "origin": "latin",
+   "kind": "root",
+   "family": [
+    "ventriloquist"
+   ],
+   "completeAt": 1,
+   "review": "reviewed"
+  }
+ ],
+ "words": [
+  {
+   "id": "eloquent",
+   "ipa": {
+    "value": "/ˈɛləkwənt/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "e",
+      "kind": "prefix",
+      "gloss": "out",
+      "rootId": "ex"
+     },
+     {
+      "text": "loqu",
+      "kind": "root",
+      "gloss": "speak",
+      "rootId": "loqu"
+     },
+     {
+      "text": "ent",
+      "kind": "suffix",
+      "gloss": "-ing"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "speaking out",
+   "senses": [
+    {
+     "partOfSpeech": "adjective",
+     "definition": {
+      "value": "Speaking or writing clearly, fluently and persuasively.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": [
+      {
+       "value": "She gave an eloquent defence of the library.",
+       "from": {
+        "source": "etymon"
+       }
+      }
+     ]
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "ēloquēns",
+      "gloss": "speaking out",
+      "note": "present participle of ēloquī"
+     },
+     {
+      "language": "English",
+      "form": "eloquent"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 3.6,
+   "review": "reviewed"
+  },
+  {
+   "id": "loquacious",
+   "ipa": {
+    "value": "/ləʊˈkweɪʃəs/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "loqu",
+      "kind": "root",
+      "gloss": "speak",
+      "rootId": "loqu"
+     },
+     {
+      "text": "acious",
+      "kind": "suffix",
+      "gloss": "inclined to"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "inclined to speak",
+   "senses": [
+    {
+     "partOfSpeech": "adjective",
+     "definition": {
+      "value": "Talking a great deal; talkative.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": [
+      {
+       "value": "Our loquacious guide never paused for breath.",
+       "from": {
+        "source": "etymon"
+       }
+      }
+     ]
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "loquāx",
+      "gloss": "talkative"
+     },
+     {
+      "language": "English",
+      "form": "loquacious"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 2.5,
+   "review": "reviewed"
+  },
+  {
+   "id": "colloquial",
+   "ipa": {
+    "value": "/kəˈləʊkwiəl/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "col",
+      "kind": "prefix",
+      "gloss": "together",
+      "rootId": "com"
+     },
+     {
+      "text": "loqu",
+      "kind": "root",
+      "gloss": "speak",
+      "rootId": "loqu"
+     },
+     {
+      "text": "ial",
+      "kind": "suffix",
+      "gloss": "relating to"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "relating to speaking together",
+   "senses": [
+    {
+     "partOfSpeech": "adjective",
+     "definition": {
+      "value": "Used in ordinary, informal conversation rather than formal writing.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": [
+      {
+       "value": "\"Gonna\" is a colloquial form of \"going to\".",
+       "from": {
+        "source": "etymon"
+       }
+      }
+     ]
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "colloquium",
+      "gloss": "conversation"
+     },
+     {
+      "language": "English",
+      "form": "colloquial"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 3.0,
+   "review": "reviewed"
+  },
+  {
+   "id": "soliloquy",
+   "ipa": {
+    "value": "/səˈlɪləkwi/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "soli",
+      "kind": "root",
+      "gloss": "alone",
+      "rootId": "sol"
+     },
+     {
+      "text": "loqu",
+      "kind": "root",
+      "gloss": "speak",
+      "rootId": "loqu"
+     },
+     {
+      "text": "y",
+      "kind": "suffix",
+      "gloss": "act of"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "speaking alone",
+   "senses": [
+    {
+     "partOfSpeech": "noun",
+     "definition": {
+      "value": "A speech in which a character in a play speaks their thoughts aloud, alone.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": [
+      {
+       "value": "Hamlet's most famous soliloquy begins \"To be, or not to be\".",
+       "from": {
+        "source": "etymon"
+       }
+      }
+     ]
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "sōliloquium",
+      "gloss": "talking to oneself",
+      "note": "Late Latin, from sōlus + loquī"
+     },
+     {
+      "language": "English",
+      "form": "soliloquy"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 2.6,
+   "review": "reviewed"
+  },
+  {
+   "id": "interlocutor",
+   "ipa": {
+    "value": "/ˌɪntəˈlɒkjʊtə/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "inter",
+      "kind": "prefix",
+      "gloss": "between",
+      "rootId": "inter"
+     },
+     {
+      "text": "locut",
+      "kind": "root",
+      "gloss": "speak",
+      "rootId": "loqu"
+     },
+     {
+      "text": "or",
+      "kind": "suffix",
+      "gloss": "one who"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "one who speaks between",
+   "senses": [
+    {
+     "partOfSpeech": "noun",
+     "definition": {
+      "value": "A person taking part in a conversation.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": [
+      {
+       "value": "He was a patient interlocutor, happy to let others finish.",
+       "from": {
+        "source": "etymon"
+       }
+      }
+     ]
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "interloquī",
+      "gloss": "to speak between, interrupt"
+     },
+     {
+      "language": "English",
+      "form": "interlocutor"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 2.4,
+   "review": "reviewed"
+  },
+  {
+   "id": "circumlocution",
+   "ipa": {
+    "value": "/ˌsɜːkəmləˈkjuːʃən/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "circum",
+      "kind": "prefix",
+      "gloss": "around",
+      "rootId": "circum"
+     },
+     {
+      "text": "locut",
+      "kind": "root",
+      "gloss": "speak",
+      "rootId": "loqu"
+     },
+     {
+      "text": "ion",
+      "kind": "suffix",
+      "gloss": "the act of"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "speaking around",
+   "senses": [
+    {
+     "partOfSpeech": "noun",
+     "definition": {
+      "value": "Using many words where fewer would do, especially to avoid saying something directly.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": [
+      {
+       "value": "After much circumlocution, he admitted he'd lost the keys.",
+       "from": {
+        "source": "etymon"
+       }
+      }
+     ]
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Ancient Greek",
+      "form": "periphrasis",
+      "gloss": "talking around"
+     },
+     {
+      "language": "Latin",
+      "form": "circumlocūtiō",
+      "note": "built to translate the Greek word"
+     },
+     {
+      "language": "English",
+      "form": "circumlocution"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 2.1,
+   "review": "reviewed"
+  },
+  {
+   "id": "elocution",
+   "ipa": {
+    "value": "/ˌɛləˈkjuːʃən/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "e",
+      "kind": "prefix",
+      "gloss": "out",
+      "rootId": "ex"
+     },
+     {
+      "text": "locut",
+      "kind": "root",
+      "gloss": "speak",
+      "rootId": "loqu"
+     },
+     {
+      "text": "ion",
+      "kind": "suffix",
+      "gloss": "the act of"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "speaking out",
+   "senses": [
+    {
+     "partOfSpeech": "noun",
+     "definition": {
+      "value": "The skill of clear, expressive speech.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": [
+      {
+       "value": "She took elocution lessons as a child.",
+       "from": {
+        "source": "etymon"
+       }
+      }
+     ]
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "ēlocūtiō",
+      "gloss": "way of speaking"
+     },
+     {
+      "language": "English",
+      "form": "elocution"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 2.3,
+   "review": "reviewed"
+  },
+  {
+   "id": "ventriloquist",
+   "ipa": {
+    "value": "/vɛnˈtrɪləkwɪst/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "ventri",
+      "kind": "root",
+      "gloss": "belly",
+      "rootId": "ventr"
+     },
+     {
+      "text": "loqu",
+      "kind": "root",
+      "gloss": "speak",
+      "rootId": "loqu"
+     },
+     {
+      "text": "ist",
+      "kind": "suffix",
+      "gloss": "one who"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "belly speaker",
+   "senses": [
+    {
+     "partOfSpeech": "noun",
+     "definition": {
+      "value": "A performer who makes their voice seem to come from somewhere else, often a puppet.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": []
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "ventriloquus",
+      "gloss": "belly speaker"
+     },
+     {
+      "language": "English",
+      "form": "ventriloquist"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 2.4,
+   "review": "reviewed"
+  },
+  {
+   "id": "obloquy",
+   "ipa": {
+    "value": "/ˈɒbləkwi/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "ob",
+      "kind": "prefix",
+      "gloss": "against",
+      "rootId": "ob"
+     },
+     {
+      "text": "loqu",
+      "kind": "root",
+      "gloss": "speak",
+      "rootId": "loqu"
+     },
+     {
+      "text": "y",
+      "kind": "suffix",
+      "gloss": "act of"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "speaking against",
+   "senses": [
+    {
+     "partOfSpeech": "noun",
+     "definition": {
+      "value": "Strong public criticism or abuse; disgrace.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": []
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "obloquium",
+      "gloss": "contradiction",
+      "note": "Late Latin"
+     },
+     {
+      "language": "English",
+      "form": "obloquy"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 1.6,
+   "review": "reviewed"
+  },
+  {
+   "id": "solitary",
+   "ipa": {
+    "value": "/ˈsɒlɪtəri/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "sol",
+      "kind": "root",
+      "gloss": "alone",
+      "rootId": "sol"
+     },
+     {
+      "text": "itary",
+      "kind": "suffix",
+      "gloss": "relating to"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "relating to being alone",
+   "senses": [
+    {
+     "partOfSpeech": "adjective",
+     "definition": {
+      "value": "Done or existing alone.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": [
+      {
+       "value": "A solitary walker crossed the field.",
+       "from": {
+        "source": "etymon"
+       }
+      }
+     ]
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "sōlitārius",
+      "gloss": "alone"
+     },
+     {
+      "language": "English",
+      "form": "solitary"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 3.4,
+   "review": "reviewed"
+  },
+  {
+   "id": "solitude",
+   "ipa": {
+    "value": "/ˈsɒlɪtjuːd/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "sol",
+      "kind": "root",
+      "gloss": "alone",
+      "rootId": "sol"
+     },
+     {
+      "text": "itude",
+      "kind": "suffix",
+      "gloss": "state of"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "state of being alone",
+   "senses": [
+    {
+     "partOfSpeech": "noun",
+     "definition": {
+      "value": "The state of being alone, especially by choice.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": [
+      {
+       "value": "He wrote best in the solitude of the cabin.",
+       "from": {
+        "source": "etymon"
+       }
+      }
+     ]
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "sōlitūdō",
+      "gloss": "loneliness"
+     },
+     {
+      "language": "English",
+      "form": "solitude"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 3.2,
+   "review": "reviewed"
+  },
+  {
+   "id": "desolate",
+   "ipa": {
+    "value": "/ˈdɛsələt/",
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "parts": {
+    "value": [
+     {
+      "text": "de",
+      "kind": "prefix",
+      "gloss": "completely"
+     },
+     {
+      "text": "sol",
+      "kind": "root",
+      "gloss": "alone",
+      "rootId": "sol"
+     },
+     {
+      "text": "ate",
+      "kind": "suffix",
+      "gloss": "made"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "literal": "made completely alone",
+   "senses": [
+    {
+     "partOfSpeech": "adjective",
+     "definition": {
+      "value": "Empty, bleak and without people; also, very unhappy and alone.",
+      "from": {
+       "source": "etymon"
+      }
+     },
+     "examples": [
+      {
+       "value": "The village was desolate after the mine closed.",
+       "from": {
+        "source": "etymon"
+       }
+      }
+     ]
+    }
+   ],
+   "etymology": {
+    "value": [
+     {
+      "language": "Latin",
+      "form": "dēsōlātus",
+      "gloss": "abandoned",
+      "note": "past participle of dēsōlāre"
+     },
+     {
+      "language": "English",
+      "form": "desolate"
+     }
+    ],
+    "from": {
+     "source": "etymon"
+    }
+   },
+   "zipf": 3.0,
+   "review": "reviewed"
+  }
+ ]
+}

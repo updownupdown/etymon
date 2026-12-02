@@ -1,6 +1,12 @@
 import { href, useRoute, type Route } from "./router";
-import { Placeholder } from "./screens/Placeholder";
+import { DataProvider, useData } from "./data";
 import { About } from "./screens/About";
+import { Capture } from "./screens/Capture";
+import { Explore } from "./screens/Explore";
+import { RootPage } from "./screens/RootPage";
+import { RootTable } from "./screens/RootTable";
+import { Today } from "./screens/Today";
+import { Word } from "./screens/Word";
 
 const TABS: { route: Route; label: string }[] = [
   { route: { name: "today" }, label: "Today" },
@@ -29,7 +35,10 @@ export function App() {
         </a>
       </header>
       <main className="content">
-        <Screen route={route} />
+        <DataProvider>
+          <SampleBanner />
+          <Screen route={route} />
+        </DataProvider>
       </main>
       <nav className="tabbar" aria-label="Main">
         {TABS.map((tab) => (
@@ -47,36 +56,30 @@ export function App() {
   );
 }
 
+function SampleBanner() {
+  const { index } = useData();
+  if (!index.bundle.sample) return null;
+  return (
+    <p className="banner">
+      Sample data for development: a dozen words while the real data is built.
+    </p>
+  );
+}
+
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case "today":
-      return (
-        <Placeholder
-          title="Today"
-          note="Your daily review and a suggested root will appear here."
-        />
-      );
+      return <Today />;
     case "explore":
-      return (
-        <Placeholder title="Explore" note="Search any word to see its parts, origins and family." />
-      );
+      return <Explore />;
     case "word":
-      return (
-        <Placeholder
-          title={route.id}
-          note="Word page: parts, definition, how it reached English."
-        />
-      );
+      return <Word id={route.id} />;
     case "roots":
-      return (
-        <Placeholder title="Roots" note="The root table: fill it in by learning each family." />
-      );
+      return <RootTable />;
     case "root":
-      return <Placeholder title={route.id} note="Root family page." />;
+      return <RootPage id={route.id} />;
     case "capture":
-      return (
-        <Placeholder title="Capture" note="Add a word you met while reading, with its sentence." />
-      );
+      return <Capture />;
     case "about":
       return <About />;
   }

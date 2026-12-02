@@ -12,6 +12,8 @@ export interface CardRecord {
   addedAt: string;
   /** How the word joined the collection. */
   via: "explore" | "capture" | "suggested";
+  /** Answered a "meaning from parts" question correctly at least once. */
+  partsPassed?: boolean;
 }
 
 export interface CaptureRecord {
