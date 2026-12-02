@@ -15,7 +15,7 @@ described in words below, since an agent can't open that link.
 ## Decisions so far (2026-12-02)
 
 - **Name:** Etymon (a word's original form). Renamed from Wordkin.
-- **Shape (proposed, awaiting confirmation): explore and collect.** The
+- **Shape (confirmed 2026-12-02): explore and collect.** The
   word-tree encyclopedia stays in full: every word and root page is
   browsable and linked. Anything you look up or capture can be added to your
   words and files into its root family; a short daily review (spaced
