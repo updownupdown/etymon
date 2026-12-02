@@ -4,8 +4,9 @@ Read `docs/BRIEF.md` first. It holds the concept, the existing apps and the
 gap, the core loop, a description of each mocked-up screen, data sources and
 licences, the proposed tech approach, open questions and first milestones.
 
-The project is at the refining stage: settle the brief's open questions with
-the owner before building.
+The groundwork is in (app shell, data types, storage, scheduler, CI and
+deploy). Product goals are still being settled with the owner: check the
+brief's "Decisions so far" and open questions before building features.
 
 ## Constraints already decided
 
@@ -17,3 +18,25 @@ the owner before building.
 - Every word, definition and example shown records its source; Wiktionary
   content is CC BY-SA 4.0 and must be credited.
 - Web app, phone-first, local-first storage.
+
+## Code layout
+
+- `src/app/` — React screens and the hash router (`#/root/loqu`), so deep
+  links work on GitHub Pages.
+- `src/core/` — framework-free logic: `model.ts` (content types),
+  `sources.ts` (attribution), `scheduler.ts` (FSRS via ts-fsrs),
+  `storage.ts` (IndexedDB via idb, export/import).
+- `pipeline/` — offline data scripts; `data/` — generated bundle + overrides.
+- Served under `/etymon/` (see `base` in `vite.config.ts`).
+
+## Commands
+
+`npm test`, `npm run typecheck`, `npm run build`, `npm run format`. CI runs
+all of these; pushing to `main` deploys to GitHub Pages.
+
+## Conventions
+
+- Keep `src/core/` free of React so it stays unit-testable.
+- Never show content without a `Source`; unreviewed content is labelled.
+- Learner data lives only in IndexedDB; any schema change bumps the DB
+  version with an upgrade step and keeps old exports importable.

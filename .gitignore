@@ -1,0 +1,8 @@
+node_modules
+dist
+dev-dist
+*.local
+.DS_Store
+# Raw Wiktionary/WordNet dumps stay out of git; only the generated bundle is committed.
+pipeline/raw/
+*.tsbuildinfo

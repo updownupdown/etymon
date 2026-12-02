@@ -21,9 +21,9 @@ described in words below, since an agent can't open that link.
   words and files into its root family; a short daily review (spaced
   repetition) makes it stick; the root table is the measurable goal. The
   "root of the week" becomes a suggestion for days with no reading.
-- **Progress (proposed):** a word is *known* after a correct review at an
+- **Progress (proposed):** a word is _known_ after a correct review at an
   interval of three weeks or more plus a correct "meaning from parts"
-  answer; a root is *complete* when 6–10 of its most frequent members are
+  answer; a root is _complete_ when 6–10 of its most frequent members are
   known.
 - **Content tiers (proposed):** a reviewed core (~250 roots, ~2,000 words)
   that alone counts toward progress, and an unreviewed long tail from
@@ -51,22 +51,22 @@ Lessons from earlier projects, which this design is built around:
 
 ## 2. What already exists, and the gap
 
-| App | What it does well | What's missing for this idea |
-| --- | --- | --- |
-| [Membean](https://membean.com) | Roots-centred teaching (close to 1,000 roots), spaced repetition, a calibration quiz | Sold to schools, calibrated for grades 6–12; not a self-directed adult tool |
-| [Vocabulary.com](https://www.vocabulary.com) | Strong adaptive engine (item response theory + spaced repetition), points and badges | Etymology is a side note |
-| [WordUp](https://www.wordupapp.co) | Aimed at English learners; AI images, movie examples | Reviewers mention weak motivation; no etymology focus |
-| Etymonline app | The well-known dictionary of word origins | No learning loop at all |
-| Etymology Explorer | Visual map of a word's origins, links between related words | Reference, not learning |
-| Word Radicals | Etymology chains, morpheme breakdowns, classical lexicons | Reference, not learning |
+| App                                          | What it does well                                                                    | What's missing for this idea                                                |
+| -------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| [Membean](https://membean.com)               | Roots-centred teaching (close to 1,000 roots), spaced repetition, a calibration quiz | Sold to schools, calibrated for grades 6–12; not a self-directed adult tool |
+| [Vocabulary.com](https://www.vocabulary.com) | Strong adaptive engine (item response theory + spaced repetition), points and badges | Etymology is a side note                                                    |
+| [WordUp](https://www.wordupapp.co)           | Aimed at English learners; AI images, movie examples                                 | Reviewers mention weak motivation; no etymology focus                       |
+| Etymonline app                               | The well-known dictionary of word origins                                            | No learning loop at all                                                     |
+| Etymology Explorer                           | Visual map of a word's origins, links between related words                          | Reference, not learning                                                     |
+| Word Radicals                                | Etymology chains, morpheme breakdowns, classical lexicons                            | Reference, not learning                                                     |
 
-**The gap:** an adult, self-directed app that teaches *through* roots, shows
+**The gap:** an adult, self-directed app that teaches _through_ roots, shows
 the whole set so it can be completed, and pulls in words from your own books.
 
 ## 3. The core loop
 
 - **Unit of progress = a root family.** Each week (or at your own pace) you
-  work through one root, e.g. *loqu · locut* "speak": eloquent, loquacious,
+  work through one root, e.g. _loqu · locut_ "speak": eloquent, loquacious,
   circumlocution, soliloquy, interlocutor, colloquial, ventriloquist,
   obloquy, elocution.
 - **A daily session (~8 minutes)** mixes three things:
@@ -76,8 +76,8 @@ the whole set so it can be completed, and pulls in words from your own books.
 - **The completionist layer is the root table**: a few hundred core Latin,
   Greek and Old English roots plus the main prefixes and suffixes, shown as
   tiles that fill in as you learn their families (complete / most / started /
-  not yet). Learning a word can unlock new roots (learning *soliloquy*
-  unlocks *soli* "alone").
+  not yet). Learning a word can unlock new roots (learning _soliloquy_
+  unlocks _soli_ "alone").
 
 ## 4. Screens (as mocked up)
 
@@ -86,25 +86,25 @@ the whole set so it can be completed, and pulls in words from your own books.
    ("2 of 9 family members learned"); the session plan (new words, reviews
    due, words from your reading); a "Start session" button; bottom navigation
    Today · Roots · Words · Capture.
-2. **Word page** (*circumlocution*) — headword, IPA, part of speech, audio
-   button; **word parts** as three colour-coded tiles (prefix teal *circum*
-   "around", root indigo *locut* "speak", suffix amber *ion* "the act of")
+2. **Word page** (_circumlocution_) — headword, IPA, part of speech, audio
+   button; **word parts** as three colour-coded tiles (prefix teal _circum_
+   "around", root indigo _locut_ "speak", suffix amber _ion_ "the act of")
    with the literal reading "speaking around" something; plain definition;
    an example sentence; **"How it reached English"** as a vertical timeline
-   (Greek *periphrasis* → Latin *circumlocūtiō*, built to translate it →
-   English); related words (its Greek twin *periphrasis*, family members,
+   (Greek _periphrasis_ → Latin _circumlocūtiō_, built to translate it →
+   English); related words (its Greek twin _periphrasis_, family members,
    an opposite).
-3. **Root family** (*loqu · locut*) — the root, meaning and a short note on
-   its two spellings (from *loquī* and its past participle *locūtus*);
+3. **Root family** (_loqu · locut_) — the root, meaning and a short note on
+   its two spellings (from _loquī_ and its past participle _locūtus_);
    progress bar; every family member with its parts coloured inline, a
    one-line gloss and a status (learned / learning / not yet); "other roots
    about speech" (dict, voc, phon).
-4. **Practice: meaning from parts** — "You know *loqu*. What does this word
-   most likely mean?" The new word *soliloquy* shown in coloured parts with
-   *soli = ?*; four options; feedback after answering ("soli- means alone,
+4. **Practice: meaning from parts** — "You know _loqu_. What does this word
+   most likely mean?" The new word _soliloquy_ shown in coloured parts with
+   _soli = ?_; four options; feedback after answering ("soli- means alone,
    as in solo and solitary — root unlocked").
 5. **Capture** — enter a word met while reading, the sentence, the book and
-   page; the app shows the definition and parts (*obdurate*: ob "against" +
+   page; the app shows the definition and parts (_obdurate_: ob "against" +
    dur "hard" + ate) and any root it unlocks; the sentence becomes the
    word's first example.
 6. **Root table** — filter by Latin / Greek / Old English / prefixes /
@@ -132,13 +132,13 @@ questions.
 
 ## 6. Data sources and licensing
 
-| Source | Used for | Licence / obligation |
-| --- | --- | --- |
-| Wiktionary (dumps or parsed datasets) | Definitions, etymologies, pronunciations (IPA), quotations, "terms derived from root X" categories | CC BY-SA 4.0 — credit, link, share derived text alike |
-| [etymology-db](https://github.com/droher/etymology-db) | Parsed Wiktionary etymology relations as a starting point | Apache-2.0 code; data from Wiktionary; its author notes the parsing isn't validated, so check anything shown |
-| WordNet | Senses, synonyms, antonyms, related forms | Princeton WordNet licence (permissive, credit) |
-| Word-frequency lists | Difficulty ordering, which words to teach first | Pick an openly licensed list |
-| Your own captured sentences | Examples | Yours |
+| Source                                                 | Used for                                                                                           | Licence / obligation                                                                                         |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Wiktionary (dumps or parsed datasets)                  | Definitions, etymologies, pronunciations (IPA), quotations, "terms derived from root X" categories | CC BY-SA 4.0 — credit, link, share derived text alike                                                        |
+| [etymology-db](https://github.com/droher/etymology-db) | Parsed Wiktionary etymology relations as a starting point                                          | Apache-2.0 code; data from Wiktionary; its author notes the parsing isn't validated, so check anything shown |
+| WordNet                                                | Senses, synonyms, antonyms, related forms                                                          | Princeton WordNet licence (permissive, credit)                                                               |
+| Word-frequency lists                                   | Difficulty ordering, which words to teach first                                                    | Pick an openly licensed list                                                                                 |
+| Your own captured sentences                            | Examples                                                                                           | Yours                                                                                                        |
 
 **Don't copy Etymonline's text** — it's copyrighted. Link to it from the
 word page instead. Example sentences in the app should be Wiktionary
