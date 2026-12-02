@@ -40,3 +40,18 @@ all of these; pushing to `main` deploys to GitHub Pages.
 - Never show content without a `Source`; unreviewed content is labelled.
 - Learner data lives only in IndexedDB; any schema change bumps the DB
   version with an upgrade step and keeps old exports importable.
+
+## Design
+
+- Type: **Outfit** for the interface (chrome, labels, definitions);
+  **Newsreader** (serif) for words in use: headwords, word lists, word
+  parts, example sentences, etymology forms. Both self-hosted via
+  `@fontsource-variable` so they work offline.
+- Icons: `lucide-react`. Settings uses `Settings2` (the two-slider icon),
+  never the gear.
+- Colours are CSS tokens in `src/styles.css`, with a dark theme.
+- Keep the UI polished: 44px touch targets, cards for sections, the
+  prefix/root/suffix colours for word parts everywhere.
+- Updates: the service worker uses `registerType: "prompt"`; a new version
+  waits until the learner reloads from the banner or Settings
+  (`src/app/pwa.ts`).
