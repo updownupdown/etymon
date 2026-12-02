@@ -53,6 +53,7 @@ export default defineConfig({
       workbox: {
         // App shell plus the generated word data bundle, so the app works offline.
         globPatterns: ["**/*.{js,css,html,svg,png,woff2,json}"],
+        importScripts: ["sw-transition.js"],
         // Only the Latin font subsets are needed offline.
         globIgnores: ["**/*-cyrillic*", "**/*-vietnamese*"],
         navigateFallback: `${base}index.html`,
