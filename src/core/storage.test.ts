@@ -1,7 +1,22 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { IDBFactory } from "fake-indexeddb";
 import { newCard } from "./scheduler";
-import { allCards, closeDb, exportData, getCard, importData, putCapture, putCard } from "./storage";
+import {
+  allCards,
+  allFavourites,
+  allReports,
+  closeDb,
+  DB_NAME,
+  exportData,
+  getCard,
+  getSetting,
+  importData,
+  putCapture,
+  putCard,
+  putReport,
+  putSetting,
+  toggleFavourite,
+} from "./storage";
 
 afterEach(async () => {
   await closeDb();
@@ -37,5 +52,50 @@ describe("storage", () => {
 
   it("rejects files that aren't Etymon exports", async () => {
     await expect(importData({ app: "other" } as never)).rejects.toThrow();
+  });
+});
+
+describe("storage version 2", () => {
+  it("upgrades a version 1 database and keeps its cards", async () => {
+    const { openDB } = await import("idb");
+    const old = await openDB(DB_NAME, 1, {
+      upgrade(d) {
+        d.createObjectStore("cards", { keyPath: "wordId" });
+        d.createObjectStore("captures", { keyPath: "id" }).createIndex("byWord", "word");
+        d.createObjectStore("settings");
+      },
+    });
+    await old.put("cards", { wordId: "eloquent", card: newCard(), addedAt: "x", via: "explore" });
+    old.close();
+
+    expect((await allCards()).map((c) => c.wordId)).toEqual(["eloquent"]);
+    expect(await toggleFavourite("word", "eloquent")).toBe(true);
+    expect((await allFavourites()).map((f) => f.key)).toEqual(["word:eloquent"]);
+    expect(await toggleFavourite("word", "eloquent")).toBe(false);
+  });
+
+  it("round-trips favourites, reports and settings", async () => {
+    await toggleFavourite("root", "loqu");
+    await putReport({ wordId: "duke", reason: "wrong-parts", reportedAt: "2026-12-03" });
+    await putSetting("accentOrder", ["UK", "US", "CA"]);
+    const file = JSON.parse(JSON.stringify(await exportData()));
+    await toggleFavourite("word", "extra");
+    await importData(file);
+    expect((await allFavourites()).map((f) => f.key)).toEqual(["root:loqu"]);
+    expect((await allReports()).map((r) => r.wordId)).toEqual(["duke"]);
+    expect(await getSetting("accentOrder")).toEqual(["UK", "US", "CA"]);
+  });
+
+  it("still imports a format 1 export", async () => {
+    await toggleFavourite("word", "gone");
+    await importData({
+      app: "etymon",
+      format: 1,
+      exportedAt: "2026-12-01",
+      cards: [{ wordId: "verbose", card: newCard(), addedAt: "x", via: "explore" }],
+      captures: [],
+    });
+    expect((await allCards()).map((c) => c.wordId)).toEqual(["verbose"]);
+    expect(await allFavourites()).toEqual([]);
   });
 });

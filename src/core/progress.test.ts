@@ -8,12 +8,12 @@ import type { CardRecord } from "./storage";
 const day = 86_400_000;
 const src = { source: "etymon" as const };
 
-function entry(id: string, review: WordEntry["review"] = "reviewed"): WordEntry {
+function entry(id: string, tier: WordEntry["tier"] = "core"): WordEntry {
   return {
     id,
     senses: [{ partOfSpeech: "noun", definition: { value: id, from: src }, examples: [] }],
     parts: { value: [{ text: id, kind: "root", gloss: id }], from: src },
-    review,
+    tier,
   };
 }
 
@@ -39,7 +39,6 @@ const root: Root = {
   kind: "root",
   family: ["a", "b", "c", "d"],
   completeAt: 2,
-  review: "reviewed",
 };
 const words = new Map(["a", "b", "c", "d"].map((id) => [id, entry(id)]));
 
@@ -67,9 +66,9 @@ describe("progress", () => {
     });
   });
 
-  it("never counts unreviewed words", () => {
+  it("only counts core words", () => {
     const mixed = new Map(words);
-    mixed.set("a", entry("a", "unreviewed"));
+    mixed.set("a", entry("a", "extra"));
     const cards = new Map([["a", rec("a", knownCard())]]);
     expect(rootProgress(root, mixed, cards)).toMatchObject({ known: 0, total: 3 });
   });

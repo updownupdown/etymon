@@ -19,6 +19,10 @@ export interface SessionOptions {
   now?: Date;
   newLimit?: number;
   reviewLimit?: number;
+  /** Starred words; new words come from these first. */
+  favourites?: Set<string>;
+  /** Words the learner reported; never suggested. */
+  hidden?: Set<string>;
 }
 
 export function suggestRoot(
@@ -37,7 +41,13 @@ export function suggestRoot(
 export function buildSession(
   bundle: Bundle,
   cards: Map<string, CardRecord>,
-  { now = new Date(), newLimit = 3, reviewLimit = 40 }: SessionOptions = {},
+  {
+    now = new Date(),
+    newLimit = 3,
+    reviewLimit = 40,
+    favourites = new Set(),
+    hidden = new Set(),
+  }: SessionOptions = {},
 ): SessionPlan {
   const reviews = [...cards.values()]
     .filter((c) => isDue(c.card, now))
@@ -47,9 +57,12 @@ export function buildSession(
 
   const suggestedRoot = suggestRoot(bundle, cards);
   const words = new Map(bundle.words.map((w) => [w.id, w]));
-  const newWords = (suggestedRoot?.root.family ?? [])
-    .filter((id) => !cards.has(id) && words.get(id)?.review === "reviewed")
-    .slice(0, newLimit);
+  const fresh = (id: string) => !cards.has(id) && !hidden.has(id) && words.has(id);
+  const starred = [...favourites].filter(fresh);
+  const fromRoot = (suggestedRoot?.root.family ?? []).filter(
+    (id) => fresh(id) && words.get(id)?.tier === "core" && !favourites.has(id),
+  );
+  const newWords = [...starred, ...fromRoot].slice(0, newLimit);
 
   return { reviews, newWords, suggestedRoot };
 }

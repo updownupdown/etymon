@@ -7,11 +7,12 @@ import type { Card } from "./scheduler";
  */
 
 export interface CardRecord {
+  /** A word id, or `ipa:<symbol>` for a sound practised on the Sounds screen. */
   wordId: string;
   card: Card;
   addedAt: string;
   /** How the word joined the collection. */
-  via: "explore" | "capture" | "suggested";
+  via: "explore" | "capture" | "suggested" | "sounds";
   /** Answered a "meaning from parts" question correctly at least once. */
   partsPassed?: boolean;
 }
@@ -25,25 +26,59 @@ export interface CaptureRecord {
   capturedAt: string;
 }
 
+/** Sound practice cards share the cards store under this prefix. */
+export const SOUND_CARD_PREFIX = "ipa:";
+export const isWordCard = (c: CardRecord) => !c.wordId.startsWith(SOUND_CARD_PREFIX);
+
+export interface FavouriteRecord {
+  /** `word:<id>` or `root:<id>`. */
+  key: string;
+  kind: "word" | "root";
+  id: string;
+  addedAt: string;
+}
+
+export const favouriteKey = (kind: FavouriteRecord["kind"], id: string) => `${kind}:${id}`;
+
+export type ReportReason = "wrong-family" | "wrong-parts" | "bad-definition" | "other";
+
+/** "Report a problem": hides the word for this learner and travels with exports. */
+export interface ReportRecord {
+  wordId: string;
+  reason: ReportReason;
+  note?: string;
+  reportedAt: string;
+}
+
 interface EtymonDB extends DBSchema {
   cards: { key: string; value: CardRecord };
   captures: { key: string; value: CaptureRecord; indexes: { byWord: string } };
   settings: { key: string; value: unknown };
+  favourites: { key: string; value: FavouriteRecord };
+  reports: { key: string; value: ReportRecord };
 }
 
 export const DB_NAME = "etymon";
-const DB_VERSION = 1;
-export const EXPORT_FORMAT = 1;
+/** v1: cards, captures, settings. v2: favourites, reports. */
+export const DB_VERSION = 2;
+/** Format 1 files (no favourites or reports) still import. */
+export const EXPORT_FORMAT = 2;
 
 let dbPromise: Promise<IDBPDatabase<EtymonDB>> | undefined;
 
 export function db(): Promise<IDBPDatabase<EtymonDB>> {
   dbPromise ??= openDB<EtymonDB>(DB_NAME, DB_VERSION, {
-    upgrade(database) {
-      database.createObjectStore("cards", { keyPath: "wordId" });
-      const captures = database.createObjectStore("captures", { keyPath: "id" });
-      captures.createIndex("byWord", "word");
-      database.createObjectStore("settings");
+    upgrade(database, oldVersion) {
+      if (oldVersion < 1) {
+        database.createObjectStore("cards", { keyPath: "wordId" });
+        const captures = database.createObjectStore("captures", { keyPath: "id" });
+        captures.createIndex("byWord", "word");
+        database.createObjectStore("settings");
+      }
+      if (oldVersion < 2) {
+        database.createObjectStore("favourites", { keyPath: "key" });
+        database.createObjectStore("reports", { keyPath: "wordId" });
+      }
     },
   });
   return dbPromise;
@@ -76,12 +111,56 @@ export async function allCaptures(): Promise<CaptureRecord[]> {
   return (await db()).getAll("captures");
 }
 
+export async function allFavourites(): Promise<FavouriteRecord[]> {
+  return (await db()).getAll("favourites");
+}
+
+/** Stars or unstars; returns the new state. */
+export async function toggleFavourite(
+  kind: FavouriteRecord["kind"],
+  id: string,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const database = await db();
+  const key = favouriteKey(kind, id);
+  if (await database.get("favourites", key)) {
+    await database.delete("favourites", key);
+    return false;
+  }
+  await database.put("favourites", { key, kind, id, addedAt: now.toISOString() });
+  return true;
+}
+
+export async function allReports(): Promise<ReportRecord[]> {
+  return (await db()).getAll("reports");
+}
+
+export async function putReport(record: ReportRecord): Promise<void> {
+  await (await db()).put("reports", record);
+}
+
+export async function deleteReport(wordId: string): Promise<void> {
+  await (await db()).delete("reports", wordId);
+}
+
+export async function getSetting<T>(key: string): Promise<T | undefined> {
+  return (await (await db()).get("settings", key)) as T | undefined;
+}
+
+export async function putSetting(key: string, value: unknown): Promise<void> {
+  await (await db()).put("settings", value, key);
+}
+
 export interface ExportFile {
   app: "etymon";
   format: number;
   exportedAt: string;
   cards: CardRecord[];
   captures: CaptureRecord[];
+  /** Format 2 on. */
+  favourites?: FavouriteRecord[];
+  reports?: ReportRecord[];
+  settings?: Record<string, unknown>;
 }
 
 export async function exportData(now: Date = new Date()): Promise<ExportFile> {
@@ -91,20 +170,35 @@ export async function exportData(now: Date = new Date()): Promise<ExportFile> {
     exportedAt: now.toISOString(),
     cards: await allCards(),
     captures: await allCaptures(),
+    favourites: await allFavourites(),
+    reports: await allReports(),
+    settings: await allSettings(),
   };
+}
+
+async function allSettings(): Promise<Record<string, unknown>> {
+  const database = await db();
+  const keys = await database.getAllKeys("settings");
+  const out: Record<string, unknown> = {};
+  for (const k of keys) out[String(k)] = await database.get("settings", k);
+  return out;
 }
 
 /** Replaces all learner data with the file's contents. */
 export async function importData(file: ExportFile): Promise<void> {
-  if (file.app !== "etymon" || file.format !== EXPORT_FORMAT) {
+  if (file?.app !== "etymon" || !(file.format >= 1 && file.format <= EXPORT_FORMAT)) {
     throw new Error("This file isn't an Etymon export this version can read.");
   }
   const database = await db();
-  const tx = database.transaction(["cards", "captures"], "readwrite");
-  await tx.objectStore("cards").clear();
-  await tx.objectStore("captures").clear();
+  const stores = ["cards", "captures", "favourites", "reports", "settings"] as const;
+  const tx = database.transaction(stores, "readwrite");
+  for (const name of stores) await tx.objectStore(name).clear();
   for (const c of file.cards) await tx.objectStore("cards").put(reviveCard(c));
   for (const c of file.captures) await tx.objectStore("captures").put(c);
+  for (const f of file.favourites ?? []) await tx.objectStore("favourites").put(f);
+  for (const r of file.reports ?? []) await tx.objectStore("reports").put(r);
+  for (const [k, v] of Object.entries(file.settings ?? {}))
+    await tx.objectStore("settings").put(v, k);
   await tx.done;
 }
 

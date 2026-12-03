@@ -30,7 +30,7 @@ export const SOURCES: Record<SourceId, SourceInfo> = {
   },
   etymon: {
     id: "etymon",
-    name: "Etymon (reviewed by hand)",
+    name: "Etymon",
     url: "https://github.com/updownupdown/etymon",
     licence: "CC BY-SA 4.0",
     licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",

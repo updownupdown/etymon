@@ -1,13 +1,59 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { indexBundle, validateBundle } from "./bundle";
+import { indexBundle, upgradeBundle, validateBundle } from "./bundle";
 import type { Bundle } from "./model";
 
 const sample = JSON.parse(readFileSync("public/data/bundle.json", "utf8")) as Bundle;
 
 describe("bundle", () => {
-  it("ships a sample bundle that passes validation", () => {
+  it("ships a bundle that passes validation", () => {
+    expect(sample.version).toBe(2);
     expect(validateBundle(sample)).toEqual([]);
+  });
+
+  it("reads a version 1 bundle as version 2", () => {
+    const src = { source: "etymon" as const };
+    const v1 = {
+      version: 1,
+      generated: "2026-12-01",
+      roots: [
+        {
+          id: "loqu",
+          forms: ["loqu"],
+          meaning: "speak",
+          origin: "latin",
+          kind: "root",
+          family: ["eloquent", "obloquy"],
+          completeAt: 1,
+          review: "reviewed",
+        },
+      ],
+      words: [
+        {
+          id: "eloquent",
+          review: "reviewed",
+          ipa: { value: "/ˈɛləkwənt/", from: src },
+          senses: [
+            {
+              partOfSpeech: "adjective",
+              definition: { value: "Fluent.", from: src },
+              examples: [],
+            },
+          ],
+        },
+        {
+          id: "obloquy",
+          review: "unreviewed",
+          senses: [
+            { partOfSpeech: "noun", definition: { value: "Abuse.", from: src }, examples: [] },
+          ],
+        },
+      ],
+    };
+    const b = upgradeBundle(v1 as never);
+    expect(validateBundle(b)).toEqual([]);
+    expect(b.words.map((w) => w.tier)).toEqual(["core", "extra"]);
+    expect(b.words[0]!.ipa?.value).toEqual([{ value: "/ˈɛləkwənt/" }]);
   });
 
   it("flags content without a source and broken links", () => {
@@ -24,9 +70,9 @@ describe("bundle", () => {
     const index = indexBundle(sample);
     expect(
       index.rootsOfWord
-        .get("soliloquy")
+        .get("psychopath")
         ?.map((r) => r.id)
         .sort(),
-    ).toEqual(["loqu", "sol"]);
+    ).toEqual(["path", "psych"]);
   });
 });

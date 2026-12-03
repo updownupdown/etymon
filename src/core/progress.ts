@@ -7,8 +7,8 @@ import type { CardRecord } from "./storage";
  * - a word is known once its memory holds for three weeks or more AND it has
  *   been answered correctly in a "meaning from parts" question (words with
  *   no parts skip that second test);
- * - a root is complete once `completeAt` of its reviewed family members are known;
- * - only reviewed content counts toward the root table.
+ * - a root is complete once `completeAt` of its core family members are known;
+ * - only core words (quality tier set by rule) count toward the root table.
  */
 
 export type WordStatus = "not-yet" | "learning" | "known";
@@ -25,7 +25,7 @@ export interface RootProgress {
   root: Root;
   known: number;
   learning: number;
-  /** Reviewed family members, the ones that count. */
+  /** Core family members, the ones that count. */
   total: number;
   /** Known words needed to complete, never more than `total`. */
   target: number;
@@ -42,7 +42,7 @@ export function rootProgress(
   let total = 0;
   for (const id of root.family) {
     const word = words.get(id);
-    if (!word || word.review !== "reviewed") continue;
+    if (!word || word.tier !== "core") continue;
     total++;
     const status = wordStatus(cards.get(id), word);
     if (status === "known") known++;
@@ -65,13 +65,11 @@ export interface Overview {
 
 export function overview(bundle: Bundle, cards: Map<string, CardRecord>): Overview {
   const words = new Map(bundle.words.map((w) => [w.id, w]));
-  const roots = bundle.roots
-    .filter((r) => r.review === "reviewed")
-    .map((r) => rootProgress(r, words, cards));
+  const roots = bundle.roots.map((r) => rootProgress(r, words, cards));
   let wordsKnown = 0;
   for (const [id, record] of cards) {
     const word = words.get(id);
-    if (word?.review === "reviewed" && wordStatus(record, word) === "known") wordsKnown++;
+    if (word?.tier === "core" && wordStatus(record, word) === "known") wordsKnown++;
   }
   return {
     roots,

@@ -1,7 +1,33 @@
-import type { Bundle, Root, WordEntry } from "./model";
+import type { Bundle, Pronunciation, Root, Tier, WordEntry } from "./model";
 import { SOURCES, type Sourced } from "./sources";
 
-export const BUNDLE_VERSION = 1;
+export const BUNDLE_VERSION = 2;
+
+interface V1Word extends Omit<WordEntry, "ipa" | "tier"> {
+  ipa?: Sourced<string>;
+  review?: "reviewed" | "unreviewed";
+}
+
+/**
+ * Reads bundle version 1 (the sample and the data spike) as version 2:
+ * reviewed words become core, unreviewed ones extra, and the single IPA
+ * string becomes a one-item list with no accent.
+ */
+export function upgradeBundle(raw: Bundle | (Omit<Bundle, "words"> & { words: V1Word[] })): Bundle {
+  if (raw.version !== 1) return raw as Bundle;
+  const words = (raw.words as V1Word[]).map(({ review, ipa, ...w }): WordEntry => {
+    const tier: Tier = review === "reviewed" ? "core" : "extra";
+    const list: Sourced<Pronunciation[]> | undefined = ipa
+      ? { value: [{ value: ipa.value }], from: ipa.from }
+      : undefined;
+    return { ...w, tier, ...(list ? { ipa: list } : {}) };
+  });
+  const roots = raw.roots.map((r) => {
+    const { review: _review, ...rest } = r as Root & { review?: string };
+    return rest;
+  });
+  return { ...raw, version: BUNDLE_VERSION, roots, words };
+}
 
 export interface BundleIndex {
   bundle: Bundle;
@@ -26,7 +52,7 @@ export async function loadBundle(
 ): Promise<BundleIndex> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Couldn't load word data (${res.status}).`);
-  const bundle = (await res.json()) as Bundle;
+  const bundle = upgradeBundle(await res.json());
   const errors = validateBundle(bundle);
   if (errors.length) console.warn("Word data has problems:", errors);
   return indexBundle(bundle);
@@ -53,6 +79,7 @@ export function validateBundle(bundle: Bundle): string[] {
     checkSource(`word ${w.id} parts`, w.parts);
     checkSource(`word ${w.id} etymology`, w.etymology);
     if (!w.senses.length) errors.push(`word ${w.id}: no senses`);
+    if (!["core", "extra", "hidden"].includes(w.tier)) errors.push(`word ${w.id}: bad tier`);
     w.senses.forEach((s, i) => {
       checkSource(`word ${w.id} sense ${i}`, s.definition);
       s.examples.forEach((e, j) => checkSource(`word ${w.id} sense ${i} example ${j}`, e));

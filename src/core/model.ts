@@ -5,8 +5,26 @@ import type { Sourced } from "./sources";
  * expect new optional fields as the data pipeline matures.
  */
 
-/** Reviewed content counts toward progress; unreviewed content is labelled in the UI. */
-export type Review = "reviewed" | "unreviewed";
+/**
+ * Quality tier, computed per word by rule in the pipeline (no hand review):
+ * - core: the root is visible in the word, it is among the root's most
+ *   frequent members, every part has a gloss and the definition is clean.
+ *   Only core words count toward root completion.
+ * - extra: a correct family member that fails one of those tests.
+ * - hidden: opaque (duke, spite) or flagged; listed only under "also from
+ *   this root".
+ */
+export type Tier = "core" | "extra" | "hidden";
+
+/** Accent labels the pipeline normalises Wiktionary's `a=` values to. */
+export type Accent = "CA" | "US" | "UK" | "AU" | "other";
+
+export interface Pronunciation {
+  /** Missing when the source didn't say which accent. */
+  accent?: Accent;
+  /** IPA with its slashes or brackets, e.g. "/ˈɛləkwənt/". */
+  value: string;
+}
 
 export type Origin = "latin" | "greek" | "old-english" | "other";
 
@@ -44,7 +62,8 @@ export interface Root {
   family: string[];
   /** How many family members must be known for the root to count as complete. */
   completeAt: number;
-  review: Review;
+  /** Rule score used to pick and order the root table (higher first). */
+  score?: number;
 }
 
 export interface Sense {
@@ -56,7 +75,8 @@ export interface Sense {
 export interface WordEntry {
   /** Headword, lower case unless a proper noun. Doubles as the id. */
   id: string;
-  ipa?: Sourced<string>;
+  /** Every accent the source gives, in source order. */
+  ipa?: Sourced<Pronunciation[]>;
   parts?: Sourced<WordPart[]>;
   /** Literal reading of the parts, e.g. "speaking around". */
   literal?: string;
@@ -66,7 +86,9 @@ export interface WordEntry {
   related?: string[];
   /** Zipf frequency (0–8), for ordering and difficulty. */
   zipf?: number;
-  review: Review;
+  tier: Tier;
+  /** Why the word isn't core, e.g. "opaque", "rare", "parts incomplete". */
+  tierReason?: string;
 }
 
 export interface Bundle {
