@@ -1,4 +1,5 @@
 import {
+  AudioLines,
   BookmarkPlus,
   CalendarDays,
   Compass,
@@ -15,6 +16,7 @@ import { Explore } from "./screens/Explore";
 import { RootPage } from "./screens/RootPage";
 import { RootTable } from "./screens/RootTable";
 import { Settings } from "./screens/Settings";
+import { Sounds } from "./screens/Sounds";
 import { Today } from "./screens/Today";
 import { Word } from "./screens/Word";
 
@@ -22,6 +24,7 @@ const TABS: { route: Route; label: string; Icon: LucideIcon }[] = [
   { route: { name: "today" }, label: "Today", Icon: CalendarDays },
   { route: { name: "explore" }, label: "Explore", Icon: Compass },
   { route: { name: "roots" }, label: "Roots", Icon: LayoutGrid },
+  { route: { name: "sounds" }, label: "Sounds", Icon: AudioLines },
   { route: { name: "capture" }, label: "Capture", Icon: BookmarkPlus },
 ];
 
@@ -107,6 +110,8 @@ function Screen({ route }: { route: Route }) {
       return <RootTable />;
     case "root":
       return <RootPage id={route.id} />;
+    case "sounds":
+      return <Sounds word={route.word} />;
     case "capture":
       return <Capture />;
     case "settings":

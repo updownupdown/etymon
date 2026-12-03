@@ -8,7 +8,10 @@ import {
   Upload,
 } from "lucide-react";
 import { useState } from "react";
+import type { Accent } from "../../core/model";
+import { ACCENTS, DEFAULT_ACCENT_ORDER, speak } from "../../core/pronounce";
 import { SOURCES } from "../../core/sources";
+import { useData } from "../data";
 import { exportData, importData, type ExportFile } from "../../core/storage";
 import { APP_VERSION, applyUpdate, BUILD_TIME, checkForUpdate, useUpdateState } from "../pwa";
 
@@ -16,10 +19,44 @@ export function Settings() {
   return (
     <section className="stack">
       <h1>Settings</h1>
+      <Pronunciation />
       <Updates />
       <YourData />
       <Credits />
     </section>
+  );
+}
+
+const CHOICES: Accent[] = ["CA", "US", "UK"];
+
+function Pronunciation() {
+  const { accentOrder, setAccentOrder } = useData();
+  const first = accentOrder[0] ?? "CA";
+  function choose(a: Accent) {
+    void setAccentOrder([a, ...DEFAULT_ACCENT_ORDER.filter((x) => x !== a)]);
+    speak("pronunciation", a);
+  }
+  return (
+    <div className="card">
+      <h2>Pronunciation</h2>
+      <p className="muted">
+        Which accent to show first. When a word has no pronunciation in that accent, the next one is
+        used: {accentOrder.map((a) => ACCENTS[a].long).join(", then ")}.
+      </p>
+      <div className="segmented" role="radiogroup" aria-label="Accent shown first">
+        {CHOICES.map((a) => (
+          <button
+            key={a}
+            role="radio"
+            aria-checked={first === a}
+            className="segment"
+            onClick={() => choose(a)}
+          >
+            {ACCENTS[a].long}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -99,7 +136,9 @@ function YourData() {
     a.download = `etymon-${data.exportedAt.slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
-    setStatus(`Exported ${data.cards.length} words and ${data.captures.length} captures.`);
+    setStatus(
+      `Exported ${data.cards.length} cards, ${data.captures.length} captures and ${data.favourites?.length ?? 0} favourites.`,
+    );
   }
 
   async function onImport(file: File | undefined) {

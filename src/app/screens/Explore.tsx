@@ -1,4 +1,4 @@
-import { ChevronRight, Search, X } from "lucide-react";
+import { ChevronRight, Search, Star, X } from "lucide-react";
 import { useState } from "react";
 import { wordStatus } from "../../core/progress";
 import { Status } from "../components/bits";
@@ -6,10 +6,13 @@ import { useData } from "../data";
 import { href } from "../router";
 
 export function Explore() {
-  const { index, cards } = useData();
+  const { index, cards, reports, isFavourite } = useData();
   const [q, setQ] = useState("");
+  const [starred, setStarred] = useState(false);
   const query = q.trim().toLowerCase();
   const words = [...index.words.values()]
+    .filter((w) => (starred ? isFavourite("word", w.id) : !reports.has(w.id)))
+    .filter((w) => query || starred || w.tier !== "hidden")
     .filter((w) => !query || w.id.includes(query))
     .sort(
       (a, b) => (query ? a.id.indexOf(query) - b.id.indexOf(query) : 0) || a.id.localeCompare(b.id),
@@ -44,8 +47,26 @@ export function Explore() {
           </button>
         )}
       </form>
+      <div className="filters" role="tablist" aria-label="Filter words">
+        <button
+          role="tab"
+          aria-selected={!starred}
+          className="filter"
+          onClick={() => setStarred(false)}
+        >
+          All words
+        </button>
+        <button
+          role="tab"
+          aria-selected={starred}
+          className="filter"
+          onClick={() => setStarred(true)}
+        >
+          <Star size={14} aria-hidden /> Favourites
+        </button>
+      </div>
       <ul className="list">
-        {words.map((w) => (
+        {words.slice(0, 200).map((w) => (
           <li key={w.id}>
             <a href={href({ name: "word", id: w.id })}>
               <span className="list-main">
@@ -58,9 +79,17 @@ export function Explore() {
           </li>
         ))}
       </ul>
-      {words.length === 0 && (
-        <p className="empty">Nothing matches “{query}” yet. Press search to look it up anyway.</p>
+      {words.length > 200 && (
+        <p className="muted small center">
+          Showing 200 of {words.length}. Type to narrow the list.
+        </p>
       )}
+      {words.length === 0 &&
+        (starred && !query ? (
+          <p className="empty">No favourites yet. Tap the star on any word to keep it here.</p>
+        ) : (
+          <p className="empty">Nothing matches “{query}” yet. Press search to look it up anyway.</p>
+        ))}
     </section>
   );
 }

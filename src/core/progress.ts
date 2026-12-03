@@ -36,13 +36,15 @@ export function rootProgress(
   root: Root,
   words: Map<string, WordEntry>,
   cards: Map<string, CardRecord>,
+  /** Words the learner reported: they stop counting for that learner. */
+  hidden: Set<string> = new Set(),
 ): RootProgress {
   let known = 0;
   let learning = 0;
   let total = 0;
   for (const id of root.family) {
     const word = words.get(id);
-    if (!word || word.tier !== "core") continue;
+    if (!word || word.tier !== "core" || hidden.has(id)) continue;
     total++;
     const status = wordStatus(cards.get(id), word);
     if (status === "known") known++;
@@ -63,9 +65,13 @@ export interface Overview {
   wordsKnown: number;
 }
 
-export function overview(bundle: Bundle, cards: Map<string, CardRecord>): Overview {
+export function overview(
+  bundle: Bundle,
+  cards: Map<string, CardRecord>,
+  hidden: Set<string> = new Set(),
+): Overview {
   const words = new Map(bundle.words.map((w) => [w.id, w]));
-  const roots = bundle.roots.map((r) => rootProgress(r, words, cards));
+  const roots = bundle.roots.map((r) => rootProgress(r, words, cards, hidden));
   let wordsKnown = 0;
   for (const [id, record] of cards) {
     const word = words.get(id);

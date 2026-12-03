@@ -18,18 +18,18 @@ English affixes. Linking from translations or "related terms" is not enough.
 
 ## Results
 
-| | |
-| --- | --- |
-| Roots | 20 (15 Latin, 5 Greek) |
-| Words kept | 1,192 (single, lower-case words only) |
-| Recall against a hand list of 214 well-known members | 168 (79%); Latin 80%, Greek 71% |
-| "Core" words (Zipf ≥ 3 and the root spelling is visible) | 230, about 11 a root |
-| With IPA | 51% (common words nearly all have it) |
-| With an etymology chain | 65% |
-| With a Wiktionary usage example | 21% |
-| Word parts from Wiktionary's English affix templates | 42% |
-| Word parts split by rule | 50%; 62% of all words split with no unknown piece |
-| Definitions with a leftover template we couldn't render | 7% |
+|                                                          |                                                   |
+| -------------------------------------------------------- | ------------------------------------------------- |
+| Roots                                                    | 20 (15 Latin, 5 Greek)                            |
+| Words kept                                               | 1,192 (single, lower-case words only)             |
+| Recall against a hand list of 214 well-known members     | 168 (79%); Latin 80%, Greek 71%                   |
+| "Core" words (Zipf ≥ 3 and the root spelling is visible) | 230, about 11 a root                              |
+| With IPA                                                 | 51% (common words nearly all have it)             |
+| With an etymology chain                                  | 65%                                               |
+| With a Wiktionary usage example                          | 21%                                               |
+| Word parts from Wiktionary's English affix templates     | 42%                                               |
+| Word parts split by rule                                 | 50%; 62% of all words split with no unknown piece |
+| Definitions with a leftover template we couldn't render  | 7%                                                |
 
 Family sizes are very uneven: `graph` has 326 members (mostly technical
 -graphy words), `loqu` 50 but only one at Zipf ≥ 3. The core cut needs to be

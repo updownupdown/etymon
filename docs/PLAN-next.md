@@ -46,21 +46,21 @@ against the spike's hand list (target ≥ 85%).
 Replaces the brief's "~250 reviewed roots, ~2,000 reviewed words" idea.
 
 - **Root table by rule.** Candidate roots = every Latin / Greek lemma with
-  English descendants. Score = number of *transparent* descendants (root
+  English descendants. Score = number of _transparent_ descendants (root
   spelling visible in the word) weighted by word frequency (Zipf). The
   table is the top ~250 by score, grouped by origin; the root's meaning
   comes from the lemma's first gloss, its spellings from the transparent
   descendants. Prefixes and suffixes get the same treatment from the
   English affix pages.
 - **Word quality tier, computed per word** (replaces `review:
-  reviewed/unreviewed` in `src/core/model.ts`):
+reviewed/unreviewed` in `src/core/model.ts`):
   - `core`: transparent, Zipf ≥ the root's 10th-best, parts complete with
     a gloss for every part, clean definition;
   - `extra`: correct family member that fails one of those;
   - `hidden`: opaque (duke, spite) or flagged; shown only on the root page
     under "also from this root".
-  Only `core` words count toward root completion; `completeAt` =
-  min(8, number of core words).
+    Only `core` words count toward root completion; `completeAt` =
+    min(8, number of core words).
 - **Fixing errors without curating.** A "Report a problem" button on word
   pages stores a local flag (hides the word for you) and is included in
   export. Bugs found that way are fixed in the parser rules, not in a

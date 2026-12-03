@@ -9,6 +9,8 @@ describe("router", () => {
     ["#/about", { name: "settings" }],
     ["#/root/loqu", { name: "root", id: "loqu" }],
     ["#/word/circumlocution", { name: "word", id: "circumlocution" }],
+    ["#/sounds", { name: "sounds" }],
+    ["#/sounds/eloquent", { name: "sounds", word: "eloquent" }],
     ["#/nowhere", { name: "today" }],
   ])("parses %s", (hash, route) => {
     expect(parseRoute(hash)).toEqual(route);

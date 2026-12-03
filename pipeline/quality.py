@@ -55,9 +55,15 @@ def parts_complete(word):
     return all(p.get("gloss") or p["kind"] == "other" and not p["text"] for p in parts)
 
 
+LABELS = re.compile(r"^(\([^)]*\)\s*)+")
+GAP = re.compile(r"\s[.,;:]|\(\s*\)|,\s*,")  # " ." or "()" left where a template was dropped
+
+
 def clean_definition(word):
     d = word["senses"][0]["definition"]["value"] if word["senses"] else ""
-    return len(d) >= 3 and not DIRTY.search(d) and not OLD.search(d)
+    body = LABELS.sub("", d)
+    return (len(re.sub(r"[^A-Za-z]", "", body)) >= 4 and not DIRTY.search(d)
+            and not GAP.search(d) and not OLD.search(d))
 
 
 def assign(bundle, hidden=None):

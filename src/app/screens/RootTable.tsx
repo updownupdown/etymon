@@ -6,9 +6,10 @@ import { Progress, ROOT_STATE_LABEL } from "../components/bits";
 import { useData } from "../data";
 import { href } from "../router";
 
-type Filter = "all" | Origin | Exclude<PartKind, "root" | "other">;
+type Filter = "all" | "starred" | Origin | Exclude<PartKind, "root" | "other">;
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
+  { id: "starred", label: "Favourites" },
   { id: "latin", label: "Latin" },
   { id: "greek", label: "Greek" },
   { id: "old-english", label: "Old English" },
@@ -17,11 +18,12 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 export function RootTable() {
-  const { index, cards } = useData();
+  const { index, cards, reports, isFavourite } = useData();
   const [filter, setFilter] = useState<Filter>("all");
-  const o = overview(index.bundle, cards);
+  const o = overview(index.bundle, cards, new Set(reports.keys()));
   const shown = o.roots.filter(({ root }) => {
     if (filter === "all") return true;
+    if (filter === "starred") return isFavourite("root", root.id);
     if (filter === "prefix" || filter === "suffix") return root.kind === filter;
     return root.origin === filter && root.kind === "root";
   });
@@ -72,7 +74,13 @@ export function RootTable() {
           </a>
         ))}
       </div>
-      {shown.length === 0 && <p className="empty">No roots in this group yet.</p>}
+      {shown.length === 0 && (
+        <p className="empty">
+          {filter === "starred"
+            ? "No favourite roots yet. Tap the star on a root's page."
+            : "No roots in this group yet."}
+        </p>
+      )}
       <p className="legend">
         <span className="swatch tile-complete" /> Complete
         <span className="swatch tile-most" /> Most

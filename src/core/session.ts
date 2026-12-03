@@ -1,7 +1,7 @@
 import type { Bundle } from "./model";
 import { overview, type RootProgress } from "./progress";
 import { isDue } from "./scheduler";
-import type { CardRecord } from "./storage";
+import { isWordCard, type CardRecord } from "./storage";
 
 /**
  * Builds today's session: reviews that are due (oldest first), plus a few
@@ -28,8 +28,9 @@ export interface SessionOptions {
 export function suggestRoot(
   bundle: Bundle,
   cards: Map<string, CardRecord>,
+  hidden: Set<string> = new Set(),
 ): RootProgress | undefined {
-  const { roots } = overview(bundle, cards);
+  const { roots } = overview(bundle, cards, hidden);
   const open = roots.filter((r) => r.state !== "complete" && r.total > 0);
   // Finish what's under way first (closest to complete), then follow bundle order.
   const underway = open
@@ -50,12 +51,12 @@ export function buildSession(
   }: SessionOptions = {},
 ): SessionPlan {
   const reviews = [...cards.values()]
-    .filter((c) => isDue(c.card, now))
+    .filter((c) => isWordCard(c) && isDue(c.card, now))
     .sort((a, b) => a.card.due.getTime() - b.card.due.getTime())
     .slice(0, reviewLimit)
     .map((c) => c.wordId);
 
-  const suggestedRoot = suggestRoot(bundle, cards);
+  const suggestedRoot = suggestRoot(bundle, cards, hidden);
   const words = new Map(bundle.words.map((w) => [w.id, w]));
   const fresh = (id: string) => !cards.has(id) && !hidden.has(id) && words.has(id);
   const starred = [...favourites].filter(fresh);

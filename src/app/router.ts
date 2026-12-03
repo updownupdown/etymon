@@ -12,6 +12,7 @@ export type Route =
   | { name: "roots" }
   | { name: "root"; id: string }
   | { name: "capture" }
+  | { name: "sounds"; word?: string }
   | { name: "settings" };
 
 export function parseRoute(hash: string): Route {
@@ -30,6 +31,8 @@ export function parseRoute(hash: string): Route {
       return second ? { name: "root", id: second } : { name: "roots" };
     case "capture":
       return { name: "capture" };
+    case "sounds":
+      return second ? { name: "sounds", word: second } : { name: "sounds" };
     case "settings":
     case "about":
       return { name: "settings" };
@@ -43,6 +46,8 @@ export function href(route: Route): string {
     case "word":
     case "root":
       return `#/${route.name}/${encodeURIComponent(route.id)}`;
+    case "sounds":
+      return route.word ? `#/sounds/${encodeURIComponent(route.word)}` : "#/sounds";
     default:
       return `#/${route.name}`;
   }
