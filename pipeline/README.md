@@ -1,20 +1,52 @@
 # Data pipeline
 
-Offline scripts that turn open data into the app's bundle (`data/`), typed
-by `src/core/model.ts`. Raw dumps go in `pipeline/raw/` (git-ignored); only
-the generated bundle is committed.
+Offline scripts that turn Wiktionary into the app's bundle
+(`public/data/bundle.json`, typed by `src/core/model.ts`, version 2). Raw
+dumps and the SQLite index live in `pipeline/raw/` (git-ignored); only the
+bundle and `data/report.json` are committed.
 
-Planned inputs:
+| Script                | What it does                                                                                                                                                                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dump_index.py`       | Streams the Wiktionary dump once into `pipeline/raw/wikt.sqlite`: English, Latin and Ancient Greek sections, plus a `links` table of etymology terms (replaces the API's backlinks), following `{{etymon}}` chains.                |
+| `build.py`            | Builds the bundle from SQLite: roots (the spike's 20 plus Latin verbs found by rule, top 250 by score), families, definitions, accent-tagged IPA, chains, word parts; then `quality.py`. Writes the bundle and `data/report.json`. |
+| `quality.py`          | Rule-based tiers (core / extra / hidden), main sense first, family order, `completeAt`, root score. No hand review.                                                                                                                |
+| `wiktionary_spike.py` | The original 20-root spike over the live API. Its parser functions are reused by `build.py`; the API path is only for one-off checks.                                                                                              |
+| `upgrade_spike.py`    | Stopgap: turns the spike's bundle into bundle v2. Not needed once `build.py` has run.                                                                                                                                              |
 
-- Wiktionary, via a pre-parsed extract (e.g. kaikki.org's wiktextract JSON)
-  — definitions, IPA, etymologies, root categories. CC BY-SA 4.0.
-- WordNet or Open English WordNet — senses, synonyms, related forms.
-- A word-frequency list (Zipf scores) — teaching order and difficulty.
-- `data/overrides/` — the one-time hand review of the core roots and their
-  word parts.
+## Run it on James's PC (WSL, `~/projects/etymon`)
 
-Every value written to the bundle carries a `Source` (see
-`src/core/sources.ts`); the bundle validator should fail on any that don't.
+The cloud can't reach Wiktionary, so the dump is processed locally. Python
+3.8+ is enough; Node isn't needed for these steps.
 
-First job (brief milestone 1): extract 20 root families and measure how
-clean the word parts and etymologies are.
+```bash
+cd ~/projects/etymon
+git pull                                   # get these scripts
+python3 -m pip install --user wordfreq     # frequency (Zipf); without it nothing reaches "core"
+
+# 1. Index the dump (once per dump, ~15-30 min, ~1-2 GB SQLite)
+python3 pipeline/dump_index.py pipeline/raw/dump/enwiktionary-latest-pages-articles.xml.bz2
+
+# 2. Quick trial: 40 roots to a scratch file, check the summary it prints
+python3 pipeline/build.py --roots 40 --candidates 60 --out /tmp/try.json --report /tmp/try-report.json
+
+# 3. Full build (writes public/data/bundle.json and data/report.json)
+python3 pipeline/build.py
+
+# 4. Check and ship (Node 22 via nvm: use an interactive shell)
+npm test && npm run build
+git add public/data/bundle.json data/report.json
+git commit -m "Bundle from the 2026-12-01 dump" && git push
+```
+
+What to look at in the printed summary: `recall_vs_spike_lists` (target
+85% or more), `bundle_mb` (keep under ~3 MB; use `--roots 150` if over),
+`tiers` (how many words are core), `validation_errors` (should be empty),
+and the `ipa accent ...` counts (how often each accent is present).
+
+If something looks wrong, fix the rule in `build.py` / `quality.py` and
+rerun step 3 only; step 1 doesn't need repeating until a new dump.
+`data/overrides/hidden.txt` (one word per line) hides words a rule can't
+catch; keep it near empty.
+
+Every value written to the bundle carries a `Source`; Wiktionary text is
+CC BY-SA 4.0 and credited per page and revision.

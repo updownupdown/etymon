@@ -12,8 +12,11 @@ brief's "Decisions so far" and open questions before building features.
 
 - Etymology is the learning method; progress is by root family, shown as a
   root table to complete.
-- Content comes from open data (Wiktionary, WordNet) and rules. Hand curation
-  is limited to a one-time review of the root list and an overrides file.
+- Content comes from open data (Wiktionary, WordNet) and rules. No hand
+  review: quality tiers (core / extra / hidden) are computed by rule in
+  `pipeline/quality.py`; fix errors in the rules, not per word.
+- Pronunciation: keep every accent; show Canadian, then US, then UK by
+  default (switchable).
 - Never copy Etymonline text (copyrighted); link to it.
 - Every word, definition and example shown records its source; Wiktionary
   content is CC BY-SA 4.0 and must be credited.
@@ -26,7 +29,8 @@ brief's "Decisions so far" and open questions before building features.
 - `src/core/` — framework-free logic: `model.ts` (content types),
   `sources.ts` (attribution), `scheduler.ts` (FSRS via ts-fsrs),
   `storage.ts` (IndexedDB via idb, export/import).
-- `pipeline/` — offline data scripts; `data/` — generated bundle + overrides.
+- `pipeline/` — offline data scripts (`dump_index.py`, `build.py`,
+  `quality.py`; see `pipeline/README.md`); `data/` — report + overrides.
 - Served under `/etymon/` (see `base` in `vite.config.ts`).
 
 ## Commands
@@ -37,7 +41,8 @@ all of these; pushing to `main` deploys to GitHub Pages.
 ## Conventions
 
 - Keep `src/core/` free of React so it stays unit-testable.
-- Never show content without a `Source`; unreviewed content is labelled.
+- Never show content without a `Source`; non-core words say why they don't
+  count.
 - Learner data lives only in IndexedDB; any schema change bumps the DB
   version with an upgrade step and keeps old exports importable.
 

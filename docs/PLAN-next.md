@@ -1,5 +1,21 @@
 # Next batch plan (written 2026-12-03, for Monday)
 
+## Status (2026-12-03, cloud thread)
+
+- Done and deployed: bundle v2 (tiers, accent-tagged IPA; v1 still loads),
+  rule tiers in `pipeline/quality.py`, the spike's 20 roots shipped as the
+  app's data via `upgrade_spike.py`, favourites (DB v2, export format 2),
+  Report a problem, accent order in Settings, the Sounds tab with IPA chart
+  and practice.
+- Written, smoke-tested on a tiny synthetic dump, **not yet run on the real
+  dump**: `pipeline/dump_index.py` and `pipeline/build.py` (steps 1.1-1.6,
+  2's generated root table). Run steps: `pipeline/README.md`.
+- Not done yet: Greek roots and English prefixes/suffixes found by rule
+  (build.py finds Latin verbs only, plus the spike's 5 Greek roots);
+  per-root bundle split if the full bundle is over ~3 MB; tapping IPA
+  highlights the word's sounds (done) but sound cards don't yet appear in
+  Today.
+
 Asked by James on 2026-12-03: move the data script to the Wiktionary dump,
 add a section that teaches the pronunciation notation, add favourites, and
 structure the app so hand curation is avoided as much as possible. Read

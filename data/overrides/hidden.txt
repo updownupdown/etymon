@@ -1,0 +1,1 @@
+# Words to hide when no rule can catch the problem. One per line; keep this near empty.

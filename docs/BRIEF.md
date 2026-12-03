@@ -25,9 +25,20 @@ described in words below, since an agent can't open that link.
   interval of three weeks or more plus a correct "meaning from parts"
   answer; a root is _complete_ when 6–10 of its most frequent members are
   known.
-- **Content tiers (proposed):** a reviewed core (~250 roots, ~2,000 words)
-  that alone counts toward progress, and an unreviewed long tail from
-  Wiktionary, labelled as such. The app never invents an etymology.
+- **Content tiers (decided 2026-12-03): by rule, no hand review.** Each
+  word gets a tier computed in the pipeline (`pipeline/quality.py`): _core_
+  (root visible in the word, among the root's most frequent members, parts
+  all glossed, clean definition) counts toward progress; _extra_ is shown
+  but doesn't count; _hidden_ (opaque, e.g. duke) is listed only under
+  "also from this root". The root table is generated and scored, not
+  hand-picked. Errors are fixed in the rules; learners can "Report a
+  problem", which hides the word for them and travels with their export.
+  The app never invents an etymology.
+- **Pronunciation (decided 2026-12-03):** every accent Wiktionary gives is
+  kept; the app shows Canadian first, then US, then UK, switchable in
+  Settings, with the others listed. A Sounds tab teaches the IPA.
+- **Favourites (2026-12-03):** star words and roots; Today offers starred
+  words first.
 - **Hosting:** GitHub Pages via a custom Actions workflow, no custom domain
   (served at `/etymon/`).
 
@@ -150,9 +161,10 @@ attributed to a real source.
 The knowledge games failed partly because they needed endless hand-curation.
 Here the curated part is small and finite:
 
-- **Checked once:** the root list (a few hundred roots), each family drawn
-  from Wiktionary's derivation categories and reviewed in one pass for
-  obvious errors and false friends.
+- **Nothing is reviewed by hand** (decided 2026-12-03). The root list is
+  generated and scored; word quality tiers are computed by rule; fixes go
+  into the rules. `data/overrides/hidden.txt` exists only for errors a rule
+  can't express.
 - **Generated:** everything else — word pages from data, questions from rules,
   difficulty from frequency.
 - **Grown by use:** captured words and their sentences.

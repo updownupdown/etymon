@@ -54,6 +54,8 @@ export default defineConfig({
         // App shell plus the generated word data bundle, so the app works offline.
         globPatterns: ["**/*.{js,css,html,svg,png,woff2,json}"],
         importScripts: ["sw-transition.js"],
+        // The word bundle can pass Workbox's 2 MiB default; keep it precached.
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         // Only the Latin font subsets are needed offline.
         globIgnores: ["**/*-cyrillic*", "**/*-vietnamese*"],
         navigateFallback: `${base}index.html`,
