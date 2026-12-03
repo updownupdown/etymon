@@ -6,3 +6,4 @@ dev-dist
 # Raw Wiktionary/WordNet dumps stay out of git; only the generated bundle is committed.
 pipeline/raw/
 *.tsbuildinfo
+__pycache__/
