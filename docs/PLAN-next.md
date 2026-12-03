@@ -83,6 +83,16 @@ The notation in the entries is the **International Phonetic Alphabet
   contains that symbol, with the symbol highlighted.
 - Audio by the browser's speech synthesis on the example word (no
   recordings to license). Symbols themselves aren't spoken.
+- **Accents (James, 2026-12-03): Canadian first, then US, then UK, with a
+  switch.** Wiktionary tags each `{{IPA|en|...|a=...}}` with an accent
+  (`CA`/`Canada`, `GA`/`GenAm`/`US`, `RP`/`UK`, plus others). The pipeline
+  keeps every variant: `ipa` becomes a list of `{accent, value}` (bundle v2).
+  The word page shows the first available in the learner's order (default
+  CA → US → UK), labelled with its accent, and lists the others under it.
+  Settings has an accent-order picker; speech synthesis uses the matching
+  voice (`en-CA`, `en-US`, `en-GB`) when the device has one. Canadian IPA is
+  sparse on Wiktionary, so most words will fall back to US; the spike's
+  report should count how often each accent is present.
 - Practice: "Which word is /kənˈvɜːt/?" with four bundle words, scheduled
   like words (FSRS cards with id `ipa:<symbol>`).
 - On word pages, tapping the IPA opens the Sounds chart with that word's
@@ -107,13 +117,14 @@ push to main, which deploys to GitHub Pages.
 
 ## Needed from James
 
-1. **Node 20+ in WSL** (or permission to install it with nvm): the local
-   Node is 18.15, too old for the current Vite/Vitest.
+1. ~~Node 20+ in WSL~~ Done 2026-12-03: Node 22 via nvm (`~/.nvm`).
+   It loads only in interactive shells, so run commands with
+   `wsl -e bash -lic '...'`; plain `bash -lc` still finds the old Node 18
+   in /usr/local/bin. `npm ci && npm test` passes (26 tests).
 2. **Allow pushes to main in auto mode** on his PC: it blocked
    `git push origin main` on 2026-12-03 even with permission given in chat.
    Adding a Bash allow rule for `git push` in Claude Code settings fixes
    it; otherwise work goes up as branches/PRs for him to merge.
-3. **UK or US pronunciation first?** Wiktionary often has both (RP / GA);
-   default plan is to show UK first with US on tap.
+3. ~~Accent order~~ Decided: Canada, then US, then UK, switchable (see 3).
 4. Confirm dropping the hand-reviewed core in favour of the rule-based
    tiers above.
