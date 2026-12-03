@@ -126,5 +126,5 @@ push to main, which deploys to GitHub Pages.
    Adding a Bash allow rule for `git push` in Claude Code settings fixes
    it; otherwise work goes up as branches/PRs for him to merge.
 3. ~~Accent order~~ Decided: Canada, then US, then UK, switchable (see 3).
-4. Confirm dropping the hand-reviewed core in favour of the rule-based
-   tiers above.
+4. ~~Drop the hand-reviewed core~~ Confirmed by James 2026-12-03: no hand
+   review; use the rule-based tiers above.
