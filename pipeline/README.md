@@ -1,7 +1,9 @@
 # Data pipeline
 
-Offline scripts that turn Wiktionary into the app's bundle
-(`public/data/bundle.json`, typed by `src/core/model.ts`, version 2). Raw
+Offline scripts that turn Wiktionary into the app's word data, typed by
+`src/core/model.ts` and written by `pack.py` as a small
+`public/data/index.json` (loaded at start) plus `public/data/words/<root>.json`
+(full entries, loaded when a word is opened and precached for offline). Raw
 dumps and the SQLite index live in `pipeline/raw/` (git-ignored); only the
 bundle and `data/report.json` are committed.
 
@@ -27,19 +29,20 @@ python3 -m pip install --user wordfreq     # frequency (Zipf); without it nothin
 python3 pipeline/dump_index.py pipeline/raw/dump/enwiktionary-latest-pages-articles.xml.bz2
 
 # 2. Quick trial: 40 roots to a scratch file, check the summary it prints
-python3 pipeline/build.py --roots 40 --candidates 60 --out /tmp/try.json --report /tmp/try-report.json
+python3 pipeline/build.py --roots 40 --candidates 60 --out /tmp/try --report /tmp/try-report.json
 
 # 3. Full build (writes public/data/bundle.json and data/report.json)
 python3 pipeline/build.py
 
 # 4. Check and ship (Node 22 via nvm: use an interactive shell)
 npm test && npm run build
-git add public/data/bundle.json data/report.json
+git add -A public/data data/report.json
 git commit -m "Bundle from the 2026-12-01 dump" && git push
 ```
 
 What to look at in the printed summary: `recall_vs_spike_lists` (target
-85% or more), `bundle_mb` (keep under ~3 MB; use `--roots 150` if over),
+85% or more), `index_mb` (what loads at start; keep under ~1.5 MB, use `--roots 150` if
+over) and `word_files_mb` (fetched as needed),
 `tiers` (how many words are core), `validation_errors` (should be empty),
 and the `ipa accent ...` counts (how often each accent is present).
 

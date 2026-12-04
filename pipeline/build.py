@@ -2,7 +2,7 @@
 
     python3 pipeline/dump_index.py      # once per dump, ~15-30 min
     python3 pipeline/build.py           # minutes; rerun after any rule change
-    python3 pipeline/build.py --roots 40 --out /tmp/try.json   # quick trial
+    python3 pipeline/build.py --roots 40 --out /tmp/try   # quick trial (a folder)
 
 Reads pipeline/raw/wikt.sqlite. Writes public/data/bundle.json (bundle v2,
 what the app loads) and data/report.json. No network.
@@ -39,14 +39,15 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import dump_index  # noqa: E402
+import pack  # noqa: E402
 import quality  # noqa: E402
 import wiktionary_spike as ws  # noqa: E402
 
 DB = HERE / "raw" / "wikt.sqlite"
-OUT = HERE.parent / "public" / "data" / "bundle.json"
+OUT = HERE.parent / "public" / "data"  # index.json + words/*.json (pack.py)
 REPORT = HERE.parent / "data" / "report.json"
 NAMES = {"en": "English", "la": "Latin", "grc": "Ancient Greek"}
-MAX_BUNDLE_MB = 3.0
+MAX_INDEX_MB = 1.5  # loaded at start; word files load on demand
 
 con: sqlite3.Connection
 DUMP_DATE = "dump"
@@ -436,24 +437,23 @@ def main():
     bundle["words"] = [w for w in bundle["words"] if w["id"] in keep]
     errors = validate(bundle)
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(bundle, ensure_ascii=False, separators=(",", ":")))
-    size = args.out.stat().st_size / 1e6
+    sizes = pack.write(bundle, args.out)
+    size = sizes["index_mb"]
     spike = [r for r in report if r["root"] in {x["id"] for x in ws.ROOTS}]
     found = sum(len(r["check_found"]) for r in spike)
     total = found + sum(len(r["check_missed"]) for r in spike)
     summary = {
         "dump": DUMP_DATE, "seconds": round(time.time() - t0), "roots": len(bundle["roots"]),
-        "words": len(bundle["words"]), "bundle_mb": round(size, 2),
+        "words": len(bundle["words"]), **sizes,
         "recall_vs_spike_lists": f"{found}/{total} ({found / max(1, total):.0%})",
         "tiers": dict(tiers), "stats": dict(stats), "validation_errors": errors[:50],
     }
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps({"summary": summary, "roots": report}, ensure_ascii=False, indent=1))
     print(json.dumps(summary, ensure_ascii=False, indent=1))
-    if size > MAX_BUNDLE_MB:
-        print(f"WARNING: bundle is {size:.1f} MB (> {MAX_BUNDLE_MB} MB). Try --roots 150, "
-              "or split per root before shipping.")
+    if size > MAX_INDEX_MB:
+        print(f"WARNING: index.json is {size:.1f} MB (> {MAX_INDEX_MB} MB). Try --roots 150, "
+              "or lower --candidates.")
 
 
 if __name__ == "__main__":

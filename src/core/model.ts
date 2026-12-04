@@ -87,6 +87,10 @@ export interface WordEntry {
   /** Zipf frequency (0–8), for ordering and difficulty. */
   zipf?: number;
   tier: Tier;
+  /** Split data: the word file that holds the full entry. */
+  chunk?: string;
+  /** True for an index summary (first definition only, no etymology). */
+  partial?: boolean;
   /** Why the word isn't core, e.g. "opaque", "rare", "parts incomplete". */
   tierReason?: string;
 }

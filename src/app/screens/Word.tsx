@@ -1,5 +1,5 @@
 import { BookOpen, Flag, Plus, Undo2, Volume2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { WordEntry } from "../../core/model";
 import { ACCENTS, orderPronunciations, speak } from "../../core/pronounce";
 import { wordStatus } from "../../core/progress";
@@ -12,7 +12,7 @@ import { href } from "../router";
 export function Word({ id }: { id: string }) {
   const { index, cards, captures, addWord, reports } = useData();
   const mine = captures.filter((c) => c.word === id && c.sentence);
-  const word = index.words.get(id);
+  const word = useFullWord(id);
   if (!word) {
     return (
       <section className="stack">
@@ -258,4 +258,22 @@ function Reported({ id }: { id: string }) {
       </button>
     </div>
   );
+}
+
+/** The index summary at once, then the full entry from its word file. */
+function useFullWord(id: string): WordEntry | undefined {
+  const { index } = useData();
+  const [full, setFull] = useState<WordEntry>();
+  useEffect(() => {
+    let live = true;
+    setFull(undefined);
+    index.loadWord(id).then(
+      (w) => live && setFull(w),
+      () => undefined, // offline and not cached yet: keep the summary
+    );
+    return () => {
+      live = false;
+    };
+  }, [index, id]);
+  return full?.id === id ? full : index.words.get(id);
 }

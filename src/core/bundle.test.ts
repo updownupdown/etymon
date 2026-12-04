@@ -1,14 +1,47 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { indexBundle, upgradeBundle, validateBundle } from "./bundle";
+import {
+  indexBundle,
+  unpackIndex,
+  unpackWord,
+  upgradeBundle,
+  validateBundle,
+  type PackedIndex,
+  type PackedWord,
+} from "./bundle";
 import type { Bundle } from "./model";
 
-const sample = JSON.parse(readFileSync("public/data/bundle.json", "utf8")) as Bundle;
+const read = (p: string) => JSON.parse(readFileSync(p, "utf8")) as unknown;
+const packed = read("public/data/index.json") as PackedIndex;
+const summaries = unpackIndex(packed);
+const full = new Map(
+  readdirSync("public/data/words").flatMap((f) =>
+    (read(`public/data/words/${f}`) as { words: PackedWord[] }).words.map((w) => [
+      w.id,
+      unpackWord(w),
+    ]),
+  ),
+);
+/** The shipped data with every full entry, as the app sees it once all files are loaded. */
+const sample: Bundle = { ...summaries, words: summaries.words.map((w) => full.get(w.id)!) };
 
 describe("bundle", () => {
-  it("ships a bundle that passes validation", () => {
-    expect(sample.version).toBe(2);
+  it("ships split data whose index and word files pass validation", () => {
+    expect(packed.version).toBe(3);
+    expect(validateBundle(summaries)).toEqual([]);
+    expect(full.size).toBe(summaries.words.length);
     expect(validateBundle(sample)).toEqual([]);
+  });
+
+  it("loads a full entry from its word file on demand", async () => {
+    const index = indexBundle(summaries, async (w) => full.get(w.id));
+    const summary = index.words.get("convert")!;
+    expect(summary.partial).toBe(true);
+    expect(summary.etymology).toBeUndefined();
+    const entry = await index.loadWord("convert");
+    expect(entry?.etymology?.value.at(-1)?.form).toBe("convert");
+    expect(entry?.senses[0]?.definition.from.url).toContain("convert");
+    expect(entry?.senses[0]?.definition.from.retrieved).toMatch(/^rev /);
   });
 
   it("reads a version 1 bundle as version 2", () => {
