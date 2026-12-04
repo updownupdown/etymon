@@ -9,8 +9,8 @@
 Size savings over one bundle.json:
 - each word records its source once (`src`); a field only carries `from`
   when it differs (rule-split parts). The app restores `from` on load.
-- extra and hidden words keep one definition and no examples; core words
-  keep everything. The full entry is always one tap away on Wiktionary.
+- every word keeps all its definitions (up to 4) and examples: word files
+  load on demand, so trimming them saves little where it matters.
 - summaries cut the first definition to ~110 characters and carry no
   revision details (the app links them to the word's Wiktionary page; the
   full entry, with revision, loads when the word is opened).
@@ -58,12 +58,10 @@ def compact(w, summary, chunk):
         out["chunk"] = chunk
         out["partial"] = True
     else:
-        if w["tier"] != "core":
-            senses = senses[:1]
         out["senses"] = []
         for s in senses:
             item = {"partOfSpeech": s["partOfSpeech"], "definition": _strip(s["definition"], src)}
-            if s.get("examples") and w["tier"] == "core":
+            if s.get("examples"):
                 item["examples"] = [_strip(e, src) for e in s["examples"]]
             out["senses"].append(item)
         if w.get("etymology"):
