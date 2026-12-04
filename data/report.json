@@ -1,0 +1,4912 @@
+{
+ "summary": {
+  "dump": "2026-12-03",
+  "seconds": 2457,
+  "roots": 250,
+  "words": 4875,
+  "index_mb": 1.99,
+  "word_files": 204,
+  "word_files_mb": 2.97,
+  "largest_word_file_kb": 431,
+  "recall_vs_spike_lists": "167/214 (78%)",
+  "tiers": {
+   "hidden": 2611,
+   "reason: opaque": 2611,
+   "extra": 3165,
+   "reason: rare": 2873,
+   "reason: parts incomplete": 283,
+   "core": 294,
+   "reason: definition unclear": 9
+  },
+  "stats": {
+   "latin verb candidates": 589,
+   "ipa accent UK": 3848,
+   "part glosses from rules or templates": 3545,
+   "ipa accent US": 3500,
+   "ipa accent none": 3532,
+   "etymon chains followed": 1535,
+   "chain steps merged": 1498,
+   "part glosses missing": 1724,
+   "part glosses from affix pages": 1850,
+   "ipa accent CA": 225,
+   "ipa accent AU": 920,
+   "ipa accent other": 1921
+  },
+  "validation_errors": []
+ },
+ "roots": [
+  {
+   "root": "loqu",
+   "lemmas": [
+    "loquor"
+   ],
+   "kept": 49,
+   "rejected": 1,
+   "check_found": [
+    "eloquent",
+    "loquacious",
+    "colloquial",
+    "soliloquy",
+    "interlocutor",
+    "obloquy",
+    "locution",
+    "grandiloquent",
+    "colloquium"
+   ],
+   "check_missed": [
+    "circumlocution",
+    "elocution",
+    "ventriloquist"
+   ],
+   "seconds": 51.8
+  },
+  {
+   "root": "dict",
+   "lemmas": [
+    "dico"
+   ],
+   "kept": 37,
+   "rejected": 3,
+   "check_found": [
+    "dictate",
+    "diction",
+    "dictionary",
+    "predict",
+    "contradict",
+    "malediction",
+    "addict",
+    "valediction"
+   ],
+   "check_missed": [
+    "verdict",
+    "edict",
+    "benediction",
+    "indict",
+    "jurisdiction"
+   ],
+   "seconds": 9.4
+  },
+  {
+   "root": "duc",
+   "lemmas": [
+    "duco"
+   ],
+   "kept": 93,
+   "rejected": 2,
+   "check_found": [
+    "conduct",
+    "deduce",
+    "induce",
+    "produce",
+    "reduce",
+    "introduce",
+    "educate",
+    "abduct",
+    "aqueduct",
+    "seduce",
+    "duct"
+   ],
+   "check_missed": [
+    "ductile"
+   ],
+   "seconds": 11.8
+  },
+  {
+   "root": "port",
+   "lemmas": [
+    "porto"
+   ],
+   "kept": 15,
+   "rejected": 2,
+   "check_found": [
+    "import",
+    "transport",
+    "portable",
+    "report",
+    "support",
+    "deport",
+    "porter"
+   ],
+   "check_missed": [
+    "export",
+    "rapport",
+    "comport"
+   ],
+   "seconds": 6.4
+  },
+  {
+   "root": "scrib",
+   "lemmas": [
+    "scribo"
+   ],
+   "kept": 34,
+   "rejected": 1,
+   "check_found": [
+    "describe",
+    "prescribe",
+    "subscribe",
+    "inscribe",
+    "scribe",
+    "script",
+    "scripture",
+    "transcribe",
+    "postscript",
+    "ascribe",
+    "circumscribe"
+   ],
+   "check_missed": [
+    "manuscript"
+   ],
+   "seconds": 14.9
+  },
+  {
+   "root": "spec",
+   "lemmas": [
+    "specio",
+    "specto"
+   ],
+   "kept": 58,
+   "rejected": 3,
+   "check_found": [
+    "inspect",
+    "spectator",
+    "spectacle",
+    "respect",
+    "suspect",
+    "prospect",
+    "aspect",
+    "specimen",
+    "spectrum",
+    "introspection"
+   ],
+   "check_missed": [
+    "perspective",
+    "conspicuous"
+   ],
+   "seconds": 16.3
+  },
+  {
+   "root": "mitt",
+   "lemmas": [
+    "mitto"
+   ],
+   "kept": 55,
+   "rejected": 2,
+   "check_found": [
+    "transmit",
+    "submit",
+    "admit",
+    "permit",
+    "commit",
+    "omit",
+    "mission",
+    "missile",
+    "dismiss",
+    "remit",
+    "intermittent",
+    "missive",
+    "promise"
+   ],
+   "check_missed": [
+    "emit"
+   ],
+   "seconds": 18.0
+  },
+  {
+   "root": "ject",
+   "lemmas": [
+    "iacio"
+   ],
+   "kept": 30,
+   "rejected": 3,
+   "check_found": [
+    "reject",
+    "project",
+    "inject",
+    "object",
+    "subject",
+    "eject",
+    "interject",
+    "trajectory",
+    "conjecture",
+    "adjective"
+   ],
+   "check_missed": [
+    "abject",
+    "dejected"
+   ],
+   "seconds": 13.1
+  },
+  {
+   "root": "vert",
+   "lemmas": [
+    "verto"
+   ],
+   "kept": 46,
+   "rejected": 3,
+   "check_found": [
+    "convert",
+    "versatile",
+    "version",
+    "reverse",
+    "universe"
+   ],
+   "check_missed": [
+    "divert",
+    "revert",
+    "invert",
+    "vertigo",
+    "adverse",
+    "controversy",
+    "introvert",
+    "inadvertent",
+    "anniversary"
+   ],
+   "seconds": 14.8
+  },
+  {
+   "root": "cred",
+   "lemmas": [
+    "credo"
+   ],
+   "kept": 15,
+   "rejected": 1,
+   "check_found": [
+    "credible",
+    "credit",
+    "incredulous",
+    "credulous",
+    "credence",
+    "incredible"
+   ],
+   "check_missed": [
+    "credentials",
+    "creed"
+   ],
+   "seconds": 8.2
+  },
+  {
+   "root": "voc",
+   "lemmas": [
+    "voco",
+    "vox"
+   ],
+   "kept": 31,
+   "rejected": 5,
+   "check_found": [
+    "vocal",
+    "vocation",
+    "advocate",
+    "evoke",
+    "invoke",
+    "revoke",
+    "equivocal",
+    "convoke"
+   ],
+   "check_missed": [
+    "provoke",
+    "vocabulary",
+    "vociferous"
+   ],
+   "seconds": 12.3
+  },
+  {
+   "root": "rupt",
+   "lemmas": [
+    "rumpo"
+   ],
+   "kept": 19,
+   "rejected": 2,
+   "check_found": [
+    "rupture",
+    "abrupt",
+    "disrupt",
+    "erupt",
+    "interrupt",
+    "corrupt"
+   ],
+   "check_missed": [
+    "bankrupt",
+    "irruption"
+   ],
+   "seconds": 10.7
+  },
+  {
+   "root": "struct",
+   "lemmas": [
+    "struo"
+   ],
+   "kept": 14,
+   "rejected": 1,
+   "check_found": [
+    "structure",
+    "construct",
+    "instruct",
+    "destroy",
+    "instrument",
+    "construe"
+   ],
+   "check_missed": [
+    "obstruct",
+    "infrastructure",
+    "destruction"
+   ],
+   "seconds": 8.3
+  },
+  {
+   "root": "tract",
+   "lemmas": [
+    "traho"
+   ],
+   "kept": 37,
+   "rejected": 3,
+   "check_found": [
+    "tractor",
+    "attract",
+    "contract",
+    "distract",
+    "extract",
+    "subtract",
+    "abstract",
+    "retract",
+    "protract",
+    "traction",
+    "tractable"
+   ],
+   "check_missed": [],
+   "seconds": 21.3
+  },
+  {
+   "root": "ven",
+   "lemmas": [
+    "venio"
+   ],
+   "kept": 31,
+   "rejected": 2,
+   "check_found": [
+    "convene",
+    "convention",
+    "event",
+    "prevent",
+    "intervene",
+    "invent",
+    "advent",
+    "adventure",
+    "avenue",
+    "covenant"
+   ],
+   "check_missed": [
+    "venue",
+    "revenue",
+    "circumvent",
+    "souvenir"
+   ],
+   "seconds": 13.4
+  },
+  {
+   "root": "graph",
+   "lemmas": [
+    "γράφω"
+   ],
+   "kept": 1010,
+   "rejected": 148,
+   "check_found": [
+    "photograph",
+    "autograph",
+    "paragraph",
+    "geography",
+    "calligraphy",
+    "graphic",
+    "choreography"
+   ],
+   "check_missed": [
+    "graph",
+    "biography",
+    "telegraph"
+   ],
+   "seconds": 31.5
+  },
+  {
+   "root": "phon",
+   "lemmas": [
+    "φωνή"
+   ],
+   "kept": 263,
+   "rejected": 16,
+   "check_found": [
+    "telephone",
+    "symphony",
+    "phonetic",
+    "microphone",
+    "cacophony",
+    "euphony",
+    "homophone",
+    "saxophone",
+    "phoneme"
+   ],
+   "check_missed": [],
+   "seconds": 8.4
+  },
+  {
+   "root": "path",
+   "lemmas": [
+    "πάθος"
+   ],
+   "kept": 443,
+   "rejected": 8,
+   "check_found": [
+    "sympathy",
+    "empathy",
+    "apathy",
+    "pathology",
+    "telepathy",
+    "psychopath",
+    "homeopathy"
+   ],
+   "check_missed": [
+    "pathetic",
+    "antipathy"
+   ],
+   "seconds": 3.9
+  },
+  {
+   "root": "chron",
+   "lemmas": [
+    "χρόνος"
+   ],
+   "kept": 161,
+   "rejected": 4,
+   "check_found": [
+    "chronic",
+    "chronicle",
+    "chronology",
+    "synchronize",
+    "anachronism",
+    "chronometer",
+    "synchronous"
+   ],
+   "check_missed": [],
+   "seconds": 14.4
+  },
+  {
+   "root": "psych",
+   "lemmas": [
+    "ψυχή"
+   ],
+   "kept": 265,
+   "rejected": 6,
+   "check_found": [
+    "psychology",
+    "psychic",
+    "psyche",
+    "psychopath",
+    "psychedelic",
+    "psychosis"
+   ],
+   "check_missed": [
+    "psychiatry"
+   ],
+   "seconds": 3.7
+  },
+  {
+   "root": "con",
+   "lemmas": [
+    "confero"
+   ],
+   "kept": 62,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.0
+  },
+  {
+   "root": "dis",
+   "lemmas": [
+    "differo"
+   ],
+   "kept": 88,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 14.1
+  },
+  {
+   "root": "pla",
+   "lemmas": [
+    "plaudo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.0
+  },
+  {
+   "root": "ver",
+   "lemmas": [
+    "vero"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "fer",
+   "lemmas": [
+    "ferio"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.2
+  },
+  {
+   "root": "cla",
+   "lemmas": [
+    "claudo"
+   ],
+   "kept": 50,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.6
+  },
+  {
+   "root": "abs",
+   "lemmas": [
+    "aufero"
+   ],
+   "kept": 63,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.3
+  },
+  {
+   "root": "for",
+   "lemmas": [
+    "forio"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "exc",
+   "lemmas": [
+    "excio"
+   ],
+   "kept": 6,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.2
+  },
+  {
+   "root": "des",
+   "lemmas": [
+    "desino"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "ret",
+   "lemmas": [
+    "refero"
+   ],
+   "kept": 62,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 11.7
+  },
+  {
+   "root": "leg",
+   "lemmas": [
+    "lego"
+   ],
+   "kept": 72,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 20.4
+  },
+  {
+   "root": "del",
+   "lemmas": [
+    "deludo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "prod",
+   "lemmas": [
+    "prosum"
+   ],
+   "kept": 16,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.8
+  },
+  {
+   "root": "amb",
+   "lemmas": [
+    "ambio"
+   ],
+   "kept": 18,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "coll",
+   "lemmas": [
+    "colludo"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "intr",
+   "lemmas": [
+    "intrudo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "intr-introfero",
+   "lemmas": [
+    "introfero"
+   ],
+   "kept": 62,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.1
+  },
+  {
+   "root": "all",
+   "lemmas": [
+    "alludo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "vic",
+   "lemmas": [
+    "vinco"
+   ],
+   "kept": 13,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.9
+  },
+  {
+   "root": "plu",
+   "lemmas": [
+    "pluit"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  },
+  {
+   "root": "sed",
+   "lemmas": [
+    "sedeo"
+   ],
+   "kept": 34,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 13.8
+  },
+  {
+   "root": "fra",
+   "lemmas": [
+    "fraudor"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.3
+  },
+  {
+   "root": "pet",
+   "lemmas": [
+    "peto"
+   ],
+   "kept": 13,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.6
+  },
+  {
+   "root": "sed-sido",
+   "lemmas": [
+    "sido"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.5
+  },
+  {
+   "root": "contr",
+   "lemmas": [
+    "contero"
+   ],
+   "kept": 1,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "contr-contrudo",
+   "lemmas": [
+    "contrudo"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "vid",
+   "lemmas": [
+    "video"
+   ],
+   "kept": 40,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.7
+  },
+  {
+   "root": "fid",
+   "lemmas": [
+    "findo"
+   ],
+   "kept": 18,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.9
+  },
+  {
+   "root": "mov",
+   "lemmas": [
+    "moveo"
+   ],
+   "kept": 65,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 11.7
+  },
+  {
+   "root": "retr",
+   "lemmas": [
+    "retrudo"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.6
+  },
+  {
+   "root": "nat",
+   "lemmas": [
+    "nascor"
+   ],
+   "kept": 28,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.7
+  },
+  {
+   "root": "extr",
+   "lemmas": [
+    "extrudo"
+   ],
+   "kept": 0,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "aggress",
+   "lemmas": [
+    "aggredior"
+   ],
+   "kept": 44,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.6
+  },
+  {
+   "root": "ill",
+   "lemmas": [
+    "illudo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.3
+  },
+  {
+   "root": "concep",
+   "lemmas": [
+    "concipio"
+   ],
+   "kept": 6,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.4
+  },
+  {
+   "root": "sus",
+   "lemmas": [
+    "suffero"
+   ],
+   "kept": 63,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.2
+  },
+  {
+   "root": "nov",
+   "lemmas": [
+    "nosco"
+   ],
+   "kept": 21,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.5
+  },
+  {
+   "root": "acu",
+   "lemmas": [
+    "aceo"
+   ],
+   "kept": 16,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.4
+  },
+  {
+   "root": "cav",
+   "lemmas": [
+    "caveo"
+   ],
+   "kept": 6,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.8
+  },
+  {
+   "root": "uni",
+   "lemmas": [
+    "unio"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.0
+  },
+  {
+   "root": "vis",
+   "lemmas": [
+    "viso"
+   ],
+   "kept": 24,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.2
+  },
+  {
+   "root": "dimens",
+   "lemmas": [
+    "dimetior"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "sap",
+   "lemmas": [
+    "sapio"
+   ],
+   "kept": 16,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.3
+  },
+  {
+   "root": "cep",
+   "lemmas": [
+    "capio"
+   ],
+   "kept": 79,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 16.6
+  },
+  {
+   "root": "acu-acuo",
+   "lemmas": [
+    "acuo"
+   ],
+   "kept": 7,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "acu-acesco",
+   "lemmas": [
+    "acesco"
+   ],
+   "kept": 12,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.4
+  },
+  {
+   "root": "fug",
+   "lemmas": [
+    "fugio"
+   ],
+   "kept": 15,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 13.7
+  },
+  {
+   "root": "flux",
+   "lemmas": [
+    "fluo"
+   ],
+   "kept": 82,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 17.2
+  },
+  {
+   "root": "promov",
+   "lemmas": [
+    "promoveo"
+   ],
+   "kept": 56,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.5
+  },
+  {
+   "root": "volv",
+   "lemmas": [
+    "volvo"
+   ],
+   "kept": 45,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.4
+  },
+  {
+   "root": "curr",
+   "lemmas": [
+    "curro"
+   ],
+   "kept": 24,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.8
+  },
+  {
+   "root": "indu",
+   "lemmas": [
+    "induo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.2
+  },
+  {
+   "root": "bib",
+   "lemmas": [
+    "bibo"
+   ],
+   "kept": 11,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.3
+  },
+  {
+   "root": "vas",
+   "lemmas": [
+    "vado"
+   ],
+   "kept": 4,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.5
+  },
+  {
+   "root": "cup",
+   "lemmas": [
+    "cupio"
+   ],
+   "kept": 6,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.4
+  },
+  {
+   "root": "convolv",
+   "lemmas": [
+    "convolvo"
+   ],
+   "kept": 45,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.9
+  },
+  {
+   "root": "liqu",
+   "lemmas": [
+    "linquo"
+   ],
+   "kept": 10,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.1
+  },
+  {
+   "root": "exha",
+   "lemmas": [
+    "exhaurio"
+   ],
+   "kept": 21,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.2
+  },
+  {
+   "root": "insu",
+   "lemmas": [
+    "insuo"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.1
+  },
+  {
+   "root": "rat",
+   "lemmas": [
+    "reor"
+   ],
+   "kept": 17,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.2
+  },
+  {
+   "root": "licu",
+   "lemmas": [
+    "liqueo"
+   ],
+   "kept": 9,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.0
+  },
+  {
+   "root": "perc",
+   "lemmas": [
+    "percieo"
+   ],
+   "kept": 6,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.0
+  },
+  {
+   "root": "colu",
+   "lemmas": [
+    "colo"
+   ],
+   "kept": 32,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.6
+  },
+  {
+   "root": "tus",
+   "lemmas": [
+    "tundo"
+   ],
+   "kept": 6,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.6
+  },
+  {
+   "root": "mens",
+   "lemmas": [
+    "metior"
+   ],
+   "kept": 41,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.8
+  },
+  {
+   "root": "ros",
+   "lemmas": [
+    "rodo"
+   ],
+   "kept": 12,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.4
+  },
+  {
+   "root": "exu",
+   "lemmas": [
+    "exuo"
+   ],
+   "kept": 6,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "lux",
+   "lemmas": [
+    "luceo"
+   ],
+   "kept": 27,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.4
+  },
+  {
+   "root": "statu",
+   "lemmas": [
+    "statuo"
+   ],
+   "kept": 11,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.5
+  },
+  {
+   "root": "lav",
+   "lemmas": [
+    "lavo"
+   ],
+   "kept": 11,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.6
+  },
+  {
+   "root": "genu",
+   "lemmas": [
+    "gigno"
+   ],
+   "kept": 43,
+   "rejected": 6,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.4
+  },
+  {
+   "root": "secu",
+   "lemmas": [
+    "seco"
+   ],
+   "kept": 14,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.5
+  },
+  {
+   "root": "solv",
+   "lemmas": [
+    "solvo"
+   ],
+   "kept": 15,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.2
+  },
+  {
+   "root": "sens",
+   "lemmas": [
+    "sentio"
+   ],
+   "kept": 22,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 12.1
+  },
+  {
+   "root": "lux-lugeo",
+   "lemmas": [
+    "lugeo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.2
+  },
+  {
+   "root": "salu",
+   "lemmas": [
+    "salio"
+   ],
+   "kept": 38,
+   "rejected": 7,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 16.3
+  },
+  {
+   "root": "consu",
+   "lemmas": [
+    "consuo"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "haes",
+   "lemmas": [
+    "haereo"
+   ],
+   "kept": 25,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.8
+  },
+  {
+   "root": "lux-lucesco",
+   "lemmas": [
+    "lucesco"
+   ],
+   "kept": 17,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.4
+  },
+  {
+   "root": "ras",
+   "lemmas": [
+    "rado"
+   ],
+   "kept": 15,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.6
+  },
+  {
+   "root": "provid",
+   "lemmas": [
+    "provideo"
+   ],
+   "kept": 31,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.7
+  },
+  {
+   "root": "cess",
+   "lemmas": [
+    "cedo"
+   ],
+   "kept": 38,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.5
+  },
+  {
+   "root": "conven",
+   "lemmas": [
+    "convenio"
+   ],
+   "kept": 33,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 14.6
+  },
+  {
+   "root": "mand",
+   "lemmas": [
+    "mando"
+   ],
+   "kept": 43,
+   "rejected": 6,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.1
+  },
+  {
+   "root": "fis",
+   "lemmas": [
+    "fido"
+   ],
+   "kept": 10,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "tenu",
+   "lemmas": [
+    "teneo"
+   ],
+   "kept": 44,
+   "rejected": 8,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.0
+  },
+  {
+   "root": "prehend",
+   "lemmas": [
+    "prehendo"
+   ],
+   "kept": 11,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.0
+  },
+  {
+   "root": "abl",
+   "lemmas": [
+    "abludo"
+   ],
+   "kept": 11,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.4
+  },
+  {
+   "root": "scand",
+   "lemmas": [
+    "scando"
+   ],
+   "kept": 15,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.0
+  },
+  {
+   "root": "tribu",
+   "lemmas": [
+    "tribuo"
+   ],
+   "kept": 7,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "rex",
+   "lemmas": [
+    "rego"
+   ],
+   "kept": 63,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.4
+  },
+  {
+   "root": "lev",
+   "lemmas": [
+    "lino"
+   ],
+   "kept": 6,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.9
+  },
+  {
+   "root": "quaes",
+   "lemmas": [
+    "quaero"
+   ],
+   "kept": 20,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.6
+  },
+  {
+   "root": "spond",
+   "lemmas": [
+    "spondeo"
+   ],
+   "kept": 12,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.5
+  },
+  {
+   "root": "defec",
+   "lemmas": [
+    "deficio"
+   ],
+   "kept": 75,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.2
+  },
+  {
+   "root": "ult",
+   "lemmas": [
+    "ulciscor"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  },
+  {
+   "root": "tex",
+   "lemmas": [
+    "tego"
+   ],
+   "kept": 20,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.3
+  },
+  {
+   "root": "battu",
+   "lemmas": [
+    "battuo"
+   ],
+   "kept": 10,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.9
+  },
+  {
+   "root": "past",
+   "lemmas": [
+    "pascor"
+   ],
+   "kept": 1,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.3
+  },
+  {
+   "root": "eru",
+   "lemmas": [
+    "eruo"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "lus",
+   "lemmas": [
+    "ludo"
+   ],
+   "kept": 18,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.9
+  },
+  {
+   "root": "nav",
+   "lemmas": [
+    "no"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.1
+  },
+  {
+   "root": "genu-geno",
+   "lemmas": [
+    "geno"
+   ],
+   "kept": 41,
+   "rejected": 7,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.7
+  },
+  {
+   "root": "minu",
+   "lemmas": [
+    "minuo"
+   ],
+   "kept": 6,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.7
+  },
+  {
+   "root": "recep",
+   "lemmas": [
+    "recipio"
+   ],
+   "kept": 10,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.4
+  },
+  {
+   "root": "pav",
+   "lemmas": [
+    "pasco"
+   ],
+   "kept": 9,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.8
+  },
+  {
+   "root": "gess",
+   "lemmas": [
+    "gero"
+   ],
+   "kept": 31,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 12.6
+  },
+  {
+   "root": "constrinx",
+   "lemmas": [
+    "constringo"
+   ],
+   "kept": 24,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.6
+  },
+  {
+   "root": "commis",
+   "lemmas": [
+    "committo"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "pav-paveo",
+   "lemmas": [
+    "paveo"
+   ],
+   "kept": 2,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.1
+  },
+  {
+   "root": "pass",
+   "lemmas": [
+    "patior"
+   ],
+   "kept": 11,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.0
+  },
+  {
+   "root": "sonu",
+   "lemmas": [
+    "sono"
+   ],
+   "kept": 30,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 11.8
+  },
+  {
+   "root": "aus",
+   "lemmas": [
+    "audeo"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.5
+  },
+  {
+   "root": "stet",
+   "lemmas": [
+    "sto"
+   ],
+   "kept": 60,
+   "rejected": 10,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 13.3
+  },
+  {
+   "root": "adven",
+   "lemmas": [
+    "advenio"
+   ],
+   "kept": 31,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 13.4
+  },
+  {
+   "root": "posu",
+   "lemmas": [
+    "pono"
+   ],
+   "kept": 52,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 23.5
+  },
+  {
+   "root": "peper",
+   "lemmas": [
+    "pario"
+   ],
+   "kept": 29,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.1
+  },
+  {
+   "root": "apt",
+   "lemmas": [
+    "apiscor"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "mans",
+   "lemmas": [
+    "maneo"
+   ],
+   "kept": 13,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.5
+  },
+  {
+   "root": "exem",
+   "lemmas": [
+    "eximo"
+   ],
+   "kept": 8,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.7
+  },
+  {
+   "root": "incl",
+   "lemmas": [
+    "includo"
+   ],
+   "kept": 19,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.4
+  },
+  {
+   "root": "plicu",
+   "lemmas": [
+    "plico"
+   ],
+   "kept": 33,
+   "rejected": 42,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.4
+  },
+  {
+   "root": "absolv",
+   "lemmas": [
+    "absolvo"
+   ],
+   "kept": 15,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.1
+  },
+  {
+   "root": "argu",
+   "lemmas": [
+    "arguo"
+   ],
+   "kept": 7,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.2
+  },
+  {
+   "root": "secut",
+   "lemmas": [
+    "sequor"
+   ],
+   "kept": 52,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.1
+  },
+  {
+   "root": "olu",
+   "lemmas": [
+    "oleo"
+   ],
+   "kept": 7,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.6
+  },
+  {
+   "root": "flex",
+   "lemmas": [
+    "flecto"
+   ],
+   "kept": 15,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.7
+  },
+  {
+   "root": "tetend",
+   "lemmas": [
+    "tendo"
+   ],
+   "kept": 51,
+   "rejected": 6,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 11.2
+  },
+  {
+   "root": "ferv",
+   "lemmas": [
+    "ferveo"
+   ],
+   "kept": 6,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.4
+  },
+  {
+   "root": "pand",
+   "lemmas": [
+    "pando"
+   ],
+   "kept": 8,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.4
+  },
+  {
+   "root": "desc",
+   "lemmas": [
+    "descisco"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.8
+  },
+  {
+   "root": "resid",
+   "lemmas": [
+    "resido"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "pars",
+   "lemmas": [
+    "parco"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.4
+  },
+  {
+   "root": "cecid",
+   "lemmas": [
+    "caedo"
+   ],
+   "kept": 38,
+   "rejected": 6,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 15.7
+  },
+  {
+   "root": "civ",
+   "lemmas": [
+    "cieo"
+   ],
+   "kept": 29,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 30.7
+  },
+  {
+   "root": "elu",
+   "lemmas": [
+    "eluo"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "surem",
+   "lemmas": [
+    "sumo"
+   ],
+   "kept": 21,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.2
+  },
+  {
+   "root": "fruct",
+   "lemmas": [
+    "fruor"
+   ],
+   "kept": 21,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 47.5
+  },
+  {
+   "root": "vell",
+   "lemmas": [
+    "vello"
+   ],
+   "kept": 11,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.8
+  },
+  {
+   "root": "decid",
+   "lemmas": [
+    "decido"
+   ],
+   "kept": 36,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.5
+  },
+  {
+   "root": "spu",
+   "lemmas": [
+    "spuo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.4
+  },
+  {
+   "root": "abstr",
+   "lemmas": [
+    "abstrudo"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "fav",
+   "lemmas": [
+    "faveo"
+   ],
+   "kept": 8,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  },
+  {
+   "root": "prael",
+   "lemmas": [
+    "praeludo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "vex",
+   "lemmas": [
+    "veho"
+   ],
+   "kept": 17,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.0
+  },
+  {
+   "root": "triv",
+   "lemmas": [
+    "tero"
+   ],
+   "kept": 16,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.6
+  },
+  {
+   "root": "rapu",
+   "lemmas": [
+    "rapio"
+   ],
+   "kept": 18,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 18.1
+  },
+  {
+   "root": "affec",
+   "lemmas": [
+    "afficio"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.4
+  },
+  {
+   "root": "tumu",
+   "lemmas": [
+    "tumesco"
+   ],
+   "kept": 16,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.2
+  },
+  {
+   "root": "rug",
+   "lemmas": [
+    "rugio"
+   ],
+   "kept": 2,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "cox",
+   "lemmas": [
+    "coquo"
+   ],
+   "kept": 8,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "inven",
+   "lemmas": [
+    "invenio"
+   ],
+   "kept": 33,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 12.4
+  },
+  {
+   "root": "divis",
+   "lemmas": [
+    "divido"
+   ],
+   "kept": 12,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.3
+  },
+  {
+   "root": "access",
+   "lemmas": [
+    "accedo"
+   ],
+   "kept": 7,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.6
+  },
+  {
+   "root": "iunx",
+   "lemmas": [
+    "iungo"
+   ],
+   "kept": 15,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.8
+  },
+  {
+   "root": "adiuv",
+   "lemmas": [
+    "adiuvo"
+   ],
+   "kept": 9,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "constitu",
+   "lemmas": [
+    "constituo"
+   ],
+   "kept": 2,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  },
+  {
+   "root": "latu",
+   "lemmas": [
+    "lateo"
+   ],
+   "kept": 7,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.0
+  },
+  {
+   "root": "assu",
+   "lemmas": [
+    "assuo"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "deg",
+   "lemmas": [
+    "dego"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "detr",
+   "lemmas": [
+    "detrudo"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "compet",
+   "lemmas": [
+    "competo"
+   ],
+   "kept": 6,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.5
+  },
+  {
+   "root": "append",
+   "lemmas": [
+    "appendo"
+   ],
+   "kept": 7,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "cecid-cado",
+   "lemmas": [
+    "cado"
+   ],
+   "kept": 39,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.7
+  },
+  {
+   "root": "excl",
+   "lemmas": [
+    "excludo"
+   ],
+   "kept": 21,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.2
+  },
+  {
+   "root": "stit",
+   "lemmas": [
+    "sisto"
+   ],
+   "kept": 22,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.8
+  },
+  {
+   "root": "strid",
+   "lemmas": [
+    "strido"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "alleg",
+   "lemmas": [
+    "allego"
+   ],
+   "kept": 47,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.9
+  },
+  {
+   "root": "tors",
+   "lemmas": [
+    "torqueo"
+   ],
+   "kept": 23,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 12.3
+  },
+  {
+   "root": "colleg",
+   "lemmas": [
+    "colligo"
+   ],
+   "kept": 62,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 15.1
+  },
+  {
+   "root": "ort",
+   "lemmas": [
+    "orior"
+   ],
+   "kept": 8,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.9
+  },
+  {
+   "root": "dilu",
+   "lemmas": [
+    "diluo"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "tabu",
+   "lemmas": [
+    "tabesco"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  },
+  {
+   "root": "allu",
+   "lemmas": [
+    "alluo"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "desid",
+   "lemmas": [
+    "desido"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "alu",
+   "lemmas": [
+    "alo"
+   ],
+   "kept": 19,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.5
+  },
+  {
+   "root": "domu",
+   "lemmas": [
+    "domo"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.7
+  },
+  {
+   "root": "freg",
+   "lemmas": [
+    "frango"
+   ],
+   "kept": 30,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 12.0
+  },
+  {
+   "root": "miscu",
+   "lemmas": [
+    "misceo"
+   ],
+   "kept": 13,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 13.6
+  },
+  {
+   "root": "continu",
+   "lemmas": [
+    "contineo"
+   ],
+   "kept": 32,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.1
+  },
+  {
+   "root": "constit",
+   "lemmas": [
+    "consisto"
+   ],
+   "kept": 2,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "constit-consto",
+   "lemmas": [
+    "consto"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "fud",
+   "lemmas": [
+    "fundo"
+   ],
+   "kept": 46,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 11.5
+  },
+  {
+   "root": "recurr",
+   "lemmas": [
+    "recurro"
+   ],
+   "kept": 3,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.2
+  },
+  {
+   "root": "contig",
+   "lemmas": [
+    "contingo"
+   ],
+   "kept": 14,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.0
+  },
+  {
+   "root": "intend",
+   "lemmas": [
+    "intendo"
+   ],
+   "kept": 8,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.8
+  },
+  {
+   "root": "gress",
+   "lemmas": [
+    "gradior"
+   ],
+   "kept": 48,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.7
+  },
+  {
+   "root": "concup",
+   "lemmas": [
+    "concupisco"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "percep",
+   "lemmas": [
+    "percipio"
+   ],
+   "kept": 56,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.1
+  },
+  {
+   "root": "confec",
+   "lemmas": [
+    "conficio"
+   ],
+   "kept": 75,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.7
+  },
+  {
+   "root": "consc",
+   "lemmas": [
+    "conscisco"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "tabu-tabeo",
+   "lemmas": [
+    "tabeo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "advert",
+   "lemmas": [
+    "adverto"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "latu-latesco",
+   "lemmas": [
+    "latesco"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.3
+  },
+  {
+   "root": "duru",
+   "lemmas": [
+    "duresco"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "ars",
+   "lemmas": [
+    "ardeo"
+   ],
+   "kept": 3,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.8
+  },
+  {
+   "root": "cubu",
+   "lemmas": [
+    "cubo"
+   ],
+   "kept": 26,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.0
+  },
+  {
+   "root": "crev",
+   "lemmas": [
+    "cresco"
+   ],
+   "kept": 19,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.5
+  },
+  {
+   "root": "congru",
+   "lemmas": [
+    "congruo"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.2
+  },
+  {
+   "root": "devolv",
+   "lemmas": [
+    "devolvo"
+   ],
+   "kept": 45,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.6
+  },
+  {
+   "root": "vacu",
+   "lemmas": [
+    "vaco"
+   ],
+   "kept": 14,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 15.3
+  },
+  {
+   "root": "mix",
+   "lemmas": [
+    "meio"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "fod",
+   "lemmas": [
+    "fodio"
+   ],
+   "kept": 10,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.9
+  },
+  {
+   "root": "respond",
+   "lemmas": [
+    "respondeo"
+   ],
+   "kept": 13,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.1
+  },
+  {
+   "root": "plex",
+   "lemmas": [
+    "plecto"
+   ],
+   "kept": 8,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.8
+  },
+  {
+   "root": "scab",
+   "lemmas": [
+    "scabo"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "pereg",
+   "lemmas": [
+    "perago"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "praecep",
+   "lemmas": [
+    "praecipio"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  },
+  {
+   "root": "surrex",
+   "lemmas": [
+    "surgo"
+   ],
+   "kept": 13,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.4
+  },
+  {
+   "root": "censu",
+   "lemmas": [
+    "censeo"
+   ],
+   "kept": 7,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.9
+  },
+  {
+   "root": "nesc",
+   "lemmas": [
+    "nescio"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.9
+  },
+  {
+   "root": "viru",
+   "lemmas": [
+    "vireo"
+   ],
+   "kept": 12,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.6
+  },
+  {
+   "root": "divert",
+   "lemmas": [
+    "diverto"
+   ],
+   "kept": 7,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "recid",
+   "lemmas": [
+    "recido"
+   ],
+   "kept": 40,
+   "rejected": 6,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.8
+  },
+  {
+   "root": "concl",
+   "lemmas": [
+    "concludo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "aspers",
+   "lemmas": [
+    "aspergo"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "resolv",
+   "lemmas": [
+    "resolvo"
+   ],
+   "kept": 4,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "strinx",
+   "lemmas": [
+    "stringo"
+   ],
+   "kept": 43,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 23.8
+  },
+  {
+   "root": "ablu",
+   "lemmas": [
+    "abluo"
+   ],
+   "kept": 16,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.9
+  },
+  {
+   "root": "sev",
+   "lemmas": [
+    "sero"
+   ],
+   "kept": 24,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 13.6
+  },
+  {
+   "root": "appet",
+   "lemmas": [
+    "appeto"
+   ],
+   "kept": 1,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.0
+  },
+  {
+   "root": "nex",
+   "lemmas": [
+    "necto"
+   ],
+   "kept": 8,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.0
+  },
+  {
+   "root": "claru",
+   "lemmas": [
+    "claresco"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.3
+  },
+  {
+   "root": "edid",
+   "lemmas": [
+    "edo"
+   ],
+   "kept": 19,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.6
+  },
+  {
+   "root": "iuv",
+   "lemmas": [
+    "iuvo"
+   ],
+   "kept": 9,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.2
+  },
+  {
+   "root": "vix",
+   "lemmas": [
+    "vivo"
+   ],
+   "kept": 21,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.8
+  },
+  {
+   "root": "reliqu",
+   "lemmas": [
+    "relinquo"
+   ],
+   "kept": 6,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "accep",
+   "lemmas": [
+    "accipio"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.3
+  },
+  {
+   "root": "tonu",
+   "lemmas": [
+    "tono"
+   ],
+   "kept": 8,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.5
+  },
+  {
+   "root": "futu",
+   "lemmas": [
+    "futuo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.5
+  },
+  {
+   "root": "fix",
+   "lemmas": [
+    "figo"
+   ],
+   "kept": 13,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.8
+  },
+  {
+   "root": "ris",
+   "lemmas": [
+    "rideo"
+   ],
+   "kept": 6,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.1
+  },
+  {
+   "root": "mortu",
+   "lemmas": [
+    "morior"
+   ],
+   "kept": 18,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.0
+  },
+  {
+   "root": "occid",
+   "lemmas": [
+    "occido"
+   ],
+   "kept": 38,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 12.0
+  },
+  {
+   "root": "recl",
+   "lemmas": [
+    "recludo"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "propul",
+   "lemmas": [
+    "propello"
+   ],
+   "kept": 20,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.6
+  },
+  {
+   "root": "apprehend",
+   "lemmas": [
+    "apprehendo"
+   ],
+   "kept": 10,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "press",
+   "lemmas": [
+    "premo"
+   ],
+   "kept": 9,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.7
+  },
+  {
+   "root": "aux",
+   "lemmas": [
+    "augeo"
+   ],
+   "kept": 8,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.7
+  },
+  {
+   "root": "incend",
+   "lemmas": [
+    "incendo"
+   ],
+   "kept": 6,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.8
+  },
+  {
+   "root": "incep",
+   "lemmas": [
+    "incipio"
+   ],
+   "kept": 6,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.9
+  },
+  {
+   "root": "expend",
+   "lemmas": [
+    "expendo"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.2
+  },
+  {
+   "root": "flavu",
+   "lemmas": [
+    "flaveo"
+   ],
+   "kept": 10,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  },
+  {
+   "root": "eleg",
+   "lemmas": [
+    "eligo"
+   ],
+   "kept": 41,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.9
+  },
+  {
+   "root": "perfec",
+   "lemmas": [
+    "perficio"
+   ],
+   "kept": 80,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.0
+  },
+  {
+   "root": "obiec",
+   "lemmas": [
+    "obicio"
+   ],
+   "kept": 32,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.6
+  },
+  {
+   "root": "quaes-quaeso",
+   "lemmas": [
+    "quaeso"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "perfud",
+   "lemmas": [
+    "perfundo"
+   ],
+   "kept": 10,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "linx",
+   "lemmas": [
+    "lingo"
+   ],
+   "kept": 20,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.3
+  },
+  {
+   "root": "deliqu",
+   "lemmas": [
+    "delinquo"
+   ],
+   "kept": 10,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "lamb",
+   "lemmas": [
+    "lambo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.0
+  },
+  {
+   "root": "pepend",
+   "lemmas": [
+    "pendo"
+   ],
+   "kept": 25,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.1
+  },
+  {
+   "root": "crepu",
+   "lemmas": [
+    "crepo"
+   ],
+   "kept": 8,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.9
+  },
+  {
+   "root": "convert",
+   "lemmas": [
+    "converto"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "scid",
+   "lemmas": [
+    "scindo"
+   ],
+   "kept": 15,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 19.3
+  },
+  {
+   "root": "pupug",
+   "lemmas": [
+    "pungo"
+   ],
+   "kept": 20,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.1
+  },
+  {
+   "root": "deus",
+   "lemmas": [
+    "deutor"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "cognov",
+   "lemmas": [
+    "cognosco"
+   ],
+   "kept": 14,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "confess",
+   "lemmas": [
+    "confiteor"
+   ],
+   "kept": 6,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "remis",
+   "lemmas": [
+    "remitto"
+   ],
+   "kept": 4,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.4
+  },
+  {
+   "root": "descend",
+   "lemmas": [
+    "descendo"
+   ],
+   "kept": 3,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.4
+  },
+  {
+   "root": "reflex",
+   "lemmas": [
+    "reflecto"
+   ],
+   "kept": 4,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "proiec",
+   "lemmas": [
+    "proicio"
+   ],
+   "kept": 27,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 11.9
+  },
+  {
+   "root": "aru",
+   "lemmas": [
+    "areo"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.5
+  },
+  {
+   "root": "oblit",
+   "lemmas": [
+    "obliviscor"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  },
+  {
+   "root": "effex",
+   "lemmas": [
+    "efficio"
+   ],
+   "kept": 81,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 12.3
+  },
+  {
+   "root": "comment",
+   "lemmas": [
+    "comminiscor"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.3
+  },
+  {
+   "root": "supersed",
+   "lemmas": [
+    "supersedeo"
+   ],
+   "kept": 26,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.3
+  },
+  {
+   "root": "convell",
+   "lemmas": [
+    "convello"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "langu",
+   "lemmas": [
+    "languesco"
+   ],
+   "kept": 3,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.8
+  },
+  {
+   "root": "corru",
+   "lemmas": [
+    "corruo"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "lasciv",
+   "lemmas": [
+    "lascivio"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "ars-ardesco",
+   "lemmas": [
+    "ardesco"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.2
+  },
+  {
+   "root": "renu",
+   "lemmas": [
+    "renuo"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "obstr",
+   "lemmas": [
+    "obstrudo"
+   ],
+   "kept": 0,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "diminu",
+   "lemmas": [
+    "diminuo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "insid",
+   "lemmas": [
+    "insido"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "relu",
+   "lemmas": [
+    "reluo"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "pepul",
+   "lemmas": [
+    "pello"
+   ],
+   "kept": 20,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.5
+  },
+  {
+   "root": "defend",
+   "lemmas": [
+    "defendo"
+   ],
+   "kept": 5,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.9
+  },
+  {
+   "root": "requis",
+   "lemmas": [
+    "requiro"
+   ],
+   "kept": 1,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "ostend",
+   "lemmas": [
+    "ostendo"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.5
+  },
+  {
+   "root": "prosecut",
+   "lemmas": [
+    "prosequor"
+   ],
+   "kept": 27,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.4
+  },
+  {
+   "root": "innu",
+   "lemmas": [
+    "innuo"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "sorps",
+   "lemmas": [
+    "sorbeo"
+   ],
+   "kept": 8,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.7
+  },
+  {
+   "root": "tremu",
+   "lemmas": [
+    "tremo"
+   ],
+   "kept": 6,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  },
+  {
+   "root": "accid",
+   "lemmas": [
+    "accido"
+   ],
+   "kept": 44,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 12.8
+  },
+  {
+   "root": "instit",
+   "lemmas": [
+    "insisto"
+   ],
+   "kept": 23,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.2
+  },
+  {
+   "root": "pinx",
+   "lemmas": [
+    "pingo"
+   ],
+   "kept": 13,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.1
+  },
+  {
+   "root": "transcend",
+   "lemmas": [
+    "transcendo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "evolv",
+   "lemmas": [
+    "evolvo"
+   ],
+   "kept": 45,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.9
+  },
+  {
+   "root": "resed",
+   "lemmas": [
+    "resideo"
+   ],
+   "kept": 27,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.2
+  },
+  {
+   "root": "crev-cerno",
+   "lemmas": [
+    "cerno"
+   ],
+   "kept": 53,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 46.9
+  },
+  {
+   "root": "decess",
+   "lemmas": [
+    "decedo"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "abscond",
+   "lemmas": [
+    "abscondo"
+   ],
+   "kept": 3,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "instit-insto",
+   "lemmas": [
+    "insto"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "traiec",
+   "lemmas": [
+    "traicio"
+   ],
+   "kept": 27,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.4
+  },
+  {
+   "root": "adhaes",
+   "lemmas": [
+    "adhaereo"
+   ],
+   "kept": 13,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.0
+  },
+  {
+   "root": "exeg",
+   "lemmas": [
+    "exigo"
+   ],
+   "kept": 9,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "revolv",
+   "lemmas": [
+    "revolvo"
+   ],
+   "kept": 46,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.4
+  },
+  {
+   "root": "contribu",
+   "lemmas": [
+    "contribuo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "compul",
+   "lemmas": [
+    "compello"
+   ],
+   "kept": 7,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.3
+  },
+  {
+   "root": "discl",
+   "lemmas": [
+    "discludo"
+   ],
+   "kept": 14,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.5
+  },
+  {
+   "root": "amplex",
+   "lemmas": [
+    "amplector"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "exsecut",
+   "lemmas": [
+    "exsequor"
+   ],
+   "kept": 29,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.7
+  },
+  {
+   "root": "ters",
+   "lemmas": [
+    "tergeo"
+   ],
+   "kept": 8,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.8
+  },
+  {
+   "root": "complex",
+   "lemmas": [
+    "complector"
+   ],
+   "kept": 2,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "amix",
+   "lemmas": [
+    "amicio"
+   ],
+   "kept": 28,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.4
+  },
+  {
+   "root": "viru-viresco",
+   "lemmas": [
+    "viresco"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "explos",
+   "lemmas": [
+    "explodo"
+   ],
+   "kept": 4,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "subaud",
+   "lemmas": [
+    "subaudio"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.9
+  },
+  {
+   "root": "relev",
+   "lemmas": [
+    "relino"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "laps",
+   "lemmas": [
+    "labor"
+   ],
+   "kept": 13,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.2
+  },
+  {
+   "root": "vetu",
+   "lemmas": [
+    "veto"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "docu",
+   "lemmas": [
+    "doceo"
+   ],
+   "kept": 15,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 14.0
+  },
+  {
+   "root": "tetig",
+   "lemmas": [
+    "tango"
+   ],
+   "kept": 26,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.8
+  },
+  {
+   "root": "fov",
+   "lemmas": [
+    "foveo"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.9
+  },
+  {
+   "root": "verr",
+   "lemmas": [
+    "verro"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "anx",
+   "lemmas": [
+    "ango"
+   ],
+   "kept": 10,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  },
+  {
+   "root": "contend",
+   "lemmas": [
+    "contendo"
+   ],
+   "kept": 32,
+   "rejected": 4,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.0
+  },
+  {
+   "root": "floru",
+   "lemmas": [
+    "floreo"
+   ],
+   "kept": 10,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.2
+  },
+  {
+   "root": "substit",
+   "lemmas": [
+    "subsisto"
+   ],
+   "kept": 1,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "finx",
+   "lemmas": [
+    "fingo"
+   ],
+   "kept": 13,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.8
+  },
+  {
+   "root": "abras",
+   "lemmas": [
+    "abrado"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.3
+  },
+  {
+   "root": "pervert",
+   "lemmas": [
+    "perverto"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "even",
+   "lemmas": [
+    "evenio"
+   ],
+   "kept": 30,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.7
+  },
+  {
+   "root": "praeven",
+   "lemmas": [
+    "praevenio"
+   ],
+   "kept": 30,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.2
+  },
+  {
+   "root": "proven",
+   "lemmas": [
+    "provenio"
+   ],
+   "kept": 30,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.2
+  },
+  {
+   "root": "subiec",
+   "lemmas": [
+    "subicio"
+   ],
+   "kept": 28,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.1
+  },
+  {
+   "root": "absters",
+   "lemmas": [
+    "abstergeo"
+   ],
+   "kept": 6,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "quiev",
+   "lemmas": [
+    "quiesco"
+   ],
+   "kept": 15,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.7
+  },
+  {
+   "root": "pollu",
+   "lemmas": [
+    "polluo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.2
+  },
+  {
+   "root": "demis",
+   "lemmas": [
+    "demitto"
+   ],
+   "kept": 40,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 10.7
+  },
+  {
+   "root": "trus",
+   "lemmas": [
+    "trudo"
+   ],
+   "kept": 9,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.9
+  },
+  {
+   "root": "decep",
+   "lemmas": [
+    "decipio"
+   ],
+   "kept": 33,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.8
+  },
+  {
+   "root": "deris",
+   "lemmas": [
+    "derideo"
+   ],
+   "kept": 6,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.0
+  },
+  {
+   "root": "resc",
+   "lemmas": [
+    "rescisco"
+   ],
+   "kept": 1,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.8
+  },
+  {
+   "root": "nis",
+   "lemmas": [
+    "nitor"
+   ],
+   "kept": 12,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 12.1
+  },
+  {
+   "root": "evert",
+   "lemmas": [
+    "everto"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.8
+  },
+  {
+   "root": "reticu",
+   "lemmas": [
+    "reticeo"
+   ],
+   "kept": 4,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.0
+  },
+  {
+   "root": "frix",
+   "lemmas": [
+    "frigeo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.9
+  },
+  {
+   "root": "devov",
+   "lemmas": [
+    "devoveo"
+   ],
+   "kept": 5,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.4
+  },
+  {
+   "root": "emis",
+   "lemmas": [
+    "emitto"
+   ],
+   "kept": 2,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.5
+  },
+  {
+   "root": "deleg",
+   "lemmas": [
+    "deligo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.7
+  },
+  {
+   "root": "partur",
+   "lemmas": [
+    "parturio"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "defunct",
+   "lemmas": [
+    "defungor"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.7
+  },
+  {
+   "root": "excurr",
+   "lemmas": [
+    "excurro"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.3
+  },
+  {
+   "root": "correspond",
+   "lemmas": [
+    "correspondeo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "niv",
+   "lemmas": [
+    "nivit"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "tonu-tonesco",
+   "lemmas": [
+    "tonesco"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "promis",
+   "lemmas": [
+    "promitto"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.8
+  },
+  {
+   "root": "concurr",
+   "lemmas": [
+    "concurro"
+   ],
+   "kept": 3,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.4
+  },
+  {
+   "root": "expand",
+   "lemmas": [
+    "expando"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "process",
+   "lemmas": [
+    "procedo"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.7
+  },
+  {
+   "root": "explicu",
+   "lemmas": [
+    "explico"
+   ],
+   "kept": 35,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.6
+  },
+  {
+   "root": "funct",
+   "lemmas": [
+    "fungor"
+   ],
+   "kept": 8,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.5
+  },
+  {
+   "root": "fricu",
+   "lemmas": [
+    "frico"
+   ],
+   "kept": 6,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.3
+  },
+  {
+   "root": "appla",
+   "lemmas": [
+    "applaudo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "coincid",
+   "lemmas": [
+    "coincido"
+   ],
+   "kept": 1,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "occl",
+   "lemmas": [
+    "occludo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.8
+  },
+  {
+   "root": "tinx",
+   "lemmas": [
+    "tingo"
+   ],
+   "kept": 10,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.6
+  },
+  {
+   "root": "collis",
+   "lemmas": [
+    "collido"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.8
+  },
+  {
+   "root": "invas",
+   "lemmas": [
+    "invado"
+   ],
+   "kept": 1,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.8
+  },
+  {
+   "root": "demers",
+   "lemmas": [
+    "demergo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "ascend",
+   "lemmas": [
+    "ascendo"
+   ],
+   "kept": 5,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.7
+  },
+  {
+   "root": "portend",
+   "lemmas": [
+    "portendo"
+   ],
+   "kept": 2,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.8
+  },
+  {
+   "root": "direx",
+   "lemmas": [
+    "dirigo"
+   ],
+   "kept": 8,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.5
+  },
+  {
+   "root": "persuas",
+   "lemmas": [
+    "persuadeo"
+   ],
+   "kept": 4,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.4
+  },
+  {
+   "root": "divell",
+   "lemmas": [
+    "divello"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "antecess",
+   "lemmas": [
+    "antecedo"
+   ],
+   "kept": 3,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.8
+  },
+  {
+   "root": "abort",
+   "lemmas": [
+    "aborior"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 4.6
+  },
+  {
+   "root": "abus",
+   "lemmas": [
+    "abutor"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.1
+  },
+  {
+   "root": "adem",
+   "lemmas": [
+    "adimo"
+   ],
+   "kept": 11,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.2
+  },
+  {
+   "root": "deposu",
+   "lemmas": [
+    "depono"
+   ],
+   "kept": 51,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 12.4
+  },
+  {
+   "root": "despond",
+   "lemmas": [
+    "despondeo"
+   ],
+   "kept": 10,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.0
+  },
+  {
+   "root": "effod",
+   "lemmas": [
+    "effodio"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.5
+  },
+  {
+   "root": "invid",
+   "lemmas": [
+    "invideo"
+   ],
+   "kept": 30,
+   "rejected": 5,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 5.8
+  },
+  {
+   "root": "transgress",
+   "lemmas": [
+    "transgredior"
+   ],
+   "kept": 40,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.4
+  },
+  {
+   "root": "suas",
+   "lemmas": [
+    "suadeo"
+   ],
+   "kept": 8,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.2
+  },
+  {
+   "root": "paenitu",
+   "lemmas": [
+    "paeniteo"
+   ],
+   "kept": 10,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.4
+  },
+  {
+   "root": "persecut",
+   "lemmas": [
+    "persequor"
+   ],
+   "kept": 28,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.0
+  },
+  {
+   "root": "obvolv",
+   "lemmas": [
+    "obvolvo"
+   ],
+   "kept": 46,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.1
+  },
+  {
+   "root": "assev",
+   "lemmas": [
+    "assero"
+   ],
+   "kept": 11,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 7.4
+  },
+  {
+   "root": "sternu",
+   "lemmas": [
+    "sternuo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.7
+  },
+  {
+   "root": "planx",
+   "lemmas": [
+    "plango"
+   ],
+   "kept": 6,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.0
+  },
+  {
+   "root": "consecut",
+   "lemmas": [
+    "consequor"
+   ],
+   "kept": 21,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.9
+  },
+  {
+   "root": "reiec",
+   "lemmas": [
+    "reicio"
+   ],
+   "kept": 29,
+   "rejected": 2,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 8.9
+  },
+  {
+   "root": "urs",
+   "lemmas": [
+    "urgeo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.9
+  },
+  {
+   "root": "momord",
+   "lemmas": [
+    "mordeo"
+   ],
+   "kept": 9,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 6.3
+  },
+  {
+   "root": "retinu",
+   "lemmas": [
+    "retineo"
+   ],
+   "kept": 29,
+   "rejected": 3,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 9.4
+  },
+  {
+   "root": "propend",
+   "lemmas": [
+    "propendeo"
+   ],
+   "kept": 5,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.7
+  },
+  {
+   "root": "callu",
+   "lemmas": [
+    "calleo"
+   ],
+   "kept": 3,
+   "rejected": 1,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 3.1
+  },
+  {
+   "root": "fideiuss",
+   "lemmas": [
+    "fideiubeo"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.3
+  },
+  {
+   "root": "consed",
+   "lemmas": [
+    "consido"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.5
+  },
+  {
+   "root": "institu",
+   "lemmas": [
+    "instituo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.9
+  },
+  {
+   "root": "retribu",
+   "lemmas": [
+    "retribuo"
+   ],
+   "kept": 2,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.8
+  },
+  {
+   "root": "repet",
+   "lemmas": [
+    "repeto"
+   ],
+   "kept": 3,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 1.3
+  },
+  {
+   "root": "sublu",
+   "lemmas": [
+    "subluo"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 0.4
+  },
+  {
+   "root": "aru-aresco",
+   "lemmas": [
+    "aresco"
+   ],
+   "kept": 0,
+   "rejected": 0,
+   "check_found": [],
+   "check_missed": [],
+   "seconds": 2.6
+  }
+ ]
+}
