@@ -91,17 +91,41 @@ def existing(titles):
     return found
 
 
+LINKS = {}  # key -> set of English words; loaded once by load_links()
+
+
+def load_links():
+    """All etymology links in memory, keyed by exact form and by Latin stem.
+
+    The stem key lets `dīvertere` (infinitive) find words that name `dīvertō`
+    and vice versa, which exact matching missed (divert, revert, invert), and
+    one pass here replaces thousands of per-term queries.
+    """
+    t0 = time.time()
+    for word, lang, norm in con.execute("SELECT word, lang, norm FROM links"):
+        if lang == "en":
+            keys = {("en", norm), ("en", norm.strip("-"))}
+        else:
+            fam = "grc" if lang.startswith("grc") else "la"
+            keys = {(fam, norm)}
+            if fam == "la":
+                keys.add(("la-stem", ws.latin_stem(norm)))
+        for k in keys:
+            LINKS.setdefault(k, set()).add(word)
+    print(f"links loaded: {len(LINKS):,} keys in {time.time() - t0:.0f}s", flush=True)
+
+
 def backlinks(title):
     """English words whose etymology names `title` (any Latin/Greek variety, or an English affix)."""
     if re.match(r"^-?[a-z]+-?$", title) and ("-" in title):
-        rows = con.execute("SELECT DISTINCT word FROM links WHERE lang = 'en' AND norm IN (?, ?)",
-                           (title.lower(), title.strip("-").lower()))
+        words = LINKS.get(("en", title.lower()), set()) | LINKS.get(("en", title.strip("-").lower()), set())
     else:
-        keys = {ws.norm("la", title), ws.norm("grc", title)}
-        rows = con.execute(
-            f"SELECT DISTINCT word FROM links WHERE lang != 'en' AND norm IN ({','.join('?' * len(keys))})",
-            list(keys))
-    return [{"title": r[0]} for r in rows]
+        la, grc = ws.norm("la", title), ws.norm("grc", title)
+        words = LINKS.get(("la", la), set()) | LINKS.get(("grc", grc), set())
+        stem = ws.latin_stem(la)
+        if len(stem) >= 4:  # short stems collide (leg-, dic-); exact matches cover those
+            words |= LINKS.get(("la-stem", stem), set())
+    return [{"title": w} for w in words]
 
 
 def api_all(list_key, **params):
@@ -279,9 +303,9 @@ def latin_verb_roots(limit):
         for name, pos, named, _ in ws.templates(body):
             if name != "la-verb" or len(pos) < 3:
                 continue
-            # {{la-verb|conj|lemma|present|perfect|supine}}: present and supine
-            # stems (or the infinitive and supine) give the English spellings.
-            for item in [pos[2]] + pos[4:5]:
+            # Every principal part is a candidate stem; real_spellings() later
+            # keeps only those English words actually show (drops perfects).
+            for item in pos[1:]:
                 for v in re.split(r"[/,]", item):
                     v = strip_marks(ws.strip_inline(v)[0])
                     if not re.fullmatch(r"[a-z]+", v) or v in ("", "-"):
@@ -312,10 +336,47 @@ def latin_verb_roots(limit):
             continue
         forms = sorted(stems, key=len)
         out.append({"id": forms[0], "forms": forms, "meaning": meaning, "origin": "latin",
-                    "lemmas": [("la", title)], "check": "", "pre": pre})
+                    "lemmas": [("la", title)], "check": "", "pre": pre, "auto": True})
     out.sort(key=lambda r: -r["pre"])
     stats["latin verb candidates"] = len(out)
     return out[:limit]
+
+
+def real_spellings(forms, family):
+    """Keep only the stems that English words actually show, most used first.
+
+    Drops Latin perfect stems (spopond-), archaic forms (gnat-) and anything
+    else no family member contains. Falls back to the first stem.
+    """
+    need = 2 if len(family) >= 6 else 1
+    counts = {f: sum(f in w for w in family) for f in forms}
+    keep = sorted((f for f in forms if counts[f] >= need), key=lambda f: (-counts[f], len(f)))
+    stats["root spellings dropped"] += len(forms) - len(keep)
+    return keep or forms[:1]
+
+
+def merge_roots(roots, words):
+    """Merge roots whose families mostly overlap: one Latin verb found twice
+    (vid- and vis- from videō) or a verb and its frequentative."""
+    roots = sorted(roots, key=lambda r: -len(r["family"]))
+    out = []
+    for r in roots:
+        fam = set(r["family"])
+        host = next((o for o in out if o["origin"] == r["origin"] and fam and
+                     len(fam & set(o["family"])) >= 0.5 * min(len(fam), len(o["family"]))), None)
+        if not host:
+            out.append(r)
+            continue
+        stats["roots merged"] += 1
+        host["forms"] += [f for f in r["forms"] if f not in host["forms"]]
+        host["family"] += [w for w in r["family"] if w not in host["family"]]
+        host["lemmas"] += [l for l in r["lemmas"] if l not in host["lemmas"]]
+        host["note"]["value"] = "from " + ", ".join(host["lemmas"])
+        for wid in r["family"]:
+            for p in (words.get(wid, {}).get("parts") or {}).get("value", []):
+                if p.get("rootId") == r["id"]:
+                    p["rootId"] = host["id"]
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -326,7 +387,7 @@ def build_root(root, words, report):
     terms, english = ws.family_terms(root)
     cands = {c for c in ws.candidates(terms, english, affixes) if re.fullmatch(r"[a-z]+", c)}
     pages = pages_wikitext(cands)
-    fam, rejected = [], []
+    fam, rejected, kept, matched_terms = [], [], [], {}
     for title in sorted(cands):
         page = pages.get(title)
         if not page:
@@ -338,6 +399,11 @@ def build_root(root, words, report):
         if not v:
             rejected.append(title)
             continue
+        kept.append((title, page, eng, eng_x, v))
+        matched_terms[title] = v[2]
+    if root.get("auto"):
+        root = {**root, "forms": real_spellings(root["forms"], [k[0] for k in kept])}
+    for title, page, eng, eng_x, v in kept:
         ety, body, matched = v
         entry, _meta = ws.build_word(title, page, root, ety, body, eng_x)
         if not entry["senses"]:
@@ -360,12 +426,13 @@ def build_root(root, words, report):
         "root": root["id"], "lemmas": [t for _, t in root["lemmas"]], "kept": len(fam),
         "rejected": len(rejected), "check_found": [w for w in check if w in ids],
         "check_missed": [w for w in check if w not in ids], "seconds": round(time.time() - t0, 1),
+        "forms": root["forms"], "matched": matched_terms,
     })
     note_from = {"source": "wiktionary",
                  "url": "https://en.wiktionary.org/wiki/" + root["lemmas"][0][1].replace(" ", "_")}
     return {
         "id": root["id"], "forms": root["forms"], "meaning": root["meaning"], "origin": root["origin"],
-        "kind": "root", "family": ids, "completeAt": 1,
+        "kind": "root", "family": ids, "completeAt": 1, "lemmas": [t for _, t in root["lemmas"]],
         "note": {"value": "from " + ", ".join(t for _, t in root["lemmas"]), "from": note_from},
     }
 
@@ -411,7 +478,10 @@ def main():
     con = sqlite3.connect(args.db)
     DUMP_DATE = dict(con.execute("SELECT key, value FROM meta").fetchall()).get("dump_mtime", "dump")
     ws.TODAY = DUMP_DATE
+    ws.FAMILY_FROM = ("derived",)  # "related terms" lists look-alikes (mūtuus under mittō)
+    ws.MIN_STEM = 4  # stem-only matches need 4+ letters unless the term is a plain verb form
     t0 = time.time()
+    load_links()
 
     roots_in = list(ws.ROOTS) + latin_verb_roots(max(0, args.candidates))
     words, roots, report = {}, [], []
@@ -426,6 +496,9 @@ def main():
         if i % 25 == 0:
             print(f"{i}/{len(roots_in)} roots, {len(words)} words, {time.time() - t0:,.0f}s", flush=True)
 
+    roots = merge_roots(roots, words)
+    for r in roots:
+        r.pop("lemmas", None)
     if ws.zipf_frequency is None:
         print("note: `pip install wordfreq` for frequency ordering; without it nothing reaches core")
     bundle = {"version": 2, "generated": DUMP_DATE, "roots": roots,

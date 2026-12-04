@@ -46,6 +46,15 @@ over) and `word_files_mb` (fetched as needed),
 `tiers` (how many words are core), `validation_errors` (should be empty),
 and the `ipa accent ...` counts (how often each accent is present).
 
+Accuracy rules in `build.py` (no hand curation): only "derived terms" of a
+lemma join its family ("related terms" lists look-alikes); a stem-only match
+needs 4+ letters unless the term is a plain verb form; automatic roots keep
+only the spellings English words actually show; roots whose families mostly
+overlap are merged; `-ly`/`-ness` derivatives of a family word aren't core.
+`data/report.json` lists, per root, its spellings and the Latin/Greek term
+each word matched on, which is where to look when a word is in the wrong
+family.
+
 If something looks wrong, fix the rule in `build.py` / `quality.py` and
 rerun step 3 only; step 1 doesn't need repeating until a new dump.
 `data/overrides/hidden.txt` (one word per line) hides words a rule can't

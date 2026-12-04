@@ -129,6 +129,7 @@ const TIER_NOTE: Record<Exclude<Tier, "core">, string> = {
 
 const REASON_NOTE: Record<string, string> = {
   rare: "It's less common than the root's main words.",
+  "derived form": "It's a plain derivative of another word in the family (like -ly or -ness).",
   "parts incomplete": "Its word parts aren't fully worked out yet.",
   "definition unclear": "Its definition needs tidying.",
   opaque: "",

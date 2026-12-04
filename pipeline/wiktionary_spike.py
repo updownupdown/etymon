@@ -412,14 +412,14 @@ def family_terms(root):
                             continue
                         if lg == "en":
                             english.add(term)
-                        elif lg == lang and t.startswith(("derived", "related")):
+                        elif lg == lang and t.startswith(FAMILY_FROM):
                             terms.add((lang, entry_name(lang, term)))
                     elif re.match(r"^(col\d?|der\d|rel\d|col-auto|der-top\d?)$", name) and pos:
                         lg = pos[0]
                         for term in pos[1:]:
                             term, _m = strip_inline(term)
                             term = re.sub(r"\[\[|\]\]", "", term)
-                            if term and lg == lang:
+                            if term and lg == lang and t.startswith(FAMILY_FROM):
                                 terms.add((lang, entry_name(lang, term)))
                             elif term and lg == "en":
                                 english.add(term)
@@ -516,6 +516,16 @@ def latin_stem(t):
     return t
 
 
+# A stem-only match (term not itself a family term) needs a stem this long, or
+# the term must be the stem plus a plain verb ending (dīcere, ductum). Stops
+# look-alikes such as lēgālis matching legō's stem "leg". build.py raises it.
+MIN_STEM = 3
+VERB_FORMS = ("o", "or", "ere", "are", "ire", "i", "ari", "eri", "iri", "um", "us", "io")
+# Lemma-page sections whose Latin terms join the family. "Related terms" lists
+# look-alikes too (mūtuus under mittō); build.py keeps only "derived".
+FAMILY_FROM = ("derived", "related")
+
+
 def verify(eng, family, en_affixes=()):
     """Return (etymology block, matched term) whose etymology names a family term."""
     fam = {(l[:3] if l.startswith("grc") else "la", norm(l, t)) for l, t in family if l != "en"}
@@ -527,8 +537,9 @@ def verify(eng, family, en_affixes=()):
         for lang, term, gloss, name, _ in ety_terms(head):
             if lang == "en" and name == "affix" and term.lower() in affixes:
                 return ety, body, term
-            if lang in SOURCE_LANGS and not lang.startswith("grc") and len(latin_stem(norm(lang, term))) >= 3 \
-                    and latin_stem(norm(lang, term)) in stems:
+            st = latin_stem(norm(lang, term))
+            if lang in SOURCE_LANGS and not lang.startswith("grc") and len(st) >= 3 and st in stems \
+                    and (len(st) >= MIN_STEM or norm(lang, term) in {st + e for e in VERB_FORMS}):
                 return ety, body, term
             if lang in SOURCE_LANGS:
                 key = ("grc" if lang.startswith("grc") else "la", norm(lang, term))

@@ -21,8 +21,12 @@ from pathlib import Path
 
 OLD = re.compile(r"^\((?:[^)]*\b)?(obsolete|archaic|dated|rare|historical)\b", re.I)
 DIRTY = re.compile(r"\{\{|\}\}|\[\[|\]\]|<[a-z/]|&[a-z]+;")
-CORE_RANK = 10  # Zipf cut = the root's 10th-best transparent member
+CORE_MAX = 12  # at most this many core words per root, most frequent first
+CORE_MIN_ZIPF = 2.0  # rarer than this is never core (about once per 10 million words)
 MAX_COMPLETE = 8
+# Inflection-like derivatives that teach nothing new once the base word is there.
+DERIVED = (("ingly", ""), ("edly", ""), ("ally", ""), ("ily", "y"), ("ly", ""), ("iness", "y"),
+           ("ness", ""), ("ively", "ive"))
 HIDDEN_FILE = Path(__file__).resolve().parent.parent / "data" / "overrides" / "hidden.txt"
 
 
@@ -47,12 +51,26 @@ def transparent(word_id, root):
 
 
 def parts_complete(word):
+    """Parts spell the word, the root is one of them, and nothing is left unexplained."""
     parts = (word.get("parts") or {}).get("value") or []
     if not parts:
         return False
     if "".join(p["text"] for p in parts).lower() != word["id"].lower():
         return False
-    return all(p.get("gloss") or p["kind"] == "other" and not p["text"] for p in parts)
+    if not any(p["kind"] == "root" and p.get("gloss") for p in parts):
+        return False
+    return all(p["kind"] != "other" for p in parts)
+
+
+def derived_from(word_id, family):
+    """The family member this word is a plain derivative of (aggressively -> aggressive)."""
+    for suffix, add in DERIVED:
+        if word_id.endswith(suffix) and len(word_id) - len(suffix) >= 4:
+            base = word_id[: -len(suffix)] + add
+            for b in (base, base + "e"):
+                if b in family and b != word_id:
+                    return b
+    return None
 
 
 LABELS = re.compile(r"^(\([^)]*\)\s*)+")
@@ -76,25 +94,30 @@ def assign(bundle, hidden=None):
 
     for root in bundle["roots"]:
         fam = [words[i] for i in root["family"] if i in words]
-        clear = [w for w in fam if transparent(w["id"], root)]
-        zipfs = sorted((w.get("zipf") or 0 for w in clear), reverse=True)
-        cut = zipfs[min(CORE_RANK, len(zipfs)) - 1] if zipfs else 99
-        cut = max(cut, 2.0)  # floor: rarer than this is never core, whatever the root
+        ids = {w["id"] for w in fam}
+        verdict = {}
         for w in fam:
             if w["id"] in hidden:
-                tier, why = 2, "flagged"
+                verdict[w["id"]] = (2, "flagged")
             elif root["kind"] == "root" and not transparent(w["id"], root):
-                tier, why = 2, "opaque"
-            elif (w.get("zipf") or 0) < cut:
-                tier, why = 1, "rare"
+                verdict[w["id"]] = (2, "opaque")
+            elif (w.get("zipf") or 0) < CORE_MIN_ZIPF:
+                verdict[w["id"]] = (1, "rare")
+            elif derived_from(w["id"], ids):
+                verdict[w["id"]] = (1, "derived form")
             elif not parts_complete(w):
-                tier, why = 1, "parts incomplete"
+                verdict[w["id"]] = (1, "parts incomplete")
             elif not clean_definition(w):
-                tier, why = 1, "definition unclear"
+                verdict[w["id"]] = (1, "definition unclear")
             else:
-                tier, why = 0, None
-            if w["id"] not in best or tier < best[w["id"]][0]:
-                best[w["id"]] = (tier, why)
+                verdict[w["id"]] = (0, None)
+        # Only the root's most frequent qualifying words are core.
+        ok = sorted((w for w in fam if verdict[w["id"]][0] == 0), key=lambda w: -(w.get("zipf") or 0))
+        for w in ok[CORE_MAX:]:
+            verdict[w["id"]] = (1, "rare")
+        for wid, (tier, why) in verdict.items():
+            if wid not in best or tier < best[wid][0]:
+                best[wid] = (tier, why)
 
     names = ["core", "extra", "hidden"]
     for wid, w in words.items():
