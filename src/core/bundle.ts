@@ -70,6 +70,8 @@ export interface PackedWord {
   zipf?: number;
   literal?: string;
   src?: Source;
+  /** Wiktionary revision of the word's page; stands for the usual `src`. */
+  rev?: number;
   chunk?: string;
   partial?: boolean;
   senses: {
@@ -94,13 +96,17 @@ const RULE_SOURCE: Source = { source: "etymon", retrieved: "split by Etymon's ru
 
 /** Restores the `from` on every field and the defaults the app expects. */
 export function unpackWord(raw: PackedWord): WordEntry {
-  const base: Source = raw.src ?? { source: "wiktionary", url: wiktionaryUrl(raw.id) };
+  const base: Source = raw.src ?? {
+    source: "wiktionary",
+    url: wiktionaryUrl(raw.id),
+    ...(raw.rev ? { retrieved: `rev ${raw.rev}` } : {}),
+  };
   const fix = <T>(item?: Packed<T>): Sourced<T> | undefined =>
     item && {
       value: item.value,
       from: item.from === "rule" ? RULE_SOURCE : (item.from ?? base),
     };
-  const { src: _src, senses, ipa, parts, etymology, ...rest } = raw;
+  const { src: _src, rev: _rev, senses, ipa, parts, etymology, ...rest } = raw;
   const word: WordEntry = {
     ...rest,
     senses: senses.map((s) => ({

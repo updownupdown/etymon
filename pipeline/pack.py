@@ -7,8 +7,10 @@
                                   (and precached in the background for offline)
 
 Size savings over one bundle.json:
-- each word records its source once (`src`); a field only carries `from`
-  when it differs (rule-split parts). The app restores `from` on load.
+- each word records its source once: just the Wiktionary revision number
+  (`rev`), since the page URL is built from the word; `src` is written out
+  only when it differs. A field carries `from` only when it isn't the
+  word's own source (rule-split parts). The app restores `from` on load.
 - every word keeps all its definitions (up to 4) and examples: word files
   load on demand, so trimming them saves little where it matters.
 - summaries cut the first definition to ~110 characters and carry no
@@ -20,6 +22,7 @@ import json
 import re
 import shutil
 from pathlib import Path
+from urllib.parse import quote
 
 GLOSS_MAX = 110
 
@@ -49,7 +52,12 @@ def compact(w, summary, chunk):
         if w.get(k) is not None:
             out[k] = w[k]
     if not summary:  # summaries get a plain Wiktionary link from the id in the app
-        out["src"] = src
+        m = re.match(r"rev (\d+)", str((src or {}).get("retrieved", "")))
+        default_url = f"https://en.wiktionary.org/wiki/{quote(w['id'])}#English"
+        if src and src.get("source") == "wiktionary" and src.get("url") == default_url and m:
+            out["rev"] = int(m.group(1))  # the app rebuilds the URL from the id
+        else:
+            out["src"] = src
     senses = w["senses"]
     if summary:
         s0 = senses[0]
