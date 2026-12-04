@@ -3,6 +3,7 @@ import { rootProgress, wordStatus } from "../../core/progress";
 import type { WordEntry } from "../../core/model";
 import {
   Credit,
+  Definition,
   FavouriteButton,
   Parts,
   Progress,
@@ -95,7 +96,9 @@ function FamilyList({
                 <span className="list-word">
                   {w?.parts ? <Parts parts={w.parts.value} size="inline" /> : wid}
                 </span>
-                <span className="gloss">{w?.senses[0]?.definition.value}</span>
+                <span className="gloss">
+                  <Definition text={w?.senses[0]?.definition.value} />
+                </span>
               </span>
               <Status status={wordStatus(cards.get(wid), w)} />
               <ChevronRight size={18} className="chev" aria-hidden />

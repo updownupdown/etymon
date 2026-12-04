@@ -16,6 +16,7 @@ Tiers (docs/PLAN-next.md, step 2):
   hidden opaque (duke, spite) or listed in data/overrides/hidden.txt.
 """
 import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -84,6 +85,48 @@ def clean_definition(word):
             and not GAP.search(d) and not OLD.search(d))
 
 
+LATIN_PREFIXES = ("ab", "abs", "ad", "ac", "af", "ag", "al", "an", "ap", "ar", "as", "at", "circum", "com",
+                  "con", "col", "cor", "co", "contra", "de", "dis", "di", "dif", "e", "ex", "ef", "in", "im",
+                  "il", "ir", "inter", "intro", "ob", "oc", "of", "op", "per", "prae", "pre", "pro", "re",
+                  "red", "se", "sub", "suc", "suf", "sup", "sus", "super", "trans", "tra")
+
+
+def plain(s):
+    d = unicodedata.normalize("NFD", s)
+    return "".join(c for c in d if not unicodedata.combining(c)).lower()
+
+
+def main_lemma(root):
+    """The root's first source word: 'from verto, adverto' -> 'verto'."""
+    note = ((root.get("note") or {}).get("value") or "").removeprefix("from ")
+    return plain(note.split(",")[0].strip()) if note else ""
+
+
+def related_spelling(form, lemma):
+    """True when a spelling plausibly belongs to the main lemma, not to a
+    compound or another verb merged in: same first letter, and not a Latin
+    prefix stuck on a 3+ letter remainder (perf-, obst-, praest-)."""
+    if not lemma:
+        return True
+    if form[0] != lemma[0]:
+        return False
+    if form[:3] != lemma[:3]:
+        for p in LATIN_PREFIXES:
+            if form.startswith(p) and len(form) - len(p) >= 3:
+                return False
+    return True
+
+
+def tidy_forms(forms, lemma=""):
+    """Spellings shown and matched for a root: drop ones that contain another
+    spelling (advert under vert) or belong to merged compounds or other verbs
+    (sit- and sin- under pon-, perf- under fund-). Keeps at least one."""
+    forms = list(dict.fromkeys(forms))
+    keep = [f for f in forms if not any(o != f and o in f for o in forms)]
+    keep = [f for f in keep if related_spelling(f, lemma)]
+    return keep or forms[:1]
+
+
 def assign(bundle, hidden=None):
     hidden = load_hidden() if hidden is None else hidden
     words = {w["id"]: w for w in bundle["words"]}
@@ -134,6 +177,8 @@ def assign(bundle, hidden=None):
 
     for root in bundle["roots"]:
         root.pop("review", None)
+        if root.get("kind", "root") == "root" and root.get("origin") == "latin":
+            root["forms"] = tidy_forms(root["forms"], main_lemma(root))
         fam = [words[i] for i in root["family"] if i in words]
         order = {"core": 0, "extra": 1, "hidden": 2}
         fam.sort(key=lambda w: (order[w["tier"]], -(w.get("zipf") or 0), w["id"]))

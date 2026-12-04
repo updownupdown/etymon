@@ -12,6 +12,8 @@ import pack  # noqa: E402
 import quality  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+if "--force" not in sys.argv:
+    sys.exit("This replaces the real data in public/data with the 20-root spike. Add --force if you mean it.")
 src = json.loads((ROOT / "data/wiktionary-spike/bundle.json").read_text())
 for w in src["words"]:
     if isinstance(w.get("ipa"), dict) and isinstance(w["ipa"]["value"], str):

@@ -69,7 +69,6 @@ export function Today() {
           </button>
         </div>
       )}
-      <p className="muted small center">Practice sessions are coming next.</p>
     </section>
   );
 }

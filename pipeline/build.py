@@ -355,6 +355,17 @@ def real_spellings(forms, family):
     return keep or forms[:1]
 
 
+def same_verb(a, b):
+    """Two lemmas are one root when one is the other with a Latin prefix
+    (adverto/verto) or they start alike (video/viso). Overlapping families
+    alone aren't enough: pono and sino share words but are different verbs."""
+    a, b = quality.plain(a), quality.plain(b)
+    for x, y in ((a, b), (b, a)):
+        if any(x == p + y or x == p + y[1:] for p in quality.LATIN_PREFIXES):
+            return True
+    return a[:2] == b[:2]
+
+
 def merge_roots(roots, words):
     """Merge roots whose families mostly overlap: one Latin verb found twice
     (vid- and vis- from videō) or a verb and its frequentative."""
@@ -363,12 +374,13 @@ def merge_roots(roots, words):
     for r in roots:
         fam = set(r["family"])
         host = next((o for o in out if o["origin"] == r["origin"] and fam and
-                     len(fam & set(o["family"])) >= 0.5 * min(len(fam), len(o["family"]))), None)
+                     len(fam & set(o["family"])) >= 0.5 * min(len(fam), len(o["family"])) and
+                     same_verb(o["lemmas"][0], r["lemmas"][0])), None)
         if not host:
             out.append(r)
             continue
         stats["roots merged"] += 1
-        host["forms"] += [f for f in r["forms"] if f not in host["forms"]]
+        host["forms"] += [f for f in r["forms"] if f not in host["forms"]]  # tidied in quality.py
         host["family"] += [w for w in r["family"] if w not in host["family"]]
         host["lemmas"] += [l for l in r["lemmas"] if l not in host["lemmas"]]
         host["note"]["value"] = "from " + ", ".join(host["lemmas"])

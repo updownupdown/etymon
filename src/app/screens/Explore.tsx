@@ -1,7 +1,7 @@
 import { ChevronRight, Search, Star, X } from "lucide-react";
 import { useState } from "react";
 import { wordStatus } from "../../core/progress";
-import { Status } from "../components/bits";
+import { Definition, Status } from "../components/bits";
 import { useData } from "../data";
 import { href } from "../router";
 
@@ -14,8 +14,10 @@ export function Explore() {
     .filter((w) => !starred || isFavourite("word", w.id))
     .filter((w) => query || starred || w.tier !== "hidden")
     .filter((w) => !query || w.id.includes(query))
-    .sort(
-      (a, b) => (query ? a.id.indexOf(query) - b.id.indexOf(query) : 0) || a.id.localeCompare(b.id),
+    .sort((a, b) =>
+      query
+        ? a.id.indexOf(query) - b.id.indexOf(query) || a.id.localeCompare(b.id)
+        : (b.zipf ?? 0) - (a.zipf ?? 0) || a.id.localeCompare(b.id),
     );
 
   return (
@@ -71,7 +73,9 @@ export function Explore() {
             <a href={href({ name: "word", id: w.id })}>
               <span className="list-main">
                 <span className="list-word">{w.id}</span>
-                <span className="gloss">{w.senses[0]?.definition.value}</span>
+                <span className="gloss">
+                  <Definition text={w.senses[0]?.definition.value} />
+                </span>
               </span>
               {cards.has(w.id) && <Status status={wordStatus(cards.get(w.id), w)} />}
               <ChevronRight size={18} className="chev" aria-hidden />

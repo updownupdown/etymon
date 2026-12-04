@@ -197,12 +197,22 @@ const PLACES: { id: Place; label: string; where: string }[] = [
   { id: "glottal", label: "Throat", where: "the vocal folds" },
 ];
 
-const MANNERS: { id: Manner; label: string; how: string }[] = [
-  { id: "plosive", label: "Stop", how: "air blocked, then released" },
-  { id: "nasal", label: "Nasal", how: "air through the nose" },
-  { id: "fricative", label: "Fricative", how: "air hisses through a narrow gap" },
-  { id: "affricate", label: "Affricate", how: "a stop that releases into a hiss" },
-  { id: "approximant", label: "Approximant", how: "parts come close but air flows freely" },
+const MANNERS: { id: Manner; label: string; short: string; how: string }[] = [
+  { id: "plosive", label: "Stop", short: "Stop", how: "air blocked, then released" },
+  { id: "nasal", label: "Nasal", short: "Nasal", how: "air through the nose" },
+  { id: "fricative", label: "Fricative", short: "Hiss", how: "air hisses through a narrow gap" },
+  {
+    id: "affricate",
+    label: "Affricate",
+    short: "Stop + hiss",
+    how: "a stop that releases into a hiss",
+  },
+  {
+    id: "approximant",
+    label: "Approximant",
+    short: "Glide",
+    how: "parts come close but air flows freely",
+  },
 ];
 
 export const placeInfo = (p?: Place) => PLACES.find((x) => x.id === p);
@@ -210,31 +220,36 @@ export const mannerInfo = (m?: Manner) => MANNERS.find((x) => x.id === m);
 
 export function ConsonantChart({ focus, onPick }: { focus: Set<string>; onPick: Pick }) {
   const consonants = SOUNDS.filter((s) => s.manner);
+  // Places run down the side (lips at the top, throat at the bottom) so the
+  // chart fits a phone without sideways scrolling.
+  const places = PLACES.filter((p) => consonants.some((s) => s.place === p.id));
   return (
-    <div className="scroll">
-      <table className="cons-chart">
-        <thead>
-          <tr>
-            <th scope="col">
-              <span className="sr-only">How</span>
-            </th>
-            {PLACES.map((p) => (
-              <th key={p.id} scope="col">
-                {p.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
+    <table className="cons-chart">
+      <thead>
+        <tr>
+          <th scope="col">
+            <span className="sr-only">Where</span>
+          </th>
           {MANNERS.map((m) => (
-            <tr key={m.id}>
-              <th scope="row">{m.label}</th>
-              {PLACES.map((p) => {
-                const here = consonants
-                  .filter((s) => s.manner === m.id && s.place === p.id)
-                  .sort((a, b) => Number(a.voiced) - Number(b.voiced));
-                return (
-                  <td key={p.id}>
+            <th key={m.id} scope="col" title={m.how}>
+              {m.short}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {places.map((p) => (
+          <tr key={p.id}>
+            <th scope="row" title={p.where}>
+              {p.label}
+            </th>
+            {MANNERS.map((m) => {
+              const here = consonants
+                .filter((s) => s.manner === m.id && s.place === p.id)
+                .sort((a, b) => Number(a.voiced) - Number(b.voiced));
+              return (
+                <td key={m.id}>
+                  <div className="cons-cell">
                     {here.map((s) => (
                       <button
                         key={s.symbol}
@@ -245,14 +260,14 @@ export function ConsonantChart({ focus, onPick }: { focus: Set<string>; onPick: 
                         {s.symbol}
                       </button>
                     ))}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                  </div>
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -288,9 +303,13 @@ export function SoundSheet({
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeRef.current?.focus();
+    document.body.classList.add("sheet-open");
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.classList.remove("sheet-open");
+    };
   }, [onClose]);
   return (
     <div className="sheet-backdrop" onClick={onClose}>
@@ -301,6 +320,7 @@ export function SoundSheet({
         aria-label={`Sound ${sound.symbol}`}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="sheet-grip" aria-hidden />
         <div className="sheet-head">
           <span className="sheet-symbol">{sound.symbol}</span>
           <div className="sheet-title">

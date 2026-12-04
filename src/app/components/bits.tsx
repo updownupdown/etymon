@@ -145,3 +145,21 @@ export function TierNote({ word }: { word: WordEntry }) {
     </p>
   );
 }
+
+/** "(transitive, obsolete) To disown." -> usage labels as small tags, then the text. */
+export function Definition({ text }: { text?: string }) {
+  if (!text) return null;
+  const m = text.match(/^\(([^)]*)\)\s*/);
+  const labels = m ? m[1]!.split(/,\s*/).filter(Boolean) : [];
+  const rest = m ? text.slice(m[0].length) : text;
+  return (
+    <>
+      {labels.map((l) => (
+        <span key={l} className="usage-label">
+          {l}
+        </span>
+      ))}
+      {rest}
+    </>
+  );
+}

@@ -4,7 +4,15 @@ import type { WordEntry } from "../../core/model";
 import { ACCENTS, orderPronunciations, speak } from "../../core/pronounce";
 import { wordStatus } from "../../core/progress";
 import { etymonlineUrl, wiktionaryUrl } from "../../core/sources";
-import { Credit, ExternalLink, FavouriteButton, Parts, Status, TierNote } from "../components/bits";
+import {
+  Credit,
+  Definition,
+  ExternalLink,
+  FavouriteButton,
+  Parts,
+  Status,
+  TierNote,
+} from "../components/bits";
 import { useData } from "../data";
 import { href } from "../router";
 
@@ -65,7 +73,9 @@ export function Word({ id }: { id: string }) {
         <h2>Meaning</h2>
         {word.senses.map((s, i) => (
           <div key={i} className="sense">
-            <p className="definition">{s.definition.value}</p>
+            <p className="definition">
+              <Definition text={s.definition.value} />
+            </p>
             {s.examples.map((e, j) => (
               <blockquote key={j} className="usage">
                 {e.value}

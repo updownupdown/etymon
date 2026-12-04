@@ -136,10 +136,10 @@ export function Sounds({ word: wordId }: { word?: string }) {
       </section>
 
       <p className="muted small">
-        Accents: words show the {ACCENTS[accentOrder[0]!].long.toLowerCase()} pronunciation when the
-        dictionary has one, then follow your accent order in Settings. Example words and their IPA
-        come from Wiktionary; the sound descriptions are written for Etymon. Audio uses your
-        device's own voice.
+        Accents: words show the {ACCENTS[accentOrder[0]!].long} pronunciation when the dictionary
+        has one, then follow your accent order in Settings. Example words and their IPA come from
+        Wiktionary; the sound descriptions are written for Etymon. Audio uses your device's own
+        voice.
       </p>
       {openSound && (
         <SoundSheet

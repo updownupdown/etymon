@@ -43,7 +43,16 @@ export function RootTable() {
         <Progress value={o.rootsComplete} max={o.rootsCounted} label="Roots complete" />
       </header>
       <div className="filters" role="tablist" aria-label="Filter roots">
-        {FILTERS.map((f) => (
+        {FILTERS.filter(
+          (f) =>
+            f.id === "all" ||
+            f.id === "starred" ||
+            o.roots.some(({ root }) =>
+              f.id === "prefix" || f.id === "suffix"
+                ? root.kind === f.id
+                : root.origin === f.id && root.kind === "root",
+            ),
+        ).map((f) => (
           <button
             key={f.id}
             role="tab"

@@ -1,18 +1,8 @@
-import {
-  ArrowUpRight,
-  CircleCheck,
-  Download,
-  LoaderCircle,
-  RefreshCw,
-  TriangleAlert,
-  Upload,
-} from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, CircleCheck, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
 import type { Accent } from "../../core/model";
 import { ACCENTS, DEFAULT_ACCENT_ORDER, speak } from "../../core/pronounce";
 import { SOURCES } from "../../core/sources";
 import { useData } from "../data";
-import { exportData, importData, type ExportFile } from "../../core/storage";
 import { APP_VERSION, applyUpdate, BUILD_TIME, checkForUpdate, useUpdateState } from "../pwa";
 
 export function Settings() {
@@ -21,7 +11,6 @@ export function Settings() {
       <h1>Settings</h1>
       <Pronunciation />
       <Updates />
-      <YourData />
       <Credits />
     </section>
   );
@@ -119,63 +108,6 @@ function Updates() {
       {message && (
         <p className="note" role="status">
           {message}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function YourData() {
-  const [status, setStatus] = useState("");
-
-  async function onExport() {
-    const data = await exportData();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `etymon-${data.exportedAt.slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    setStatus(
-      `Exported ${data.cards.length} cards and ${data.favourites?.length ?? 0} favourites.`,
-    );
-  }
-
-  async function onImport(file: File | undefined) {
-    if (!file) return;
-    try {
-      await importData(JSON.parse(await file.text()) as ExportFile);
-      setStatus("Imported. Reloading…");
-      setTimeout(() => window.location.reload(), 600);
-    } catch (e) {
-      setStatus(e instanceof Error ? e.message : "Couldn't read that file.");
-    }
-  }
-
-  return (
-    <div className="card">
-      <h2>Your data</h2>
-      <p className="muted">
-        Everything you learn stays on this device. Export a copy to keep it safe or move it to
-        another device. Importing replaces what's here.
-      </p>
-      <div className="row">
-        <button className="button secondary" onClick={onExport}>
-          <Download size={18} aria-hidden /> Export
-        </button>
-        <label className="button secondary">
-          <Upload size={18} aria-hidden /> Import
-          <input
-            type="file"
-            accept="application/json"
-            hidden
-            onChange={(e) => onImport(e.target.files?.[0])}
-          />
-        </label>
-      </div>
-      {status && (
-        <p className="note" role="status">
-          {status}
         </p>
       )}
     </div>
