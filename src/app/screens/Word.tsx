@@ -1,17 +1,15 @@
-import { BookOpen, Flag, Plus, Undo2, Volume2 } from "lucide-react";
+import { Plus, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { WordEntry } from "../../core/model";
 import { ACCENTS, orderPronunciations, speak } from "../../core/pronounce";
 import { wordStatus } from "../../core/progress";
 import { etymonlineUrl, wiktionaryUrl } from "../../core/sources";
-import type { ReportReason } from "../../core/storage";
 import { Credit, ExternalLink, FavouriteButton, Parts, Status, TierNote } from "../components/bits";
 import { useData } from "../data";
 import { href } from "../router";
 
 export function Word({ id }: { id: string }) {
-  const { index, cards, captures, addWord, reports } = useData();
-  const mine = captures.filter((c) => c.word === id && c.sentence);
+  const { index, cards, addWord } = useData();
   const word = useFullWord(id);
   if (!word) {
     return (
@@ -76,16 +74,6 @@ export function Word({ id }: { id: string }) {
             <Credit from={s.definition.from} />
           </div>
         ))}
-        {mine.map((c) => (
-          <div key={c.id} className="sense">
-            <blockquote className="usage">{c.sentence}</blockquote>
-            <span className="credit">
-              <BookOpen size={13} aria-hidden /> From your reading
-              {c.book && <> · {c.book}</>}
-              {c.page && <>, p. {c.page}</>}
-            </span>
-          </div>
-        ))}
       </section>
 
       {word.etymology && (
@@ -120,8 +108,6 @@ export function Word({ id }: { id: string }) {
           </div>
         </section>
       )}
-
-      {reports.has(id) ? <Reported id={id} /> : <ReportProblem id={id} />}
     </article>
   );
 }
@@ -175,87 +161,6 @@ function Pronunciations({ word }: { word: WordEntry }) {
           )}
         </>
       )}
-    </div>
-  );
-}
-
-const REASONS: { id: ReportReason; label: string }[] = [
-  { id: "wrong-family", label: "It isn't from this root" },
-  { id: "wrong-parts", label: "The word parts are wrong" },
-  { id: "bad-definition", label: "The definition is wrong or garbled" },
-  { id: "other", label: "Something else" },
-];
-
-function ReportProblem({ id }: { id: string }) {
-  const { report } = useData();
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState<ReportReason>("wrong-family");
-  const [note, setNote] = useState("");
-  if (!open) {
-    return (
-      <button className="link-button quiet" onClick={() => setOpen(true)}>
-        <Flag size={15} aria-hidden /> Report a problem
-      </button>
-    );
-  }
-  return (
-    <form
-      className="card form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void report({
-          wordId: id,
-          reason,
-          note: note.trim() || undefined,
-          reportedAt: new Date().toISOString(),
-        });
-      }}
-    >
-      <h2>Report a problem</h2>
-      <p className="muted small">
-        The word is hidden from your lists and practice. Reports go into your export, and fixes are
-        made in the rules that build the dictionary.
-      </p>
-      <div className="choices" role="radiogroup">
-        {REASONS.map((r) => (
-          <label key={r.id} className="choice">
-            <input
-              type="radio"
-              name="reason"
-              checked={reason === r.id}
-              onChange={() => setReason(r.id)}
-            />
-            {r.label}
-          </label>
-        ))}
-      </div>
-      <label>
-        Note (optional)
-        <input className="input" value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
-      <div className="row">
-        <button type="submit" className="button">
-          <Flag size={18} aria-hidden /> Report and hide
-        </button>
-        <button type="button" className="button secondary" onClick={() => setOpen(false)}>
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
-}
-
-function Reported({ id }: { id: string }) {
-  const { unreport } = useData();
-  return (
-    <div className="card reported">
-      <p>
-        <Flag size={16} aria-hidden /> You reported this word, so it's hidden from your lists and
-        practice.
-      </p>
-      <button className="button secondary small-quiet" onClick={() => void unreport(id)}>
-        <Undo2 size={18} aria-hidden /> Undo
-      </button>
     </div>
   );
 }

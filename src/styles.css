@@ -547,45 +547,6 @@ a.ipa {
   align-items: center;
   gap: 6px;
 }
-.link-button.quiet {
-  color: var(--faint);
-  align-self: center;
-  min-height: 44px;
-}
-.choices {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.form .choice {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  font-weight: 400;
-}
-.choice input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
-}
-.reported {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.reported p {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.reported svg {
-  flex: none;
-  margin-top: 3px;
-}
 .also summary {
   cursor: pointer;
   font-weight: 600;

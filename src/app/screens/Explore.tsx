@@ -6,12 +6,12 @@ import { useData } from "../data";
 import { href } from "../router";
 
 export function Explore() {
-  const { index, cards, reports, isFavourite } = useData();
+  const { index, cards, isFavourite } = useData();
   const [q, setQ] = useState("");
   const [starred, setStarred] = useState(false);
   const query = q.trim().toLowerCase();
   const words = [...index.words.values()]
-    .filter((w) => (starred ? isFavourite("word", w.id) : !reports.has(w.id)))
+    .filter((w) => !starred || isFavourite("word", w.id))
     .filter((w) => query || starred || w.tier !== "hidden")
     .filter((w) => !query || w.id.includes(query))
     .sort(

@@ -1,17 +1,8 @@
-import {
-  AudioLines,
-  BookmarkPlus,
-  CalendarDays,
-  Compass,
-  LayoutGrid,
-  RefreshCw,
-  Settings2,
-} from "lucide-react";
+import { AudioLines, CalendarDays, Compass, LayoutGrid, RefreshCw, Settings2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { DataProvider, useData } from "./data";
 import { applyUpdate, useUpdateState } from "./pwa";
 import { href, useRoute, type Route } from "./router";
-import { Capture } from "./screens/Capture";
 import { Explore } from "./screens/Explore";
 import { RootPage } from "./screens/RootPage";
 import { RootTable } from "./screens/RootTable";
@@ -25,7 +16,6 @@ const TABS: { route: Route; label: string; Icon: LucideIcon }[] = [
   { route: { name: "explore" }, label: "Explore", Icon: Compass },
   { route: { name: "roots" }, label: "Roots", Icon: LayoutGrid },
   { route: { name: "sounds" }, label: "Sounds", Icon: AudioLines },
-  { route: { name: "capture" }, label: "Capture", Icon: BookmarkPlus },
 ];
 
 function tabFor(route: Route): Route["name"] {
@@ -112,8 +102,6 @@ function Screen({ route }: { route: Route }) {
       return <RootPage id={route.id} />;
     case "sounds":
       return <Sounds word={route.word} />;
-    case "capture":
-      return <Capture />;
     case "settings":
       return <Settings />;
   }

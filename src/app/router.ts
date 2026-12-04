@@ -11,7 +11,6 @@ export type Route =
   | { name: "word"; id: string }
   | { name: "roots" }
   | { name: "root"; id: string }
-  | { name: "capture" }
   | { name: "sounds"; word?: string }
   | { name: "settings" };
 
@@ -29,8 +28,6 @@ export function parseRoute(hash: string): Route {
       return { name: "roots" };
     case "root":
       return second ? { name: "root", id: second } : { name: "roots" };
-    case "capture":
-      return { name: "capture" };
     case "sounds":
       return second ? { name: "sounds", word: second } : { name: "sounds" };
     case "settings":

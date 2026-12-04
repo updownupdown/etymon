@@ -15,15 +15,14 @@ import { href } from "../router";
 const KIND_LABEL = { root: "Root", prefix: "Prefix", suffix: "Suffix", other: "Part" };
 
 export function RootPage({ id }: { id: string }) {
-  const { index, cards, reports } = useData();
+  const { index, cards } = useData();
   const root = index.roots.get(id);
   if (!root) return <p className="muted">No root called “{id}”.</p>;
-  const hidden = new Set(reports.keys());
-  const p = rootProgress(root, index.words, cards, hidden);
+  const p = rootProgress(root, index.words, cards);
   const members = root.family.map((wid) => ({ wid, w: index.words.get(wid) }));
-  const main = members.filter(({ wid, w }) => w?.tier === "core" && !hidden.has(wid));
-  const extra = members.filter(({ wid, w }) => w?.tier === "extra" && !hidden.has(wid));
-  const also = members.filter(({ wid, w }) => !w || w.tier === "hidden" || hidden.has(wid));
+  const main = members.filter(({ w }) => w?.tier === "core");
+  const extra = members.filter(({ w }) => w?.tier === "extra");
+  const also = members.filter(({ w }) => !w || w.tier === "hidden");
 
   return (
     <article className="stack">
@@ -64,7 +63,7 @@ export function RootPage({ id }: { id: string }) {
             Also from this root <span className="muted small">({also.length})</span>
           </summary>
           <p className="muted small">
-            The root is hard to see in these, or you reported them, so they're kept out of practice.
+            The root is hard to see in these, so they're kept out of practice.
           </p>
           <FamilyList items={also} />
         </details>

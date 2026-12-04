@@ -137,7 +137,7 @@ function YourData() {
     a.click();
     URL.revokeObjectURL(a.href);
     setStatus(
-      `Exported ${data.cards.length} cards, ${data.captures.length} captures and ${data.favourites?.length ?? 0} favourites.`,
+      `Exported ${data.cards.length} cards and ${data.favourites?.length ?? 0} favourites.`,
     );
   }
 

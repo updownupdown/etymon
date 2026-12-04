@@ -18,9 +18,9 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 export function RootTable() {
-  const { index, cards, reports, isFavourite } = useData();
+  const { index, cards, isFavourite } = useData();
   const [filter, setFilter] = useState<Filter>("all");
-  const o = overview(index.bundle, cards, new Set(reports.keys()));
+  const o = overview(index.bundle, cards);
   const shown = o.roots.filter(({ root }) => {
     if (filter === "all") return true;
     if (filter === "starred") return isFavourite("root", root.id);

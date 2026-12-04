@@ -5,10 +5,9 @@ import { useData } from "../data";
 import { href } from "../router";
 
 export function Today() {
-  const { index, cards, addWord, favourites, reports } = useData();
+  const { index, cards, addWord, favourites } = useData();
   const plan = buildSession(index.bundle, cards, {
     favourites: new Set([...favourites.values()].filter((f) => f.kind === "word").map((f) => f.id)),
-    hidden: new Set(reports.keys()),
   });
   const date = new Date().toLocaleDateString(undefined, {
     weekday: "long",
