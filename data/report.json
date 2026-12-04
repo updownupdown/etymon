@@ -1,22 +1,22 @@
 {
  "summary": {
   "dump": "2026-12-03",
-  "seconds": 61,
+  "seconds": 73,
   "roots": 250,
-  "words": 6254,
-  "index_mb": 2.64,
-  "word_files": 250,
-  "word_files_mb": 4.07,
+  "words": 6023,
+  "index_mb": 2.56,
+  "word_files": 245,
+  "word_files_mb": 3.91,
   "largest_word_file_kb": 431,
   "recall_vs_spike_lists": "173/214 (81%)",
   "tiers": {
-   "extra": 4337,
-   "reason: rare": 3730,
-   "hidden": 1188,
-   "reason: opaque": 1188,
+   "extra": 4320,
+   "reason: rare": 3719,
+   "hidden": 1200,
+   "reason: opaque": 1200,
    "reason: definition unclear": 28,
-   "core": 758,
-   "reason: parts incomplete": 576,
+   "core": 763,
+   "reason: parts incomplete": 570,
    "reason: derived form": 3
   },
   "stats": {
@@ -33,7 +33,7 @@
    "ipa accent AU": 634,
    "ipa accent other": 1248,
    "root spellings dropped": 492,
-   "roots merged": 118
+   "roots merged": 81
   },
   "validation_errors": []
  },
@@ -61,7 +61,7 @@
     "elocution",
     "ventriloquist"
    ],
-   "seconds": 0.2,
+   "seconds": 0.3,
    "forms": [
     "loqu",
     "locut",
@@ -206,12 +206,10 @@
    "check_missed": [
     "ductile"
    ],
-   "seconds": 0.5,
+   "seconds": 0.7,
    "forms": [
     "duct",
-    "duc",
-    "subd",
-    "subdit"
+    "duc"
    ],
    "matched": {
     "abduce": "abdūcō",
@@ -391,7 +389,7 @@
     "scribe",
     "manuscript"
    ],
-   "seconds": 0.1,
+   "seconds": 0.2,
    "forms": [
     "scrib",
     "script",
@@ -466,7 +464,7 @@
     "perspective",
     "conspicuous"
    ],
-   "seconds": 0.4,
+   "seconds": 0.6,
    "forms": [
     "spect",
     "spec",
@@ -557,7 +555,7 @@
    "check_missed": [
     "emit"
    ],
-   "seconds": 0.2,
+   "seconds": 1.6,
    "forms": [
     "mitt",
     "miss",
@@ -651,10 +649,9 @@
     "abject",
     "dejected"
    ],
-   "seconds": 0.1,
+   "seconds": 0.3,
    "forms": [
-    "ject",
-    "proiec"
+    "ject"
    ],
    "matched": {
     "adjacent": "iaceō",
@@ -721,8 +718,8 @@
     "vers",
     "advers",
     "advert",
-    "divert",
     "divers",
+    "divert",
     "convers",
     "convert"
    ],
@@ -817,7 +814,7 @@
     "credentials",
     "creed"
    ],
-   "seconds": 0.0,
+   "seconds": 0.1,
    "forms": [
     "cred"
    ],
@@ -1018,7 +1015,7 @@
     "tractable"
    ],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.3,
    "forms": [
     "tract",
     "trac",
@@ -1092,7 +1089,7 @@
     "circumvent",
     "souvenir"
    ],
-   "seconds": 0.1,
+   "seconds": 0.2,
    "forms": [
     "vent",
     "ven",
@@ -1158,7 +1155,7 @@
     "biography",
     "telegraph"
    ],
-   "seconds": 2.6,
+   "seconds": 4.4,
    "forms": [
     "graph",
     "gram"
@@ -2227,7 +2224,7 @@
     "phoneme"
    ],
    "check_missed": [],
-   "seconds": 0.6,
+   "seconds": 0.5,
    "forms": [
     "phon"
    ],
@@ -2531,7 +2528,7 @@
     "pathetic",
     "antipathy"
    ],
-   "seconds": 0.7,
+   "seconds": 0.6,
    "forms": [
     "path"
    ],
@@ -3005,7 +3002,7 @@
     "synchronous"
    ],
    "check_missed": [],
-   "seconds": 0.6,
+   "seconds": 0.4,
    "forms": [
     "chron"
    ],
@@ -3195,7 +3192,7 @@
    "check_missed": [
     "psychiatry"
    ],
-   "seconds": 0.7,
+   "seconds": 0.5,
    "forms": [
     "psych"
    ],
@@ -3474,7 +3471,7 @@
    }
   },
   {
-   "root": "con",
+   "root": "col",
    "lemmas": [
     "confero"
    ],
@@ -3503,7 +3500,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.5,
+   "seconds": 0.6,
    "forms": [
     "differ"
    ],
@@ -3542,7 +3539,7 @@
    }
   },
   {
-   "root": "sus",
+   "root": "sub",
    "lemmas": [
     "suffero"
    ],
@@ -3645,7 +3642,7 @@
    "matched": {}
   },
   {
-   "root": "col",
+   "root": "col-colo",
    "lemmas": [
     "colo"
    ],
@@ -3700,7 +3697,7 @@
    "rejected": 3,
    "check_found": [],
    "check_missed": [],
-   "seconds": 1.6,
+   "seconds": 1.3,
    "forms": [
     "inter"
    ],
@@ -3821,7 +3818,7 @@
    }
   },
   {
-   "root": "lit",
+   "root": "lev",
    "lemmas": [
     "lino"
    ],
@@ -3832,8 +3829,6 @@
    "seconds": 0.0,
    "forms": [
     "lit",
-    "dele",
-    "delet",
     "delin"
    ],
    "matched": {
@@ -3898,7 +3893,7 @@
    "rejected": 5,
    "check_found": [],
    "check_missed": [],
-   "seconds": 1.9,
+   "seconds": 1.6,
    "forms": [
     "ter",
     "trit",
@@ -4211,13 +4206,9 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.2,
    "forms": [
-    "cla",
-    "incl",
-    "includ",
-    "excl",
-    "exclud"
+    "cla"
    ],
    "matched": {
     "aquiclude": "claudere",
@@ -4266,24 +4257,11 @@
    "rejected": 5,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.3,
+   "seconds": 0.4,
    "forms": [
     "cep",
     "capt",
-    "capi",
-    "recep",
-    "recept",
-    "percep",
-    "percept",
-    "percipi",
-    "concep",
-    "concept",
-    "incep",
-    "incept",
-    "praecep",
-    "accep",
-    "accept",
-    "accipi"
+    "capi"
    ],
    "matched": {
     "accept": "accipiō",
@@ -4371,7 +4349,7 @@
    }
   },
   {
-   "root": "reg",
+   "root": "rex",
    "lemmas": [
     "rego"
    ],
@@ -4379,15 +4357,10 @@
    "rejected": 4,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.3,
    "forms": [
     "rect",
-    "reg",
-    "surg",
-    "surrect",
-    "dirig",
-    "direct",
-    "corrig"
+    "reg"
    ],
    "matched": {
     "adroit": "dīrigō",
@@ -4452,7 +4425,7 @@
    "rejected": 5,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.0,
+   "seconds": 0.1,
    "forms": [
     "can",
     "cant"
@@ -4582,7 +4555,7 @@
    "matched": {}
   },
   {
-   "root": "cas",
+   "root": "cad",
    "lemmas": [
     "cado"
    ],
@@ -4769,7 +4742,7 @@
    }
   },
   {
-   "root": "ago",
+   "root": "act",
    "lemmas": [
     "ago"
    ],
@@ -4777,13 +4750,10 @@
    "rejected": 3,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.4,
+   "seconds": 0.5,
    "forms": [
     "act",
-    "exig",
-    "exact",
     "cog",
-    "prodig",
     "peract"
    ],
    "matched": {
@@ -4878,7 +4848,7 @@
    "rejected": 9,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.3,
    "forms": [
     "stat",
     "obst",
@@ -4994,13 +4964,10 @@
    "rejected": 3,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.3,
    "forms": [
     "lect",
     "leg",
-    "collect",
-    "collig",
-    "elect",
     "alleg",
     "allect"
    ],
@@ -5072,7 +5039,7 @@
    }
   },
   {
-   "root": "vis",
+   "root": "vid",
    "lemmas": [
     "video"
    ],
@@ -5080,7 +5047,7 @@
    "rejected": 4,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.3,
+   "seconds": 0.4,
    "forms": [
     "vid",
     "vide",
@@ -5201,7 +5168,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.0,
+   "seconds": 0.1,
    "forms": [
     "elect"
    ],
@@ -5236,7 +5203,7 @@
    }
   },
   {
-   "root": "mov",
+   "root": "mot",
    "lemmas": [
     "moveo"
    ],
@@ -5244,7 +5211,7 @@
    "rejected": 4,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.6,
+   "seconds": 0.7,
    "forms": [
     "mot",
     "mov",
@@ -5382,7 +5349,7 @@
    "rejected": 4,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.3,
    "forms": [
     "fus",
     "fund",
@@ -5557,10 +5524,7 @@
    "seconds": 0.1,
    "forms": [
     "nosc",
-    "not",
-    "cognit",
-    "cognosc",
-    "recognit"
+    "not"
    ],
    "matched": {
     "acquaint": "cognoscō",
@@ -5734,7 +5698,7 @@
    }
   },
   {
-   "root": "tenu",
+   "root": "tent",
    "lemmas": [
     "teneo"
    ],
@@ -5742,7 +5706,7 @@
    "rejected": 4,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.2,
    "forms": [
     "tent",
     "tene"
@@ -5780,7 +5744,7 @@
    }
   },
   {
-   "root": "stit",
+   "root": "sist",
    "lemmas": [
     "sisto"
    ],
@@ -5838,7 +5802,7 @@
    }
   },
   {
-   "root": "salu",
+   "root": "sali",
    "lemmas": [
     "salio"
    ],
@@ -5949,7 +5913,7 @@
    }
   },
   {
-   "root": "aggredi",
+   "root": "aggress",
    "lemmas": [
     "aggredior"
    ],
@@ -5957,7 +5921,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.5,
+   "seconds": 0.3,
    "forms": [
     "aggress"
    ],
@@ -6043,7 +6007,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.0,
    "forms": [
     "mol"
    ],
@@ -6056,7 +6020,7 @@
    }
   },
   {
-   "root": "fis",
+   "root": "fid-fido",
    "lemmas": [
     "fido"
    ],
@@ -6064,7 +6028,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "fid"
    ],
@@ -6089,7 +6053,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.3,
+   "seconds": 0.1,
    "forms": [
     "nat",
     "nasc"
@@ -6122,7 +6086,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.4,
+   "seconds": 0.2,
    "forms": [
     "ras",
     "rad"
@@ -6173,13 +6137,11 @@
    "rejected": 2,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.4,
+   "seconds": 0.2,
    "forms": [
     "sed",
     "sess",
-    "sede",
-    "assess",
-    "reside"
+    "sede"
    ],
    "matched": {
     "assess": "assideo",
@@ -6240,7 +6202,7 @@
    }
   },
   {
-   "root": "tent",
+   "root": "tend",
    "lemmas": [
     "tendo"
    ],
@@ -6255,8 +6217,6 @@
     "tens",
     "intent",
     "intend",
-    "ostent",
-    "ostens",
     "content",
     "contend"
    ],
@@ -6328,7 +6288,7 @@
    }
   },
   {
-   "root": "constrict",
+   "root": "constring",
    "lemmas": [
     "constringo"
    ],
@@ -6336,7 +6296,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.1,
    "forms": [
     "constrict"
    ],
@@ -6391,7 +6351,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "sid",
     "sess"
@@ -6482,7 +6442,7 @@
    }
   },
   {
-   "root": "alo",
+   "root": "alu",
    "lemmas": [
     "alo"
    ],
@@ -6492,10 +6452,7 @@
    "check_missed": [],
    "seconds": 0.1,
    "forms": [
-    "alt",
-    "adult",
-    "adolesc",
-    "adole"
+    "alt"
    ],
    "matched": {
     "adolescent": "alesco",
@@ -6528,7 +6485,7 @@
    "rejected": 2,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "viv"
    ],
@@ -6556,7 +6513,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.4,
+   "seconds": 0.2,
    "forms": [
     "promot"
    ],
@@ -6586,7 +6543,7 @@
    }
   },
   {
-   "root": "siv",
+   "root": "sin",
    "lemmas": [
     "sino"
    ],
@@ -6594,10 +6551,12 @@
    "rejected": 2,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.1,
    "forms": [
     "sit",
-    "sin"
+    "sin",
+    "des",
+    "desin"
    ],
    "matched": {
     "compostela": "pono",
@@ -6637,7 +6596,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "cog"
    ],
@@ -6659,7 +6618,7 @@
    "rejected": 2,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.4,
+   "seconds": 0.2,
    "forms": [
     "cess",
     "ced",
@@ -6734,8 +6693,7 @@
    "check_missed": [],
    "seconds": 0.1,
    "forms": [
-    "genit",
-    "gen"
+    "genit"
    ],
    "matched": {
     "engenho": "ingenium",
@@ -6773,7 +6731,7 @@
    "matched": {}
   },
   {
-   "root": "escens",
+   "root": "escend",
    "lemmas": [
     "escendo"
    ],
@@ -6783,7 +6741,7 @@
    "check_missed": [],
    "seconds": 0.0,
    "forms": [
-    "escens"
+    "escend"
    ],
    "matched": {}
   },
@@ -6866,7 +6824,7 @@
    }
   },
   {
-   "root": "olu",
+   "root": "ole",
    "lemmas": [
     "oleo"
    ],
@@ -6952,7 +6910,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.1,
    "forms": [
     "convolut",
     "convolv"
@@ -7019,7 +6977,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.1,
    "forms": [
     "puls",
     "pell",
@@ -7125,7 +7083,7 @@
    "rejected": 4,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.1,
    "forms": [
     "curs",
     "curr",
@@ -7180,7 +7138,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "ang",
     "anx"
@@ -7307,7 +7265,7 @@
    }
   },
   {
-   "root": "teg",
+   "root": "tex",
    "lemmas": [
     "tego"
    ],
@@ -7353,10 +7311,7 @@
    "forms": [
     "caes",
     "cad",
-    "cas",
-    "decid",
-    "occas",
-    "occid"
+    "cas"
    ],
    "matched": {
     "abscise": "abscīdō",
@@ -7850,7 +7805,7 @@
    }
   },
   {
-   "root": "vis-viso",
+   "root": "vis",
    "lemmas": [
     "viso"
    ],
@@ -7870,7 +7825,7 @@
    }
   },
   {
-   "root": "quaes",
+   "root": "quaer",
    "lemmas": [
     "quaero"
    ],
@@ -7880,9 +7835,7 @@
    "check_missed": [],
    "seconds": 0.1,
    "forms": [
-    "quaes",
-    "inquisit",
-    "inquir"
+    "quaes"
    ],
    "matched": {
     "acquire": "acquirō",
@@ -7992,7 +7945,7 @@
    "rejected": 2,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "sap",
     "sapi"
@@ -8065,7 +8018,7 @@
    }
   },
   {
-   "root": "veh",
+   "root": "vex",
    "lemmas": [
     "veho"
    ],
@@ -8174,7 +8127,7 @@
    }
   },
   {
-   "root": "cie",
+   "root": "cit",
    "lemmas": [
     "cieo"
    ],
@@ -8184,10 +8137,7 @@
    "check_missed": [],
    "seconds": 0.0,
    "forms": [
-    "cit",
-    "exc",
-    "exci",
-    "excit"
+    "cit"
    ],
    "matched": {
     "accite": "acciō",
@@ -8268,7 +8218,7 @@
    "rejected": 3,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "mixt",
     "misce"
@@ -8327,7 +8277,7 @@
    }
   },
   {
-   "root": "liqu",
+   "root": "lict",
    "lemmas": [
     "linquo"
    ],
@@ -8335,7 +8285,7 @@
    "rejected": 2,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "lict",
     "linqu",
@@ -8389,7 +8339,7 @@
    }
   },
   {
-   "root": "mand",
+   "root": "mans",
    "lemmas": [
     "mando"
    ],
@@ -8422,7 +8372,7 @@
    }
   },
   {
-   "root": "vas",
+   "root": "vad",
    "lemmas": [
     "vado"
    ],
@@ -8432,8 +8382,8 @@
    "check_missed": [],
    "seconds": 0.0,
    "forms": [
-    "vas",
-    "vad"
+    "vad",
+    "vas"
    ],
    "matched": {
     "evade": "ēvādō",
@@ -8484,7 +8434,7 @@
    }
   },
   {
-   "root": "pend",
+   "root": "pens",
    "lemmas": [
     "pendo"
    ],
@@ -8542,7 +8492,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "luce"
    ],
@@ -8569,7 +8519,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.1,
    "forms": [
     "haes",
     "inhaes",
@@ -8689,7 +8639,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "indu"
    ],
@@ -8732,7 +8682,7 @@
    }
   },
   {
-   "root": "rapu",
+   "root": "rapt",
    "lemmas": [
     "rapio"
    ],
@@ -8778,9 +8728,7 @@
    "check_missed": [],
    "seconds": 0.1,
    "forms": [
-    "lav",
-    "dilu",
-    "allu"
+    "lav"
    ],
    "matched": {
     "abluent": "abluō",
@@ -8827,7 +8775,7 @@
    }
   },
   {
-   "root": "pati",
+   "root": "pass",
    "lemmas": [
     "patior"
    ],
@@ -8876,7 +8824,7 @@
    }
   },
   {
-   "root": "rod",
+   "root": "ros",
    "lemmas": [
     "rodo"
    ],
@@ -8914,7 +8862,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.4,
+   "seconds": 0.3,
    "forms": [
     "exha",
     "exhaust"
@@ -8991,7 +8939,7 @@
    "matched": {}
   },
   {
-   "root": "liqu-liqueo",
+   "root": "liqu",
    "lemmas": [
     "liqueo"
    ],
@@ -8999,7 +8947,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "liqu",
     "lique"
@@ -9196,7 +9144,7 @@
    }
   },
   {
-   "root": "pand",
+   "root": "pass-pando",
    "lemmas": [
     "pando"
    ],
@@ -9225,7 +9173,7 @@
    }
   },
   {
-   "root": "fals",
+   "root": "fall",
    "lemmas": [
     "fallo"
    ],
@@ -9256,7 +9204,7 @@
    }
   },
   {
-   "root": "crev",
+   "root": "cret",
    "lemmas": [
     "cresco"
    ],
@@ -9381,7 +9329,7 @@
    }
   },
   {
-   "root": "scand",
+   "root": "scans",
    "lemmas": [
     "scando"
    ],
@@ -9452,9 +9400,7 @@
    "check_missed": [],
    "seconds": 0.1,
    "forms": [
-    "statu",
-    "constitu",
-    "constitut"
+    "statu"
    ],
    "matched": {
     "constituent": "cōnstituō",
@@ -9487,7 +9433,7 @@
    "matched": {}
   },
   {
-   "root": "strict",
+   "root": "string",
    "lemmas": [
     "stringo"
    ],
@@ -9561,7 +9507,8 @@
    "seconds": 0.1,
    "forms": [
     "cognit",
-    "cognosc"
+    "cognosc",
+    "recognit"
    ],
    "matched": {
     "acquaint": "accognoscō",
@@ -9677,7 +9624,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "collect",
     "collig"
@@ -9695,7 +9642,7 @@
    }
   },
   {
-   "root": "rubu",
+   "root": "rube",
    "lemmas": [
     "rubeo"
    ],
@@ -9743,7 +9690,7 @@
    }
   },
   {
-   "root": "continu",
+   "root": "contine",
    "lemmas": [
     "contineo"
    ],
@@ -9754,8 +9701,8 @@
    "seconds": 0.1,
    "forms": [
     "continu",
-    "content",
-    "contine"
+    "contine",
+    "content"
    ],
    "matched": {
     "content": "contentus",
@@ -9860,7 +9807,7 @@
    }
   },
   {
-   "root": "tang",
+   "root": "tact",
    "lemmas": [
     "tango"
    ],
@@ -9871,9 +9818,7 @@
    "seconds": 0.1,
    "forms": [
     "tact",
-    "tang",
-    "contig",
-    "conting"
+    "tang"
    ],
    "matched": {
     "attainture": "attingō",
@@ -9960,7 +9905,7 @@
    }
   },
   {
-   "root": "mans",
+   "root": "mans-maneo",
    "lemmas": [
     "maneo"
    ],
@@ -9968,7 +9913,7 @@
    "rejected": 2,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "mane",
     "mans"
@@ -10112,7 +10057,7 @@
    }
   },
   {
-   "root": "unx",
+   "root": "ung",
    "lemmas": [
     "ungo"
    ],
@@ -10186,7 +10131,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "rest"
    ],
@@ -10220,7 +10165,7 @@
    }
   },
   {
-   "root": "divid",
+   "root": "divis",
    "lemmas": [
     "divido"
    ],
@@ -10249,7 +10194,7 @@
    }
   },
   {
-   "root": "direx",
+   "root": "dirig",
    "lemmas": [
     "dirigo"
    ],
@@ -10257,7 +10202,7 @@
    "rejected": 3,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "dirig",
     "direct"
@@ -10333,7 +10278,7 @@
    }
   },
   {
-   "root": "late",
+   "root": "latu",
    "lemmas": [
     "lateo"
    ],
@@ -10393,7 +10338,7 @@
    }
   },
   {
-   "root": "doct",
+   "root": "docu",
    "lemmas": [
     "doceo"
    ],
@@ -10429,7 +10374,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "coct"
    ],
@@ -10496,7 +10441,7 @@
    }
   },
   {
-   "root": "nix",
+   "root": "nit",
    "lemmas": [
     "nitor"
    ],
@@ -10589,7 +10534,7 @@
    }
   },
   {
-   "root": "cern",
+   "root": "cret-cerno",
    "lemmas": [
     "cerno"
    ],
@@ -10672,7 +10617,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.1,
    "forms": [
     "battu"
    ],
@@ -10732,7 +10677,7 @@
    "matched": {}
   },
   {
-   "root": "frig",
+   "root": "frix",
    "lemmas": [
     "frigo"
    ],
@@ -10796,10 +10741,9 @@
    "rejected": 2,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.4,
+   "seconds": 0.3,
    "forms": [
-    "gress",
-    "aggress"
+    "gress"
    ],
    "matched": {
     "aggress": "aggredior",
@@ -10847,7 +10791,7 @@
    }
   },
   {
-   "root": "quiet",
+   "root": "quiev",
    "lemmas": [
     "quiesco"
    ],
@@ -10855,7 +10799,7 @@
    "rejected": 2,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "quiesc",
     "quiet"
@@ -10973,7 +10917,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "exem",
     "exempt"
@@ -10999,7 +10943,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.2,
+   "seconds": 0.1,
    "forms": [
     "fict"
    ],
@@ -11019,7 +10963,7 @@
    }
   },
   {
-   "root": "adiuv",
+   "root": "adiut",
    "lemmas": [
     "adiuvo"
    ],
@@ -11027,9 +10971,9 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
-    "adiuv"
+    "adiut"
    ],
    "matched": {
     "adjument": "adiūmentum",
@@ -11064,7 +11008,7 @@
    }
   },
   {
-   "root": "flore",
+   "root": "floru",
    "lemmas": [
     "floreo"
    ],
@@ -11072,7 +11016,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
     "flore"
    ],
@@ -11090,7 +11034,7 @@
    }
   },
   {
-   "root": "divert",
+   "root": "divers",
    "lemmas": [
     "diverto"
    ],
@@ -11098,10 +11042,10 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.0,
    "forms": [
-    "divert",
-    "divers"
+    "divers",
+    "divert"
    ],
    "matched": {
     "diverse": "dīvertere",
@@ -11160,7 +11104,7 @@
    }
   },
   {
-   "root": "tex",
+   "root": "tex-texo",
    "lemmas": [
     "texo"
    ],
@@ -11212,7 +11156,7 @@
    }
   },
   {
-   "root": "advers",
+   "root": "advert",
    "lemmas": [
     "adverto"
    ],
@@ -11339,7 +11283,7 @@
    }
   },
   {
-   "root": "parc",
+   "root": "pars",
    "lemmas": [
     "parco"
    ],
@@ -11381,7 +11325,7 @@
    }
   },
   {
-   "root": "intend",
+   "root": "intens",
    "lemmas": [
     "intendo"
    ],
@@ -11475,7 +11419,7 @@
    }
   },
   {
-   "root": "tabu",
+   "root": "tabe",
    "lemmas": [
     "tabeo"
    ],
@@ -11525,7 +11469,8 @@
    "seconds": 0.0,
    "forms": [
     "adult",
-    "adolesc"
+    "adolesc",
+    "adole"
    ],
    "matched": {
     "adolescent": "adolesco",
@@ -11601,7 +11546,7 @@
    "rejected": 0,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.0,
+   "seconds": 0.1,
    "forms": [
     "sanct"
    ],
@@ -11769,7 +11714,7 @@
    }
   },
   {
-   "root": "delict",
+   "root": "deliqu",
    "lemmas": [
     "delinquo"
    ],
@@ -11792,7 +11737,7 @@
    }
   },
   {
-   "root": "ostens",
+   "root": "ostent",
    "lemmas": [
     "ostendo"
    ],
@@ -11846,15 +11791,11 @@
    "rejected": 2,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.4,
+   "seconds": 0.3,
    "forms": [
     "posit",
     "pon",
-    "post",
-    "sit",
-    "sin",
-    "des",
-    "desin"
+    "post"
    ],
    "matched": {
     "adposition": "adponere",
@@ -11951,7 +11892,7 @@
    }
   },
   {
-   "root": "secret",
+   "root": "secern",
    "lemmas": [
     "secerno"
    ],
@@ -12022,7 +11963,7 @@
    }
   },
   {
-   "root": "delig",
+   "root": "deleg",
    "lemmas": [
     "deligo"
    ],
@@ -12050,7 +11991,7 @@
    }
   },
   {
-   "root": "tue",
+   "root": "tut",
    "lemmas": [
     "tueo"
    ],
@@ -12060,7 +12001,7 @@
    "check_missed": [],
    "seconds": 0.0,
    "forms": [
-    "tue"
+    "tut"
    ],
    "matched": {}
   },
@@ -12073,7 +12014,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.0,
+   "seconds": 0.1,
    "forms": [
     "cens",
     "censu"
@@ -12113,7 +12054,7 @@
    }
   },
   {
-   "root": "sux",
+   "root": "sug",
    "lemmas": [
     "sugo"
    ],
@@ -12158,7 +12099,7 @@
    }
   },
   {
-   "root": "cing",
+   "root": "cinx",
    "lemmas": [
     "cingo"
    ],
@@ -12315,7 +12256,7 @@
    }
   },
   {
-   "root": "aperi",
+   "root": "apert",
    "lemmas": [
     "aperio"
    ],
@@ -12494,7 +12435,7 @@
    }
   },
   {
-   "root": "cande",
+   "root": "candu",
    "lemmas": [
     "candeo"
    ],
@@ -12619,7 +12560,7 @@
    "rejected": 4,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.0,
+   "seconds": 0.1,
    "forms": [
     "plang"
    ],
@@ -12682,7 +12623,7 @@
    }
   },
   {
-   "root": "corrig",
+   "root": "correx",
    "lemmas": [
     "corrigo"
    ],
@@ -12704,7 +12645,7 @@
    }
   },
   {
-   "root": "consat",
+   "root": "conser",
    "lemmas": [
     "consero"
    ],
@@ -12714,7 +12655,7 @@
    "check_missed": [],
    "seconds": 0.0,
    "forms": [
-    "consat"
+    "conser"
    ],
    "matched": {}
   },
@@ -12969,7 +12910,7 @@
    "matched": {}
   },
   {
-   "root": "defens",
+   "root": "defend",
    "lemmas": [
     "defendo"
    ],
@@ -12992,7 +12933,7 @@
    }
   },
   {
-   "root": "vell",
+   "root": "vuls",
    "lemmas": [
     "vello"
    ],
@@ -13033,9 +12974,7 @@
    "check_missed": [],
    "seconds": 0.0,
    "forms": [
-    "ust",
-    "combust",
-    "combur"
+    "ust"
    ],
    "matched": {
     "adust": "adūrere",
@@ -13189,7 +13128,7 @@
    }
   },
   {
-   "root": "trud",
+   "root": "trus",
    "lemmas": [
     "trudo"
    ],
@@ -13197,7 +13136,7 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.0,
+   "seconds": 0.1,
    "forms": [
     "trus",
     "trud",
@@ -13537,7 +13476,7 @@
    }
   },
   {
-   "root": "excern",
+   "root": "excrev",
    "lemmas": [
     "excerno"
    ],
@@ -13636,7 +13575,7 @@
    }
   },
   {
-   "root": "tabu-tabesco",
+   "root": "tabu",
    "lemmas": [
     "tabesco"
    ],
@@ -13676,12 +13615,10 @@
    "rejected": 1,
    "check_found": [],
    "check_missed": [],
-   "seconds": 0.1,
+   "seconds": 0.2,
    "forms": [
     "sum",
-    "sumpt",
-    "abs",
-    "des"
+    "sumpt"
    ],
    "matched": {
     "abessive": "absum",
@@ -13764,7 +13701,7 @@
    }
   },
   {
-   "root": "contend",
+   "root": "content",
    "lemmas": [
     "contendo"
    ],
@@ -13955,7 +13892,7 @@
    }
   },
   {
-   "root": "flave",
+   "root": "flavu",
    "lemmas": [
     "flaveo"
    ],
@@ -13965,7 +13902,7 @@
    "check_missed": [],
    "seconds": 0.0,
    "forms": [
-    "flave"
+    "flavu"
    ],
    "matched": {
     "flavid": "flāveō"
@@ -13995,7 +13932,7 @@
    }
   },
   {
-   "root": "effex",
+   "root": "effec",
    "lemmas": [
     "efficio"
    ],
@@ -14099,7 +14036,7 @@
    "matched": {}
   },
   {
-   "root": "integ",
+   "root": "intex",
    "lemmas": [
     "intego"
    ],
@@ -14191,7 +14128,7 @@
    }
   },
   {
-   "root": "appens",
+   "root": "append",
    "lemmas": [
     "appendo"
    ],
@@ -14490,7 +14427,7 @@
    }
   },
   {
-   "root": "putre",
+   "root": "putru",
    "lemmas": [
     "putreo"
    ],
@@ -14527,7 +14464,7 @@
    }
   },
   {
-   "root": "pins",
+   "root": "pist",
    "lemmas": [
     "pinso"
    ],
@@ -14537,7 +14474,7 @@
    "check_missed": [],
    "seconds": 0.0,
    "forms": [
-    "pins"
+    "pist"
    ],
    "matched": {
     "pestle": "pīnsō",
@@ -14563,7 +14500,7 @@
    }
   },
   {
-   "root": "desid",
+   "root": "desed",
    "lemmas": [
     "desido"
    ],
@@ -14573,12 +14510,12 @@
    "check_missed": [],
    "seconds": 0.0,
    "forms": [
-    "desid"
+    "desed"
    ],
    "matched": {}
   },
   {
-   "root": "excrev",
+   "root": "excrev-excresco",
    "lemmas": [
     "excresco"
    ],
