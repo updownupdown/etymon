@@ -1,5 +1,5 @@
 import { Check, GraduationCap, RotateCcw, Volume2, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { WordEntry } from "../../core/model";
 import {
   ACCENTS,
@@ -17,6 +17,7 @@ import { isDue, newCard, Rating, review } from "../../core/scheduler";
 import { SOUND_CARD_PREFIX } from "../../core/storage";
 import { Credit } from "../components/bits";
 import { useData } from "../data";
+import { ConsonantChart, SoundSheet, VowelChart } from "./SoundCharts";
 import { href } from "../router";
 
 const GROUPS: { kind: SoundKind; title: string }[] = [
@@ -39,6 +40,10 @@ export function Sounds({ word: wordId }: { word?: string }) {
   const focusIpa = word ? mainPronunciation(word, accentOrder)?.value : undefined;
   const focus = focusIpa ? soundsIn(focusIpa) : new Set<string>();
   const [practising, setPractising] = useState(false);
+  const [vowelMode, setVowelMode] = useState<"vowels" | "diphthongs">("vowels");
+  const [open, setOpen] = useState<string>();
+  const close = useCallback(() => setOpen(undefined), []);
+  const openSound = SOUNDS.find((x) => x.symbol === open);
 
   return (
     <section className="stack">
@@ -50,7 +55,7 @@ export function Sounds({ word: wordId }: { word?: string }) {
         </p>
       </header>
 
-      {word && focusIpa && <WordSounds word={word} ipa={focusIpa} />}
+      {word && focusIpa && <WordSounds word={word} ipa={focusIpa} onPick={setOpen} />}
 
       {practising ? (
         <Practice examples={examples} onDone={() => setPractising(false)} />
@@ -60,21 +65,60 @@ export function Sounds({ word: wordId }: { word?: string }) {
         </button>
       )}
 
-      {GROUPS.map((g) => (
-        <section key={g.kind} className="card">
-          <h2>{g.title}</h2>
-          <ul className="sound-list">
-            {SOUNDS.filter((s) => s.kind === g.kind).map((s) => (
-              <SoundRow
-                key={s.symbol}
-                sound={s}
-                examples={(examples.get(s.symbol) ?? []).slice(0, 3)}
-                focus={focus.has(s.symbol)}
-              />
+      <section className="card">
+        <div className="card-head">
+          <h2>Vowel chart</h2>
+          <div className="segmented small-seg" role="radiogroup" aria-label="Show">
+            {(["vowels", "diphthongs"] as const).map((m) => (
+              <button
+                key={m}
+                role="radio"
+                aria-checked={vowelMode === m}
+                className="segment"
+                onClick={() => setVowelMode(m)}
+              >
+                {m === "vowels" ? "Vowels" : "Diphthongs"}
+              </button>
             ))}
-          </ul>
-        </section>
-      ))}
+          </div>
+        </div>
+        <VowelChart mode={vowelMode} focus={focus} onPick={setOpen} />
+        <p className="muted small">
+          {vowelMode === "vowels"
+            ? "Each vowel sits where the tongue is when you say it. Filled circles have rounded lips. Tap one for details."
+            : "A diphthong glides from one vowel to another: the arrow shows the tongue's path. Tap one for details."}
+        </p>
+      </section>
+
+      <section className="card">
+        <h2>Consonant chart</h2>
+        <ConsonantChart focus={focus} onPick={setOpen} />
+        <p className="muted small">
+          Columns go from the lips (left) to the throat (right); rows say how the air flows. In each
+          pair, the second is voiced (your throat buzzes). Tap a symbol for details.
+        </p>
+      </section>
+
+      <details className="card all-sounds">
+        <summary>
+          <h2>All sounds as a list</h2>
+        </summary>
+        {GROUPS.map((g) => (
+          <section key={g.kind} className="sound-group">
+            <h2>{g.title}</h2>
+            <ul className="sound-list">
+              {SOUNDS.filter((s) => s.kind === g.kind).map((s) => (
+                <SoundRow
+                  key={s.symbol}
+                  sound={s}
+                  examples={(examples.get(s.symbol) ?? []).slice(0, 3)}
+                  focus={focus.has(s.symbol)}
+                />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </details>
 
       <section className="card">
         <h2>Marks</h2>
@@ -97,6 +141,22 @@ export function Sounds({ word: wordId }: { word?: string }) {
         come from Wiktionary; the sound descriptions are written for Etymon. Audio uses your
         device's own voice.
       </p>
+      {openSound && (
+        <SoundSheet
+          sound={openSound}
+          examples={(examples.get(openSound.symbol) ?? []).slice(0, 4)}
+          renderExample={({ word: w, ipa }) => (
+            <>
+              <a href={href({ name: "word", id: w.id })} className="inline-word">
+                {w.id}
+              </a>{" "}
+              <Highlighted ipa={ipa} symbol={openSound.symbol} />
+              <SayButton text={w.id} />
+            </>
+          )}
+          onClose={close}
+        />
+      )}
       <Credit
         from={{
           source: "wiktionary",
@@ -107,7 +167,15 @@ export function Sounds({ word: wordId }: { word?: string }) {
   );
 }
 
-function WordSounds({ word, ipa }: { word: WordEntry; ipa: string }) {
+function WordSounds({
+  word,
+  ipa,
+  onPick,
+}: {
+  word: WordEntry;
+  ipa: string;
+  onPick: (symbol: string) => void;
+}) {
   return (
     <div className="card focus-card">
       <div className="card-head">
@@ -122,9 +190,9 @@ function WordSounds({ word, ipa }: { word: WordEntry; ipa: string }) {
       <p className="ipa-big">
         {tokenize(ipa).map((t, i) =>
           t.sound ? (
-            <a key={i} href={`#sound-${encodeURIComponent(t.sound.symbol)}`} className="ipa-token">
+            <button key={i} className="ipa-token" onClick={() => onPick(t.sound!.symbol)}>
               {t.text}
-            </a>
+            </button>
           ) : (
             <span key={i} className="ipa-mark">
               {t.text}
@@ -132,7 +200,9 @@ function WordSounds({ word, ipa }: { word: WordEntry; ipa: string }) {
           ),
         )}
       </p>
-      <p className="muted small">The highlighted rows below are the sounds in this word.</p>
+      <p className="muted small">
+        Tap a symbol for details. The word's sounds are highlighted in the charts below.
+      </p>
     </div>
   );
 }
