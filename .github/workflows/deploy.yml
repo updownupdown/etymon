@@ -45,7 +45,7 @@ jobs:
             python3 scripts/etl/build_lexicon.py --mode full --out public/data --max-words 28000
           fi
           python3 scripts/etl/build_enrichments.py public/data
-          ls -lh public/data/manifest.json public/data/attestations.json public/data/cognates.json
+          ls -lh public/data/manifest.json public/data/attestations.json public/data/cognates.json public/data/formulas.json
 
       - name: Build Etyma PWA
         env:

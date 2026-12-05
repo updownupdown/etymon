@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import type { WordDossier } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
-import { loadAttestations, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import { loadAttestations, loadFormulas, loadWordDossier, type LexiconCore, type WordFormulaTuple } from '../lib/lexiconStore';
 import { extractEnglishBaseWord } from '../lib/morphemes';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { IpaStudio } from './IpaStudio';
@@ -42,6 +42,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   const [dossier, setDossier] = useState<WordDossier | null>(null);
   const [baseDossier, setBaseDossier] = useState<WordDossier | null>(null);
   const [attestation, setAttestation] = useState<string | null>(null);
+  const [formula, setFormula] = useState<WordFormulaTuple | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
@@ -51,16 +52,26 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
 
   useEffect(() => {
     let cancelled = false;
+    const key = wordId.toLowerCase();
     setLoading(true);
     setLoadErr(null);
     setBaseDossier(null);
     setAttestation(null);
+    setFormula(null);
     setShowAllSenses(false);
 
     loadAttestations()
       .then((map) => {
         if (!cancelled) {
-          setAttestation(map[wordId.toLowerCase()] || null);
+          setAttestation(map[key] || null);
+        }
+      })
+      .catch(() => {});
+
+    loadFormulas()
+      .then((map) => {
+        if (!cancelled) {
+          setFormula(map[key] || null);
         }
       })
       .catch(() => {});
@@ -169,8 +180,41 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               </div>
             </div>
 
-            {/* Borderless Color-Coded Morpheme Breakdown */}
-            <WordAnatomy dossier={dossier} core={core} />
+            {/* Single-Row Color-Coded Morpheme Breakdown + Option A Word Formula with LIT. label */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <WordAnatomy dossier={dossier} core={core} />
+
+              {formula && (
+                <div
+                  style={{
+                    fontSize: '0.92rem',
+                    lineHeight: 1.5,
+                    color: 'var(--ink-secondary)',
+                    padding: '0 0.1rem',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      letterSpacing: '0.08em',
+                      color: 'var(--accent)',
+                      marginRight: '0.42rem',
+                      verticalAlign: '1px',
+                    }}
+                  >
+                    LIT.
+                  </span>
+                  <span className="word-specimen" style={{ fontStyle: 'italic', fontSize: '1.02rem', color: 'var(--ink-primary)' }}>
+                    “{formula[0]}”
+                  </span>
+                  <span style={{ margin: '0 0.42rem', color: 'var(--ink-muted)' }}>→</span>
+                  <span style={{ color: 'var(--ink-primary)', fontWeight: 500 }}>
+                    {formula[1]}
+                  </span>
+                </div>
+              )}
+            </div>
 
             {/* Readable Normally-Spaced IPA Studio + Expandable Sound Breakdown */}
             <IpaStudio

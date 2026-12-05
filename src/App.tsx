@@ -213,11 +213,24 @@ export function App() {
     };
   }, [core, applyLocationHash]);
 
+  const [systemDark, setSystemDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    setSystemDark(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const effectiveDark = useMemo(() => {
     if (preferences.theme === 'dark') return true;
     if (preferences.theme === 'light') return false;
-    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }, [preferences.theme]);
+    return systemDark;
+  }, [preferences.theme, systemDark]);
 
   useEffect(() => {
     const rootEl = document.documentElement;

@@ -488,6 +488,240 @@ CURATED_TRACKS = [
             "glacial", "arboreal", "nocturnal"
         ],
     },
+    {
+        "id": "medical-anatomical-greek",
+        "title": "Medical & Anatomical Greek",
+        "subtitle": "How Hippocratic Greek roots still name symptoms, organs, and modern medicine.",
+        "tag": "Greek Roots",
+        "wordIds": [
+            "diagnosis", "anatomy", "cardiology", "neurology", "epidermis",
+            "arthritis", "pneumonia", "hemorrhage", "anesthesia", "therapy",
+            "symptom", "syndrome", "chronic", "acute", "trauma",
+            "atrophy", "hypertrophy", "pathology", "prosthesis", "metabolism",
+            "biopsy", "prognosis", "hypothermia", "panacea"
+        ],
+    },
+    {
+        "id": "culinary-food-origins",
+        "title": "Culinary & Food Origins",
+        "subtitle": "Spices, dishes, and kitchen words carried across trade routes from every continent.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "avocado", "chocolate", "coffee", "vanilla", "cinnamon",
+            "saffron", "ginger", "ketchup", "mustard", "mayonnaise",
+            "marmalade", "biscuit", "sandwich", "salad", "soup",
+            "banquet", "companion", "apricot", "orange", "banana",
+            "caramel", "sorbet", "espresso", "champagne"
+        ],
+    },
+    {
+        "id": "musical-artistic-italian",
+        "title": "Musical & Artistic Italian",
+        "subtitle": "Renaissance workshops and opera houses gave English its language of tempo and craft.",
+        "tag": "Arts & Culture",
+        "wordIds": [
+            "opera", "piano", "soprano", "tempo", "crescendo",
+            "staccato", "allegro", "solo", "virtuoso", "maestro",
+            "libretto", "aria", "fresco", "studio", "chiaroscuro",
+            "caricature", "graffiti", "silhouette", "palette", "pastel",
+            "baroque", "filigree", "grotesque", "miniature"
+        ],
+    },
+    {
+        "id": "nautical-maritime-origins",
+        "title": "Nautical & Maritime Origins",
+        "subtitle": "Ships, winds, harbors, and sea law that drifted into everyday English speech.",
+        "tag": "Stories",
+        "wordIds": [
+            "navigate", "admiral", "captain", "anchor", "harbor",
+            "compass", "archipelago", "peninsula", "tsunami", "monsoon",
+            "typhoon", "hurricane", "armada", "embargo", "cargo",
+            "buoy", "starboard", "keel", "fathom", "maelstrom",
+            "flotsam", "ballast", "quarantine", "maritime"
+        ],
+    },
+    {
+        "id": "arabic-persian-loanwords",
+        "title": "Arabic & Persian Loanwords",
+        "subtitle": "Mathematics, astronomy, textiles, and luxury goods from the medieval Islamic world.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "algorithm", "algebra", "alchemy", "zero", "cipher",
+            "zenith", "nadir", "azimuth", "elixir", "magazine",
+            "arsenal", "tariff", "bazaar", "caravan", "assassin",
+            "sofa", "mattress", "alcove", "checkmate", "hazard",
+            "crimson", "azure", "lilac", "tulip", "sherbet", "syrup"
+        ],
+    },
+    {
+        "id": "architecture-space",
+        "title": "Architecture & Space",
+        "subtitle": "Vaults, thresholds, and civic forms shaped by Latin, Greek, and Italian builders.",
+        "tag": "Arts & Culture",
+        "wordIds": [
+            "facade", "corridor", "balcony", "vestibule", "threshold",
+            "rotunda", "colonnade", "cupola", "pavilion", "atrium",
+            "cloister", "buttress", "plinth", "cornice", "alcove",
+            "gallery", "mezzanine", "veranda", "pergola", "labyrinth",
+            "dome", "vault", "arch", "spire"
+        ],
+    },
+    {
+        "id": "money-trade-commerce",
+        "title": "Money, Trade & Commerce",
+        "subtitle": "From Roman salt rations and broken benches to modern markets and finance.",
+        "tag": "Stories",
+        "wordIds": [
+            "salary", "pecuniary", "bankrupt", "mortgage", "capital",
+            "credit", "debit", "budget", "tariff", "finance",
+            "currency", "fiscal", "mercantile", "monopoly", "cartel",
+            "bullion", "auction", "bargain", "broker", "ledger",
+            "dividend", "fee", "tribute", "ransom"
+        ],
+    },
+    {
+        "id": "emotion-mood-temperament",
+        "title": "Emotion, Mood & Temperament",
+        "subtitle": "Ancient humors, Greek feelings, and poetic metaphors for inner states.",
+        "tag": "Vocabulary",
+        "wordIds": [
+            "melancholy", "sanguine", "phlegmatic", "choleric", "nostalgia",
+            "euphoria", "apathy", "empathy", "sympathy", "antipathy",
+            "anxiety", "anguish", "enthusiasm", "ecstasy", "serenity",
+            "lethargy", "mania", "phobia", "fervor", "rancor",
+            "solace", "chagrin", "equanimity", "ennui"
+        ],
+    },
+    {
+        "id": "time-memory-continuity",
+        "title": "Time, Memory & Continuity",
+        "subtitle": "Greek khronos, Latin tempus, and roots of remembrance, decay, and permanence.",
+        "tag": "Vocabulary",
+        "wordIds": [
+            "anachronism", "chronicle", "chronology", "synchronize", "ephemeral",
+            "eternal", "perennial", "millennium", "decade", "century",
+            "era", "epoch", "interim", "contemporary", "memoir",
+            "souvenir", "amnesty", "amnesia", "memento", "nascent",
+            "obsolescence", "diurnal", "nocturnal", "transient"
+        ],
+    },
+    {
+        "id": "color-light-optics",
+        "title": "Color, Light & Optics",
+        "subtitle": "Pigments, gemstones, dyes, and Latin/Greek roots of radiance and shadow.",
+        "tag": "Arts & Culture",
+        "wordIds": [
+            "crimson", "scarlet", "vermilion", "azure", "cerulean",
+            "turquoise", "indigo", "violet", "magenta", "ochre",
+            "sepia", "amber", "luminous", "lucid", "pellucid",
+            "translucent", "incandescent", "iridescent", "phosphorescent", "eclipse",
+            "prism", "spectrum", "mirage", "twilight"
+        ],
+    },
+    {
+        "id": "old-norse-viking-english",
+        "title": "Old Norse & Viking English",
+        "subtitle": "Core everyday English words left behind by Norse settlers in the Danelaw.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "window", "sky", "skin", "skirt", "knife",
+            "husband", "fellow", "awkward", "berserk", "ransack",
+            "slaughter", "blunder", "clumsy", "dregs", "fjord",
+            "geyser", "law", "outlaw", "thrift", "ugly",
+            "weak", "wrong", "call", "die"
+        ],
+    },
+    {
+        "id": "rhetoric-drama-literature",
+        "title": "Rhetoric, Drama & Literature",
+        "subtitle": "Athenian theaters and oratorical schools forged the vocabulary of storytelling.",
+        "tag": "Arts & Culture",
+        "wordIds": [
+            "irony", "sarcasm", "satire", "hyperbole", "euphemism",
+            "metaphor", "allegory", "paradox", "oxymoron", "protagonist",
+            "antagonist", "catastrophe", "catharsis", "hubris", "prologue",
+            "epilogue", "monologue", "dialogue", "soliloquy", "anthology",
+            "pseudonym", "plagiarism", "panegyric", "diatribe"
+        ],
+    },
+    {
+        "id": "war-chivalry-heraldry",
+        "title": "War, Chivalry & Heraldry",
+        "subtitle": "Medieval knights, French battlefields, and military ranks preserved in English.",
+        "tag": "Stories",
+        "wordIds": [
+            "cavalier", "chevalier", "chivalry", "marshal", "constable",
+            "colonel", "lieutenant", "sergeant", "infantry", "artillery",
+            "vanguard", "ambush", "siege", "bastion", "garrison",
+            "herald", "emblem", "blazon", "gauntlet", "joust",
+            "tournament", "crusade", "armada", "mercenary"
+        ],
+    },
+    {
+        "id": "nature-weather-earth",
+        "title": "Nature, Weather & Earth",
+        "subtitle": "Landforms, storms, and living systems named across Greek, Latin, and global tongues.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "volcano", "glacier", "avalanche", "delta", "estuary",
+            "tributary", "canyon", "plateau", "savanna", "tundra",
+            "oasis", "desert", "horizon", "solstice", "equinox",
+            "aurora", "climate", "atmosphere", "biosphere", "tectonic",
+            "fossil", "flora", "fauna", "monsoon"
+        ],
+    },
+    {
+        "id": "greek-politics-power",
+        "title": "Greek Roots of Politics & Power",
+        "subtitle": "Polis, kratos, and arche — how ancient Greek still structures political thought.",
+        "tag": "Greek Roots",
+        "wordIds": [
+            "democracy", "aristocracy", "oligarchy", "monarchy", "anarchy",
+            "tyranny", "hegemony", "bureaucracy", "autocracy", "plutocracy",
+            "theocracy", "politics", "metropolis", "cosmopolitan", "citizen",
+            "ostracize", "demagogue", "despot", "autonomy", "diplomacy",
+            "ideology", "utopia"
+        ],
+    },
+    {
+        "id": "latin-action-motion",
+        "title": "Latin Roots of Action & Motion",
+        "subtitle": "Dynamic Latin verbs — agere (drive), īre (go), pellere (push), vehere (carry).",
+        "tag": "Latin Roots",
+        "wordIds": [
+            "agent", "agile", "cogent", "navigate", "ambiguous",
+            "prodigal", "exigent", "transient", "ambient", "circuit",
+            "exit", "initial", "obituary", "sedition", "propel",
+            "compel", "dispel", "expel", "impulse", "pulse",
+            "repel", "vector", "vehicle", "convey"
+        ],
+    },
+    {
+        "id": "hidden-animals-in-words",
+        "title": "Animals Hidden in Everyday Words",
+        "subtitle": "Horses, mice, dogs, goats, and butterflies disguised inside ordinary vocabulary.",
+        "tag": "Stories",
+        "wordIds": [
+            "cavalier", "muscle", "porcelain", "cynical", "capricious",
+            "gregarious", "pavilion", "pedigree", "dandelion", "porcupine",
+            "caterpillar", "chameleon", "hippopotamus", "rhinoceros", "dinosaur",
+            "vaccine", "tragedy", "bugle", "easel", "canopy",
+            "penguin", "walrus"
+        ],
+    },
+    {
+        "id": "folk-etymology-reanalysis",
+        "title": "Reanalyzed & Reshaped Words",
+        "subtitle": "Words whose spellings or forms were reshaped by folk etymology and misheard roots.",
+        "tag": "Stories",
+        "wordIds": [
+            "sirloin", "asparagus", "cockroach", "bridegroom", "belfry",
+            "island", "shamefaced", "crayfish", "hangnail", "penthouse",
+            "marmalade", "buttery", "female", "outrage", "sovereign",
+            "foreign", "rhyme", "rhythm", "apron", "nickname",
+            "adder", "orange"
+        ],
+    },
 ]
 
 # Hand-crafted starter Root Kinship puzzles (3 words sharing the root + 2 clever decoys)

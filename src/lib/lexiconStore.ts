@@ -147,12 +147,27 @@ export function loadCognates(): Promise<CognatesData> {
   return cognatesPromise;
 }
 
+/** Compact tuple: [literalPhrase, modernSense] */
+export type WordFormulaTuple = [string, string];
+
+let formulasPromise: Promise<Record<string, WordFormulaTuple>> | null = null;
+
+export function loadFormulas(): Promise<Record<string, WordFormulaTuple>> {
+  if (!formulasPromise) {
+    formulasPromise = fetch(dataUrl('formulas.json'))
+      .then((res) => (res.ok ? res.json() : {}))
+      .catch(() => ({}));
+  }
+  return formulasPromise;
+}
+
 export function searchLexicon(
   core: LexiconCore,
   query: string,
   options: { origin?: OriginBucket | 'All'; tier?: 0 | 1 | 2 | 3; limit?: number } = {}
 ): IndexEntry[] {
   const q = query.trim().toLowerCase();
+  const qFolded = foldDiacritics(q);
   const { origin = 'All', tier = 0, limit = 40 } = options;
 
   const isIpaQuery = q.startsWith('/') || /[ˈˌəɜɪɛæʃʒθðŋɔʊɑ]/.test(q);
@@ -188,7 +203,10 @@ export function searchLexicon(
       if (prefix.length < limit) prefix.push(e);
     } else if (e.id.includes(q)) {
       if (contains.length < limit) contains.push(e);
-    } else if (e.shortGloss.toLowerCase().includes(q) || e.rootIds.some((r) => r.toLowerCase().includes(q))) {
+    } else if (
+      e.shortGloss.toLowerCase().includes(q) ||
+      e.rootIds.some((r) => r.toLowerCase().includes(q) || foldDiacritics(r).includes(qFolded))
+    ) {
       if (glossOrIpa.length < limit) glossOrIpa.push(e);
     }
   }
@@ -240,7 +258,24 @@ export async function downloadFullOfflinePack(
   let succeeded = 0;
   onProgress(0, total);
 
-  const cache = typeof caches !== 'undefined' ? await caches.open('etyma-lexicon-shards-v1') : null;
+  const shardCacheStore = typeof caches !== 'undefined' ? await caches.open('etyma-lexicon-shards-v1') : null;
+  const coreCacheStore = typeof caches !== 'undefined' ? await caches.open('etyma-core-data-v1') : null;
+
+  // Also cache Tier B enrichment files so offline dossiers include attestations, cognates & word formulas
+  if (coreCacheStore) {
+    await Promise.all(
+      ['attestations.json', 'cognates.json', 'formulas.json'].map(async (fname) => {
+        const url = dataUrl(fname);
+        try {
+          const res = await fetch(url);
+          if (res.ok) await coreCacheStore.put(url, res.clone());
+        } catch {
+          // non-fatal
+        }
+      })
+    );
+  }
+
   const concurrency = 6;
   let cursor = 0;
 
@@ -252,8 +287,8 @@ export async function downloadFullOfflinePack(
       try {
         const res = await fetch(url);
         if (res.ok) {
-          if (cache) {
-            await cache.put(url, res.clone());
+          if (shardCacheStore) {
+            await shardCacheStore.put(url, res.clone());
           }
           const json = (await res.json()) as Record<string, WordDossier>;
           shardCache.set(sk, json);

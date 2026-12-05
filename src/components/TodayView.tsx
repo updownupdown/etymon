@@ -88,7 +88,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
       <section
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
           gap: '1.2rem',
         }}
       >

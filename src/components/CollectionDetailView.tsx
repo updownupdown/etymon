@@ -57,7 +57,7 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(265px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
           gap: '0.85rem',
         }}
       >
@@ -95,14 +95,14 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
                   </span>
                 </div>
                 <button
-                  className="bare-icon-btn"
+                  className="bare-icon-btn touch-icon-btn"
                   onClick={(e) => {
                     e.stopPropagation();
                     playWordPronunciation(entry.word, undefined, ipaAccent);
                   }}
                   aria-label={`Pronounce ${entry.word}`}
                 >
-                  <Volume2 size={16} />
+                  <Volume2 size={18} />
                 </button>
               </div>
               {entry.ipa && (

@@ -492,6 +492,239 @@ def extract_living_cognates(etym_text: str) -> list[list[str]]:
     return results
 
 
+# Curated Tier B literal-to-modern Word Formula bridges: [literalPhrase, modernSense]
+CURATED_FORMULAS: dict[str, list[str]] = {
+    "perspicacious": ["seeing right through", "keenly perceptive and insightful"],
+    "circumspect": ["looking all around", "cautious and watchful before acting"],
+    "conspicuous": ["clearly in sight", "standing out and easily noticed"],
+    "auspicious": ["watching the birds for omens", "favorable and promising success"],
+    "retrospect": ["looking backward", "reflecting on past events"],
+    "introspection": ["looking inward", "examining one's own thoughts"],
+    "specious": ["fair in outward appearance", "plausible on the surface yet false"],
+    "ephemeral": ["lasting only a single day", "fleeting and short-lived"],
+    "metaphor": ["carrying meaning across", "describing one thing in terms of another"],
+    "euphoria": ["bearing well", "intense elation and well-being"],
+    "periphery": ["carried around the edge", "outer boundary or margin"],
+    "eloquent": ["speaking out smoothly", "fluent, vivid, and persuasive in speech"],
+    "loquacious": ["inclined to talk", "fond of chatting at length"],
+    "soliloquy": ["speaking alone", "voicing one's thoughts aloud to oneself"],
+    "colloquial": ["speaking together", "informal, everyday conversational speech"],
+    "equivocate": ["calling with equal voice", "using ambiguous words to avoid committing"],
+    "pellucid": ["shining right through", "crystal-clear in light or meaning"],
+    "benediction": ["speaking well", "a blessing or expression of goodwill"],
+    "malediction": ["speaking ill", "a spoken curse or slander"],
+    "contradict": ["speaking against", "asserting the direct opposite"],
+    "predict": ["saying beforehand", "foretelling what will happen"],
+    "verdict": ["true saying", "a formal judgment or decision"],
+    "dictionary": ["collection of sayings", "a reference book of words and meanings"],
+    "disaster": ["ill-starred event", "a sudden catastrophe or calamity"],
+    "consider": ["examining the stars", "thinking carefully before deciding"],
+    "anachronism": ["placed backward in time", "something belonging to the wrong era"],
+    "synchronicity": ["happening in the same time", "meaningful coincidence of events"],
+    "empathy": ["feeling inside another", "sharing and understanding another's emotions"],
+    "apathy": ["without feeling", "lack of interest or emotional engagement"],
+    "sympathy": ["feeling together with", "compassion or shared sorrow"],
+    "antipathy": ["feeling against", "deep-seated dislike or aversion"],
+    "nostalgia": ["ache for homecoming", "wistful longing for the past"],
+    "companion": ["one who breaks bread with you", "a close comrade, partner, or friend"],
+    "evanescent": ["beginning to vanish away", "fading swiftly out of sight or memory"],
+    "mellifluous": ["flowing like honey", "sweet, smooth, and musical to hear"],
+    "verisimilitude": ["likeness to truth", "the convincing appearance of reality"],
+    "ineffable": ["unable to be spoken out", "too great or intense for words"],
+    "differentiate": ["carrying apart", "recognizing what sets things apart"],
+    "difference": ["being carried apart", "a way in which things are not alike"],
+    "diagnosis": ["knowing thoroughly apart", "identifying a condition by its signs"],
+    "paradigm": ["pattern shown alongside", "a defining model or framework"],
+    "catalyst": ["loosening down completely", "something that sparks rapid change"],
+    "luminous": ["full of light", "glowing brightly or intellectually clear"],
+    "liminal": ["on the threshold", "occupying an in-between transitional state"],
+    "transient": ["going across", "passing quickly and not permanent"],
+    "resplendent": ["shining back brightly", "dazzlingly rich and radiant"],
+    "trivial": ["found at the three-way crossroads", "commonplace, ordinary, or minor"],
+    "fragile": ["capable of breaking", "delicate and easily damaged"],
+    "incisive": ["cutting cleanly into", "sharp, clear, and penetrating in thought"],
+    "prolix": ["pouring forth far", "tediously wordy and drawn out"],
+    "erudite": ["smoothed out of roughness", "deeply learned and scholarly"],
+    "obloquy": ["speaking against", "harsh public criticism or disgrace"],
+    "abdicate": ["proclaiming oneself away", "formally giving up power or a throne"],
+    "interdict": ["speaking between", "an official ban or prohibition"],
+    "panacea": ["cure for everything", "a universal remedy for all ills"],
+    "entropy": ["turning inward", "gradual drift toward disorder"],
+    "crepuscular": ["of twilight dusk", "active at dawn or dusk; dim"],
+    "cavalier": ["mounted horseman", "offhand, dashing, or dismissive"],
+    "chevalier": ["mounted knight", "a chivalrous nobleman or honor"],
+    "cogent": ["driving together by force", "clear, logical, and compelling"],
+    "laconic": ["speaking like a Spartan of Laconia", "using remarkably few words"],
+    "homosexual": ["same + sexual", "attracted to people of the same sex"],
+    "homophobia": ["aversion toward homosexuality", "prejudice or hostility toward gay people"],
+    "satisfying": ["making enough to fulfill", "giving pleasure or contentment"],
+    "satisfy": ["to make enough", "to fulfill a desire, need, or standard"],
+    "facially": ["in a manner of the face", "concerning the face or surface appearance"],
+    "facial": ["pertaining to the face", "relating to the face or front surface"],
+    "clarify": ["to make clear", "to remove confusion and make plain"],
+    "benefactor": ["one who does good", "a generous supporter or donor"],
+    "belligerent": ["waging war", "hostile, aggressive, or ready to fight"],
+    "magnificent": ["doing great deeds", "impressive, grand, and splendid"],
+    "amplify": ["to make ample or wide", "to increase in strength, sound, or scope"],
+    "pacify": ["to make peace", "to calm anger or restore tranquility"],
+    "justify": ["to make just", "to show good reason or rightness for"],
+    "doubt": ["held between two choices", "uncertainty or hesitation in belief"],
+    "salary": ["allowance for salt", "regular pay for employment"],
+    "candidate": ["dressed in white toga", "someone seeking an office or role"],
+    "quarantine": ["forty days at anchor", "isolation to prevent spreading disease"],
+    "sabotage": ["clattering or jamming with wooden clogs", "deliberate disruption or undermining"],
+    "serendipity": ["gift of the princes of Serendip", "finding something valuable by happy chance"],
+    "ubiquitous": ["present everywhere", "seeming to be in all places at once"],
+    "sarcasm": ["tearing flesh with the teeth", "biting, mocking irony"],
+    "sarcastic": ["tearing flesh", "using sharp, mocking irony"],
+    "tragedy": ["goat-song of Dionysus", "a sorrowful drama or grave misfortune"],
+    "enthusiasm": ["possessed by a god within", "intense, eager excitement"],
+    "muscle": ["little mouse under the skin", "contracting body tissue that moves limbs"],
+    "clue": ["ball of thread out of the labyrinth", "a hint that helps solve a mystery"],
+    "sincere": ["clean, sound, unmixed", "genuine and free from pretense"],
+    "desire": ["awaiting from the stars", "a strong longing or wish"],
+    "mortgage": ["dead pledge", "a loan secured against property"],
+    "bankrupt": ["broken moneylender's bench", "unable to pay one's debts"],
+    "calculate": ["counting with little pebbles", "computing mathematically or weighing carefully"],
+    "malaria": ["bad marsh air", "a mosquito-borne fever once blamed on swamp air"],
+    "umbrella": ["little shade", "a folding canopy for rain or sun"],
+    "pencil": ["little painter's tail-brush", "a slim writing or drawing tool"],
+    "window": ["wind-eye in the wall", "an opening for light and air"],
+    "daisy": ["day's eye", "a meadow flower that opens with the sun"],
+    "husband": ["house-dweller and master", "a married man"],
+    "marshal": ["horse-servant", "a high-ranking military or ceremonial officer"],
+    "constable": ["count of the stable", "a peace officer or police official"],
+    "curfew": ["cover the hearth-fire", "an evening rule requiring people indoors"],
+    "dandelion": ["lion's tooth", "a yellow weed with jagged leaves"],
+    "porcupine": ["spiny pig", "a quill-covered rodent"],
+    "hippopotamus": ["river horse", "a massive semi-aquatic African mammal"],
+    "rhinoceros": ["nose-horn", "a thick-skinned horned mammal"],
+    "dinosaur": ["terrible lizard", "an extinct prehistoric reptile"],
+    "melancholy": ["black bile humor", "deep, lingering sadness"],
+    "sanguine": ["rich with blood", "optimistic and cheerful even in difficulty"],
+    "hypocrite": ["stage actor under a mask", "someone claiming virtues they do not live by"],
+    "ostracize": ["banishing by pottery shard vote", "excluding someone from a group"],
+    "symposium": ["drinking together", "a formal gathering for intellectual discussion"],
+    "gymnasium": ["place to train naked", "a hall equipped for physical exercise"],
+    "encyclopedia": ["well-rounded circle of education", "a comprehensive reference work"],
+    "chronicle": ["record arranged by time", "a sequential historical account"],
+    "metamorphosis": ["change beyond form", "a profound transformation"],
+    "paradox": ["contrary to expectation", "a seemingly absurd statement that holds truth"],
+    "hyperbole": ["throwing far beyond", "deliberate exaggeration for emphasis"],
+    "euphemism": ["speaking with fair words", "a mild phrase softening a harsh reality"],
+    "protagonist": ["first actor in the contest", "the central character of a story"],
+    "antagonist": ["one struggling against", "an active opponent or rival"],
+    "catastrophe": ["sudden downward overturning", "a devastating final disaster"],
+    "catharsis": ["cleansing purge", "emotional release and renewal"],
+    "labyrinth": ["house of the double axe", "an intricate, confusing maze"],
+    "halcyon": ["kingfisher brooding on calm seas", "idyllically peaceful and golden"],
+    "tantalize": ["torment like King Tantalus", "to tease with something just out of reach"],
+    "quixotic": ["like Don Quixote", "exceedingly idealistic and impractical"],
+    "spartan": ["like ancient Sparta", "austere, disciplined, and bare of luxury"],
+    "stoic": ["of the painted colonnade", "enduring hardship calmly without complaint"],
+    "cynical": ["dog-like in bluntness", "distrustful of others' motives"],
+    "mentor": ["Odysseus's wise advisor Mentor", "a trusted guide and teacher"],
+    "odyssey": ["journey of Odysseus", "a long, eventful voyage or quest"],
+    "narcissism": ["self-love of Narcissus", "excessive absorption in oneself"],
+    "panic": ["terror sent by the god Pan", "sudden, overwhelming fear"],
+    "atlas": ["Titan holding up the sky", "a bound collection of maps"],
+    "museum": ["shrine of the Muses", "a place preserving art, history, or science"],
+    "virtuoso": ["full of excellence", "a masterfully skilled performer"],
+    "fresco": ["painted on fresh wet plaster", "a durable wall-painting technique"],
+    "chiaroscuro": ["clear-light and dark-shadow", "dramatic contrast of light and shade"],
+    "facade": ["front face of a building", "an exterior front or outward show"],
+    "corridor": ["running passage", "a long interior hallway"],
+    "threshold": ["tread-board at the door", "a doorway or point of beginning"],
+    "vestibule": ["forecourt entrance", "an entry hall just inside a door"],
+    "archipelago": ["chief sea (the Aegean)", "a chain or cluster of islands"],
+    "admiral": ["commander of the sea", "a fleet's highest naval officer"],
+    "navigate": ["driving a ship", "steering a course across sea, land, or problems"],
+    "compass": ["stepping round together", "an instrument for finding direction"],
+    "quarantine": ["forty days of waiting", "isolation to prevent spreading illness"],
+    "algorithm": ["method of al-Khwarizmi", "a step-by-step procedure for solving a problem"],
+    "algebra": ["reunion of broken parts", "mathematics using symbols for quantities"],
+    "alchemy": ["art of transmuting metals", "medieval chemistry or magical transformation"],
+    "zenith": ["path directly overhead", "the highest peak or culmination"],
+    "nadir": ["point directly opposite overhead", "the very lowest point"],
+    "magazine": ["storehouse or depot", "a periodical publication or supply chamber"],
+    "arsenal": ["house of manufacturing", "a store of weapons or resources"],
+    "tariff": ["notification of fees", "a tax on imported or exported goods"],
+    "checkmate": ["the king is helpless", "a decisive, inescapable defeat"],
+    "hazard": ["game of dice", "a source of danger or risk"],
+    "crimson": ["dye of the kermes insect", "a deep, rich red"],
+    "azure": ["stone of lapis lazuli", "bright, clear sky blue"],
+    "pecuniary": ["relating to cattle wealth", "concerning money"],
+    "capricious": ["leaping like a goat", "impulsive and unpredictable"],
+    "gregarious": ["belonging to the flock", "sociable and fond of company"],
+    "pedigree": ["crane's foot chart lines", "a recorded line of ancestry"],
+    "vaccine": ["derived from cows", "a substance conferring immunity to disease"],
+    "porcelain": ["smooth like a cowrie shell", "delicate, translucent white ceramic"],
+    "nickname": ["an eke-name (added name)", "a familiar or playful substitute name"],
+    "autonomy": ["making one's own laws", "self-governance and independence"],
+    "democracy": ["rule by the people", "government elected by citizens"],
+    "oligarchy": ["rule by the few", "power concentrated in a small group"],
+    "plutocracy": ["rule by the wealthy", "government controlled by the rich"],
+    "bureaucracy": ["rule from the writing desk", "administration by official departments"],
+    "cosmopolitan": ["citizen of the world", "at ease across many cultures"],
+    "philosophy": ["love of wisdom", "the study of fundamental truth and values"],
+    "philanthropy": ["love of humankind", "generous effort to promote human welfare"],
+    "anatomy": ["cutting up apart", "the physical structure of a living body"],
+    "anesthesia": ["without sensation", "induced loss of pain or feeling"],
+    "chronic": ["lingering through time", "long-lasting or recurring"],
+    "prognosis": ["knowing beforehand", "a forecast of how an illness will progress"],
+    "symbiosis": ["living together", "mutually close life between organisms"],
+    "solstice": ["sun standing still", "the longest or shortest day of the year"],
+    "equinox": ["equal night and day", "twice-yearly moment of equal daylight and darkness"],
+    "nocturnal": ["belonging to the night", "active during nighttime"],
+    "diurnal": ["belonging to the day", "occurring daily or active by day"],
+    "ambiguous": ["driving in both directions", "open to more than one meaning"],
+    "prodigal": ["driving forth lavishly", "recklessly extravagant or wasteful"],
+    "impulsive": ["driven forward suddenly", "acting without prior reflection"],
+    "propel": ["to push forward", "to drive onward with force"],
+    "compel": ["to drive together", "to force or strongly urge"],
+    "dispel": ["to drive apart", "to scatter doubts, fears, or clouds"],
+    "avocado": ["Nahuatl ahuacatl", "a creamy green pear-shaped fruit"],
+    "chocolate": ["Nahuatl xocolatl (bitter water)", "a rich confection made from cacao"],
+}
+
+FORMULA_COMPOUND_RX = re.compile(
+    r"(?:from|of)\s+(?:(?:Medieval|Late|Vulgar|Ancient|Old|Middle)\s+)?(?:(?:Latin|Greek|French)\s+)?"
+    r"[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+\s*\((?:[^()“”\"']{0,24},\s*)?[“\"']([^”\"'()]{2,32})[”\"']\)\s*\+\s*"
+    r"-?[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+\s*\((?:[^()“”\"']{0,24},\s*)?[“\"']([^”\"'()]{2,32})[”\"']\)",
+    re.I,
+)
+
+
+def extract_auto_formula(word_id: str, dossier: dict[str, Any]) -> list[str] | None:
+    if word_id in CURATED_FORMULAS:
+        return CURATED_FORMULAS[word_id]
+
+    etym = dossier.get("etymologyText") or ""
+    senses = dossier.get("senses") or []
+    if not etym or not senses:
+        return None
+    m = FORMULA_COMPOUND_RX.search(etym)
+    if not m:
+        return None
+    g1 = m.group(1).split(";")[0].split(",")[0].strip().lower()
+    g2 = m.group(2).split(";")[0].split(",")[0].strip().lower()
+    if not g1 or not g2 or len(g1) > 22 or len(g2) > 22:
+        return None
+    # Skip meta-linguistic labels like "-al" or "adjective"
+    if g1.startswith("-") or g2.startswith("-") or "suffix" in g2 or "prefix" in g1:
+        return None
+
+    gloss = (senses[0].get("gloss") or "").strip()
+    if not gloss or len(gloss) < 8:
+        return None
+    # Keep a crisp, readable modern summary clause
+    short_modern = gloss.split(";")[0].split(".")[0].strip()
+    if len(short_modern) > 74:
+        short_modern = short_modern[:70].rsplit(" ", 1)[0] + "…"
+    short_modern = short_modern[0].lower() + short_modern[1:] if short_modern and not short_modern[:2].isupper() else short_modern
+    return [f"{g1} + {g2}", short_modern]
+
+
 def main() -> int:
     data_dir = sys.argv[1] if len(sys.argv) > 1 else "public/data"
     shards_dir = os.path.join(data_dir, "shards")
@@ -502,6 +735,7 @@ def main() -> int:
 
     attestations: dict[str, str] = {}
     cognates_by_word: dict[str, list[list[str]]] = {}
+    formulas: dict[str, list[str]] = {}
     root_agg: dict[str, dict[str, list[str]]] = {}
 
     # Seed root_agg with curated verified living cognates first
@@ -515,6 +749,10 @@ def main() -> int:
             att = extract_attestation(wid, dossier)
             if att:
                 attestations[wid] = att
+
+            formula = extract_auto_formula(wid, dossier)
+            if formula:
+                formulas[wid] = formula
 
             cogs = extract_living_cognates(dossier.get("etymologyText") or "")
             if cogs:
@@ -538,18 +776,23 @@ def main() -> int:
 
     att_path = os.path.join(data_dir, "attestations.json")
     cog_path = os.path.join(data_dir, "cognates.json")
+    for_path = os.path.join(data_dir, "formulas.json")
 
     with open(att_path, "w", encoding="utf-8") as fh:
         json.dump(attestations, fh, separators=(",", ":"), ensure_ascii=False)
     with open(cog_path, "w", encoding="utf-8") as fh:
         json.dump({"byRoot": by_root, "byWord": cognates_by_word}, fh, separators=(",", ":"), ensure_ascii=False)
+    with open(for_path, "w", encoding="utf-8") as fh:
+        json.dump(formulas, fh, separators=(",", ":"), ensure_ascii=False)
 
     print(
         f"Built enrichments: {len(attestations)} attestations ({os.path.getsize(att_path):,} B), "
-        f"{len(by_root)} root cognate sets + {len(cognates_by_word)} word cognate sets ({os.path.getsize(cog_path):,} B)"
+        f"{len(by_root)} root cognate sets + {len(cognates_by_word)} word cognate sets ({os.path.getsize(cog_path):,} B), "
+        f"{len(formulas)} word formulas ({os.path.getsize(for_path):,} B)"
     )
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+

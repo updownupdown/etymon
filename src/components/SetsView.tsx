@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, GraduationCap } from 'lucide-react';
+import { ArrowRight, GraduationCap, Search } from 'lucide-react';
 import type { CuratedTrack } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import type { LexiconCore } from '../lib/lexiconStore';
@@ -18,6 +18,7 @@ export const SetsView: React.FC<SetsViewProps> = ({
   onPracticeSet,
 }) => {
   const [tagFilter, setTagFilter] = useState<string>('All');
+  const [query, setQuery] = useState('');
 
   const tags = useMemo(() => {
     const seen = new Set<string>();
@@ -28,9 +29,18 @@ export const SetsView: React.FC<SetsViewProps> = ({
   }, [core.collections.tracks]);
 
   const filtered = useMemo(() => {
-    if (tagFilter === 'All') return core.collections.tracks;
-    return core.collections.tracks.filter((t) => t.tag === tagFilter);
-  }, [core.collections.tracks, tagFilter]);
+    const q = query.trim().toLowerCase();
+    return core.collections.tracks.filter((t) => {
+      if (tagFilter !== 'All' && t.tag !== tagFilter) return false;
+      if (!q) return true;
+      return (
+        t.title.toLowerCase().includes(q) ||
+        t.subtitle.toLowerCase().includes(q) ||
+        t.tag.toLowerCase().includes(q) ||
+        t.wordIds.some((w) => w.includes(q))
+      );
+    });
+  }, [core.collections.tracks, tagFilter, query]);
 
   // Distributed progress indicator across all curated sets
   const overallProgress = useMemo(() => {
@@ -49,45 +59,69 @@ export const SetsView: React.FC<SetsViewProps> = ({
   }, [core.collections.tracks, userWords]);
 
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
-      {/* Top Filter Pills + Compact Distributed Progress */}
+    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+      {/* Header Row: Set Count + Distributed Progress + Search */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.65rem' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-          {tags.map((tag) => {
-            const active = tagFilter === tag;
-            return (
-              <button
-                key={tag}
-                className="chip chip-clickable"
-                style={
-                  active
-                    ? {
-                        background: 'var(--set-accent)',
-                        color: 'var(--set-ink)',
-                        borderColor: 'var(--set-accent)',
-                        fontWeight: 600,
-                      }
-                    : undefined
-                }
-                onClick={() => setTagFilter(tag)}
-              >
-                {tag}
-              </button>
-            );
-          })}
-        </div>
-
-        <span style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
+        <span style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
+          <strong>{filtered.length}</strong> sets ·{' '}
           <strong style={{ color: 'var(--accent-sage)' }}>{overallProgress.mastered}</strong> mastered ·{' '}
           <strong>{overallProgress.learning}</strong> learning of {overallProgress.total} curated words
         </span>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.45rem',
+            padding: '0.42rem 0.78rem',
+            borderRadius: 'var(--radius-pill)',
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-strong)',
+            flex: '1 1 200px',
+            maxWidth: '300px',
+            minWidth: 0,
+          }}
+        >
+          <Search size={15} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter sets or words…"
+            style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.88rem', width: '100%', minWidth: 0 }}
+          />
+        </div>
+      </div>
+
+      {/* Category Filter Pills (uniform font-weight prevents 1px shift on toggle) */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+        {tags.map((tag) => {
+          const active = tagFilter === tag;
+          return (
+            <button
+              key={tag}
+              className="chip chip-clickable"
+              style={
+                active
+                  ? {
+                      background: 'var(--set-accent)',
+                      color: 'var(--set-ink)',
+                      borderColor: 'var(--set-accent)',
+                    }
+                  : undefined
+              }
+              onClick={() => setTagFilter(tag)}
+            >
+              {tag}
+            </button>
+          );
+        })}
       </div>
 
       {/* Sets Grid */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 290px), 1fr))',
           gap: '1rem',
         }}
       >

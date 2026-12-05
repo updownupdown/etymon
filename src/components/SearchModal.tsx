@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Dices, GitBranch, Search, Sparkles, X } from 'lucide-react';
+import { Dices, Search, Sparkles, X } from 'lucide-react';
 import type { IndexEntry, OriginBucket, RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, searchLexicon, type LexiconCore } from '../lib/lexiconStore';
 import { AppModal } from './AppModal';
+import { OriginIconCircle } from './OriginBadge';
 
 interface SearchModalProps {
   open: boolean;
@@ -39,6 +40,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [origin, setOrigin] = useState<OriginBucket | 'All'>('All');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (open) {
@@ -80,6 +82,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   useEffect(() => {
     setSelectedIdx(0);
   }, [query, origin]);
+
+  useEffect(() => {
+    if (!open) return;
+    const activeEl = resultsRef.current?.querySelector(`[data-search-idx="${selectedIdx}"]`);
+    if (activeEl instanceof HTMLElement) {
+      activeEl.scrollIntoView({ block: 'nearest' });
+    }
+  }, [open, selectedIdx]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
@@ -176,7 +186,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       </div>
 
       {/* Results */}
-      <div style={{ padding: '0.65rem 0.9rem 1.25rem', maxWidth: '860px', margin: '0 auto' }}>
+      <div ref={resultsRef} style={{ padding: '0.65rem 0.9rem 1.25rem', maxWidth: '860px', margin: '0 auto' }}>
         {rootResults.length > 0 && (
           <div style={{ marginBottom: '0.55rem' }}>
             <div className="eyebrow" style={{ padding: '0.35rem 0.65rem', color: 'var(--root-accent)' }}>
@@ -187,6 +197,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               return (
                 <button
                   key={r.id}
+                  data-search-idx={i}
                   onClick={() => {
                     onSelectRoot(r.id);
                     onClose();
@@ -205,8 +216,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   }}
                 >
                   <div style={{ minWidth: 0 }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.38rem', flexWrap: 'wrap' }}>
-                      <GitBranch size={13} style={{ color: 'var(--root-accent)', alignSelf: 'center' }} />
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                      <OriginIconCircle lang={r.lang} langName={r.langName} size={26} iconSize={15} />
                       <span className="word-specimen" style={{ fontWeight: 700, fontStyle: 'italic', fontSize: '1.1rem', color: 'var(--root-accent)' }}>
                         {r.form}
                       </span>
@@ -215,7 +226,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       </span>
                     </span>
                     {r.meaning && !/\broot$/i.test(r.meaning.trim()) && (
-                      <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: '0.1rem' }}>
+                      <div style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)', marginTop: '0.16rem' }}>
                         “{r.meaning}”
                       </div>
                     )}
@@ -245,6 +256,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               return (
                 <button
                   key={w.id}
+                  data-search-idx={flatIdx}
                   onClick={() => {
                     onSelectWord(w.id);
                     onClose();
