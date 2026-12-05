@@ -6,7 +6,7 @@ import {
   GraduationCap,
   Volume2,
 } from 'lucide-react';
-import type { CuratedTrack, KinshipPuzzle, WordDossier } from '../types/lexicon';
+import type { KinshipPuzzle, WordDossier } from '../types/lexicon';
 import type { DailyActivity, UserWordRecord } from '../types/user';
 import { getDailyPuzzle, getDailyWordId, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { playWordPronunciation } from '../lib/ipaData';
@@ -27,8 +27,8 @@ interface TodayViewProps {
   ipaAccent: 'us' | 'uk';
   onSelectWord: (wordId: string) => void;
   onOpenCollection: (trackId: string) => void;
+  onOpenAllSets: () => void;
   onStartPractice: () => void;
-  onPracticeCollection: (track: CuratedTrack) => void;
   onSetKnowledgeLevel: (wordId: string, level: KnowledgeLevel) => void;
   onPuzzleSolved: (puzzleId: string) => void;
 }
@@ -45,8 +45,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
   ipaAccent,
   onSelectWord,
   onOpenCollection,
+  onOpenAllSets,
   onStartPractice,
-  onPracticeCollection,
   onSetKnowledgeLevel,
   onPuzzleSolved,
 }) => {
@@ -198,13 +198,14 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
                 {(dailyDossier.ipa.us || dailyDossier.ipa.uk) && (
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--accent)' }}>
+                    <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--ipa-accent)' }}>
                       {dailyDossier.ipa.us || dailyDossier.ipa.uk}
                     </span>
                     <button
                       className="bare-icon-btn"
                       onClick={handlePlayDaily}
                       aria-label={`Pronounce ${dailyDossier.word}`}
+                      style={{ color: speakingDaily ? 'var(--ipa-accent)' : 'var(--ink-secondary)' }}
                     >
                       <Volume2 size={18} />
                     </button>
@@ -243,25 +244,35 @@ export const TodayView: React.FC<TodayViewProps> = ({
         />
       )}
 
-      {/* Fully Clickable Guided Collections */}
-      <section style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.45rem' }}>
-            Guided Collections
+      {/* Compact Featured Sets Promotion (full library lives in the dedicated Sets tab) */}
+      <section style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.28rem' }}>
+            Featured Sets
           </h2>
-          <span style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
-            {core.manifest.wordCount.toLocaleString()} words · {core.manifest.rootCount.toLocaleString()} root families
-          </span>
+          <button
+            onClick={onOpenAllSets}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.3rem',
+              fontSize: '0.88rem',
+              fontWeight: 600,
+              color: 'var(--set-accent)',
+            }}
+          >
+            All {core.collections.tracks.length} sets <ArrowRight size={15} />
+          </button>
         </div>
 
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-            gap: '1.1rem',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+            gap: '0.85rem',
           }}
         >
-          {core.collections.tracks.map((track) => {
+          {core.collections.tracks.slice(0, 3).map((track) => {
             const mastered = track.wordIds.filter((id) => userWords[id]?.status === 'mastered').length;
             const learning = track.wordIds.filter((id) => userWords[id]?.status === 'learning').length;
             const pctM = Math.round((mastered / Math.max(1, track.wordIds.length)) * 100);
@@ -281,49 +292,30 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   }
                 }}
                 style={{
-                  padding: '1.35rem 1.4rem',
+                  padding: '1.1rem 1.2rem',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  gap: '1rem',
+                  gap: '0.75rem',
                   cursor: 'pointer',
                 }}
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                    <span className="eyebrow" style={{ color: 'var(--accent)' }}>{track.tag}</span>
-                    <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                      {mastered + learning} / {track.wordIds.length}
+                    <span className="eyebrow" style={{ color: 'var(--set-accent)' }}>{track.tag}</span>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+                      {track.wordIds.length} words
                     </span>
                   </div>
 
-                  <h3 className="ui-heading" style={{ margin: '0.4rem 0 0.3rem', fontSize: '1.22rem' }}>
+                  <h3 className="ui-heading" style={{ margin: '0.35rem 0 0', fontSize: '1.08rem' }}>
                     {track.title}
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
-                    {track.subtitle}
-                  </p>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-                  <div className="progress-track" style={{ height: '6px' }}>
-                    <div className="progress-fill-sage" style={{ width: `${pctM}%` }} />
-                    <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                      Explore <ArrowRight size={14} />
-                    </span>
-                    <button
-                      className="btn btn-secondary btn-sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onPracticeCollection(track);
-                      }}
-                    >
-                      <GraduationCap size={14} /> Practice
-                    </button>
-                  </div>
+                <div className="progress-track" style={{ height: '5px' }}>
+                  <div className="progress-fill-sage" style={{ width: `${pctM}%` }} />
+                  <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
                 </div>
               </div>
             );

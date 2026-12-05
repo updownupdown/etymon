@@ -334,19 +334,31 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem', position: 'sticky', top: '4.9rem' }}>
             {roots.length > 1 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                <span className="eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem' }}>
+                <span className="eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem', color: 'var(--root-accent)' }}>
                   <GitBranch size={14} /> Roots:
                 </span>
-                {roots.map((r, i) => (
-                  <button
-                    key={r.id}
-                    className={`chip ${i === activeRootIdx ? 'chip-active' : 'chip-clickable'}`}
-                    onClick={() => setActiveRootIdx(i)}
-                  >
-                    <span className="word-specimen" style={{ fontWeight: 600, fontStyle: 'italic', fontSize: '1rem' }}>{r.form}</span>
-                    <span style={{ fontSize: '0.74rem', opacity: 0.8 }}>{r.langName}</span>
-                  </button>
-                ))}
+                {roots.map((r, i) => {
+                  const active = i === activeRootIdx;
+                  return (
+                    <button
+                      key={r.id}
+                      className="chip chip-clickable"
+                      style={
+                        active
+                          ? {
+                              background: 'var(--root-accent)',
+                              color: 'var(--root-ink)',
+                              borderColor: 'var(--root-accent)',
+                            }
+                          : undefined
+                      }
+                      onClick={() => setActiveRootIdx(i)}
+                    >
+                      <span className="word-specimen" style={{ fontWeight: 600, fontStyle: 'italic', fontSize: '1rem' }}>{r.form}</span>
+                      <span style={{ fontSize: '0.74rem', opacity: 0.85 }}>{r.langName}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
 
@@ -372,9 +384,9 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                 }}
               >
                 <div style={{ fontSize: '0.92rem' }}>
-                  <Sparkles size={15} style={{ color: 'var(--accent)', verticalAlign: '-2px', marginRight: '0.35rem' }} />
+                  <Sparkles size={15} style={{ color: 'var(--root-accent)', verticalAlign: '-2px', marginRight: '0.35rem' }} />
                   All <strong>{activeRoot.totalWords}</strong> words from{' '}
-                  <span className="word-specimen" style={{ fontWeight: 700, fontStyle: 'italic', fontSize: '1.08rem' }}>{activeRoot.form}</span>
+                  <span className="word-specimen" style={{ fontWeight: 700, fontStyle: 'italic', fontSize: '1.08rem', color: 'var(--root-accent)' }}>{activeRoot.form}</span>
                 </div>
                 <button className="btn btn-secondary btn-sm" onClick={() => onSelectRoot(activeRoot.id)}>
                   Open Family →

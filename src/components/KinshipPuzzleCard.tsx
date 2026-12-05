@@ -82,8 +82,8 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-          <Sparkles size={14} style={{ color: 'var(--accent)' }} />
-          <span className="eyebrow" style={{ color: 'var(--accent)' }}>
+          <Sparkles size={14} style={{ color: 'var(--root-accent)' }} />
+          <span className="eyebrow" style={{ color: 'var(--root-accent)' }}>
             {isDaily ? 'Daily Root Kinship' : 'Root Kinship Challenge'}
           </span>
           {solved && (
@@ -126,13 +126,13 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
             gap: '0.2rem',
             padding: '0.75rem 1rem',
             borderRadius: 'var(--radius-md)',
-            background: 'var(--accent-soft)',
+            background: 'var(--root-soft)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', flexWrap: 'wrap' }}>
             <span
               className="word-specimen"
-              style={{ color: 'var(--accent)', fontSize: '1.5rem', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.15 }}
+              style={{ color: 'var(--root-accent)', fontSize: '1.5rem', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.15 }}
             >
               {puzzle.rootForm}
             </span>

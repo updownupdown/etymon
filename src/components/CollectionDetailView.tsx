@@ -31,15 +31,15 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
     <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.75rem' }}>
         <button className="btn btn-primary btn-sm" onClick={() => onPracticeCollection(track)}>
-          <GraduationCap size={16} /> Practice this collection
+          <GraduationCap size={16} /> Practice this set
         </button>
       </div>
 
       <div className="card" style={{ padding: '1.55rem 1.65rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <span className="eyebrow" style={{ color: 'var(--accent)' }}>{track.tag}</span>
+          <span className="eyebrow" style={{ color: 'var(--set-accent)' }}>{track.tag}</span>
           <span style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-            {mastered} mastered · {learning} studying · {track.wordIds.length} words
+            {mastered} mastered · {learning} learning · {track.wordIds.length} words
           </span>
         </div>
         <h1 className="ui-heading" style={{ margin: 0, fontSize: 'clamp(1.65rem, 3.5vw, 2.15rem)' }}>
@@ -106,7 +106,7 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
                 </button>
               </div>
               {entry.ipa && (
-                <div className="mono-ipa" style={{ fontSize: '0.9rem', color: 'var(--accent)' }}>
+                <div className="mono-ipa" style={{ fontSize: '0.9rem', color: 'var(--ipa-accent)' }}>
                   {entry.ipa}
                 </div>
               )}

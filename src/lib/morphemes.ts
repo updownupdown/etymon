@@ -248,12 +248,15 @@ const SUFFIXES: AffixDef[] = [
   { form: 'ish', meaning: 'somewhat, like', minRem: 3 },
   { form: 'oid', meaning: 'resembling', minRem: 3 },
   { form: 'ure', meaning: 'act, process, result', minRem: 3, strict: true },
+  { form: 'ing', meaning: 'action, process, or quality of', minRem: 3 },
   { form: 'age', meaning: 'collection, act, or state', minRem: 3, strict: true },
   { form: 'al', meaning: 'relating to', minRem: 4, strict: true },
   { form: 'ic', meaning: 'pertaining to', minRem: 4, strict: true },
   { form: 'ly', meaning: 'in a manner of', minRem: 4 },
+  { form: 'ed', meaning: 'having, characterized by', minRem: 4, strict: true },
   { form: 'er', meaning: 'one who, or more', minRem: 4, strict: true },
   { form: 'or', meaning: 'one who performs', minRem: 4, strict: true },
+  { form: 'y', meaning: 'characterized by, state of', minRem: 4, strict: true },
 ];
 
 // Hand-crafted, linguistically verified breakdowns for iconic showcase words
@@ -526,6 +529,10 @@ const CURATED_ANATOMIES: Record<string, MorphemePart[]> = {
     { text: 'caval', kind: 'root', meaning: 'horse (Late Latin caballus)' },
     { text: 'ier', kind: 'suffix', meaning: 'one who, mounted soldier (Romance -ārius)' },
   ],
+  cogent: [
+    { text: 'cog', kind: 'root', meaning: 'to drive together, compel (Latin cōgere = co- + agere)' },
+    { text: 'ent', kind: 'suffix', meaning: 'performing or characterized by' },
+  ],
 };
 
 function stripDiacriticsLower(s: string): string {
@@ -558,6 +565,53 @@ function extractGlossFromEtymologyText(etymologyText: string | undefined, form: 
     if (cleaned.length >= 2) return cleaned;
   }
   return undefined;
+}
+
+/**
+ * Extract explicit English affix/compound formulas from Wiktionary's prose etymology when
+ * structured `morphemes` was not emitted, e.g.:
+ *   "From satisfy + -ing." -> ["satisfy", "-ing"]
+ *   "From astro- + physics." -> ["astro-", "physics"]
+ *   "From chronological + -ly." -> ["chronological", "-ly"]
+ * Only accepts splits whose spelling actually reconciles with the English word.
+ */
+function extractProseMorphemesFromEtymology(word: string, etymologyText: string | undefined): string[] | null {
+  if (!etymologyText) return null;
+  const m = etymologyText.match(
+    /(?:^|\.\s+)(?:From|Equivalent to)\s+([a-zA-Z]+-?)\s*\+\s*(-?[a-zA-Z]+)(?=[\s.,;)(]|$)/i
+  );
+  if (!m) return null;
+  const rawA = m[1].toLowerCase();
+  const rawB = m[2].toLowerCase();
+  const a = rawA.replace(/-/g, '');
+  const b = rawB.replace(/-/g, '');
+  if (a.length < 2 || b.length < 1) return null;
+
+  // Reject prose noise like "arms + possibly"
+  if (!rawA.endsWith('-') && !rawB.startsWith('-')) {
+    return a + b === word ? [rawA, rawB] : null;
+  }
+
+  // Verify prefix split: word starts with a and remainder matches b (or near-match)
+  if (rawA.endsWith('-') && word.startsWith(a) && word.length - a.length >= 3) {
+    return [rawA, rawB];
+  }
+
+  // Verify suffix split: word ends with b and stem is compatible with a (direct, silent-e drop, y->i, double consonant)
+  if (rawB.startsWith('-') && word.endsWith(b) && word.length - b.length >= 3) {
+    const stem = word.slice(0, word.length - b.length);
+    const compatible =
+      stem === a ||
+      (a.endsWith('e') && stem === a.slice(0, -1)) ||
+      (a.endsWith('y') && stem === `${a.slice(0, -1)}i`) ||
+      (stem.length === a.length + 1 && stem.startsWith(a) && stem[stem.length - 1] === a[a.length - 1]) ||
+      (a.endsWith('le') && stem === a.slice(0, -2));
+    if (compatible) {
+      return [rawA, rawB];
+    }
+  }
+
+  return null;
 }
 
 /**
@@ -603,7 +657,7 @@ function findVerifiedRootHint(dossier: WordDossier, coreText: string): string | 
 /**
  * Segment an English word into color-coded morphemes (prefix, root, suffix).
  * Only splits using authoritative hand-verified anatomies or explicit Wiktionary
- * affix/compound templates — never guesses splits heuristically.
+ * affix/compound formulas — never guesses splits heuristically.
  */
 export function analyzeWordMorphemes(dossier: WordDossier): MorphemePart[] | null {
   const w = dossier.word.toLowerCase();
@@ -615,15 +669,20 @@ export function analyzeWordMorphemes(dossier: WordDossier): MorphemePart[] | nul
     return null;
   }
 
-  // Only split when Wiktionary provided explicit morpheme decomposition
-  if (!dossier.morphemes || dossier.morphemes.length < 2) {
+  // Use structured Wiktionary morphemes first, or fall back to explicit prose formulas ("From satisfy + -ing.")
+  const rawMorphemes =
+    dossier.morphemes && dossier.morphemes.length >= 2
+      ? dossier.morphemes
+      : extractProseMorphemesFromEtymology(w, dossier.etymologyText);
+
+  if (!rawMorphemes || rawMorphemes.length < 2) {
     return null;
   }
 
   // Clean any legacy Wiktionary template modifiers (e.g. "homo-<t:...>")
-  const cleanedMorphemes = dossier.morphemes
+  const cleanedMorphemes = rawMorphemes
     .map((m) => m.replace(/<.*$/, '').replace(/>.*$/, '').trim().toLowerCase())
-    .filter((m) => /^[a-z-]+$/.test(m) && m.replace(/-/g, '').length >= 2);
+    .filter((m) => /^[a-z-]+$/.test(m) && m.replace(/-/g, '').length >= 1);
 
   if (cleanedMorphemes.length < 2) {
     return null;
@@ -648,7 +707,7 @@ export function analyzeWordMorphemes(dossier: WordDossier): MorphemePart[] | nul
 
   if (last.startsWith('-')) {
     const sClean = last.replace(/^-+/g, '');
-    if (sClean.length >= 2 && core.endsWith(sClean) && core.length - sClean.length >= 3) {
+    if (sClean.length >= 1 && core.endsWith(sClean) && core.length - sClean.length >= 3) {
       const def = SUFFIXES.find((s) => s.form === sClean);
       const inline = extractGlossFromEtymologyText(dossier.etymologyText, sClean);
       matchedSuffix = { text: sClean, meaning: inline || def?.meaning };

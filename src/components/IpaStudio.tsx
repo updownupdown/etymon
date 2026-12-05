@@ -88,7 +88,7 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
             className="bare-icon-btn"
             onClick={handlePlay}
             aria-label={`Listen to ${dossier.word}`}
-            style={{ color: playing ? 'var(--accent)' : 'var(--ink-secondary)' }}
+            style={{ color: playing ? 'var(--ipa-accent)' : 'var(--ink-secondary)' }}
           >
             {playing ? (
               <span className="soundwave" aria-hidden="true">
@@ -139,7 +139,7 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
         >
           <div style={{ fontSize: '0.94rem', lineHeight: 1.55 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-              <span className="mono-ipa" style={{ fontWeight: 700, color: 'var(--accent)', fontSize: '1.15rem' }}>
+              <span className="mono-ipa" style={{ fontWeight: 700, color: 'var(--ipa-accent)', fontSize: '1.15rem' }}>
                 /{selectedPhoneme.symbol}/
               </span>
               <strong style={{ color: 'var(--ink-primary)' }}>{selectedPhoneme.name}</strong>
@@ -155,7 +155,7 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
                   marginTop: '0.4rem',
                   fontSize: '0.88rem',
                   fontWeight: 600,
-                  color: 'var(--accent)',
+                  color: 'var(--ipa-accent)',
                 }}
               >
                 Open /{selectedPhoneme.symbol}/ in IPA Chart →

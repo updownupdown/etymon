@@ -39,6 +39,7 @@ jobs:
             echo "Unpacking lexicon-bundle.tar.gz from lexicon-latest release..."
             tar -xzf lexicon-bundle.tar.gz -C public
             rm -f lexicon-bundle.tar.gz
+            python3 -c "import json, sys; sys.path.insert(0, 'scripts/etl'); import curated_data; col = json.load(open('public/data/collections.json')); idx = {w[0] for w in json.load(open('public/data/index.json'))}; col['tracks'] = [{**t, 'wordIds': [w for w in t['wordIds'] if w in idx]} for t in curated_data.CURATED_TRACKS]; json.dump(col, open('public/data/collections.json', 'w'), separators=(',', ':'), ensure_ascii=False); print('Synced', len(col['tracks']), 'curated sets')"
           else
             echo "No lexicon-latest release found — building fresh from Kaikki.org..."
             python3 scripts/etl/build_lexicon.py --mode full --out public/data --max-words 28000

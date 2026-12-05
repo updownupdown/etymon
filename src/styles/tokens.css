@@ -24,14 +24,27 @@
   --accent-soft: #EEF0FC;
   --accent-ink: #FFFFFF;
 
-  --accent-teal: #0E7F81;
-  --accent-teal-soft: #E9F6F6;
+  /* Dedicated Domain Colors: Violet = IPA/Sound, Teal = Roots/Etymology, Amber = Sets/Collections */
+  --ipa-accent: #7C3AED;
+  --ipa-soft: #F3EEFF;
+  --ipa-ink: #FFFFFF;
+
+  --root-accent: #0F766E;
+  --root-soft: #E9F7F5;
+  --root-ink: #FFFFFF;
+
+  --set-accent: #B4690E;
+  --set-soft: #FEF6E8;
+  --set-ink: #FFFFFF;
+
+  --accent-teal: #0F766E;
+  --accent-teal-soft: #E9F7F5;
 
   --accent-sage: #23845A;
   --accent-sage-soft: #EAF6F0;
 
-  --accent-amber: #B87A0C;
-  --accent-amber-soft: #FCF5E6;
+  --accent-amber: #B4690E;
+  --accent-amber-soft: #FEF6E8;
 
   --accent-crimson: #C23B43;
   --accent-crimson-soft: #FDEEEF;
@@ -43,22 +56,22 @@
   --accent-terra-ink: var(--accent-ink);
 
   /* Color-Coded Word Anatomy (Borderless Pale Plates) */
-  --morph-prefix-bg: #EBF6F6;
-  --morph-prefix-ink: #0E7F81;
+  --morph-prefix-bg: #E9F7F5;
+  --morph-prefix-ink: #0F766E;
 
   --morph-root-bg: #EFF1FC;
   --morph-root-ink: #3D4DB7;
 
-  --morph-suffix-bg: #FBF4E6;
-  --morph-suffix-ink: #B87A0C;
+  --morph-suffix-bg: #FEF6E8;
+  --morph-suffix-ink: #B4690E;
 
   /* Origin family hues */
   --origin-latin: #3D4DB7;
-  --origin-greek: #0E7F81;
+  --origin-greek: #0F766E;
   --origin-germanic: #23845A;
-  --origin-french: #7A54A8;
+  --origin-french: #7C3AED;
   --origin-norse: #3F76A8;
-  --origin-arabic: #B87A0C;
+  --origin-arabic: #B4690E;
   --origin-sanskrit: #B34D73;
   --origin-other: #848B98;
 
@@ -99,14 +112,26 @@
   --accent-soft: #212642;
   --accent-ink: #0F1217;
 
-  --accent-teal: #4CC3C5;
-  --accent-teal-soft: rgba(76, 195, 197, 0.14);
+  --ipa-accent: #B794F6;
+  --ipa-soft: rgba(183, 148, 246, 0.16);
+  --ipa-ink: #0F1217;
+
+  --root-accent: #4FD1C5;
+  --root-soft: rgba(79, 209, 197, 0.15);
+  --root-ink: #0F1217;
+
+  --set-accent: #F5BE5B;
+  --set-soft: rgba(245, 190, 91, 0.15);
+  --set-ink: #0F1217;
+
+  --accent-teal: #4FD1C5;
+  --accent-teal-soft: rgba(79, 209, 197, 0.15);
 
   --accent-sage: #5CCF96;
   --accent-sage-soft: rgba(92, 207, 150, 0.14);
 
-  --accent-amber: #E3AC44;
-  --accent-amber-soft: rgba(227, 172, 68, 0.15);
+  --accent-amber: #F5BE5B;
+  --accent-amber-soft: rgba(245, 190, 91, 0.15);
 
   --accent-crimson: #EF737B;
   --accent-crimson-soft: rgba(239, 115, 123, 0.15);
@@ -116,21 +141,21 @@
   --accent-terra-soft: var(--accent-soft);
   --accent-terra-ink: var(--accent-ink);
 
-  --morph-prefix-bg: rgba(76, 195, 197, 0.12);
-  --morph-prefix-ink: #4CC3C5;
+  --morph-prefix-bg: rgba(79, 209, 197, 0.13);
+  --morph-prefix-ink: #4FD1C5;
 
   --morph-root-bg: rgba(143, 155, 255, 0.13);
   --morph-root-ink: #8F9BFF;
 
-  --morph-suffix-bg: rgba(227, 172, 68, 0.13);
-  --morph-suffix-ink: #E3AC44;
+  --morph-suffix-bg: rgba(245, 190, 91, 0.13);
+  --morph-suffix-ink: #F5BE5B;
 
   --origin-latin: #8F9BFF;
-  --origin-greek: #4CC3C5;
+  --origin-greek: #4FD1C5;
   --origin-germanic: #5CCF96;
-  --origin-french: #BC96E6;
+  --origin-french: #B794F6;
   --origin-norse: #77B4EB;
-  --origin-arabic: #E3AC44;
+  --origin-arabic: #F5BE5B;
   --origin-sanskrit: #E68AA8;
   --origin-other: #8A919E;
 

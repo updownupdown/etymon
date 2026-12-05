@@ -132,18 +132,27 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
         style={{
           padding: '0.95rem 1.1rem',
           borderRadius: 'var(--radius-md)',
-          background: 'var(--accent-soft)',
+          background: tree.kind === 'root' ? 'var(--root-soft)' : 'var(--bg-subtle)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '0.55rem',
+          gap: '0.45rem',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', flexWrap: 'wrap' }}>
             {tree.kind === 'root' && (
-              <GitBranch size={15} style={{ color: 'var(--accent)', alignSelf: 'center', flexShrink: 0 }} />
+              <GitBranch size={15} style={{ color: 'var(--root-accent)', alignSelf: 'center', flexShrink: 0 }} />
             )}
-            <span className="word-specimen" style={{ fontSize: '1.6rem', fontWeight: 700, fontStyle: tree.kind === 'root' ? 'italic' : 'normal', color: 'var(--accent)', lineHeight: 1.1 }}>
+            <span
+              className="word-specimen"
+              style={{
+                fontSize: '1.55rem',
+                fontWeight: 700,
+                fontStyle: tree.kind === 'root' ? 'italic' : 'normal',
+                color: tree.kind === 'root' ? 'var(--root-accent)' : 'var(--ink-primary)',
+                lineHeight: 1.1,
+              }}
+            >
               {tree.rootForm}
             </span>
             <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--ink-muted)' }}>
@@ -157,10 +166,10 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
           )}
         </div>
 
-        {tree.rootMeaning && (
+        {tree.rootMeaning && !(tree.kind === 'root' && /\broot$/i.test(tree.rootMeaning.trim())) && (
           <div
             style={{
-              fontSize: tree.kind === 'root' ? '0.94rem' : '0.86rem',
+              fontSize: tree.kind === 'root' ? '0.94rem' : '0.84rem',
               color: 'var(--ink-secondary)',
               fontStyle: tree.kind === 'root' ? 'italic' : 'normal',
             }}
@@ -170,7 +179,7 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
         )}
 
         {tree.kind === 'root' && (
-          <div className="progress-track" style={{ height: '5px', background: 'rgba(61, 77, 183, 0.14)' }}>
+          <div className="progress-track" style={{ height: '5px', background: 'rgba(15, 118, 110, 0.14)' }}>
             <div className="progress-fill-sage" style={{ width: `${pctM}%` }} />
             <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
           </div>
@@ -197,7 +206,6 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
             const hasActive = branch.words.some((w) => w.isActive);
             return (
               <div key={branch.id} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-                {/* Subtle horizontal tick connecting branch to spine */}
                 <span
                   aria-hidden="true"
                   style={{
@@ -206,7 +214,7 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
                     top: '0.68rem',
                     width: '0.7rem',
                     height: '2px',
-                    background: hasActive ? 'var(--accent)' : 'var(--border-subtle)',
+                    background: hasActive ? 'var(--root-accent)' : 'var(--border-subtle)',
                   }}
                 />
                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.5rem' }}>
@@ -214,7 +222,7 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
                     style={{
                       fontSize: '0.86rem',
                       fontWeight: 600,
-                      color: hasActive ? 'var(--accent)' : 'var(--ink-secondary)',
+                      color: hasActive ? 'var(--root-accent)' : 'var(--ink-secondary)',
                     }}
                   >
                     {branch.label}
@@ -226,7 +234,6 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
                   )}
                 </div>
 
-                {/* Responsive Word Chips Grid */}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.42rem' }}>
                   {branch.words.map(({ id, entry, status, isActive }) => (
                     <button
@@ -250,7 +257,6 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
                       }}
                       title={entry.shortGloss}
                     >
-                      <span className={`status-dot ${status}`} />
                       <span
                         className="word-specimen"
                         style={{
@@ -270,28 +276,17 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
         </div>
       )}
 
-      {/* Expand / Collapse + Legend */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '0.75rem',
-          flexWrap: 'wrap',
-          paddingTop: '0.4rem',
-          borderTop: '1px solid var(--border-subtle)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem' }}>
-            <span className="status-dot mastered" /> Mastered
-          </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem' }}>
-            <span className="status-dot learning" /> Studying
-          </span>
-        </div>
-
-        {tree.totalWords > tree.shownTotal || expanded ? (
+      {/* Expand / Collapse */}
+      {(tree.totalWords > tree.shownTotal || expanded) && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            paddingTop: '0.4rem',
+            borderTop: '1px solid var(--border-subtle)',
+          }}
+        >
           <button
             className="btn btn-secondary btn-sm"
             onClick={() => setExpanded((e) => !e)}
@@ -306,8 +301,8 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
               </>
             )}
           </button>
-        ) : null}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

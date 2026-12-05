@@ -411,6 +411,83 @@ CURATED_TRACKS = [
             "transient", "ethereal", "sonorous", "wistful", "resplendent"
         ],
     },
+    {
+        "id": "loanword-crossroads",
+        "title": "Loanword Crossroads",
+        "subtitle": "Arabic, Sanskrit, Persian, Japanese, and Old Norse travelers woven into everyday English.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "algebra", "zenith", "nadir", "alchemy", "avatar",
+            "nirvana", "guru", "jargon", "bazaar", "caravan",
+            "berserk", "ransack", "window", "sky", "tycoon",
+            "tsunami", "origami", "safari", "taboo", "tattoo",
+            "chocolate", "coyote", "kiosk", "coffee", "zero", "cipher"
+        ],
+    },
+    {
+        "id": "myth-classical-echoes",
+        "title": "Myth & Classical Echoes",
+        "subtitle": "Gods, heroes, ancient cities, and philosophers preserved inside modern English words.",
+        "tag": "Stories",
+        "wordIds": [
+            "tantalize", "laconic", "nemesis", "protean", "panacea",
+            "narcissism", "chronology", "labyrinthine", "mercurial", "jovial",
+            "martial", "saturnine", "draconian", "stoic", "cynical",
+            "siren", "atlas", "mentor", "echo", "hygiene"
+        ],
+    },
+    {
+        "id": "false-friends-fossils",
+        "title": "Surprising Semantic Shifts",
+        "subtitle": "Words whose meanings drifted dramatically from their literal ancient origins.",
+        "tag": "Stories",
+        "wordIds": [
+            "disaster", "trivial", "salary", "sinister", "candidate",
+            "sarcastic", "companion", "muscle", "avocado", "quarantine",
+            "curfew", "clue", "nice", "silly", "awful",
+            "prestige", "enthusiasm", "melancholy", "nostalgia", "lunatic",
+            "panic", "hysteria", "decimate", "calculate"
+        ],
+    },
+    {
+        "id": "logic-rhetoric-argument",
+        "title": "Logic, Proof & Inquiry",
+        "subtitle": "Foundational vocabulary of reasoning, philosophy, debate, and scientific method.",
+        "tag": "Vocabulary",
+        "wordIds": [
+            "sophistry", "polemic", "dialectic", "syllogism", "casuistry",
+            "aporia", "axiom", "corollary", "paradigm", "heuristic",
+            "tautology", "paradox", "fallacy", "rebuttal", "equivocate",
+            "cogent", "trenchant", "specious", "rhetoric", "irony",
+            "pedantry", "dogma", "tenet", "empirical"
+        ],
+    },
+    {
+        "id": "politics-law-society",
+        "title": "Law, Power & Society",
+        "subtitle": "Greek assemblies, Roman courts, and civic institutions encoded in political English.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "hegemony", "plutocracy", "ostracize", "filibuster", "gerrymander",
+            "oligarchy", "demagogue", "anarchy", "bureaucracy", "sovereign",
+            "jurisdiction", "verdict", "abdicate", "interdict", "mandate",
+            "veto", "quorum", "senate", "franchise", "plebiscite",
+            "autonomy", "ideology"
+        ],
+    },
+    {
+        "id": "science-nature-cosmos",
+        "title": "Science, Nature & Cosmos",
+        "subtitle": "Classical compound roots naming physical forces, ecosystems, and celestial motion.",
+        "tag": "Greek Roots",
+        "wordIds": [
+            "entropy", "catalyst", "symbiosis", "miasma", "pelagic",
+            "sylvan", "ephemeral", "nebulous", "luminescence", "petrichor",
+            "zenith", "solstice", "equinox", "osmosis", "photosynthesis",
+            "taxonomy", "morphology", "eclipse", "gravity", "aurora",
+            "glacial", "arboreal", "nocturnal"
+        ],
+    },
 ]
 
 # Hand-crafted starter Root Kinship puzzles (3 words sharing the root + 2 clever decoys)

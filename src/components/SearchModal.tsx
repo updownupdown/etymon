@@ -179,7 +179,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       <div style={{ padding: '0.65rem 0.9rem 1.25rem', maxWidth: '860px', margin: '0 auto' }}>
         {rootResults.length > 0 && (
           <div style={{ marginBottom: '0.55rem' }}>
-            <div className="eyebrow" style={{ padding: '0.35rem 0.65rem' }}>
+            <div className="eyebrow" style={{ padding: '0.35rem 0.65rem', color: 'var(--root-accent)' }}>
               Matching Roots
             </div>
             {rootResults.map((r, i) => {
@@ -201,22 +201,24 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     gap: '0.75rem',
                     padding: '0.6rem 0.75rem',
                     borderRadius: 'var(--radius-md)',
-                    background: active ? 'var(--accent-soft)' : 'transparent',
+                    background: active ? 'var(--root-soft)' : 'transparent',
                   }}
                 >
                   <div style={{ minWidth: 0 }}>
                     <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.38rem', flexWrap: 'wrap' }}>
-                      <GitBranch size={13} style={{ color: 'var(--accent)', alignSelf: 'center' }} />
-                      <span className="word-specimen" style={{ fontWeight: 700, fontStyle: 'italic', fontSize: '1.1rem', color: 'var(--accent)' }}>
+                      <GitBranch size={13} style={{ color: 'var(--root-accent)', alignSelf: 'center' }} />
+                      <span className="word-specimen" style={{ fontWeight: 700, fontStyle: 'italic', fontSize: '1.1rem', color: 'var(--root-accent)' }}>
                         {r.form}
                       </span>
                       <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
                         {r.langName}
                       </span>
                     </span>
-                    <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: '0.1rem' }}>
-                      “{r.meaning}”
-                    </div>
+                    {r.meaning && !/\broot$/i.test(r.meaning.trim()) && (
+                      <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: '0.1rem' }}>
+                        “{r.meaning}”
+                      </div>
+                    )}
                   </div>
                   <span className="chip" style={{ flexShrink: 0 }}>
                     <Sparkles size={12} /> {r.totalWords} words
@@ -270,7 +272,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {w.pos}
                       </span>
                       {w.ipa && (
-                        <span className="mono-ipa" style={{ fontSize: '0.88rem', color: 'var(--accent)' }}>
+                        <span className="mono-ipa" style={{ fontSize: '0.88rem', color: 'var(--ipa-accent)' }}>
                           {w.ipa}
                         </span>
                       )}

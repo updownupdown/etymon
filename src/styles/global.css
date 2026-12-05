@@ -574,15 +574,15 @@ a:hover {
 .ipa-token-btn {
   padding: 0.12rem 0.22rem;
   border-radius: 6px;
-  color: var(--accent);
+  color: var(--ipa-accent);
   font-weight: 500;
   transition: all 130ms ease;
 }
 
 .ipa-token-btn:hover,
 .ipa-token-btn.selected {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--ipa-soft);
+  color: var(--ipa-accent);
   font-weight: 700;
 }
 
@@ -699,15 +699,15 @@ a:hover {
 }
 
 .lineage-item.root-step .lineage-dot {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--root-soft);
+  border-color: var(--root-accent);
+  color: var(--root-accent);
 }
 
 .lineage-item.current-step .lineage-dot {
-  background: var(--accent-teal-soft);
-  border-color: var(--accent-teal);
-  color: var(--accent-teal);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* Unified Full-Width Edge-Spaced Modal (Settings, Progress, Search) */

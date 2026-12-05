@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AudioLines,
-  BarChart3,
   BookOpen,
   ChevronLeft,
   GitBranch,
   GraduationCap,
-  Home,
+  Layers,
   Search,
   Settings,
 } from 'lucide-react';
@@ -44,14 +43,14 @@ import { WordDossierView } from './components/WordDossierView';
 import { RootsBrowserView } from './components/RootsBrowserView';
 import { IpaLabView } from './components/IpaLabView';
 import { PracticeView } from './components/PracticeView';
-import { ProgressView } from './components/ProgressView';
+import { SetsView } from './components/SetsView';
 import { SettingsView } from './components/SettingsView';
 import { CollectionDetailView } from './components/CollectionDetailView';
 import type { KnowledgeLevel } from './components/KnowledgeBadge';
 
-type TabId = 'home' | 'word' | 'roots' | 'ipa' | 'practice' | 'collection';
-type ActiveModal = 'search' | 'progress' | 'settings' | null;
-type WordParent = 'home' | 'roots' | 'root' | 'collection' | 'practice' | 'ipa';
+type TabId = 'home' | 'word' | 'roots' | 'ipa' | 'practice' | 'sets' | 'collection';
+type ActiveModal = 'search' | 'settings' | null;
+type WordParent = 'home' | 'roots' | 'root' | 'sets' | 'collection' | 'practice' | 'ipa';
 type PracticeParent = 'home' | 'collection' | 'root';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -167,15 +166,15 @@ export function App() {
       setSelectedRootId(null);
       setTab('roots');
       return;
+    } else if (hash === 'sets' || hash === 'collections') {
+      setTab('sets');
+      return;
     } else if (hash === 'ipa') {
       setTab('ipa');
       return;
     } else if (hash === 'practice') {
       setPracticeTrack(null);
       setTab('practice');
-      return;
-    } else if (hash === 'progress' || hash === 'atlas') {
-      setActiveModal('progress');
       return;
     } else if (hash === 'settings') {
       setActiveModal('settings');
@@ -278,6 +277,7 @@ export function App() {
         if (tab === 'roots' && selectedRootId) setWordParent('root');
         else if (tab === 'roots') setWordParent('roots');
         else if (tab === 'collection') setWordParent('collection');
+        else if (tab === 'sets') setWordParent('sets');
         else if (tab === 'practice') setWordParent('practice');
         else if (tab === 'ipa') setWordParent('ipa');
         else setWordParent('home');
@@ -399,6 +399,9 @@ export function App() {
       if (wordParent === 'collection' && selectedCollectionId) {
         setTab('collection');
         recordPush(`collection/${encodeURIComponent(selectedCollectionId)}`);
+      } else if (wordParent === 'sets') {
+        setTab('sets');
+        recordPush('sets');
       } else if (wordParent === 'root' && selectedRootId) {
         setTab('roots');
         recordPush(`root/${encodeURIComponent(selectedRootId)}`);
@@ -427,6 +430,13 @@ export function App() {
       return;
     }
 
+    if (tab === 'collection') {
+      setTab('sets');
+      recordPush('sets');
+      window.scrollTo(0, 0);
+      return;
+    }
+
     if (tab === 'practice' && practiceTrack) {
       if (practiceParent === 'collection' && selectedCollectionId) {
         setPracticeTrack(null);
@@ -449,7 +459,7 @@ export function App() {
       return;
     }
 
-    // All top-level sections (Roots index, Collection, Practice, IPA) go UP to Home
+    // All top-level sections (Roots index, Practice, Sets, IPA) go UP to Home
     setTab('home');
     recordPush('');
     window.scrollTo(0, 0);
@@ -574,23 +584,26 @@ export function App() {
           : 'Roots'
         : tab === 'practice'
           ? 'Practice'
-          : tab === 'ipa'
-            ? 'IPA'
+          : tab === 'sets'
+            ? 'Sets'
             : tab === 'collection'
-              ? 'Collection'
-              : 'Word';
+              ? 'Set'
+              : tab === 'ipa'
+                ? 'IPA'
+                : 'Word';
 
-  // Ordered: Home · Roots · Practice (3rd) · IPA (4th/last)
+  // 4-Tab Navigation: Roots · Practice · Sets · IPA (Home is reached via the header)
   const navItems: {
-    id: 'home' | 'roots' | 'practice' | 'ipa';
+    id: 'roots' | 'practice' | 'sets' | 'ipa';
     label: string;
     icon: React.ComponentType<{ size?: number }>;
+    accentColor: string;
     badge?: number;
   }[] = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'roots', label: 'Roots', icon: GitBranch },
-    { id: 'practice', label: 'Practice', icon: GraduationCap, badge: dueCount > 0 ? dueCount : undefined },
-    { id: 'ipa', label: 'IPA', icon: AudioLines },
+    { id: 'roots', label: 'Roots', icon: GitBranch, accentColor: 'var(--root-accent)' },
+    { id: 'practice', label: 'Practice', icon: GraduationCap, accentColor: 'var(--accent)', badge: dueCount > 0 ? dueCount : undefined },
+    { id: 'sets', label: 'Sets', icon: Layers, accentColor: 'var(--set-accent)' },
+    { id: 'ipa', label: 'IPA', icon: AudioLines, accentColor: 'var(--ipa-accent)' },
   ];
 
   return (
@@ -618,15 +631,16 @@ export function App() {
             )}
           </div>
 
-          {/* Desktop 4-Tab Primary Nav: Home · Roots · Practice · IPA */}
+          {/* Desktop 4-Tab Primary Nav: Roots · Practice · Sets · IPA */}
           <nav className="desktop-nav" aria-label="Main navigation">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = tab === item.id || (item.id === 'home' && tab === 'collection');
+              const isActive = tab === item.id || (item.id === 'sets' && tab === 'collection');
               return (
                 <button
                   key={item.id}
                   className={`nav-pill ${isActive ? 'active' : ''}`}
+                  style={isActive ? { color: item.accentColor } : undefined}
                   onClick={() => switchTab(item.id)}
                 >
                   <Icon size={16} />
@@ -637,7 +651,7 @@ export function App() {
             })}
           </nav>
 
-          {/* Right Header Actions: 3 Bare Icons (Search · Progress · Settings — no plates!) */}
+          {/* Right Header Actions: 2 Bare Icons (Search · Settings — Progress removed!) */}
           <div className="header-actions">
             <button
               className="bare-icon-btn"
@@ -647,16 +661,6 @@ export function App() {
               style={{ padding: '0.45rem', color: activeModal === 'search' ? 'var(--accent)' : 'var(--ink-secondary)' }}
             >
               <Search size={19} />
-            </button>
-
-            <button
-              className="bare-icon-btn"
-              onClick={() => setActiveModal('progress')}
-              aria-label="Progress"
-              title="Progress"
-              style={{ padding: '0.45rem', color: activeModal === 'progress' ? 'var(--accent)' : 'var(--ink-secondary)' }}
-            >
-              <BarChart3 size={19} />
             </button>
 
             <button
@@ -687,10 +691,19 @@ export function App() {
             ipaAccent={preferences.ipaAccent}
             onSelectWord={openWord}
             onOpenCollection={openCollection}
+            onOpenAllSets={() => switchTab('sets')}
             onStartPractice={() => switchTab('practice')}
-            onPracticeCollection={startCollectionPractice}
             onSetKnowledgeLevel={handleSetKnowledgeLevel}
             onPuzzleSolved={handlePuzzleSolved}
+          />
+        )}
+
+        {tab === 'sets' && (
+          <SetsView
+            core={core}
+            userWords={userWords}
+            onOpenSet={openCollection}
+            onPracticeSet={startCollectionPractice}
           />
         )}
 
@@ -757,16 +770,17 @@ export function App() {
         )}
       </main>
 
-      {/* Mobile PWA 4-Tab Bottom Navigation: Home · Roots · Practice · IPA */}
+      {/* Mobile PWA 4-Tab Bottom Navigation: Roots · Practice · Sets · IPA */}
       <nav className="mobile-nav" aria-label="Mobile navigation">
         <div className="mobile-nav-grid">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = tab === item.id || (item.id === 'home' && tab === 'collection');
+            const isActive = tab === item.id || (item.id === 'sets' && tab === 'collection');
             return (
               <button
                 key={item.id}
                 className={`mobile-tab ${isActive ? 'active' : ''}`}
+                style={isActive ? { color: item.accentColor } : undefined}
                 onClick={() => switchTab(item.id)}
               >
                 <Icon size={20} />
@@ -778,7 +792,7 @@ export function App() {
         </div>
       </nav>
 
-      {/* Shared Full-Width Modals: Search · Progress · Settings */}
+      {/* Shared Full-Width Modals: Search · Settings */}
       <SearchModal
         open={activeModal === 'search'}
         core={core}
@@ -788,20 +802,6 @@ export function App() {
         onSelectRoot={(rid) => openRoot(rid)}
         onSurpriseMe={handleSurpriseMe}
       />
-
-      <AppModal
-        open={activeModal === 'progress'}
-        title="Progress"
-        onClose={() => setActiveModal(null)}
-      >
-        <ProgressView
-          core={core}
-          userWords={userWords}
-          activity={activity}
-          solvedPuzzlesCount={solvedPuzzles.length}
-          onSelectRoot={(rid) => openRoot(rid)}
-        />
-      </AppModal>
 
       <AppModal
         open={activeModal === 'settings'}

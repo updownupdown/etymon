@@ -473,14 +473,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   {activeIpa && (
                     <>
                       <span style={{ color: 'var(--border-strong)' }}>·</span>
-                      <span className="mono-ipa" style={{ fontSize: '1.2rem', color: 'var(--accent)' }}>
+                      <span className="mono-ipa" style={{ fontSize: '1.2rem', color: 'var(--ipa-accent)' }}>
                         {activeIpa}
                       </span>
                       <button
                         className="bare-icon-btn"
                         onClick={handleSpeak}
                         aria-label={`Pronounce ${activeDossier.word}`}
-                        style={{ color: speaking ? 'var(--accent)' : 'var(--ink-secondary)' }}
+                        style={{ color: speaking ? 'var(--ipa-accent)' : 'var(--ink-secondary)' }}
                       >
                         <Volume2 size={19} />
                       </button>
@@ -501,7 +501,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     style={{
                       padding: '0.5rem 1rem',
                       borderRadius: 'var(--radius-md)',
-                      background: 'var(--accent-soft)',
+                      background: 'var(--root-soft)',
                       marginTop: '0.15rem',
                     }}
                   >
@@ -525,14 +525,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             {promptKind === 'ipa' && (
               <>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <span className="mono-ipa" style={{ fontSize: 'clamp(1.85rem, 4.5vw, 2.45rem)', color: 'var(--accent)', fontWeight: 600 }}>
+                  <span className="mono-ipa" style={{ fontSize: 'clamp(1.85rem, 4.5vw, 2.45rem)', color: 'var(--ipa-accent)', fontWeight: 600 }}>
                     {activeIpa}
                   </span>
                   <button
                     className="bare-icon-btn"
                     onClick={handleSpeak}
                     aria-label="Hear pronunciation"
-                    style={{ color: speaking ? 'var(--accent)' : 'var(--ink-secondary)' }}
+                    style={{ color: speaking ? 'var(--ipa-accent)' : 'var(--ink-secondary)' }}
                   >
                     <Volume2 size={22} />
                   </button>
@@ -575,13 +575,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   </div>
                   {activeIpa && (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--accent)' }}>
+                      <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--ipa-accent)' }}>
                         {activeIpa}
                       </span>
                       <button
                         className="bare-icon-btn"
                         onClick={handleSpeak}
                         aria-label={`Pronounce ${activeDossier.word}`}
+                        style={{ color: speaking ? 'var(--ipa-accent)' : 'var(--ink-secondary)' }}
                       >
                         <Volume2 size={18} />
                       </button>

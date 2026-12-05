@@ -43,7 +43,7 @@ export const RootToken: React.FC<RootTokenProps> = ({
     >
       <GitBranch
         size={size === 'lg' ? 15 : 13}
-        style={{ color: 'var(--accent)', flexShrink: 0, alignSelf: 'center' }}
+        style={{ color: 'var(--root-accent)', flexShrink: 0, alignSelf: 'center' }}
       />
       <span
         className="word-specimen"
@@ -51,7 +51,7 @@ export const RootToken: React.FC<RootTokenProps> = ({
           fontSize: formSize,
           fontWeight: 600,
           fontStyle: 'italic',
-          color: onClick ? 'var(--accent)' : 'var(--ink-primary)',
+          color: onClick ? 'var(--root-accent)' : 'var(--ink-primary)',
           textDecoration: onClick ? 'underline' : 'none',
           textDecorationStyle: 'dotted',
           textUnderlineOffset: '3px',

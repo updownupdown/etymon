@@ -333,8 +333,8 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
           borderRadius: 'var(--radius-sm)',
           fontSize: '1.14rem',
           fontWeight: active ? 700 : 500,
-          background: active ? 'var(--accent)' : 'var(--bg-subtle)',
-          color: active ? 'var(--accent-ink)' : 'var(--ink-primary)',
+          background: active ? 'var(--ipa-accent)' : 'var(--bg-subtle)',
+          color: active ? 'var(--ipa-ink)' : 'var(--ink-primary)',
           border: '1px solid transparent',
           transition: 'all 130ms ease',
         }}
@@ -415,7 +415,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                 ] as const
               ).map(([cat, title]) => (
                 <div key={cat} style={{ display: 'flex', flexDirection: 'column', gap: '0.52rem' }}>
-                  <div className="eyebrow">{title}</div>
+                  <div className="eyebrow" style={{ color: 'var(--ipa-accent)' }}>{title}</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
                     {IPA_PHONEMES.filter((p) => p.category === cat).map((p) => renderSymbolBtn(p.symbol))}
                   </div>
@@ -427,7 +427,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
           {chartMode === 'mouth' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
               <div>
-                <div className="eyebrow" style={{ marginBottom: '0.5rem' }}>Vowels</div>
+                <div className="eyebrow" style={{ marginBottom: '0.5rem', color: 'var(--ipa-accent)' }}>Vowels</div>
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
                     <thead>
@@ -461,7 +461,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
               </div>
 
               <div>
-                <div className="eyebrow" style={{ marginBottom: '0.5rem' }}>Consonants</div>
+                <div className="eyebrow" style={{ marginBottom: '0.5rem', color: 'var(--ipa-accent)' }}>Consonants</div>
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
                     <thead>
@@ -491,7 +491,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
               </div>
 
               <div>
-                <div className="eyebrow" style={{ marginBottom: '0.5rem' }}>Diphthongs &amp; Stress</div>
+                <div className="eyebrow" style={{ marginBottom: '0.5rem', color: 'var(--ipa-accent)' }}>Diphthongs &amp; Stress</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.42rem' }}>
                   {IPA_PHONEMES.filter((p) => p.category === 'diphthong' || p.category === 'prosody').map((p) =>
                     renderSymbolBtn(p.symbol)
@@ -518,7 +518,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                     background: 'var(--bg-subtle)',
                   }}
                 >
-                  <span className="mono-ipa" style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--accent)', textAlign: 'center' }}>
+                  <span className="mono-ipa" style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--ipa-accent)', textAlign: 'center' }}>
                     /{p.symbol}/
                   </span>
                   <div style={{ minWidth: 0 }}>
@@ -543,7 +543,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
           inspectPhoneme && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', width: '100%' }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', minWidth: 0, flexWrap: 'wrap' }}>
-                <span className="mono-ipa" style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--accent)', lineHeight: 1 }}>
+                <span className="mono-ipa" style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--ipa-accent)', lineHeight: 1 }}>
                   /{inspectPhoneme.symbol}/
                 </span>
                 <span className="ui-heading" style={{ fontSize: '1.08rem', color: 'var(--ink-primary)' }}>
@@ -594,7 +594,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                   gap: '0.28rem',
                 }}
               >
-                <div className="eyebrow" style={{ marginBottom: '0.3rem' }}>Words with this sound</div>
+                <div className="eyebrow" style={{ marginBottom: '0.3rem', color: 'var(--ipa-accent)' }}>Words with this sound</div>
                 {alignedWords.map(({ entry, ipaBefore, ipaMatch, ipaAfter, wordBefore, wordMatch, wordAfter }) => (
                   <div
                     key={entry.id}
@@ -629,7 +629,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                       {wordMatch ? (
                         <>
                           <span style={{ textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden' }}>{wordBefore}</span>
-                          <span style={{ color: 'var(--accent)', fontWeight: 700 }}>{wordMatch}</span>
+                          <span style={{ color: 'var(--ipa-accent)', fontWeight: 700 }}>{wordMatch}</span>
                           <span style={{ textAlign: 'left', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{wordAfter}</span>
                         </>
                       ) : (
@@ -651,7 +651,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                       <span style={{ textAlign: 'right', color: 'var(--ink-muted)', whiteSpace: 'nowrap', overflow: 'hidden' }}>
                         /{ipaBefore}
                       </span>
-                      <span style={{ color: 'var(--accent)', fontWeight: 700, padding: '0 1px' }}>
+                      <span style={{ color: 'var(--ipa-accent)', fontWeight: 700, padding: '0 1px' }}>
                         {ipaMatch}
                       </span>
                       <span style={{ textAlign: 'left', color: 'var(--ink-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -681,7 +681,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
             <div className="card" style={{ padding: '1.5rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '28px' }}>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', height: '28px' }}>
-                  <span className="eyebrow" style={{ color: 'var(--accent)', lineHeight: 1 }}>IPA Drill</span>
+                  <span className="eyebrow" style={{ color: 'var(--ipa-accent)', lineHeight: 1 }}>IPA Drill</span>
                   <span
                     aria-live="polite"
                     style={{
@@ -706,7 +706,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.55rem', padding: '0.5rem 0', flexWrap: 'wrap' }}>
-                <span className="mono-ipa" style={{ fontSize: 'clamp(1.75rem, 4.5vw, 2.25rem)', fontWeight: 600, color: 'var(--accent)' }}>
+                <span className="mono-ipa" style={{ fontSize: 'clamp(1.75rem, 4.5vw, 2.25rem)', fontWeight: 600, color: 'var(--ipa-accent)' }}>
                   {ipaQuiz.target.ipa}
                 </span>
                 <button

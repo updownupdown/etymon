@@ -132,7 +132,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
         <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', flexWrap: 'wrap' }}>
-              <GitBranch size={18} style={{ color: 'var(--accent)', alignSelf: 'center', flexShrink: 0 }} />
+              <GitBranch size={18} style={{ color: 'var(--root-accent)', alignSelf: 'center', flexShrink: 0 }} />
               <h1
                 className="word-specimen"
                 style={{
@@ -140,15 +140,17 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                   fontSize: 'clamp(1.9rem, 4vw, 2.5rem)',
                   fontWeight: 700,
                   fontStyle: 'italic',
-                  color: 'var(--accent)',
+                  color: 'var(--root-accent)',
                   lineHeight: 1.1,
                 }}
               >
                 {sanitizeHistoricalForm(activeRoot.form)}
               </h1>
-              <span style={{ fontSize: '1.06rem', color: 'var(--ink-secondary)' }}>
-                “{activeRoot.meaning}”
-              </span>
+              {activeRoot.meaning && !/\broot$/i.test(activeRoot.meaning.trim()) && (
+                <span style={{ fontSize: '1.06rem', color: 'var(--ink-secondary)' }}>
+                  “{activeRoot.meaning}”
+                </span>
+              )}
               <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', fontWeight: 500 }}>
                 {activeRoot.langName}
               </span>
@@ -296,7 +298,11 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
             Word Roots
           </h1>
           <p style={{ margin: '0.22rem 0 0', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
-            {filteredRoots.length.toLocaleString()} root families across PIE, Latin, Greek, Old English &amp; more.
+            {filteredRoots.length.toLocaleString()} root families ·{' '}
+            <strong style={{ color: 'var(--root-accent)' }}>
+              {core.roots.filter((r) => r.wordIds.some((w) => userWords[w]?.status === 'mastered' || userWords[w]?.status === 'learning')).length}
+            </strong>{' '}
+            explored
           </p>
         </div>
 
@@ -343,18 +349,31 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
 
       {/* Language Filter Pills — wrapping cleanly onto multiple lines (no horizontal scroll) */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.38rem' }}>
-        {LANG_FILTERS.map((lf) => (
-          <button
-            key={lf.code}
-            className={`chip ${langFilter === lf.code ? 'chip-active' : 'chip-clickable'}`}
-            onClick={() => {
-              setLangFilter(lf.code);
-              setVisibleCount(36);
-            }}
-          >
-            {lf.label}
-          </button>
-        ))}
+        {LANG_FILTERS.map((lf) => {
+          const active = langFilter === lf.code;
+          return (
+            <button
+              key={lf.code}
+              className="chip chip-clickable"
+              style={
+                active
+                  ? {
+                      background: 'var(--root-accent)',
+                      color: 'var(--root-ink)',
+                      borderColor: 'var(--root-accent)',
+                      fontWeight: 600,
+                    }
+                  : undefined
+              }
+              onClick={() => {
+                setLangFilter(lf.code);
+                setVisibleCount(36);
+              }}
+            >
+              {lf.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Root Grid or Empty State */}
@@ -423,14 +442,16 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                   </div>
 
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.28rem' }}>
-                    <GitBranch size={14} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-                    <span className="word-specimen" style={{ fontSize: '1.45rem', fontWeight: 700, fontStyle: 'italic', color: 'var(--accent)' }}>
+                    <GitBranch size={14} style={{ color: 'var(--root-accent)', flexShrink: 0 }} />
+                    <span className="word-specimen" style={{ fontSize: '1.45rem', fontWeight: 700, fontStyle: 'italic', color: 'var(--root-accent)' }}>
                       {sanitizeHistoricalForm(r.form)}
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', marginTop: '0.12rem' }}>
-                    “{r.meaning}”
-                  </div>
+                  {r.meaning && !/\broot$/i.test(r.meaning.trim()) && (
+                    <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', marginTop: '0.12rem' }}>
+                      “{r.meaning}”
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
@@ -444,8 +465,8 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                     <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', display: 'flex', justifyContent: 'space-between' }}>
-                    <span>{mastered + learning} of {r.wordIds.length} illuminated</span>
-                    <span style={{ color: 'var(--accent)', fontWeight: 600 }}>Explore →</span>
+                    <span>{mastered + learning} of {r.wordIds.length} explored</span>
+                    <span style={{ color: 'var(--root-accent)', fontWeight: 600 }}>Explore →</span>
                   </div>
                 </div>
               </div>
