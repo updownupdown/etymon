@@ -25,14 +25,14 @@ interface SettingsViewProps {
 }
 
 const SHORTCUTS = [
-  { keys: '/  or  ⌘K / Ctrl+K', action: 'Open instant search for words, roots, and IPA' },
-  { keys: '↑  /  ↓  /  Enter', action: 'Move through and open search results' },
-  { keys: 'Esc', action: 'Close search modal' },
-  { keys: 'Space', action: 'Reveal the answer on a Practice card' },
-  { keys: '1', action: 'Rate Practice card as “Didn’t know”' },
-  { keys: '2', action: 'Rate Practice card as “Tricky”' },
-  { keys: '3', action: 'Rate Practice card as “Got it”' },
-  { keys: '4', action: 'Rate Practice card as “Too easy”' },
+  { keys: '/  or  ⌘K / Ctrl+K', action: 'Open search for words, roots, and IPA' },
+  { keys: '↑  /  ↓  /  Enter', action: 'Navigate and open search results' },
+  { keys: 'Esc', action: 'Close search' },
+  { keys: 'Space  or  Enter', action: 'Reveal answer, then advance to Next card in Practice' },
+  { keys: '1', action: 'Set Practice difficulty to Again' },
+  { keys: '2', action: 'Set Practice difficulty to Hard' },
+  { keys: '3', action: 'Set Practice difficulty to Good' },
+  { keys: '4', action: 'Set Practice difficulty to Easy' },
 ];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -102,9 +102,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <div className="view-enter" style={{ maxWidth: '760px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div>
-        <div className="eyebrow">Settings</div>
-        <h1 className="display-word" style={{ margin: '0.2rem 0 0', fontSize: '2.1rem' }}>
-          Preferences, Offline Pack &amp; Shortcuts
+        <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.85rem' }}>
+          Settings
         </h1>
       </div>
 

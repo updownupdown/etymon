@@ -13,15 +13,13 @@ interface IpaLabViewProps {
 
 type ChartViewMode = 'groups' | 'mouth' | 'list';
 
-// Classic English Vowel Trapezoid rows (Front · Central · Back)
 const VOWEL_MAP_ROWS: { height: string; front: string[]; central: string[]; back: string[] }[] = [
-  { height: 'Close (High)', front: ['iː', 'ɪ'], central: [], back: ['ʊ', 'uː'] },
+  { height: 'Close', front: ['iː', 'ɪ'], central: [], back: ['ʊ', 'uː'] },
   { height: 'Mid', front: ['ɛ'], central: ['ə', 'ɜː', 'ɝ', 'ɚ'], back: ['ɔː'] },
-  { height: 'Open (Low)', front: ['æ'], central: ['ʌ'], back: ['ɑː', 'ɑ', 'ɒ'] },
+  { height: 'Open', front: ['æ'], central: ['ʌ'], back: ['ɑː', 'ɑ', 'ɒ'] },
 ];
 
-// Consonant Place × Manner matrix
-const CONSONANT_PLACES = ['Lips', 'Teeth / Ridge', 'Palate', 'Back / Glottis'] as const;
+const CONSONANT_PLACES = ['Lips', 'Teeth / Ridge', 'Palate', 'Back'] as const;
 const CONSONANT_MATRIX: { manner: string; cells: string[][] }[] = [
   { manner: 'Stops', cells: [['p', 'b'], ['t', 'd'], [], ['k', 'ɡ']] },
   { manner: 'Fricatives', cells: [['f', 'v'], ['θ', 'ð', 's', 'z'], ['ʃ', 'ʒ'], ['h']] },
@@ -29,16 +27,61 @@ const CONSONANT_MATRIX: { manner: string; cells: string[][] }[] = [
   { manner: 'Nasals & Glides', cells: [['m', 'w'], ['n', 'l', 'ɹ'], ['j'], ['ŋ']] },
 ];
 
-/**
- * Split a word's IPA string around the first occurrence of `symbol`
- * so we can horizontally align every word directly on the target phoneme column!
- */
+// Map IPA phonemes to likely English letter patterns so we can highlight relevant letters inside the English word
+const GRAPHEME_PATTERNS: Record<string, RegExp> = {
+  'θ': /th/i,
+  'ð': /th/i,
+  'ʃ': /sh|ti(?=[aeiou])|ci(?=[aeiou])|si(?=[aeiou])|ss(?=[iu])|ch/i,
+  'ʒ': /su(?=[re])|si(?=o)|ge|z/i,
+  'tʃ': /tch|ch|tu(?=[r])/i,
+  'dʒ': /dge|dg|j|g(?=[eiy])/i,
+  'ŋ': /ng|n(?=[kgc])/i,
+  'f': /ph|ff|gh|f/i,
+  'v': /v/i,
+  'p': /pp|p/i,
+  'b': /bb|b/i,
+  't': /tt|t/i,
+  'd': /dd|d/i,
+  'k': /ck|qu|ch|k|c/i,
+  'ɡ': /gg|gu|g/i,
+  's': /ss|sc|ce|ci|cy|s/i,
+  'z': /zz|z|s/i,
+  'h': /wh|h/i,
+  'm': /mm|m/i,
+  'n': /nn|kn|n/i,
+  'l': /ll|l/i,
+  'ɹ': /rr|wr|r/i,
+  'w': /wh|qu|w/i,
+  'j': /y|eu|u/i,
+  'iː': /ee|ea|ie|ei|ae|e|i/i,
+  'ɪ': /i|y|e/i,
+  'ɛ': /ea|e/i,
+  'æ': /a/i,
+  'ə': /[aeiou]/i,
+  'ɜː': /ear|er|ir|ur|or/i,
+  'ɝ': /ear|er|ir|ur|or/i,
+  'ɚ': /er|or|ar|ur/i,
+  'ʌ': /ou|u|o/i,
+  'ɑː': /ar|al|a/i,
+  'ɑ': /a|o/i,
+  'ɒ': /o|a/i,
+  'ɔː': /au|aw|al|or|ough|o/i,
+  'ʊ': /oo|ou|u/i,
+  'uː': /oo|ou|ew|ue|ui|u/i,
+  'eɪ': /ai|ay|ei|ey|a/i,
+  'aɪ': /igh|ie|y|i/i,
+  'ɔɪ': /oi|oy/i,
+  'oʊ': /oa|ow|ou|o/i,
+  'əʊ': /oa|ow|ou|o/i,
+  'aʊ': /ou|ow/i,
+  'juː': /eu|ew|ue|u/i,
+};
+
 function splitAroundPhoneme(ipa: string, symbol: string): { before: string; match: string; after: string } | null {
   const clean = ipa.trim().replace(/^[/[]|[/\]]$/g, '');
   let idx = clean.indexOf(symbol);
   let matched = symbol;
 
-  // Handle common Wiktionary tied affricate variants (d͡ʒ / t͡ʃ)
   if (idx === -1 && symbol === 'tʃ') {
     idx = clean.indexOf('t͡ʃ');
     matched = 't͡ʃ';
@@ -46,13 +89,46 @@ function splitAroundPhoneme(ipa: string, symbol: string): { before: string; matc
     idx = clean.indexOf('d͡ʒ');
     matched = 'd͡ʒ';
   }
-
   if (idx === -1) return null;
+
   return {
     before: clean.slice(0, idx),
     match: matched,
     after: clean.slice(idx + matched.length),
   };
+}
+
+function splitWordByPhoneme(word: string, symbol: string, relativePos: number): { before: string; match: string; after: string } {
+  const rx = GRAPHEME_PATTERNS[symbol];
+  if (!rx) return { before: '', match: '', after: word };
+  const globalRx = new RegExp(rx.source, 'gi');
+  const matches = Array.from(word.matchAll(globalRx));
+  if (!matches.length) return { before: '', match: '', after: word };
+
+  // Pick the match closest to where the phoneme occurs proportionally inside the IPA
+  let best = matches[0];
+  let bestDist = Infinity;
+  for (const m of matches) {
+    const pos = (m.index ?? 0) / Math.max(1, word.length);
+    const dist = Math.abs(pos - relativePos);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = m;
+    }
+  }
+  const start = best.index ?? 0;
+  const text = best[0];
+  return {
+    before: word.slice(0, start),
+    match: text,
+    after: word.slice(start + text.length),
+  };
+}
+
+function countSyllables(ipa: string): number {
+  const dots = (ipa.match(/\./g) || []).length;
+  const stresses = (ipa.match(/[ˈˌ]/g) || []).length;
+  return Math.max(1, dots + 1, stresses);
 }
 
 export const IpaLabView: React.FC<IpaLabViewProps> = ({
@@ -68,11 +144,10 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
       IPA_PHONEMES[0]
   );
 
-  // Quick Drill state with smart auto-advance
+  // Auto-advancing Quick Drill (always auto-next)
   const [quizSeed, setQuizSeed] = useState(0);
   const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
   const [drillStreak, setDrillStreak] = useState(0);
-  const [autoAdvancePaused, setAutoAdvancePaused] = useState(false);
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -88,11 +163,19 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     };
   }, []);
 
-  // Build aligned concordance rows for the selected phoneme
+  // Build aligned English + IPA word rows for the selected phoneme
   const alignedWords = useMemo(() => {
     const sym = selectedPhoneme.symbol;
-    const rows: { entry: IndexEntry; before: string; match: string; after: string }[] = [];
-    // Prefer engaging curated dailyPool words first, then general lexicon
+    const rows: {
+      entry: IndexEntry;
+      ipaBefore: string;
+      ipaMatch: string;
+      ipaAfter: string;
+      wordBefore: string;
+      wordMatch: string;
+      wordAfter: string;
+    }[] = [];
+
     const seen = new Set<string>();
     const scanOrder: IndexEntry[] = [];
     for (const id of core.collections.dailyPool) {
@@ -108,31 +191,80 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
 
     for (const entry of scanOrder) {
       if (!entry.ipa) continue;
-      const split = splitAroundPhoneme(entry.ipa, sym);
-      if (split) {
-        rows.push({ entry, ...split });
-        if (rows.length >= 10) break;
-      }
+      const ipaSplit = splitAroundPhoneme(entry.ipa, sym);
+      if (!ipaSplit) continue;
+      const totalIpaLen = Math.max(1, ipaSplit.before.length + ipaSplit.match.length + ipaSplit.after.length);
+      const relPos = ipaSplit.before.length / totalIpaLen;
+      const wordSplit = splitWordByPhoneme(entry.word, sym, relPos);
+      rows.push({
+        entry,
+        ipaBefore: ipaSplit.before,
+        ipaMatch: ipaSplit.match,
+        ipaAfter: ipaSplit.after,
+        wordBefore: wordSplit.before,
+        wordMatch: wordSplit.match,
+        wordAfter: wordSplit.after,
+      });
+      if (rows.length >= 10) break;
     }
     return rows;
   }, [core, selectedPhoneme]);
 
-  // IPA Quick Drill question
+  // Harder IPA Quick Drill: pick phonetically & length-similar distractors from the full 28k lexicon!
   const ipaQuiz = useMemo(() => {
     const pool = core.collections.dailyPool
       .map((id) => core.indexMap.get(id))
-      .filter((e): e is NonNullable<typeof e> => Boolean(e && e.ipa));
+      .filter((e): e is IndexEntry => Boolean(e && e.ipa && e.word.length >= 4 && e.word.length <= 13));
     if (pool.length < 4) return null;
-    const targetIdx = (quizSeed * 17 + 5) % pool.length;
-    const target = pool[targetIdx];
-    const distractors = [
-      pool[(targetIdx + 11) % pool.length],
-      pool[(targetIdx + 29) % pool.length],
-      pool[(targetIdx + 47) % pool.length],
-    ];
+
+    const target = pool[(quizSeed * 19 + 7) % pool.length];
+    const targetSyllables = countSyllables(target.ipa);
+    const firstChar = target.id[0];
+    const lastTwo = target.id.slice(-2);
+
+    // Score candidates across the full lexicon for genuine phonetic/orthographic closeness
+    const scored: { entry: IndexEntry; score: number }[] = [];
+    for (let i = 0; i < core.index.length; i++) {
+      const cand = core.index[i];
+      if (cand.id === target.id || !cand.ipa) continue;
+      if (Math.abs(cand.word.length - target.word.length) > 2) continue;
+      // Avoid obvious inflections/same 5-letter stem as target
+      if (cand.id.slice(0, 5) === target.id.slice(0, 5)) continue;
+
+      let score = 0;
+      if (cand.id[0] === firstChar) score += 5;
+      if (cand.id.slice(-2) === lastTwo) score += 4;
+      if (countSyllables(cand.ipa) === targetSyllables) score += 4;
+      if (cand.word.length === target.word.length) score += 3;
+      if (cand.pos === target.pos) score += 2;
+      if (score >= 9) {
+        scored.push({ entry: cand, score });
+        if (scored.length >= 40) break;
+      }
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+    const distractors: IndexEntry[] = [];
+    for (let i = 0; i < scored.length && distractors.length < 3; i++) {
+      const pick = scored[(i + quizSeed * 3) % scored.length].entry;
+      if (!distractors.some((d) => d.id === pick.id)) {
+        distractors.push(pick);
+      }
+    }
+    // Fallback if fewer than 3 close matches found
+    let fb = 1;
+    while (distractors.length < 3) {
+      const cand = pool[(quizSeed * 19 + 7 + fb * 13) % pool.length];
+      if (cand.id !== target.id && !distractors.some((d) => d.id === cand.id)) {
+        distractors.push(cand);
+      }
+      fb++;
+    }
+
     const options = [target, ...distractors].sort(
       (a, b) =>
-        ((a.id.charCodeAt(0) + quizSeed) % 13) - ((b.id.charCodeAt(0) + quizSeed) % 13)
+        ((a.id.charCodeAt(1 % a.id.length) + quizSeed * 7) % 17) -
+        ((b.id.charCodeAt(1 % b.id.length) + quizSeed * 7) % 17)
     );
     return { target, options };
   }, [core, quizSeed]);
@@ -149,7 +281,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
   const handleDrillPick = (pickedId: string) => {
     if (!ipaQuiz) return;
     if (quizAnswer) {
-      // Already answered — clicking any option jumps straight to that word's dossier
       if (timerRef.current) window.clearTimeout(timerRef.current);
       onSelectWord(pickedId);
       return;
@@ -159,14 +290,12 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     setQuizAnswer(pickedId);
     setDrillStreak((s) => (isCorrect ? s + 1 : 0));
 
-    if (!autoAdvancePaused) {
-      const delayMs = isCorrect ? 950 : 2200;
-      timerRef.current = window.setTimeout(() => {
-        setQuizSeed((s) => s + 1);
-        setQuizAnswer(null);
-        timerRef.current = null;
-      }, delayMs);
-    }
+    const delayMs = isCorrect ? 900 : 2100;
+    timerRef.current = window.setTimeout(() => {
+      setQuizSeed((s) => s + 1);
+      setQuizAnswer(null);
+      timerRef.current = null;
+    }, delayMs);
   };
 
   const renderSymbolBtn = (symbol: string) => {
@@ -179,15 +308,14 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
         onClick={() => setSelectedPhoneme(p)}
         className="mono-ipa"
         style={{
-          minWidth: '48px',
-          padding: '0.52rem 0.72rem',
+          minWidth: '46px',
+          padding: '0.48rem 0.68rem',
           borderRadius: 'var(--radius-sm)',
-          fontSize: '1.1rem',
-          fontWeight: 600,
-          background: active ? 'var(--accent-teal)' : 'var(--bg-subtle)',
-          color: active ? '#fff' : 'var(--ink-primary)',
-          border: `1.5px solid ${active ? 'var(--accent-teal)' : 'var(--border-subtle)'}`,
-          transition: 'all 140ms ease',
+          fontSize: '1.12rem',
+          fontWeight: active ? 700 : 500,
+          background: active ? 'var(--accent)' : 'var(--bg-subtle)',
+          color: active ? 'var(--accent-ink)' : 'var(--ink-primary)',
+          transition: 'all 130ms ease',
         }}
         title={`${p.name} — ${p.cue}`}
       >
@@ -198,58 +326,53 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
 
   return (
     <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
-      {/* Top Row: View Switcher + Quick Drill */}
       <div className="explore-grid">
         {/* LEFT: MULTI-VIEW IPA CHART */}
         <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.85rem' }}>
-            <div>
-              <div className="eyebrow" style={{ color: 'var(--accent-teal)' }}>IPA Phoneme Chart</div>
-              <h2 className="serif" style={{ margin: '0.2rem 0 0', fontSize: '1.55rem', fontWeight: 600 }}>
-                Explore English Sounds
-              </h2>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.35rem' }}>
+              IPA Chart
+            </h2>
 
-            {/* 3 Ways to View the Chart */}
             <div className="segmented-bar" role="tablist" aria-label="IPA chart layout">
               <button
                 className={`segmented-btn ${chartMode === 'groups' ? 'active' : ''}`}
                 onClick={() => setChartMode('groups')}
-                style={{ padding: '0.38rem 0.78rem', fontSize: '0.84rem' }}
+                style={{ padding: '0.36rem 0.78rem', fontSize: '0.84rem' }}
               >
                 <Grid3X3 size={14} /> Groups
               </button>
               <button
                 className={`segmented-btn ${chartMode === 'mouth' ? 'active' : ''}`}
                 onClick={() => setChartMode('mouth')}
-                style={{ padding: '0.38rem 0.78rem', fontSize: '0.84rem' }}
+                style={{ padding: '0.36rem 0.78rem', fontSize: '0.84rem' }}
               >
                 <MapPin size={14} /> Mouth Map
               </button>
               <button
                 className={`segmented-btn ${chartMode === 'list' ? 'active' : ''}`}
                 onClick={() => setChartMode('list')}
-                style={{ padding: '0.38rem 0.78rem', fontSize: '0.84rem' }}
+                style={{ padding: '0.36rem 0.78rem', fontSize: '0.84rem' }}
               >
                 <List size={14} /> List
               </button>
             </div>
           </div>
 
-          {/* VIEW 1: SOUND GROUPS */}
+          {/* VIEW 1: GROUPS */}
           {chartMode === 'groups' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
               {(
                 [
-                  ['vowel', 'Monophthong Vowels'],
-                  ['diphthong', 'Diphthongs (Glides)'],
+                  ['vowel', 'Vowels'],
+                  ['diphthong', 'Diphthongs'],
                   ['consonant', 'Consonants'],
                   ['prosody', 'Stress & Length'],
                 ] as const
               ).map(([cat, title]) => (
-                <div key={cat} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div key={cat} style={{ display: 'flex', flexDirection: 'column', gap: '0.48rem' }}>
                   <div className="eyebrow">{title}</div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.42rem' }}>
                     {IPA_PHONEMES.filter((p) => p.category === cat).map((p) => renderSymbolBtn(p.symbol))}
                   </div>
                 </div>
@@ -257,43 +380,35 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
             </div>
           )}
 
-          {/* VIEW 2: MOUTH MAP (VOWEL TRAPEZOID + CONSONANT MATRIX) */}
+          {/* VIEW 2: MOUTH MAP */}
           {chartMode === 'mouth' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
               <div>
-                <div className="eyebrow" style={{ marginBottom: '0.55rem' }}>
-                  Vowel Mouth Position (Tongue Height × Front/Back)
-                </div>
+                <div className="eyebrow" style={{ marginBottom: '0.5rem' }}>Vowels</div>
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
                     <thead>
                       <tr style={{ color: 'var(--ink-muted)', textAlign: 'left' }}>
-                        <th style={{ padding: '0.4rem 0.5rem', fontWeight: 600 }}>Tongue</th>
-                        <th style={{ padding: '0.4rem 0.5rem', fontWeight: 600 }}>Front</th>
-                        <th style={{ padding: '0.4rem 0.5rem', fontWeight: 600 }}>Central</th>
-                        <th style={{ padding: '0.4rem 0.5rem', fontWeight: 600 }}>Back</th>
+                        <th style={{ padding: '0.35rem 0.45rem', fontWeight: 600 }} />
+                        <th style={{ padding: '0.35rem 0.45rem', fontWeight: 600 }}>Front</th>
+                        <th style={{ padding: '0.35rem 0.45rem', fontWeight: 600 }}>Central</th>
+                        <th style={{ padding: '0.35rem 0.45rem', fontWeight: 600 }}>Back</th>
                       </tr>
                     </thead>
                     <tbody>
                       {VOWEL_MAP_ROWS.map((row) => (
                         <tr key={row.height} style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                          <td style={{ padding: '0.6rem 0.5rem', color: 'var(--ink-secondary)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                          <td style={{ padding: '0.55rem 0.45rem', color: 'var(--ink-secondary)', fontWeight: 600, whiteSpace: 'nowrap' }}>
                             {row.height}
                           </td>
-                          <td style={{ padding: '0.55rem 0.45rem' }}>
-                            <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                              {row.front.map(renderSymbolBtn)}
-                            </div>
+                          <td style={{ padding: '0.5rem 0.4rem' }}>
+                            <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>{row.front.map(renderSymbolBtn)}</div>
                           </td>
-                          <td style={{ padding: '0.55rem 0.45rem' }}>
-                            <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                              {row.central.map(renderSymbolBtn)}
-                            </div>
+                          <td style={{ padding: '0.5rem 0.4rem' }}>
+                            <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>{row.central.map(renderSymbolBtn)}</div>
                           </td>
-                          <td style={{ padding: '0.55rem 0.45rem' }}>
-                            <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                              {row.back.map(renderSymbolBtn)}
-                            </div>
+                          <td style={{ padding: '0.5rem 0.4rem' }}>
+                            <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>{row.back.map(renderSymbolBtn)}</div>
                           </td>
                         </tr>
                       ))}
@@ -303,32 +418,26 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
               </div>
 
               <div>
-                <div className="eyebrow" style={{ marginBottom: '0.55rem' }}>
-                  Consonant Place × Manner
-                </div>
+                <div className="eyebrow" style={{ marginBottom: '0.5rem' }}>Consonants</div>
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
                     <thead>
                       <tr style={{ color: 'var(--ink-muted)', textAlign: 'left' }}>
-                        <th style={{ padding: '0.4rem 0.45rem', fontWeight: 600 }}>Manner</th>
+                        <th style={{ padding: '0.35rem 0.4rem', fontWeight: 600 }} />
                         {CONSONANT_PLACES.map((pl) => (
-                          <th key={pl} style={{ padding: '0.4rem 0.45rem', fontWeight: 600 }}>
-                            {pl}
-                          </th>
+                          <th key={pl} style={{ padding: '0.35rem 0.4rem', fontWeight: 600 }}>{pl}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {CONSONANT_MATRIX.map((row) => (
                         <tr key={row.manner} style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                          <td style={{ padding: '0.55rem 0.45rem', color: 'var(--ink-secondary)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                          <td style={{ padding: '0.55rem 0.4rem', color: 'var(--ink-secondary)', fontWeight: 600, whiteSpace: 'nowrap' }}>
                             {row.manner}
                           </td>
                           {row.cells.map((syms, ci) => (
-                            <td key={ci} style={{ padding: '0.5rem 0.35rem' }}>
-                              <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-                                {syms.map(renderSymbolBtn)}
-                              </div>
+                            <td key={ci} style={{ padding: '0.45rem 0.35rem' }}>
+                              <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>{syms.map(renderSymbolBtn)}</div>
                             </td>
                           ))}
                         </tr>
@@ -349,7 +458,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
             </div>
           )}
 
-          {/* VIEW 3: SCANNABLE REFERENCE LIST */}
+          {/* VIEW 3: LIST */}
           {chartMode === 'list' && (
             <div style={{ maxHeight: '540px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.35rem', paddingRight: '0.2rem' }}>
               {IPA_PHONEMES.map((p) => {
@@ -360,17 +469,16 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                     onClick={() => setSelectedPhoneme(p)}
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '58px minmax(0, 1fr)',
+                      gridTemplateColumns: '56px minmax(0, 1fr)',
                       alignItems: 'center',
                       gap: '0.75rem',
                       textAlign: 'left',
-                      padding: '0.6rem 0.75rem',
+                      padding: '0.58rem 0.75rem',
                       borderRadius: 'var(--radius-sm)',
-                      background: active ? 'var(--accent-teal-soft)' : 'var(--bg-subtle)',
-                      border: `1.5px solid ${active ? 'var(--accent-teal)' : 'transparent'}`,
+                      background: active ? 'var(--accent-soft)' : 'var(--bg-subtle)',
                     }}
                   >
-                    <span className="mono-ipa" style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--accent-teal)', textAlign: 'center' }}>
+                    <span className="mono-ipa" style={{ fontSize: '1.22rem', fontWeight: 700, color: 'var(--accent)', textAlign: 'center' }}>
                       /{p.symbol}/
                     </span>
                     <div style={{ minWidth: 0 }}>
@@ -386,189 +494,144 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
           )}
         </div>
 
-        {/* RIGHT: SELECTED PHONEME INSPECTOR + ALIGNED CONCORDANCE + AUTO-ADVANCING QUICK DRILL */}
+        {/* RIGHT: SELECTED PHONEME + DUAL-COLUMN ALIGNED CONCORDANCE + HARDER AUTO-NEXT DRILL */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-          {/* Selected Sound & Vertically Aligned Concordance */}
           <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.75rem' }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.7rem' }}>
-                <span className="mono-ipa" style={{ fontSize: '2.5rem', fontWeight: 700, color: 'var(--accent-teal)', lineHeight: 1 }}>
-                  /{selectedPhoneme.symbol}/
-                </span>
-                <h3 className="serif" style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600 }}>
-                  {selectedPhoneme.name}
-                </h3>
-              </div>
-              <span className="chip">{selectedPhoneme.category}</span>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <span className="mono-ipa" style={{ fontSize: '2.5rem', fontWeight: 700, color: 'var(--accent)', lineHeight: 1 }}>
+                /{selectedPhoneme.symbol}/
+              </span>
+              <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.25rem' }}>
+                {selectedPhoneme.name}
+              </h3>
             </div>
 
             <div style={{ fontSize: '0.95rem', color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
-              <div><strong>How it sounds:</strong> {selectedPhoneme.cue}</div>
-              <div style={{ marginTop: '0.2rem', color: 'var(--ink-muted)', fontSize: '0.9rem' }}>
-                <strong>Articulation:</strong> {selectedPhoneme.articulation}
-              </div>
+              {selectedPhoneme.cue}{' '}
+              <span style={{ color: 'var(--ink-muted)' }}>({selectedPhoneme.articulation}.)</span>
             </div>
 
-            {/* Vertically Aligned Word Stack */}
-            <div style={{ paddingTop: '0.85rem', borderTop: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.5rem' }}>
-                <span className="eyebrow">
-                  Words Aligned on{' '}
-                  <span className="mono-ipa" style={{ textTransform: 'none', color: 'var(--accent-teal)', fontSize: '0.92rem' }}>
-                    /{selectedPhoneme.symbol}/
-                  </span>
-                </span>
-                <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>Scan down the highlighted sound</span>
-              </div>
-
-              {alignedWords.length === 0 ? (
-                <div style={{ fontSize: '0.9rem', color: 'var(--ink-muted)' }}>
-                  No exact IPA matches found for /{selectedPhoneme.symbol}/ in this snapshot.
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
-                  {alignedWords.map(({ entry, before, match, after }) => (
-                    <div
-                      key={entry.id}
+            {/* Clean Dual-Column Aligned Word & IPA Stack (no instructional headers, bold cobalt highlight, bare speaker icon) */}
+            {alignedWords.length > 0 && (
+              <div
+                style={{
+                  paddingTop: '0.85rem',
+                  borderTop: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.28rem',
+                }}
+              >
+                {alignedWords.map(({ entry, ipaBefore, ipaMatch, ipaAfter, wordBefore, wordMatch, wordAfter }) => (
+                  <div
+                    key={entry.id}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'minmax(115px, 1fr) minmax(140px, 1.35fr) auto',
+                      alignItems: 'center',
+                      gap: '0.75rem',
+                      padding: '0.42rem 0.55rem',
+                      borderRadius: 'var(--radius-sm)',
+                    }}
+                  >
+                    {/* Column 1: English Word aligned on relevant letters */}
+                    <button
+                      onClick={() => onSelectWord(entry.id)}
+                      className="word-specimen"
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'minmax(115px, 145px) minmax(0, 1fr) auto',
-                        alignItems: 'center',
-                        gap: '0.65rem',
-                        padding: '0.5rem 0.7rem',
-                        borderRadius: 'var(--radius-sm)',
-                        background: 'var(--bg-subtle)',
+                        gridTemplateColumns: wordMatch ? '1fr auto 1fr' : '1fr',
+                        alignItems: 'baseline',
+                        fontSize: '1.16rem',
+                        fontWeight: 500,
+                        color: 'var(--ink-primary)',
+                        textAlign: 'left',
+                      }}
+                      title={`Open ${entry.word}`}
+                    >
+                      {wordMatch ? (
+                        <>
+                          <span style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{wordBefore}</span>
+                          <span style={{ color: 'var(--accent)', fontWeight: 700 }}>{wordMatch}</span>
+                          <span style={{ textAlign: 'left', whiteSpace: 'nowrap' }}>{wordAfter}</span>
+                        </>
+                      ) : (
+                        <span>{entry.word}</span>
+                      )}
+                    </button>
+
+                    {/* Column 2: IPA aligned directly on target phoneme (bold cobalt, no solid plate) */}
+                    <div
+                      className="mono-ipa"
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr auto 1fr',
+                        alignItems: 'baseline',
+                        fontSize: '1.05rem',
+                        overflow: 'hidden',
                       }}
                     >
-                      <button
-                        onClick={() => onSelectWord(entry.id)}
-                        className="serif"
-                        style={{
-                          textAlign: 'left',
-                          fontSize: '1.08rem',
-                          fontWeight: 600,
-                          color: 'var(--ink-primary)',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                        title={`Open dossier for ${entry.word}`}
-                      >
-                        {entry.word}
-                      </button>
-
-                      {/* Horizontally aligned IPA rail */}
-                      <div
-                        className="mono-ipa"
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: '1fr auto 1fr',
-                          alignItems: 'center',
-                          fontSize: '0.98rem',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <span
-                          style={{
-                            textAlign: 'right',
-                            color: 'var(--ink-secondary)',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'clip',
-                          }}
-                        >
-                          /{before}
-                        </span>
-                        <span
-                          style={{
-                            padding: '0.08rem 0.34rem',
-                            margin: '0 0.08rem',
-                            borderRadius: '6px',
-                            background: 'var(--accent-teal)',
-                            color: '#FFFFFF',
-                            fontWeight: 700,
-                            lineHeight: 1.25,
-                          }}
-                        >
-                          {match}
-                        </span>
-                        <span
-                          style={{
-                            textAlign: 'left',
-                            color: 'var(--ink-secondary)',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {after}/
-                        </span>
-                      </div>
-
-                      <button
-                        className="icon-btn"
-                        style={{ width: 32, height: 32, color: 'var(--accent-teal)' }}
-                        onClick={() => playWordPronunciation(entry.word, undefined, ipaAccent)}
-                        aria-label={`Listen to ${entry.word}`}
-                      >
-                        <Volume2 size={15} />
-                      </button>
+                      <span style={{ textAlign: 'right', color: 'var(--ink-muted)', whiteSpace: 'nowrap', overflow: 'hidden' }}>
+                        /{ipaBefore}
+                      </span>
+                      <span style={{ color: 'var(--accent)', fontWeight: 700, padding: '0 1px' }}>
+                        {ipaMatch}
+                      </span>
+                      <span style={{ textAlign: 'left', color: 'var(--ink-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {ipaAfter}/
+                      </span>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+
+                    {/* Column 3: Bare speaker icon */}
+                    <button
+                      className="bare-icon-btn"
+                      onClick={() => playWordPronunciation(entry.word, undefined, ipaAccent)}
+                      aria-label={`Pronounce ${entry.word}`}
+                    >
+                      <Volume2 size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* AUTO-ADVANCING IPA QUICK DRILL */}
+          {/* HARDER, ALWAYS AUTO-ADVANCING QUICK DRILL */}
           {ipaQuiz && (
-            <div className="card" style={{ padding: '1.4rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <span className="eyebrow" style={{ color: 'var(--accent-terra)' }}>IPA Quick Drill</span>
+            <div className="card" style={{ padding: '1.4rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                  <span className="eyebrow" style={{ color: 'var(--accent)' }}>IPA Drill</span>
                   {drillStreak >= 2 && (
                     <span
                       className="chip"
                       style={{
                         background: 'var(--accent-amber-soft)',
                         color: 'var(--accent-amber)',
-                        borderColor: 'transparent',
                         fontWeight: 700,
                         padding: '0.15rem 0.6rem',
                       }}
                     >
-                      <Flame size={13} /> {drillStreak} in a row
+                      <Flame size={13} /> {drillStreak}
                     </span>
                   )}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <button
-                    className="chip chip-clickable"
-                    style={{ fontSize: '0.8rem', padding: '0.22rem 0.65rem' }}
-                    onClick={() => setAutoAdvancePaused((p) => !p)}
-                    title="Toggle auto-advance after answering"
-                  >
-                    Auto-next: {autoAdvancePaused ? 'Off' : 'On'}
-                  </button>
-                  <button className="btn btn-secondary btn-sm" onClick={advanceDrill}>
-                    <RefreshCw size={14} /> Skip
-                  </button>
-                </div>
+                <button className="bare-icon-btn" onClick={advanceDrill} title="Skip" aria-label="Skip drill">
+                  <RefreshCw size={16} />
+                </button>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <div>
-                  <div style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>Which word matches this pronunciation?</div>
-                  <div className="mono-ipa" style={{ fontSize: '1.55rem', fontWeight: 600, color: 'var(--accent-teal)', marginTop: '0.25rem' }}>
-                    {ipaQuiz.target.ipa}
-                  </div>
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span className="mono-ipa" style={{ fontSize: '1.75rem', fontWeight: 600, color: 'var(--accent)' }}>
+                  {ipaQuiz.target.ipa}
+                </span>
                 <button
-                  className="btn btn-teal btn-sm"
+                  className="bare-icon-btn"
                   onClick={() => playWordPronunciation(ipaQuiz.target.word, undefined, ipaAccent)}
+                  aria-label="Hear pronunciation hint"
                 >
-                  <Volume2 size={15} /> Hear Hint
+                  <Volume2 size={20} />
                 </button>
               </div>
 
@@ -577,7 +640,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                   const picked = quizAnswer === opt.id;
                   const isTarget = opt.id === ipaQuiz.target.id;
                   let bg = 'var(--bg-subtle)';
-                  let border = 'var(--border-subtle)';
+                  let border = 'transparent';
                   let color = 'var(--ink-primary)';
 
                   if (quizAnswer) {
@@ -596,20 +659,20 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                     <button
                       key={opt.id}
                       onClick={() => handleDrillPick(opt.id)}
+                      className="word-specimen"
                       style={{
-                        padding: '0.78rem 0.9rem',
+                        padding: '0.82rem 0.9rem',
                         borderRadius: 'var(--radius-md)',
                         background: bg,
                         border: `1.5px solid ${border}`,
                         color,
-                        fontFamily: 'var(--font-serif)',
-                        fontSize: '1.15rem',
+                        fontSize: '1.22rem',
                         fontWeight: 600,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: '0.45rem',
-                        transition: 'all 150ms ease',
+                        transition: 'all 140ms ease',
                       }}
                     >
                       {quizAnswer && isTarget && <Check size={16} />}
@@ -619,18 +682,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                   );
                 })}
               </div>
-
-              {quizAnswer && (
-                <div style={{ fontSize: '0.86rem', color: quizAnswer === ipaQuiz.target.id ? 'var(--accent-sage)' : 'var(--accent-crimson)', fontWeight: 600 }}>
-                  {quizAnswer === ipaQuiz.target.id
-                    ? autoAdvancePaused
-                      ? 'Correct! Click Skip for the next word.'
-                      : 'Correct! Moving to next word…'
-                    : autoAdvancePaused
-                      ? `That was “${ipaQuiz.target.word}” (${ipaQuiz.target.ipa}).`
-                      : `Not quite — that’s “${ipaQuiz.target.word}”. Advancing shortly…`}
-                </div>
-              )}
             </div>
           )}
         </div>

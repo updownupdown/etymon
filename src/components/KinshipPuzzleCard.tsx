@@ -103,11 +103,16 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
               </span>
             )}
           </div>
-          <h3 className="serif" style={{ margin: '0.35rem 0 0', fontSize: '1.4rem', fontWeight: 600 }}>
-            Which 3 words share {puzzle.rootLang}{' '}
-            <span style={{ color: 'var(--accent-terra)', fontStyle: 'italic' }}>{puzzle.rootForm}</span>{' '}
+          <h3 className="ui-heading" style={{ margin: '0.35rem 0 0', fontSize: '1.22rem', fontWeight: 600 }}>
+            Which 3 words share{' '}
+            <span className="word-specimen" style={{ color: 'var(--accent)', fontSize: '1.42rem', fontWeight: 700 }}>
+              {puzzle.rootForm}
+            </span>{' '}
             <span style={{ color: 'var(--ink-secondary)', fontWeight: 400 }}>
               (“{puzzle.rootMeaning}”)
+            </span>
+            <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', fontWeight: 500, marginLeft: '0.45rem' }}>
+              {puzzle.rootLang}
             </span>
             ?
           </h3>

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   BookmarkPlus,
-  BookOpen,
   Compass,
   Flame,
   GraduationCap,
@@ -15,7 +14,7 @@ import { getDailyPuzzle, getDailyWordId, loadWordDossier, type LexiconCore } fro
 import { playWordPronunciation } from '../lib/ipaData';
 import { todayKey } from '../lib/userDb';
 import { KinshipPuzzleCard } from './KinshipPuzzleCard';
-import { WordAnatomy } from './WordAnatomy';
+import { ColoredWord, WordAnatomy } from './WordAnatomy';
 
 interface TodayViewProps {
   core: LexiconCore;
@@ -28,6 +27,7 @@ interface TodayViewProps {
   recentWords: string[];
   ipaAccent: 'us' | 'uk';
   onSelectWord: (wordId: string) => void;
+  onOpenCollection: (trackId: string) => void;
   onStartPractice: () => void;
   onSetStatus: (wordId: string, status: MasteryStatus) => void;
   onAddTrackToDeck: (track: CuratedTrack) => void;
@@ -45,6 +45,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
   recentWords,
   ipaAccent,
   onSelectWord,
+  onOpenCollection,
   onStartPractice,
   onSetStatus,
   onAddTrackToDeck,
@@ -88,7 +89,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
   return (
     <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
-      {/* Hero Row: Daily Practice + Etymon of the Day */}
+      {/* Hero Row */}
       <section
         style={{
           display: 'grid',
@@ -96,7 +97,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           gap: '1.25rem',
         }}
       >
-        {/* Daily Review Card */}
+        {/* Daily Practice Card */}
         <div
           className="card"
           style={{
@@ -110,16 +111,16 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.75rem' }}>
             <div>
               <div className="eyebrow">Daily Practice</div>
-              <h2 className="serif" style={{ margin: '0.3rem 0 0', fontSize: '1.8rem', fontWeight: 600, lineHeight: 1.2 }}>
+              <h2 className="ui-heading" style={{ margin: '0.32rem 0 0', fontSize: '1.65rem' }}>
                 {dueCount > 0 ? (
                   <>
-                    <span style={{ color: 'var(--accent-terra)' }}>{dueCount}</span>{' '}
-                    {dueCount === 1 ? 'word' : 'words'} ready to review
+                    <span style={{ color: 'var(--accent)' }}>{dueCount}</span>{' '}
+                    {dueCount === 1 ? 'word' : 'words'} ready
                   </>
                 ) : learningTotal > 0 ? (
-                  'All caught up for today'
+                  'All caught up today'
                 ) : (
-                  'Build your living vocabulary'
+                  'Build your vocabulary'
                 )}
               </h2>
             </div>
@@ -130,19 +131,18 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 style={{
                   background: 'var(--accent-amber-soft)',
                   color: 'var(--accent-amber)',
-                  borderColor: 'transparent',
                   fontWeight: 700,
                 }}
               >
                 <Flame size={15} />
-                {streak}d streak
+                {streak}d
               </div>
             )}
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-              <span>Today: <strong>{todayStats.reviews}</strong> / {dailyGoal} reviews</span>
+              <span>Today: <strong>{todayStats.reviews}</strong> / {dailyGoal}</span>
               <span>
                 <strong style={{ color: 'var(--accent-sage)' }}>{masteredTotal}</strong> mastered · {learningTotal} studying
               </span>
@@ -162,12 +162,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
               onClick={() => onSelectWord(dailyWordId)}
             >
               <Compass size={17} />
-              Explore Words
+              Explore
             </button>
           </div>
         </div>
 
-        {/* Etymon of the Day */}
+        {/* Word of the Day */}
         <div
           className="card"
           style={{
@@ -176,15 +176,14 @@ export const TodayView: React.FC<TodayViewProps> = ({
             flexDirection: 'column',
             justifyContent: 'space-between',
             gap: '1rem',
-            background: 'linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-subtle) 100%)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-            <span className="eyebrow" style={{ color: 'var(--accent-teal)' }}>
+            <span className="eyebrow" style={{ color: 'var(--accent)' }}>
               Word of the Day
             </span>
             {dailyDossier && (
-              <span style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
+              <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
                 {dailyDossier.origin} · <em>{dailyDossier.primaryPos}</em>
               </span>
             )}
@@ -193,27 +192,25 @@ export const TodayView: React.FC<TodayViewProps> = ({
           {dailyDossier ? (
             <>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-                  <button
-                    onClick={() => onSelectWord(dailyDossier.id)}
-                    className="display-word"
-                    style={{ fontSize: '2.35rem', textAlign: 'left', color: 'var(--ink-primary)' }}
-                  >
-                    {dailyDossier.word}
-                  </button>
-                  <button
-                    className="icon-btn"
-                    onClick={handlePlayDaily}
-                    aria-label={`Pronounce ${dailyDossier.word}`}
-                    style={{ width: 36, height: 36, color: 'var(--accent-teal)' }}
-                  >
-                    <Volume2 size={17} />
-                  </button>
-                </div>
+                <button
+                  onClick={() => onSelectWord(dailyDossier.id)}
+                  style={{ textAlign: 'left', padding: 0 }}
+                >
+                  <ColoredWord dossier={dailyDossier} style={{ fontSize: '2.35rem' }} />
+                </button>
 
                 {(dailyDossier.ipa.us || dailyDossier.ipa.uk) && (
-                  <div className="mono-ipa" style={{ fontSize: '0.98rem', color: 'var(--accent-teal)' }}>
-                    {dailyDossier.ipa.us || dailyDossier.ipa.uk}
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--accent)' }}>
+                      {dailyDossier.ipa.us || dailyDossier.ipa.uk}
+                    </span>
+                    <button
+                      className="bare-icon-btn"
+                      onClick={handlePlayDaily}
+                      aria-label={`Pronounce ${dailyDossier.word}`}
+                    >
+                      <Volume2 size={18} />
+                    </button>
                   </div>
                 )}
 
@@ -226,7 +223,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
               <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
                 <button className="btn btn-secondary btn-sm" onClick={() => onSelectWord(dailyDossier.id)}>
-                  Explore Roots <ArrowRight size={15} />
+                  Open Entry <ArrowRight size={15} />
                 </button>
                 {dailyStatus === 'undiscovered' ? (
                   <button
@@ -260,15 +257,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
         />
       )}
 
-      {/* Curated Vocabulary Tracks (Cleaner, Calmer Cards) */}
+      {/* Fully Clickable Guided Collections */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <div>
-            <div className="eyebrow">Curated Tracks</div>
-            <h2 className="serif" style={{ margin: '0.15rem 0 0', fontSize: '1.6rem', fontWeight: 600 }}>
-              Guided Collections
-            </h2>
-          </div>
+          <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.45rem' }}>
+            Guided Collections
+          </h2>
           <span style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
             {core.manifest.wordCount.toLocaleString()} words · {core.manifest.rootCount.toLocaleString()} root families
           </span>
@@ -291,26 +285,36 @@ export const TodayView: React.FC<TodayViewProps> = ({
               <div
                 key={track.id}
                 className="card-interactive"
+                role="button"
+                tabIndex={0}
+                onClick={() => onOpenCollection(track.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onOpenCollection(track.id);
+                  }
+                }}
                 style={{
                   padding: '1.35rem 1.4rem',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
                   gap: '1rem',
+                  cursor: 'pointer',
                 }}
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                    <span className="eyebrow" style={{ color: 'var(--accent-terra)' }}>{track.tag}</span>
+                    <span className="eyebrow" style={{ color: 'var(--accent)' }}>{track.tag}</span>
                     <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                      {mastered + learning} / {track.wordIds.length} words
+                      {mastered + learning} / {track.wordIds.length}
                     </span>
                   </div>
 
-                  <h3 className="serif" style={{ margin: '0.4rem 0 0.3rem', fontSize: '1.3rem', fontWeight: 600 }}>
+                  <h3 className="ui-heading" style={{ margin: '0.4rem 0 0.3rem', fontSize: '1.22rem' }}>
                     {track.title}
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.52 }}>
+                  <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
                     {track.subtitle}
                   </p>
                 </div>
@@ -320,18 +324,18 @@ export const TodayView: React.FC<TodayViewProps> = ({
                     <div className="progress-fill-sage" style={{ width: `${pctM}%` }} />
                     <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
-                    <button
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => onSelectWord(track.wordIds[0])}
-                    >
-                      <BookOpen size={14} /> Explore
-                    </button>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                      Open collection <ArrowRight size={14} />
+                    </span>
                     <button
                       className="btn btn-teal btn-sm"
-                      onClick={() => onAddTrackToDeck(track)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAddTrackToDeck(track);
+                      }}
                     >
-                      <Sparkles size={14} /> + Add 5 to Practice
+                      <Sparkles size={14} /> +5 to Practice
                     </button>
                   </div>
                 </div>
@@ -341,7 +345,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
         </div>
       </section>
 
-      {/* Recently Explored Shelf */}
+      {/* Recently Explored */}
       {recentWords.length > 0 && (
         <section className="card" style={{ padding: '1.25rem 1.4rem', display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
           <div className="eyebrow">Recently Explored</div>
@@ -353,7 +357,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 onClick={() => onSelectWord(wid)}
               >
                 <span className={`status-dot ${userWords[wid]?.status || 'undiscovered'}`} />
-                <span className="serif" style={{ fontSize: '0.98rem', fontWeight: 500 }}>{wid}</span>
+                <span className="word-specimen" style={{ fontSize: '1.02rem', fontWeight: 500 }}>{wid}</span>
               </button>
             ))}
           </div>

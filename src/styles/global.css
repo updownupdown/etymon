@@ -13,26 +13,13 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.58;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle archival paper warmth overlay */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.028;
-  background-image: radial-gradient(var(--ink-primary) 0.55px, transparent 0.55px);
-  background-size: 18px 18px;
-}
-
 #root {
   position: relative;
-  z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -54,7 +41,7 @@ button {
 }
 
 a {
-  color: var(--accent-teal);
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -62,8 +49,9 @@ a:hover {
   text-decoration: underline;
 }
 
-/* Editorial Typography Helpers */
-.serif {
+/* Typography Roles: Newsreader strictly for analyzed words & quotes; Outfit for all UI */
+.serif,
+.word-specimen {
   font-family: var(--font-serif);
   font-optical-sizing: auto;
 }
@@ -77,8 +65,35 @@ a:hover {
   font-family: var(--font-serif);
   font-optical-sizing: auto;
   font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.ui-heading {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* Minimal Bare Icon Button (speaker, dossier, random — zero plate clutter!) */
+.bare-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.32rem;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  transition: color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.bare-icon-btn:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.bare-icon-btn:active {
+  transform: scale(0.92);
 }
 
 /* App Shell */
@@ -93,9 +108,9 @@ a:hover {
 }
 
 .header-inner {
-  max-width: 1180px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 0.78rem 1.35rem;
+  padding: 0.72rem 1.35rem;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -105,49 +120,47 @@ a:hover {
 .brand-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.58rem;
   transition: opacity 150ms ease;
 }
 
 .brand-btn:hover {
-  opacity: 0.82;
+  opacity: 0.8;
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  box-shadow: var(--shadow-xs);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
 }
 
 .brand-name {
-  font-family: var(--font-serif);
-  font-size: 1.55rem;
+  font-family: var(--font-sans);
+  font-size: 1.32rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--ink-primary);
 }
 
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.2rem;
   background: var(--bg-subtle);
-  padding: 0.28rem;
+  padding: 0.25rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
 }
 
 .nav-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.48rem 1.05rem;
+  padding: 0.46rem 1.05rem;
   border-radius: var(--radius-pill);
   font-size: 0.94rem;
   font-weight: 500;
   color: var(--ink-secondary);
-  transition: all 180ms var(--ease-spring);
+  transition: all 160ms var(--ease-spring);
 }
 
 .nav-pill:hover {
@@ -164,31 +177,30 @@ a:hover {
 .nav-badge {
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.1rem 0.48rem;
+  padding: 0.08rem 0.46rem;
   border-radius: var(--radius-pill);
-  background: var(--accent-terra);
-  color: var(--accent-terra-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   line-height: 1.3;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.45rem;
 }
 
 .search-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 1rem;
+  gap: 0.5rem;
+  padding: 0.48rem 0.95rem;
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--ink-secondary);
   font-size: 0.92rem;
-  transition: all 160ms ease;
-  box-shadow: var(--shadow-xs);
+  transition: all 150ms ease;
 }
 
 .search-trigger:hover {
@@ -200,43 +212,41 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--ink-secondary);
-  transition: all 160ms ease;
+  transition: all 150ms ease;
 }
 
 .icon-btn:hover {
   color: var(--ink-primary);
   border-color: var(--border-strong);
-  transform: translateY(-1px);
 }
 
 .icon-btn.active {
-  background: var(--accent-terra-soft);
-  color: var(--accent-terra);
-  border-color: var(--accent-terra);
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: transparent;
 }
 
-/* Segmented Sub-Navigation inside Explore */
+/* Segmented Sub-Navigation */
 .segmented-bar {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.26rem;
+  gap: 0.2rem;
+  padding: 0.24rem;
   border-radius: var(--radius-pill);
   background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
 }
 
 .segmented-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.48rem 1rem;
+  gap: 0.42rem;
+  padding: 0.46rem 1rem;
   border-radius: var(--radius-pill);
   font-size: 0.92rem;
   font-weight: 500;
@@ -259,12 +269,12 @@ a:hover {
 .app-main {
   flex: 1;
   width: 100%;
-  max-width: 1180px;
+  max-width: 1140px;
   margin: 0 auto;
   padding: 1.75rem 1.35rem 4rem;
 }
 
-/* Mobile Bottom Tab Bar (4 spacious tabs) */
+/* Mobile Bottom Tab Bar */
 .mobile-nav {
   display: none;
   position: fixed;
@@ -296,11 +306,10 @@ a:hover {
   color: var(--ink-muted);
   font-size: 0.78rem;
   font-weight: 500;
-  transition: color 150ms ease, background 150ms ease;
 }
 
 .mobile-tab.active {
-  color: var(--accent-terra);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -312,8 +321,8 @@ a:hover {
   height: 18px;
   padding: 0 5px;
   border-radius: var(--radius-pill);
-  background: var(--accent-terra);
-  color: var(--accent-terra-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: 0.68rem;
   font-weight: 700;
   display: inline-flex;
@@ -321,7 +330,7 @@ a:hover {
   justify-content: center;
 }
 
-/* Cards & Panels */
+/* Cards & Pale Plates */
 .card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -331,7 +340,6 @@ a:hover {
 
 .card-subtle {
   background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
 
@@ -340,12 +348,12 @@ a:hover {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
-  transition: transform 200ms var(--ease-spring), border-color 180ms ease, box-shadow 200ms ease;
+  transition: transform 180ms var(--ease-spring), border-color 160ms ease, box-shadow 180ms ease;
 }
 
 .card-interactive:hover {
   transform: translateY(-2px);
-  border-color: var(--border-strong);
+  border-color: var(--accent);
   box-shadow: var(--shadow-md);
 }
 
@@ -355,11 +363,11 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.68rem 1.25rem;
+  padding: 0.66rem 1.25rem;
   border-radius: var(--radius-md);
   font-size: 0.95rem;
   font-weight: 600;
-  transition: all 160ms var(--ease-spring);
+  transition: all 150ms var(--ease-spring);
   white-space: nowrap;
 }
 
@@ -368,56 +376,46 @@ a:hover {
 }
 
 .btn-primary {
-  background: var(--accent-terra);
-  color: var(--accent-terra-ink);
-  box-shadow: 0 2px 8px rgba(184, 86, 51, 0.24);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .btn-primary:hover {
-  background: var(--accent-terra-hover);
+  background: var(--accent-hover);
   transform: translateY(-1px);
 }
 
 .btn-secondary {
   background: var(--bg-subtle);
   color: var(--ink-primary);
-  border: 1px solid var(--border-subtle);
 }
 
 .btn-secondary:hover {
   background: var(--bg-inset);
-  border-color: var(--border-strong);
 }
 
 .btn-teal {
   background: var(--accent-teal-soft);
   color: var(--accent-teal);
-  border: 1px solid transparent;
 }
 
 .btn-teal:hover {
-  border-color: var(--accent-teal);
+  filter: brightness(0.96);
 }
 
 .btn-sage {
   background: var(--accent-sage-soft);
   color: var(--accent-sage);
-  border: 1px solid transparent;
-}
-
-.btn-sage:hover {
-  border-color: var(--accent-sage);
 }
 
 .btn-amber {
   background: var(--accent-amber-soft);
   color: var(--accent-amber);
-  border: 1px solid transparent;
 }
 
 .btn-sm {
-  padding: 0.48rem 0.92rem;
-  font-size: 0.875rem;
+  padding: 0.46rem 0.9rem;
+  font-size: 0.88rem;
   border-radius: var(--radius-sm);
 }
 
@@ -432,20 +430,17 @@ a:hover {
   font-weight: 500;
   background: var(--bg-subtle);
   color: var(--ink-secondary);
-  border: 1px solid var(--border-subtle);
-  transition: all 150ms ease;
+  transition: all 140ms ease;
 }
 
 .chip-clickable:hover {
-  border-color: var(--accent-terra);
+  background: var(--bg-inset);
   color: var(--ink-primary);
-  background: var(--bg-surface);
 }
 
 .chip-active {
-  background: var(--accent-terra);
-  color: var(--accent-terra-ink);
-  border-color: var(--accent-terra);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 
@@ -479,12 +474,11 @@ a:hover {
   color: var(--ink-muted);
 }
 
-/* Interactive IPA Pill Strip */
+/* Interactive IPA Pill Strip (pale, calm plate) */
 .ipa-studio {
   background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 0.95rem 1.1rem;
+  padding: 0.9rem 1.05rem;
 }
 
 .ipa-tokens {
@@ -493,22 +487,23 @@ a:hover {
   flex-wrap: wrap;
   gap: 1px;
   font-family: var(--font-mono);
-  font-size: 1.16rem;
+  font-size: 1.24rem;
   line-height: 1.45;
 }
 
 .ipa-token-btn {
-  padding: 0.14rem 0.24rem;
+  padding: 0.12rem 0.22rem;
   border-radius: 6px;
-  color: var(--accent-teal);
+  color: var(--accent);
   font-weight: 500;
-  transition: all 140ms ease;
+  transition: all 130ms ease;
 }
 
 .ipa-token-btn:hover,
 .ipa-token-btn.selected {
-  background: var(--accent-teal);
-  color: #FFFFFF;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .ipa-token-sep {
@@ -544,7 +539,7 @@ a:hover {
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(7px);
   }
   to {
     opacity: 1;
@@ -553,23 +548,23 @@ a:hover {
 }
 
 .view-enter {
-  animation: fadeSlideUp 260ms var(--ease-spring) both;
+  animation: fadeSlideUp 220ms var(--ease-spring) both;
 }
 
 @keyframes popCelebrate {
-  0% { transform: scale(0.95); }
-  50% { transform: scale(1.025); }
+  0% { transform: scale(0.96); }
+  50% { transform: scale(1.02); }
   100% { transform: scale(1); }
 }
 
 .celebrate {
-  animation: popCelebrate 360ms var(--ease-spring);
+  animation: popCelebrate 320ms var(--ease-spring);
 }
 
 /* Explore Split Layout */
 .explore-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   gap: 1.35rem;
   align-items: start;
 }
@@ -585,7 +580,7 @@ a:hover {
 .lineage-item {
   position: relative;
   display: flex;
-  gap: 0.8rem;
+  gap: 0.85rem;
   padding-bottom: 0.9rem;
 }
 
@@ -616,7 +611,7 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--ink-secondary);
   flex-shrink: 0;
@@ -624,9 +619,9 @@ a:hover {
 }
 
 .lineage-item.root-step .lineage-dot {
-  background: var(--accent-terra-soft);
-  border-color: var(--accent-terra);
-  color: var(--accent-terra);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .lineage-item.current-step .lineage-dot {
@@ -635,12 +630,12 @@ a:hover {
   color: var(--accent-teal);
 }
 
-/* Search Modal Overlay */
+/* Search Modal & History Popover */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(18, 16, 14, 0.52);
+  background: rgba(15, 18, 23, 0.5);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: flex-start;
@@ -652,11 +647,21 @@ a:hover {
   width: 100%;
   max-width: 640px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   animation: fadeSlideUp 180ms var(--ease-spring);
+}
+
+/* Highlighted Word inside Quote */
+.quote-highlight {
+  color: var(--accent);
+  font-weight: 600;
+  font-style: normal;
+  background: var(--accent-soft);
+  padding: 0 0.24rem;
+  border-radius: 5px;
 }
 
 /* Toast Notification */
@@ -668,21 +673,21 @@ a:hover {
   z-index: 90;
   background: var(--ink-primary);
   color: var(--bg-canvas);
-  padding: 0.65rem 1.15rem;
+  padding: 0.65rem 1.2rem;
   border-radius: var(--radius-pill);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 500;
   box-shadow: var(--shadow-md);
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  animation: fadeSlideUp 220ms var(--ease-spring);
+  animation: fadeSlideUp 200ms var(--ease-spring);
 }
 
 /* Progress Bars */
 .progress-track {
   width: 100%;
-  height: 8px;
+  height: 7px;
   border-radius: var(--radius-pill);
   background: var(--bg-inset);
   overflow: hidden;
@@ -700,12 +705,12 @@ a:hover {
 }
 
 .progress-fill-terra {
-  background: var(--accent-terra);
+  background: var(--accent);
   transition: width 320ms var(--ease-spring);
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 980px) {
+@media (max-width: 960px) {
   .explore-grid {
     grid-template-columns: 1fr;
   }
@@ -719,13 +724,10 @@ a:hover {
     display: block;
   }
   .app-main {
-    padding: 1rem 0.9rem calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    padding: 1rem 0.95rem calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
   .header-inner {
-    padding: 0.6rem 0.9rem;
-  }
-  .kbd-hint {
-    display: none;
+    padding: 0.62rem 0.95rem;
   }
   .toast {
     bottom: 5.2rem;

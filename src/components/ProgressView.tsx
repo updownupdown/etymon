@@ -78,9 +78,9 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   return (
     <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
       <div>
-        <div className="eyebrow" style={{ color: 'var(--accent-terra)' }}>Your Lexicon Atlas</div>
-        <h1 className="display-word" style={{ margin: '0.2rem 0 0', fontSize: '2.1rem' }}>
-          Vocabulary &amp; Root Progress
+        <div className="eyebrow" style={{ color: 'var(--accent)' }}>Your Lexicon Atlas</div>
+        <h1 className="ui-heading" style={{ margin: '0.2rem 0 0', fontSize: '1.85rem' }}>
+          Progress
         </h1>
       </div>
 
@@ -94,28 +94,28 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       >
         <div className="card" style={{ padding: '1.25rem 1.35rem' }}>
           <div className="eyebrow">Mastered</div>
-          <div className="serif" style={{ fontSize: '2.4rem', fontWeight: 700, color: 'var(--accent-sage)', marginTop: '0.2rem', lineHeight: 1.1 }}>
+          <div className="ui-heading" style={{ fontSize: '2.25rem', fontWeight: 700, color: 'var(--accent-sage)', marginTop: '0.2rem', lineHeight: 1.1 }}>
             {stats.masteredCount}
           </div>
-          <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>Illuminated in constellations</div>
+          <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>Mastered words</div>
         </div>
         <div className="card" style={{ padding: '1.25rem 1.35rem' }}>
           <div className="eyebrow">Studying</div>
-          <div className="serif" style={{ fontSize: '2.4rem', fontWeight: 700, color: 'var(--accent-amber)', marginTop: '0.2rem', lineHeight: 1.1 }}>
+          <div className="ui-heading" style={{ fontSize: '2.25rem', fontWeight: 700, color: 'var(--accent-amber)', marginTop: '0.2rem', lineHeight: 1.1 }}>
             {stats.learningCount}
           </div>
-          <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>In your practice deck</div>
+          <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>In practice deck</div>
         </div>
         <div className="card" style={{ padding: '1.25rem 1.35rem' }}>
           <div className="eyebrow">Root Families</div>
-          <div className="serif" style={{ fontSize: '2.4rem', fontWeight: 700, color: 'var(--accent-terra)', marginTop: '0.2rem', lineHeight: 1.1 }}>
+          <div className="ui-heading" style={{ fontSize: '2.25rem', fontWeight: 700, color: 'var(--accent)', marginTop: '0.2rem', lineHeight: 1.1 }}>
             {stats.rootProgress.length}
           </div>
           <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>of {core.manifest.rootCount.toLocaleString()} explored</div>
         </div>
         <div className="card" style={{ padding: '1.25rem 1.35rem' }}>
           <div className="eyebrow">Puzzles Solved</div>
-          <div className="serif" style={{ fontSize: '2.4rem', fontWeight: 700, color: 'var(--accent-teal)', marginTop: '0.2rem', lineHeight: 1.1 }}>
+          <div className="ui-heading" style={{ fontSize: '2.25rem', fontWeight: 700, color: 'var(--accent-teal)', marginTop: '0.2rem', lineHeight: 1.1 }}>
             {solvedPuzzlesCount}
           </div>
           <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>of {core.manifest.puzzleCount} Root Kinship</div>
@@ -132,7 +132,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       >
         <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.5rem' }}>
-            <h2 className="serif" style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600 }}>
+            <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.25rem' }}>
               Historical Origin Mix
             </h2>
             <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
@@ -172,7 +172,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
 
         <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.5rem' }}>
-            <h2 className="serif" style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600 }}>
+            <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.25rem' }}>
               10-Week Study Rhythm
             </h2>
             <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>Daily activity</span>
@@ -193,7 +193,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                     ? 'var(--accent-sage-soft)'
                     : d.score <= 10
                       ? 'var(--accent-sage)'
-                      : 'var(--accent-terra)';
+                      : 'var(--accent)';
               return (
                 <div
                   key={d.date}
@@ -212,7 +212,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
 
       {/* Illuminated Root Families */}
       <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
-        <h2 className="serif" style={{ margin: 0, fontSize: '1.35rem', fontWeight: 600 }}>
+        <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.25rem' }}>
           Illuminated Root Families
         </h2>
         {stats.rootProgress.length === 0 ? (

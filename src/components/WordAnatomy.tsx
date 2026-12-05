@@ -1,157 +1,171 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import type { WordDossier } from '../types/lexicon';
-import { analyzeWordMorphemes, type MorphemeKind, type MorphemePart } from '../lib/morphemes';
+import { analyzeWordMorphemes, type MorphemeKind } from '../lib/morphemes';
+
+const KIND_STYLE: Record<MorphemeKind, { label: string; bg: string; color: string }> = {
+  prefix: { label: 'PREFIX', bg: 'var(--morph-prefix-bg)', color: 'var(--morph-prefix-ink)' },
+  root: { label: 'ROOT', bg: 'var(--morph-root-bg)', color: 'var(--morph-root-ink)' },
+  suffix: { label: 'SUFFIX', bg: 'var(--morph-suffix-bg)', color: 'var(--morph-suffix-ink)' },
+  connector: { label: 'LINK', bg: 'var(--bg-subtle)', color: 'var(--ink-muted)' },
+};
+
+interface ColoredWordProps {
+  dossier: WordDossier;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+/**
+ * Renders the main word large and united (no gaps/dashes), with each morpheme
+ * subtly color-coded by prefix / root / suffix for effortless structural recognition.
+ */
+export const ColoredWord: React.FC<ColoredWordProps> = ({ dossier, className = 'display-word', style }) => {
+  const parts = useMemo(() => analyzeWordMorphemes(dossier), [dossier]);
+
+  if (!parts || parts.length < 2) {
+    return (
+      <span className={className} style={style}>
+        {dossier.word}
+      </span>
+    );
+  }
+
+  return (
+    <span className={className} style={style}>
+      {parts.map((part, idx) => (
+        <span
+          key={`${part.text}-${idx}`}
+          style={{ color: KIND_STYLE[part.kind].color }}
+          title={`${KIND_STYLE[part.kind].label}: ${part.meaning || ''}`}
+        >
+          {part.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 interface WordAnatomyProps {
   dossier: WordDossier;
   compact?: boolean;
 }
 
-const KIND_META: Record<
-  MorphemeKind,
-  { label: string; bg: string; color: string; border: string }
-> = {
-  prefix: {
-    label: 'Prefix',
-    bg: 'var(--morph-prefix-bg)',
-    color: 'var(--morph-prefix-ink)',
-    border: 'var(--morph-prefix-border)',
-  },
-  root: {
-    label: 'Root',
-    bg: 'var(--morph-root-bg)',
-    color: 'var(--morph-root-ink)',
-    border: 'var(--morph-root-border)',
-  },
-  suffix: {
-    label: 'Suffix',
-    bg: 'var(--morph-suffix-bg)',
-    color: 'var(--morph-suffix-ink)',
-    border: 'var(--morph-suffix-border)',
-  },
-  connector: {
-    label: 'Link',
-    bg: 'var(--bg-subtle)',
-    color: 'var(--ink-muted)',
-    border: 'var(--border-subtle)',
-  },
-};
-
+/**
+ * Borderless, pale-tinted morpheme breakdown cards (PREFIX / ROOT / SUFFIX label on top,
+ * Newsreader morpheme in the middle, concise gloss below) — clean & airy with zero box borders.
+ */
 export const WordAnatomy: React.FC<WordAnatomyProps> = ({ dossier, compact = false }) => {
   const parts = useMemo(() => analyzeWordMorphemes(dossier), [dossier]);
-  const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
   if (!parts || parts.length < 2) return null;
 
-  const activePart: MorphemePart | null = activeIdx !== null ? parts[activeIdx] || null : null;
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: compact ? '0.55rem' : '0.7rem',
-        padding: compact ? '0.85rem 1rem' : '1rem 1.15rem',
-        borderRadius: 'var(--radius-md)',
-        background: 'var(--bg-subtle)',
-        border: '1px solid var(--border-subtle)',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-        <span className="eyebrow">Word Breakdown</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
-          {(['prefix', 'root', 'suffix'] as const)
-            .filter((k) => parts.some((p) => p.kind === k))
-            .map((k) => (
-              <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem' }}>
-                <span
-                  style={{
-                    width: 9,
-                    height: 9,
-                    borderRadius: 3,
-                    background: KIND_META[k].color,
-                  }}
-                />
-                {KIND_META[k].label}
-              </span>
-            ))}
-        </div>
-      </div>
-
-      {/* Color-coded segmented word tiles */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '0.45rem' }}>
-        {parts.map((part, idx) => {
-          const meta = KIND_META[part.kind];
-          const isSelected = activeIdx === idx;
-          const displayText =
-            part.kind === 'prefix'
-              ? `${part.text}-`
-              : part.kind === 'suffix'
-                ? `-${part.text}`
-                : part.text;
-
-          return (
-            <button
-              key={`${part.text}-${idx}`}
-              onClick={() => setActiveIdx((cur) => (cur === idx ? null : idx))}
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: compact ? '0.55rem' : '0.65rem' }}>
+      {parts.map((part, idx) => {
+        const meta = KIND_STYLE[part.kind];
+        return (
+          <div
+            key={`${part.text}-${idx}`}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: '0.18rem',
+              padding: compact ? '0.65rem 0.9rem' : '0.75rem 1.05rem',
+              borderRadius: 'var(--radius-md)',
+              background: meta.bg,
+              minWidth: compact ? '88px' : '104px',
+            }}
+          >
+            <span
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                gap: '0.15rem',
-                padding: compact ? '0.45rem 0.78rem' : '0.55rem 0.9rem',
-                borderRadius: 'var(--radius-sm)',
-                background: meta.bg,
-                border: `1.5px solid ${isSelected ? meta.color : meta.border}`,
-                textAlign: 'left',
-                transition: 'transform 140ms var(--ease-spring), border-color 140ms ease',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                color: meta.color,
+                opacity: 0.9,
               }}
-              title={`${meta.label}: ${part.meaning || ''}`}
             >
+              {meta.label}
+            </span>
+            <span
+              className="word-specimen"
+              style={{
+                fontSize: compact ? '1.35rem' : '1.55rem',
+                fontWeight: 600,
+                color: meta.color,
+                lineHeight: 1.15,
+              }}
+            >
+              {part.text}
+            </span>
+            {part.meaning && (
               <span
-                className="serif"
                 style={{
-                  fontSize: compact ? '1.15rem' : '1.3rem',
-                  fontWeight: 700,
-                  color: meta.color,
-                  lineHeight: 1.15,
+                  fontSize: '0.82rem',
+                  color: 'var(--ink-secondary)',
+                  lineHeight: 1.3,
+                  maxWidth: '210px',
                 }}
               >
-                {displayText}
+                {part.meaning}
               </span>
-              {part.meaning && (
-                <span
-                  style={{
-                    fontSize: '0.78rem',
-                    color: 'var(--ink-secondary)',
-                    lineHeight: 1.25,
-                    maxWidth: '210px',
-                  }}
-                >
-                  {part.meaning}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {activePart && (
-        <div
-          className="view-enter"
-          style={{
-            fontSize: '0.86rem',
-            color: 'var(--ink-secondary)',
-            paddingTop: '0.45rem',
-            borderTop: '1px solid var(--border-subtle)',
-          }}
-        >
-          <strong style={{ color: KIND_META[activePart.kind].color }}>
-            {KIND_META[activePart.kind].label} “{activePart.text}”
-          </strong>
-          {activePart.meaning ? `: ${activePart.meaning}` : ''}
-        </div>
-      )}
+            )}
+          </div>
+        );
+      })}
     </div>
+  );
+};
+
+interface HighlightedQuoteProps {
+  text: string;
+  author?: string;
+  targetWord: string;
+}
+
+/**
+ * Renders a literary or example quote in Newsreader italic, highlighting every occurrence
+ * of the target word (and common inflections) cleanly inline.
+ */
+export const HighlightedQuote: React.FC<HighlightedQuoteProps> = ({ text, author, targetWord }) => {
+  const escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Match exact word or simple English inflections (stem + s/es/ed/ing/ly/er/est)
+  const stem = escaped.length >= 5 ? escaped.replace(/[ey]$/, '') : escaped;
+  const regex = new RegExp(`(\\b(?:${escaped}|${stem}(?:e?s|e?d|ing|ly|er|est|y|ies|ied))\\b)`, 'gi');
+  const segments = text.split(regex);
+
+  return (
+    <figure style={{ margin: 0 }}>
+      <blockquote
+        className="word-specimen"
+        style={{
+          margin: 0,
+          paddingLeft: '0.95rem',
+          borderLeft: '2.5px solid var(--border-strong)',
+          fontStyle: 'italic',
+          fontSize: '1.05rem',
+          lineHeight: 1.6,
+          color: 'var(--ink-secondary)',
+        }}
+      >
+        “
+        {segments.map((seg, i) =>
+          i % 2 === 1 ? (
+            <mark key={i} className="quote-highlight">
+              {seg}
+            </mark>
+          ) : (
+            <React.Fragment key={i}>{seg}</React.Fragment>
+          )
+        )}
+        ”
+      </blockquote>
+      {author && (
+        <figcaption style={{ marginTop: '0.32rem', paddingLeft: '1.05rem', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+          — {author}
+        </figcaption>
+      )}
+    </figure>
   );
 };

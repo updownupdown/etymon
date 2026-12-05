@@ -1,20 +1,28 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
+  ArrowRight,
+  ArrowUpRight,
+  AudioLines,
+  BookOpen,
+  Check,
   CheckCircle2,
   Compass,
-  Eye,
+  GitBranch,
   GraduationCap,
-  HelpCircle,
   Layers,
+  RotateCcw,
   Sparkles,
   Volume2,
+  Zap,
 } from 'lucide-react';
 import type { CuratedTrack, WordDossier } from '../types/lexicon';
 import type { PracticeMode, UserWordRecord } from '../types/user';
 import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
-import { getSchedulingPreviews, isRecordDue, Rating, type Grade } from '../lib/userDb';
+import { isRecordDue, Rating, type Grade } from '../lib/userDb';
 import { playWordPronunciation } from '../lib/ipaData';
-import { WordAnatomy } from './WordAnatomy';
+import { pickBestQuote } from '../lib/literaryQuotes';
+import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
 
 interface PracticeViewProps {
   core: LexiconCore;
@@ -43,17 +51,25 @@ function choosePromptKind(mode: PracticeMode, dossier: WordDossier, idx: number)
   return pool[idx % pool.length];
 }
 
-function humanizeInterval(short: string): string {
-  const m = short.match(/^(\d+)(m|h|d|w|mo)$/);
-  if (!m) return short;
-  const n = Number(m[1]);
-  const unit = m[2];
-  if (unit === 'm') return n === 1 ? '1 min' : `${n} mins`;
-  if (unit === 'h') return n === 1 ? '1 hour' : `${n} hours`;
-  if (unit === 'd') return n === 1 ? '1 day' : `${n} days`;
-  if (unit === 'w') return n === 1 ? '1 week' : `${n} weeks`;
-  return n === 1 ? '1 month' : `${n} months`;
+function guessDifficultyFromElapsedMs(elapsedMs: number): Grade {
+  if (elapsedMs < 3500) return Rating.Easy;
+  if (elapsedMs < 9000) return Rating.Good;
+  if (elapsedMs < 18000) return Rating.Hard;
+  return Rating.Again;
 }
+
+const DIFFICULTY_OPTIONS: {
+  grade: Grade;
+  label: string;
+  icon: React.ComponentType<{ size?: number }>;
+  color: string;
+  bg: string;
+}[] = [
+  { grade: Rating.Again, label: 'Again', icon: RotateCcw, color: 'var(--accent-crimson)', bg: 'var(--accent-crimson-soft)' },
+  { grade: Rating.Hard, label: 'Hard', icon: AlertCircle, color: 'var(--accent-amber)', bg: 'var(--accent-amber-soft)' },
+  { grade: Rating.Good, label: 'Good', icon: Check, color: 'var(--accent-sage)', bg: 'var(--accent-sage-soft)' },
+  { grade: Rating.Easy, label: 'Easy', icon: Zap, color: 'var(--accent)', bg: 'var(--accent-soft)' },
+];
 
 export const PracticeView: React.FC<PracticeViewProps> = ({
   core,
@@ -69,10 +85,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [sessionQueue, setSessionQueue] = useState<string[]>([]);
   const [cursor, setCursor] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [selectedGrade, setSelectedGrade] = useState<Grade>(Rating.Good);
   const [activeDossier, setActiveDossier] = useState<WordDossier | null>(null);
+  const [loadingCard, setLoadingCard] = useState(false);
   const [sessionReviewed, setSessionReviewed] = useState(0);
   const [speaking, setSpeaking] = useState(false);
-  const [showHelp, setShowHelp] = useState(false);
+  const cardShownAtRef = useRef<number>(Date.now());
 
   const deckRecords = useMemo(
     () => Object.values(userWords).filter((r) => r.status !== 'undiscovered'),
@@ -89,8 +107,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         return da - db;
       });
   }, [deckRecords]);
-
-  const [loadingCard, setLoadingCard] = useState(false);
 
   useEffect(() => {
     const queueExhausted = sessionQueue.length === 0 || cursor >= sessionQueue.length;
@@ -124,6 +140,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         if (!cancelled) {
           setActiveDossier(d);
           setLoadingCard(false);
+          cardShownAtRef.current = Date.now();
         }
       })
       .catch(() => {
@@ -137,22 +154,24 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     };
   }, [core, currentWordId]);
 
-  const previews = useMemo(() => {
-    if (!currentRecord) return null;
-    return getSchedulingPreviews(currentRecord);
-  }, [currentRecord]);
-
   const promptKind: PromptKind = activeDossier
     ? choosePromptKind(practiceMode, activeDossier, cursor)
     : 'meaning';
 
-  const handleGrade = (grade: Grade) => {
+  const handleReveal = () => {
+    const elapsed = Date.now() - cardShownAtRef.current;
+    setSelectedGrade(guessDifficultyFromElapsedMs(elapsed));
+    setRevealed(true);
+  };
+
+  const handleCommitAndNext = (gradeOverride?: Grade) => {
     if (!currentWordId) return;
-    onRateCard(currentWordId, grade);
+    const finalGrade = gradeOverride ?? selectedGrade;
+    onRateCard(currentWordId, finalGrade);
     setSessionReviewed((n) => n + 1);
     setRevealed(false);
 
-    if (grade === Rating.Again) {
+    if (finalGrade === Rating.Again) {
       setSessionQueue((q) => {
         const next = [...q];
         const insertAt = Math.min(next.length, cursor + 3);
@@ -163,25 +182,33 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setCursor((c) => c + 1);
   };
 
-  // Keyboard shortcuts remain active silently (documented in Settings)
+  // Silent keyboard shortcuts (documented only in Settings)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!activeDossier || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
+      if (
+        !activeDossier ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
         return;
       }
-      if (e.code === 'Space' && !revealed) {
+      if ((e.code === 'Space' || e.key === 'Enter') && !revealed) {
         e.preventDefault();
-        setRevealed(true);
+        handleReveal();
       } else if (revealed) {
-        if (e.key === '1') handleGrade(Rating.Again);
-        else if (e.key === '2') handleGrade(Rating.Hard);
-        else if (e.key === '3') handleGrade(Rating.Good);
-        else if (e.key === '4') handleGrade(Rating.Easy);
+        if (e.code === 'Space' || e.key === 'Enter') {
+          e.preventDefault();
+          handleCommitAndNext();
+        } else if (e.key === '1') setSelectedGrade(Rating.Again);
+        else if (e.key === '2') setSelectedGrade(Rating.Hard);
+        else if (e.key === '3') setSelectedGrade(Rating.Good);
+        else if (e.key === '4') setSelectedGrade(Rating.Easy);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeDossier, revealed, cursor, currentWordId]);
+  }, [activeDossier, revealed, cursor, currentWordId, selectedGrade]);
 
   const handleSpeak = async () => {
     if (!activeDossier || speaking) return;
@@ -201,23 +228,23 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         <div className="card" style={{ padding: '2.2rem 1.8rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.85rem' }}>
           <div
             style={{
-              width: 56,
-              height: 56,
+              width: 54,
+              height: 54,
               borderRadius: '16px',
-              background: 'var(--accent-terra-soft)',
-              color: 'var(--accent-terra)',
+              background: 'var(--accent-soft)',
+              color: 'var(--accent)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <GraduationCap size={28} />
+            <GraduationCap size={27} />
           </div>
-          <h1 className="display-word" style={{ margin: 0, fontSize: '2.1rem' }}>
-            Start Your Practice Deck
+          <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.85rem' }}>
+            Start your practice deck
           </h1>
-          <p style={{ margin: 0, maxWidth: '540px', color: 'var(--ink-secondary)', fontSize: '1rem' }}>
-            Add words as you explore, or pick a curated pack below. Etyma uses spaced repetition to bring words back right before you’d forget them.
+          <p style={{ margin: 0, maxWidth: '500px', color: 'var(--ink-secondary)', fontSize: '0.98rem' }}>
+            Pick a collection below or add words while exploring.
           </p>
         </div>
 
@@ -231,8 +258,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           {core.collections.tracks.slice(0, 6).map((t) => (
             <div key={t.id} className="card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.9rem' }}>
               <div>
-                <span className="eyebrow" style={{ color: 'var(--accent-terra)' }}>{t.tag}</span>
-                <h3 className="serif" style={{ margin: '0.35rem 0 0.3rem', fontSize: '1.25rem' }}>{t.title}</h3>
+                <span className="eyebrow" style={{ color: 'var(--accent)' }}>{t.tag}</span>
+                <h3 className="ui-heading" style={{ margin: '0.35rem 0 0.3rem', fontSize: '1.16rem' }}>{t.title}</h3>
                 <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>{t.subtitle}</p>
               </div>
               <button
@@ -242,7 +269,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   setSessionQueue([]);
                 }}
               >
-                <Sparkles size={15} /> Add 5 Words to Start
+                <Sparkles size={15} /> Add 5 words
               </button>
             </div>
           ))}
@@ -251,26 +278,26 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     );
   }
 
-  // Loading current card's shard
+  // Loading shard
   if (currentWordId && (loadingCard || !activeDossier)) {
     return (
       <div className="view-enter" style={{ maxWidth: '640px', margin: '1rem auto', textAlign: 'center' }}>
         <div className="card" style={{ padding: '3rem 1.8rem', color: 'var(--ink-muted)', fontSize: '1rem' }}>
-          Loading next review card…
+          Loading next card…
         </div>
       </div>
     );
   }
 
-  // Session Finished or No Due Cards
+  // Session Finished / No Due Cards
   if (!currentWordId || !activeDossier) {
     return (
-      <div className="view-enter" style={{ maxWidth: '620px', margin: '1rem auto', textAlign: 'center' }}>
+      <div className="view-enter" style={{ maxWidth: '600px', margin: '1rem auto', textAlign: 'center' }}>
         <div className="card celebrate" style={{ padding: '2.5rem 2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
           <div
             style={{
-              width: 58,
-              height: 58,
+              width: 56,
+              height: 56,
               borderRadius: '50%',
               background: 'var(--accent-sage-soft)',
               color: 'var(--accent-sage)',
@@ -279,17 +306,17 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               justifyContent: 'center',
             }}
           >
-            <CheckCircle2 size={30} />
+            <CheckCircle2 size={28} />
           </div>
-          <h1 className="display-word" style={{ margin: 0, fontSize: '2.1rem' }}>
-            {sessionReviewed > 0 ? 'Session Complete' : 'All Caught Up'}
+          <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.85rem' }}>
+            {sessionReviewed > 0 ? 'Session complete' : 'All caught up'}
           </h1>
-          <p style={{ margin: 0, color: 'var(--ink-secondary)', maxWidth: '440px', fontSize: '1rem' }}>
+          <p style={{ margin: 0, color: 'var(--ink-secondary)', maxWidth: '420px', fontSize: '0.98rem' }}>
             {sessionReviewed > 0
-              ? `You reviewed ${sessionReviewed} ${sessionReviewed === 1 ? 'word' : 'words'}. Your next review schedule has been saved locally.`
-              : `No words are due right now across your ${deckRecords.length}-word study deck.`}
+              ? `Reviewed ${sessionReviewed} ${sessionReviewed === 1 ? 'word' : 'words'}.`
+              : `No words are due right now across your ${deckRecords.length}-word deck.`}
           </p>
-          <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.4rem' }}>
+          <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.3rem' }}>
             <button
               className="btn btn-primary"
               onClick={() => {
@@ -297,16 +324,17 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 const sorted = [...deckRecords].sort((a, b) => (a.lastReviewedAt || 0) - (b.lastReviewedAt || 0));
                 setSessionQueue(sorted.slice(0, 12).map((r) => r.wordId));
                 setCursor(0);
+                setSessionReviewed(0);
                 setRevealed(false);
               }}
             >
-              <Layers size={16} /> Practice Ahead (12 words)
+              <Layers size={16} /> Practice ahead
             </button>
             <button
               className="btn btn-secondary"
               onClick={() => onSelectWord(deckRecords[0].wordId)}
             >
-              <Compass size={16} /> Explore Words
+              <Compass size={16} /> Explore
             </button>
           </div>
         </div>
@@ -323,135 +351,147 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const siblings = primaryRoot
     ? primaryRoot.wordIds.filter((w) => w !== activeDossier.id).slice(0, 4)
     : activeDossier.doublets || activeDossier.related?.slice(0, 4) || [];
+  const quote = pickBestQuote(activeDossier.word, activeDossier.senses[0]?.examples?.[0]);
+  const distinctLineage = activeDossier.lineage
+    .filter((st, idx, arr) => arr.findIndex((x) => x.langName === st.langName) === idx)
+    .slice(0, 3);
 
-  const revealCtaLabel =
+  const PromptIcon =
+    promptKind === 'meaning' ? BookOpen : promptKind === 'root' ? GitBranch : AudioLines;
+
+  const promptHeaderText =
     promptKind === 'meaning'
-      ? 'Show Meaning'
+      ? 'Define this word'
       : promptKind === 'root'
-        ? 'Show Word'
-        : 'Show Word & Meaning';
+        ? `Find the ${activeDossier.primaryPos}`
+        : 'Identify the word';
+
+  const revealBtnLabel = promptKind === 'meaning' ? 'Show meaning' : 'Show word';
 
   return (
-    <div className="view-enter" style={{ maxWidth: '720px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-      {/* Clean, Minimal Top Row */}
+    <div className="view-enter" style={{ maxWidth: '680px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      {/* Clean Header Strip */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <label style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', fontWeight: 500 }}>
-            Mode:
-          </label>
-          <select
-            value={practiceMode}
-            onChange={(e) => onModeChange(e.target.value as PracticeMode)}
-            aria-label="Practice mode"
-            style={{
-              padding: '0.45rem 0.9rem',
-              borderRadius: 'var(--radius-pill)',
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              fontSize: '0.9rem',
-              fontWeight: 500,
-              color: 'var(--ink-primary)',
-            }}
-          >
-            <option value="mixed">Smart Mix</option>
-            <option value="meaning">Word Meaning</option>
-            <option value="root">Root Detective</option>
-            <option value="ipa">IPA Pronunciation</option>
-          </select>
+        <select
+          value={practiceMode}
+          onChange={(e) => onModeChange(e.target.value as PracticeMode)}
+          aria-label="Practice mode"
+          style={{
+            padding: '0.42rem 0.9rem',
+            borderRadius: 'var(--radius-pill)',
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            fontSize: '0.9rem',
+            fontWeight: 500,
+            color: 'var(--ink-primary)',
+          }}
+        >
+          <option value="mixed">Smart Mix</option>
+          <option value="meaning">Word Meaning</option>
+          <option value="root">Root Detective</option>
+          <option value="ipa">IPA Pronunciation</option>
+        </select>
 
-          <button
-            className="btn btn-secondary btn-sm"
-            onClick={() => setShowHelp((v) => !v)}
-            aria-expanded={showHelp}
-            title="How spaced repetition works"
-          >
-            <HelpCircle size={15} />
-            How it works
-          </button>
-        </div>
-
-        <span style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)', fontWeight: 600 }}>
-          Word {cursor + 1} of {sessionQueue.length}
+        <span style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', fontWeight: 500 }}>
+          {cursor + 1} / {sessionQueue.length}
         </span>
       </div>
 
-      {showHelp && (
-        <div className="view-enter card-subtle" style={{ padding: '1rem 1.2rem', fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
-          <strong style={{ color: 'var(--ink-primary)' }}>How Practice Works:</strong> Think of the answer silently, then reveal to check yourself. Picking how easy it felt tells Etyma when to show the word next—missed words return in minutes so they stick, while familiar words wait days or weeks until they become <strong>Mastered</strong>.
-        </div>
-      )}
-
-      <div className="progress-track" style={{ height: '7px' }}>
+      <div className="progress-track" style={{ height: '5px' }}>
         <div className="progress-fill-terra" style={{ width: `${pct}%` }} />
       </div>
 
-      {/* Main Review Card */}
-      <div className="card" style={{ padding: '1.75rem 1.7rem', display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
-        {/* PROMPT SECTION */}
-        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
+      {/* CLEARLY BOUNDED WORD CARD (Question + Answer only; Actions sit cleanly OUTSIDE below!) */}
+      <div className="card" style={{ padding: '1.4rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        {/* Prompt Type Label + Icon */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: 'var(--accent)', fontSize: '0.9rem', fontWeight: 600 }}>
+            <PromptIcon size={16} />
+            <span>{promptHeaderText}</span>
+          </div>
+
+          {revealed && (
+            <button
+              className="bare-icon-btn"
+              onClick={() => onSelectWord(activeDossier.id)}
+              title="Open full word entry"
+              aria-label={`Open full entry for ${activeDossier.word}`}
+            >
+              <ArrowUpRight size={19} />
+            </button>
+          )}
+        </div>
+
+        {/* PROMPT CONTENT */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '0.65rem', padding: '0.35rem 0' }}>
           {promptKind === 'meaning' && (
             <>
-              <div style={{ fontSize: '0.95rem', color: 'var(--ink-secondary)', fontWeight: 500 }}>
-                What does this word mean?
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                <ColoredWord dossier={activeDossier} style={{ fontSize: 'clamp(2.4rem, 5.5vw, 3.25rem)' }} />
               </div>
-              <div className="display-word" style={{ fontSize: 'clamp(2.35rem, 5vw, 3.1rem)' }}>
-                {activeDossier.word}
-              </div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-                <span style={{ fontSize: '0.92rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                <span style={{ fontSize: '0.94rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
                   {activeDossier.primaryPos}
                 </span>
                 {activeIpa && (
                   <>
                     <span style={{ color: 'var(--border-strong)' }}>·</span>
-                    <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--accent-teal)' }}>
+                    <span className="mono-ipa" style={{ fontSize: '1.22rem', color: 'var(--accent)' }}>
                       {activeIpa}
                     </span>
                     <button
-                      className="btn btn-teal btn-sm"
+                      className="bare-icon-btn"
                       onClick={handleSpeak}
-                      aria-label={`Listen to ${activeDossier.word}`}
+                      aria-label={`Pronounce ${activeDossier.word}`}
+                      style={{ color: speaking ? 'var(--accent)' : 'var(--ink-secondary)' }}
                     >
-                      <Volume2 size={15} /> Listen
+                      <Volume2 size={19} />
                     </button>
                   </>
                 )}
               </div>
-              {!revealed && (
-                <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)', marginTop: '0.15rem' }}>
-                  Think of the definition in your head, then reveal to check.
-                </div>
-              )}
             </>
           )}
 
           {promptKind === 'root' && (
             <>
-              <div style={{ fontSize: '0.95rem', color: 'var(--ink-secondary)', fontWeight: 500 }}>
-                Which English {activeDossier.primaryPos} comes from this root and meaning?
+              {/* Meaning first — clear and natural reading order */}
+              <div style={{ fontSize: '1.35rem', fontWeight: 500, maxWidth: '540px', lineHeight: 1.4, color: 'var(--ink-primary)' }}>
+                {activeDossier.senses[0]?.gloss}
               </div>
-              <div
-                className="chip"
-                style={{
-                  background: 'var(--accent-terra-soft)',
-                  color: 'var(--accent-terra)',
-                  borderColor: 'rgba(184, 86, 51, 0.28)',
-                  padding: '0.45rem 1.05rem',
-                  fontSize: '0.98rem',
-                }}
-              >
-                <span className="serif" style={{ fontWeight: 700, fontSize: '1.12rem' }}>{activeDossier.lineage[0]?.form}</span>
-                <span>
-                  ({activeDossier.lineage[0]?.langName}
-                  {activeDossier.lineage[0]?.meaning ? ` — “${activeDossier.lineage[0].meaning}”` : ''})
-                </span>
-              </div>
-              <p className="serif" style={{ margin: '0.2rem 0 0', fontSize: '1.45rem', maxWidth: '560px', lineHeight: 1.4 }}>
-                “{activeDossier.senses[0]?.gloss}”
-              </p>
+
+              {/* Root clue (large root form, smaller language label) */}
+              {activeDossier.lineage[0] && (
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'baseline',
+                    gap: '0.5rem',
+                    padding: '0.48rem 1rem',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--accent-soft)',
+                    flexWrap: 'wrap',
+                    justifyContent: 'center',
+                    marginTop: '0.2rem',
+                  }}
+                >
+                  <span className="word-specimen" style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--accent)' }}>
+                    {activeDossier.lineage[0].form}
+                  </span>
+                  {activeDossier.lineage[0].meaning && (
+                    <span style={{ fontSize: '0.94rem', color: 'var(--ink-primary)' }}>
+                      “{activeDossier.lineage[0].meaning}”
+                    </span>
+                  )}
+                  <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                    {activeDossier.lineage[0].langName}
+                  </span>
+                </div>
+              )}
+
               {siblings.length > 0 && !revealed && (
                 <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
-                  Related words from this root: {siblings.slice(0, 3).join(', ')}
+                  Related: {siblings.slice(0, 3).join(', ')}
                 </div>
               )}
             </>
@@ -459,192 +499,180 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
           {promptKind === 'ipa' && (
             <>
-              <div style={{ fontSize: '0.95rem', color: 'var(--ink-secondary)', fontWeight: 500 }}>
-                Which word matches this IPA pronunciation?
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                <span className="mono-ipa" style={{ fontSize: 'clamp(1.85rem, 4.5vw, 2.45rem)', color: 'var(--accent)', fontWeight: 600 }}>
+                  {activeIpa}
+                </span>
+                <button
+                  className="bare-icon-btn"
+                  onClick={handleSpeak}
+                  aria-label="Hear pronunciation"
+                  style={{ color: speaking ? 'var(--accent)' : 'var(--ink-secondary)' }}
+                >
+                  <Volume2 size={22} />
+                </button>
               </div>
-              <div className="mono-ipa" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.35rem)', color: 'var(--accent-teal)', fontWeight: 600 }}>
-                {activeIpa}
-              </div>
-              <button className="btn btn-teal btn-sm" onClick={handleSpeak}>
-                <Volume2 size={15} /> Hear Pronunciation
-              </button>
-              <div style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)', maxWidth: '500px' }}>
-                Hint ({activeDossier.primaryPos}): {activeDossier.senses[0]?.gloss.slice(0, 92)}
+              <div style={{ fontSize: '0.96rem', color: 'var(--ink-secondary)', maxWidth: '480px' }}>
+                <span style={{ fontStyle: 'italic', color: 'var(--ink-muted)', marginRight: '0.4rem' }}>
+                  {activeDossier.primaryPos}
+                </span>
+                {activeDossier.senses[0]?.gloss.slice(0, 92)}
                 {(activeDossier.senses[0]?.gloss.length || 0) > 92 ? '…' : ''}
               </div>
             </>
           )}
         </div>
 
-        {/* REVEALED ANSWER (never duplicates the word/IPA when already shown in Meaning mode!) */}
+        {/* REVEALED ANSWER SECTION */}
         {revealed && (
           <div
             className="view-enter"
             style={{
               borderTop: '1px solid var(--border-subtle)',
-              paddingTop: '1.25rem',
+              paddingTop: '1.3rem',
               display: 'flex',
               flexDirection: 'column',
-              gap: '1rem',
+              gap: '1.1rem',
             }}
           >
-            {/* Only show the headword here if it was hidden during the prompt (Root / IPA modes) */}
             {promptKind !== 'meaning' && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.6rem' }}>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.7rem', flexWrap: 'wrap' }}>
-                  <span className="display-word" style={{ fontSize: '2rem', color: 'var(--accent-terra)' }}>
-                    {activeDossier.word}
-                  </span>
-                  {activeIpa && (
-                    <span className="mono-ipa" style={{ fontSize: '0.98rem', color: 'var(--accent-teal)' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <ColoredWord dossier={activeDossier} style={{ fontSize: '2.2rem' }} />
+                {activeIpa && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--accent)' }}>
                       {activeIpa}
                     </span>
-                  )}
-                </div>
-                <button className="btn btn-teal btn-sm" onClick={handleSpeak}>
-                  <Volume2 size={15} /> Listen
-                </button>
+                    <button
+                      className="bare-icon-btn"
+                      onClick={handleSpeak}
+                      aria-label={`Pronounce ${activeDossier.word}`}
+                    >
+                      <Volume2 size={18} />
+                    </button>
+                  </span>
+                )}
               </div>
             )}
 
-            {/* Definition & Example */}
-            <div style={{ fontSize: '1.05rem', lineHeight: 1.6, color: 'var(--ink-primary)' }}>
-              {activeDossier.senses[0]?.gloss}
-            </div>
-
-            {activeDossier.senses[0]?.examples?.[0] && (
-              <blockquote
-                className="serif"
-                style={{
-                  margin: 0,
-                  paddingLeft: '0.9rem',
-                  borderLeft: '2.5px solid var(--border-strong)',
-                  fontStyle: 'italic',
-                  fontSize: '1.02rem',
-                  color: 'var(--ink-secondary)',
-                }}
-              >
-                “{activeDossier.senses[0].examples[0]}”
-              </blockquote>
+            {/* Definition */}
+            {promptKind !== 'root' && (
+              <div style={{ fontSize: '1.06rem', lineHeight: 1.58, color: 'var(--ink-primary)' }}>
+                {activeDossier.senses[0]?.gloss}
+              </div>
             )}
 
-            {/* Color-coded Word Anatomy */}
+            {/* Highlighted Quote */}
+            {quote && (
+              <HighlightedQuote
+                text={quote.text}
+                author={quote.author}
+                targetWord={activeDossier.word}
+              />
+            )}
+
+            {/* Borderless Morpheme Breakdown */}
             <WordAnatomy dossier={activeDossier} compact />
 
-            {/* Lineage Summary + Dossier Link */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-              {activeDossier.lineage.length > 0 ? (
-                <div style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-                  <strong style={{ color: 'var(--accent-terra)' }}>Origin:</strong>{' '}
-                  {activeDossier.lineage
-                    .filter((st, idx, arr) => arr.findIndex((x) => x.langName === st.langName) === idx)
-                    .slice(0, 3)
-                    .map((st, i) => (
-                      <span key={`${st.lang}-${i}`}>
-                        {i > 0 && ' → '}
-                        {st.langName} <em className="serif" style={{ fontWeight: 600, color: 'var(--ink-primary)' }}>{st.form}</em>
-                        {st.meaning ? ` (“${st.meaning}”)` : ''}
+            {/* Compact Lineage (larger root form, smaller language label) */}
+            {distinctLineage.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.45rem', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+                {distinctLineage.map((st, i) => (
+                  <React.Fragment key={`${st.lang}-${i}`}>
+                    {i > 0 && <span style={{ color: 'var(--ink-muted)' }}>→</span>}
+                    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.3rem' }}>
+                      <span className="word-specimen" style={{ fontSize: '1.12rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
+                        {st.form}
                       </span>
-                    ))}
-                </div>
-              ) : <span />}
-
-              <button
-                className="btn btn-secondary btn-sm"
-                onClick={() => onSelectWord(activeDossier.id)}
-              >
-                Full Word Dossier →
-              </button>
-            </div>
+                      <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                        {st.langName}
+                      </span>
+                    </span>
+                  </React.Fragment>
+                ))}
+              </div>
+            )}
 
             {currentRecord?.note && (
               <div className="card-subtle" style={{ padding: '0.7rem 0.9rem', fontSize: '0.9rem', color: 'var(--accent-teal)' }}>
-                <strong>Your note:</strong> {currentRecord.note}
+                {currentRecord.note}
               </div>
             )}
           </div>
         )}
+      </div>
 
-        {/* ACTION AREA */}
-        {!revealed ? (
+      {/* SEPARATE ACTION BAR BELOW THE WORD CARD */}
+      {!revealed ? (
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button
             className="btn btn-primary"
             style={{ width: '100%', padding: '0.92rem', fontSize: '1rem' }}
-            onClick={() => setRevealed(true)}
+            onClick={handleReveal}
           >
-            <Eye size={18} />
-            {revealCtaLabel}
+            {revealBtnLabel}
           </button>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', paddingTop: '0.35rem' }}>
-            <div style={{ textAlign: 'center', fontSize: '0.92rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>
-              How well did you know this? Pick one to move to the next word:
-            </div>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
-                gap: '0.6rem',
-              }}
-            >
-              {(
-                [
-                  {
-                    grade: Rating.Again,
-                    label: "Didn't know",
-                    prefix: 'Again in ',
-                    color: 'var(--accent-crimson)',
-                    bg: 'var(--accent-crimson-soft)',
-                  },
-                  {
-                    grade: Rating.Hard,
-                    label: 'Tricky',
-                    prefix: 'Again in ',
-                    color: 'var(--accent-amber)',
-                    bg: 'var(--accent-amber-soft)',
-                  },
-                  {
-                    grade: Rating.Good,
-                    label: 'Got it',
-                    prefix: 'Next in ',
-                    color: 'var(--accent-sage)',
-                    bg: 'var(--accent-sage-soft)',
-                  },
-                  {
-                    grade: Rating.Easy,
-                    label: 'Too easy',
-                    prefix: 'Next in ',
-                    color: 'var(--accent-teal)',
-                    bg: 'var(--accent-teal-soft)',
-                  },
-                ] as const
-              ).map((btn) => (
-                <button
-                  key={btn.label}
-                  onClick={() => handleGrade(btn.grade)}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '0.18rem',
-                    padding: '0.82rem 0.6rem',
-                    borderRadius: 'var(--radius-md)',
-                    background: btn.bg,
-                    border: '1.5px solid transparent',
-                    color: btn.color,
-                    transition: 'transform 140ms var(--ease-spring)',
-                  }}
-                >
-                  <span style={{ fontWeight: 700, fontSize: '0.98rem' }}>{btn.label}</span>
-                  <span style={{ fontSize: '0.82rem', opacity: 0.92 }}>
-                    {previews ? `${btn.prefix}${humanizeInterval(previews[btn.grade].label)}` : ''}
-                  </span>
-                </button>
-              ))}
+        </div>
+      ) : (
+        <div
+          className="view-enter"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '1rem',
+            flexWrap: 'wrap',
+            padding: '0.25rem 0.15rem',
+          }}
+        >
+          {/* Left: Optional Difficulty Icon Picker (preselected automatically by response time) */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
+              Difficulty
+            </span>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }} role="radiogroup" aria-label="Difficulty">
+              {DIFFICULTY_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const active = selectedGrade === opt.grade;
+                return (
+                  <button
+                    key={opt.label}
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setSelectedGrade(opt.grade)}
+                    title={opt.label}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      padding: active ? '0.46rem 0.82rem' : '0.46rem 0.56rem',
+                      borderRadius: 'var(--radius-pill)',
+                      background: active ? opt.bg : 'var(--bg-surface)',
+                      color: active ? opt.color : 'var(--ink-muted)',
+                      border: `1.5px solid ${active ? opt.color : 'var(--border-subtle)'}`,
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                      transition: 'all 150ms var(--ease-spring)',
+                    }}
+                  >
+                    <Icon size={16} />
+                    {active && <span>{opt.label}</span>}
+                  </button>
+                );
+              })}
             </div>
           </div>
-        )}
-      </div>
+
+          {/* Right: Clear Primary Next Button */}
+          <button
+            className="btn btn-primary"
+            onClick={() => handleCommitAndNext()}
+            style={{ padding: '0.78rem 1.8rem', fontSize: '1rem' }}
+          >
+            Next <ArrowRight size={17} />
+          </button>
+        </div>
+      )}
     </div>
   );
 };

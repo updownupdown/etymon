@@ -49,53 +49,11 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '0.75rem',
+          gap: '0.65rem',
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-          <span className="eyebrow" style={{ color: 'var(--accent-teal)' }}>
-            IPA
-          </span>
-
-          {hasUs && hasUk && (
-            <div
-              style={{
-                display: 'inline-flex',
-                background: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-pill)',
-                padding: '2px',
-                fontSize: '0.72rem',
-              }}
-            >
-              <button
-                onClick={() => toggleAccent('us')}
-                style={{
-                  padding: '0.12rem 0.5rem',
-                  borderRadius: 'var(--radius-pill)',
-                  fontWeight: 600,
-                  background: accent === 'us' ? 'var(--accent-teal)' : 'transparent',
-                  color: accent === 'us' ? '#fff' : 'var(--ink-secondary)',
-                }}
-              >
-                US
-              </button>
-              <button
-                onClick={() => toggleAccent('uk')}
-                style={{
-                  padding: '0.12rem 0.5rem',
-                  borderRadius: 'var(--radius-pill)',
-                  fontWeight: 600,
-                  background: accent === 'uk' ? 'var(--accent-teal)' : 'transparent',
-                  color: accent === 'uk' ? '#fff' : 'var(--ink-secondary)',
-                }}
-              >
-                UK
-              </button>
-            </div>
-          )}
-
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
           {activeIpa ? (
             <div className="ipa-tokens" aria-label={`IPA pronunciation ${activeIpa}`}>
               <span className="ipa-token-sep">/</span>
@@ -109,7 +67,7 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
                         prev?.symbol === tok.info?.symbol ? null : tok.info || null
                       )
                     }
-                    title={`${tok.info.name} — click for articulation`}
+                    title={`${tok.info.name}`}
                   >
                     {tok.text}
                   </button>
@@ -122,34 +80,72 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
               <span className="ipa-token-sep">/</span>
             </div>
           ) : (
-            <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>No IPA recorded</span>
+            <span style={{ fontSize: '0.9rem', color: 'var(--ink-muted)' }}>No IPA recorded</span>
           )}
+
+          {/* Bare speaker icon directly next to IPA (no label, no plate) */}
+          <button
+            className="bare-icon-btn"
+            onClick={handlePlay}
+            aria-label={`Listen to ${dossier.word}`}
+            style={{ color: playing ? 'var(--accent)' : 'var(--ink-secondary)' }}
+          >
+            {playing ? (
+              <span className="soundwave" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+            ) : (
+              <Volume2 size={19} />
+            )}
+          </button>
         </div>
 
-        <button
-          className="btn btn-teal btn-sm"
-          onClick={handlePlay}
-          aria-label={`Listen to pronunciation of ${dossier.word}`}
-        >
-          {playing ? (
-            <span className="soundwave" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-          ) : (
-            <Volume2 size={15} />
-          )}
-          {playing ? 'Playing' : 'Listen'}
-        </button>
+        {hasUs && hasUk && (
+          <div
+            style={{
+              display: 'inline-flex',
+              background: 'var(--bg-surface)',
+              borderRadius: 'var(--radius-pill)',
+              padding: '2px',
+              fontSize: '0.78rem',
+            }}
+          >
+            <button
+              onClick={() => toggleAccent('us')}
+              style={{
+                padding: '0.16rem 0.58rem',
+                borderRadius: 'var(--radius-pill)',
+                fontWeight: 600,
+                background: accent === 'us' ? 'var(--accent)' : 'transparent',
+                color: accent === 'us' ? 'var(--accent-ink)' : 'var(--ink-secondary)',
+              }}
+            >
+              US
+            </button>
+            <button
+              onClick={() => toggleAccent('uk')}
+              style={{
+                padding: '0.16rem 0.58rem',
+                borderRadius: 'var(--radius-pill)',
+                fontWeight: 600,
+                background: accent === 'uk' ? 'var(--accent)' : 'transparent',
+                color: accent === 'uk' ? 'var(--accent-ink)' : 'var(--ink-secondary)',
+              }}
+            >
+              UK
+            </button>
+          </div>
+        )}
       </div>
 
-      {selectedPhoneme ? (
+      {selectedPhoneme && (
         <div
           className="view-enter"
           style={{
-            marginTop: '0.7rem',
-            paddingTop: '0.7rem',
+            marginTop: '0.75rem',
+            paddingTop: '0.75rem',
             borderTop: '1px solid var(--border-subtle)',
             display: 'flex',
             alignItems: 'flex-start',
@@ -159,15 +155,12 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
         >
           <div style={{ fontSize: '0.94rem', lineHeight: 1.55 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-              <span className="mono-ipa" style={{ fontWeight: 700, color: 'var(--accent-teal)', fontSize: '1.12rem' }}>
+              <span className="mono-ipa" style={{ fontWeight: 700, color: 'var(--accent)', fontSize: '1.15rem' }}>
                 /{selectedPhoneme.symbol}/
               </span>
               <strong style={{ color: 'var(--ink-primary)' }}>{selectedPhoneme.name}</strong>
-              <span className="chip" style={{ fontSize: '0.78rem', padding: '0.12rem 0.52rem' }}>
-                {selectedPhoneme.category}
-              </span>
             </div>
-            <div style={{ color: 'var(--ink-secondary)', marginTop: '0.25rem' }}>
+            <div style={{ color: 'var(--ink-secondary)', marginTop: '0.22rem' }}>
               {selectedPhoneme.cue}{' '}
               <span style={{ color: 'var(--ink-muted)' }}>({selectedPhoneme.articulation}.)</span>
             </div>
@@ -178,27 +171,21 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
                   marginTop: '0.4rem',
                   fontSize: '0.88rem',
                   fontWeight: 600,
-                  color: 'var(--accent-teal)',
+                  color: 'var(--accent)',
                 }}
               >
-                See aligned words for /{selectedPhoneme.symbol}/ in IPA Chart →
+                Open /{selectedPhoneme.symbol}/ in IPA Chart →
               </button>
             )}
           </div>
           <button
+            className="bare-icon-btn"
             onClick={() => setSelectedPhoneme(null)}
             aria-label="Close phoneme details"
-            style={{ color: 'var(--ink-muted)', padding: '0.2rem' }}
           >
             <X size={16} />
           </button>
         </div>
-      ) : (
-        activeIpa && (
-          <div style={{ marginTop: '0.5rem', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-            Tap any IPA symbol to inspect how it is pronounced.
-          </div>
-        )
       )}
     </div>
   );

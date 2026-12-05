@@ -3,7 +3,7 @@ import { ArrowLeft, BookmarkPlus, GitBranch, Search, Sparkles } from 'lucide-rea
 import type { RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
-import { ConstellationGraph } from './ConstellationGraph';
+import { RootFamilyExplorer } from './RootFamilyExplorer';
 
 interface RootsBrowserViewProps {
   core: LexiconCore;
@@ -77,10 +77,10 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
     const pctL = Math.round((learning.length / Math.max(1, activeRoot.wordIds.length)) * 100);
 
     return (
-      <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+      <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
           <button className="btn btn-secondary btn-sm" onClick={() => onSelectRoot(null)}>
-            <ArrowLeft size={14} /> All Root Families
+            <ArrowLeft size={15} /> All Roots
           </button>
 
           {undiscovered.length > 0 && (
@@ -88,27 +88,29 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
               className="btn btn-primary btn-sm"
               onClick={() => onBatchAddToDeck(undiscovered.slice(0, 5), activeRoot.form)}
             >
-              <BookmarkPlus size={14} /> Add {Math.min(5, undiscovered.length)} Unexplored to Deck
+              <BookmarkPlus size={15} /> Add {Math.min(5, undiscovered.length)} to Practice
             </button>
           )}
         </div>
 
         {/* Root Header Banner */}
-        <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+        <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-            <div>
-              <span className="eyebrow" style={{ color: 'var(--accent-terra)' }}>{activeRoot.langName} Root</span>
-              <h1 className="display-word" style={{ margin: '0.2rem 0 0', fontSize: 'clamp(1.9rem, 4vw, 2.6rem)' }}>
-                {activeRoot.form}{' '}
-                <span style={{ fontWeight: 400, fontStyle: 'italic', color: 'var(--ink-secondary)', fontSize: '0.72em' }}>
-                  “{activeRoot.meaning}”
-                </span>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.65rem', flexWrap: 'wrap' }}>
+              <h1 className="display-word" style={{ margin: 0, fontSize: 'clamp(2rem, 4.2vw, 2.75rem)', color: 'var(--accent)' }}>
+                {activeRoot.form}
               </h1>
+              <span style={{ fontSize: '1.08rem', fontStyle: 'italic', color: 'var(--ink-secondary)' }}>
+                “{activeRoot.meaning}”
+              </span>
+              <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', fontWeight: 500 }}>
+                {activeRoot.langName}
+              </span>
             </div>
-            <div style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
+            <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
               <strong style={{ color: 'var(--accent-sage)' }}>{mastered.length}</strong> mastered ·{' '}
-              <strong style={{ color: 'var(--accent-amber)' }}>{learning.length}</strong> learning ·{' '}
-              <strong>{activeRoot.totalWords}</strong> descendants
+              <strong style={{ color: 'var(--accent-amber)' }}>{learning.length}</strong> studying ·{' '}
+              <strong>{activeRoot.totalWords}</strong> words
             </div>
           </div>
           <div className="progress-track">
@@ -117,8 +119,8 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
           </div>
         </div>
 
-        {/* Interactive Constellation */}
-        <ConstellationGraph
+        {/* Zero-Pan Responsive Family Tree */}
+        <RootFamilyExplorer
           root={activeRoot}
           activeWordId={activeRoot.wordIds[0]}
           indexMap={core.indexMap}
@@ -127,13 +129,13 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
         />
 
         {/* Complete Descendant Directory */}
-        <div className="card" style={{ padding: '1.3rem 1.4rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-          <div className="eyebrow">All English Descendants in Lexicon ({activeRoot.wordIds.length})</div>
+        <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+          <div className="eyebrow">All English Words ({activeRoot.wordIds.length})</div>
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-              gap: '0.6rem',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
+              gap: '0.65rem',
             }}
           >
             {activeRoot.wordIds.map((wid) => {
@@ -147,28 +149,28 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                   onClick={() => onSelectWord(wid)}
                   style={{
                     textAlign: 'left',
-                    padding: '0.75rem 0.9rem',
+                    padding: '0.82rem 0.95rem',
                     borderRadius: 'var(--radius-md)',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '0.2rem',
+                    gap: '0.24rem',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.4rem' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.42rem' }}>
                       <span className={`status-dot ${st}`} />
-                      <span className="serif" style={{ fontWeight: 700, fontSize: '1.04rem' }}>{idx.word}</span>
+                      <span className="word-specimen" style={{ fontWeight: 600, fontSize: '1.16rem' }}>{idx.word}</span>
                     </span>
-                    <span style={{ fontSize: '0.72rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>{idx.pos}</span>
+                    <span style={{ fontSize: '0.8rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>{idx.pos}</span>
                   </div>
                   {idx.ipa && (
-                    <div className="mono-ipa" style={{ fontSize: '0.74rem', color: 'var(--accent-teal)' }}>
+                    <div className="mono-ipa" style={{ fontSize: '0.84rem', color: 'var(--accent)' }}>
                       {idx.ipa}
                     </div>
                   )}
                   <div
                     style={{
-                      fontSize: '0.78rem',
+                      fontSize: '0.86rem',
                       color: 'var(--ink-secondary)',
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
@@ -191,12 +193,11 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
     <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.85rem' }}>
         <div>
-          <div className="eyebrow" style={{ color: 'var(--accent-terra)' }}>Root Constellations</div>
-          <h1 className="display-word" style={{ margin: '0.2rem 0 0', fontSize: 'clamp(1.75rem, 3.5vw, 2.35rem)' }}>
-            Explore Ancient Word Roots
+          <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.75rem' }}>
+            Word Roots
           </h1>
-          <p style={{ margin: '0.35rem 0 0', fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-            {filteredRoots.length.toLocaleString()} productive root families linking English vocabulary back to PIE, Latin, Greek, Old English &amp; beyond.
+          <p style={{ margin: '0.25rem 0 0', fontSize: '0.94rem', color: 'var(--ink-secondary)' }}>
+            {filteredRoots.length.toLocaleString()} root families across PIE, Latin, Greek, Old English &amp; more.
           </p>
         </div>
 
