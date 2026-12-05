@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { HelpCircle, X } from 'lucide-react';
 
 interface NotationItem {
@@ -90,13 +91,65 @@ interface PieNotationHelperProps {
 
 export const PieNotationHelper: React.FC<PieNotationHelperProps> = ({ form, lang }) => {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
   const items = useMemo(() => explainProtoNotation(form, lang), [form, lang]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const updatePosition = () => {
+      const btn = triggerRef.current;
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const width = Math.min(330, vw - 24);
+      const clampedLeft = Math.max(12, Math.min(rect.left, vw - width - 12));
+      const estHeight = Math.min(340, 120 + items.length * 58);
+      const fitsBelow = rect.bottom + 8 + estHeight < vh - 12;
+      const top = fitsBelow
+        ? rect.bottom + 8
+        : Math.max(12, rect.top - estHeight - 8);
+      setPos({ top, left: clampedLeft, width });
+    };
+
+    updatePosition();
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (triggerRef.current?.contains(target) || popoverRef.current?.contains(target)) {
+        return;
+      }
+      setOpen(false);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+
+    const handleScrollOrResize = () => updatePosition();
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleScrollOrResize);
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleScrollOrResize);
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+    };
+  }, [open, items.length]);
 
   if (items.length === 0) return null;
 
   return (
     <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
       <button
+        ref={triggerRef}
         type="button"
         className="bare-icon-btn"
         onClick={(e) => {
@@ -107,68 +160,77 @@ export const PieNotationHelper: React.FC<PieNotationHelperProps> = ({ form, lang
         aria-label={`How to read ${form}`}
         title={`How to read ${form}`}
         style={{
-          padding: '0.15rem',
+          minWidth: '28px',
+          minHeight: '28px',
+          padding: '0.2rem',
           color: open ? 'var(--root-accent)' : 'var(--ink-muted)',
         }}
       >
-        <HelpCircle size={14} />
+        <HelpCircle size={16} />
       </button>
 
-      {open && (
-        <div
-          role="dialog"
-          aria-label={`Reading notation for ${form}`}
-          onClick={(e) => e.stopPropagation()}
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 6px)',
-            left: 0,
-            zIndex: 40,
-            width: 'min(320px, 82vw)',
-            padding: '0.85rem 0.95rem',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--bg-surface)',
-            border: '1px solid var(--border-strong)',
-            boxShadow: 'var(--shadow-md)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.55rem',
-            textAlign: 'left',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-            <span className="eyebrow" style={{ color: 'var(--root-accent)' }}>
-              Reading {form}
-            </span>
-            <button
-              type="button"
-              className="bare-icon-btn"
-              onClick={() => setOpen(false)}
-              aria-label="Close notation guide"
-              style={{ padding: '0.15rem' }}
-            >
-              <X size={14} />
-            </button>
-          </div>
+      {open &&
+        pos &&
+        createPortal(
+          <div
+            ref={popoverRef}
+            role="dialog"
+            aria-label={`Reading notation for ${form}`}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'fixed',
+              top: `${pos.top}px`,
+              left: `${pos.left}px`,
+              width: `${pos.width}px`,
+              maxHeight: 'calc(100dvh - 24px)',
+              overflowY: 'auto',
+              zIndex: 90,
+              padding: '0.9rem 1rem',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-strong)',
+              boxShadow: 'var(--shadow-lg)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.55rem',
+              textAlign: 'left',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+              <span className="eyebrow" style={{ color: 'var(--root-accent)' }}>
+                Reading {form}
+              </span>
+              <button
+                type="button"
+                className="bare-icon-btn touch-icon-btn"
+                onClick={() => setOpen(false)}
+                aria-label="Close notation guide"
+                style={{ margin: '-0.35rem -0.45rem -0.35rem 0', color: 'var(--ink-secondary)' }}
+              >
+                <X size={18} />
+              </button>
+            </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-            {items.map((it) => (
-              <div key={it.symbol} style={{ display: 'grid', gridTemplateColumns: '42px 1fr', gap: '0.45rem', alignItems: 'baseline' }}>
-                <span className="mono-ipa" style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--root-accent)' }}>
-                  {it.symbol}
-                </span>
-                <div style={{ fontSize: '0.8rem', lineHeight: 1.42, color: 'var(--ink-secondary)' }}>
-                  <strong style={{ color: 'var(--ink-primary)' }}>{it.label}:</strong> {it.detail}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+              {items.map((it) => (
+                <div key={it.symbol} style={{ display: 'grid', gridTemplateColumns: '44px 1fr', gap: '0.45rem', alignItems: 'baseline' }}>
+                  <span className="mono-ipa" style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--root-accent)' }}>
+                    {it.symbol}
+                  </span>
+                  <div style={{ fontSize: '0.82rem', lineHeight: 1.44, color: 'var(--ink-secondary)' }}>
+                    <strong style={{ color: 'var(--ink-primary)' }}>{it.label}:</strong> {it.detail}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.4rem' }}>
-            Proto-Indo-European predates writing, so exact pronunciation is scholarly reconstruction rather than settled IPA.
-          </div>
-        </div>
-      )}
+            <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.42rem' }}>
+              Proto-Indo-European predates writing, so exact pronunciation is scholarly reconstruction rather than settled IPA.
+            </div>
+          </div>,
+          document.body
+        )}
     </span>
   );
 };
+

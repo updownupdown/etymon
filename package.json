@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test:mobile": "python3 scripts/tests/mobile_layout.py",
     "data:seed": "python3 scripts/etl/build_lexicon.py --mode seed --out public/data",
     "data:full": "python3 scripts/etl/build_lexicon.py --mode full --out public/data"
   },

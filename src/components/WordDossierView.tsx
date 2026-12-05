@@ -112,12 +112,12 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
       ) : (
         <div className="explore-grid">
           {/* LEFT COLUMN: STREAMLINED WORD DOSSIER */}
-          <article className="card" style={{ padding: '1.6rem', display: 'flex', flexDirection: 'column', gap: '1.3rem' }}>
+          <article className="card dossier-card" style={{ display: 'flex', flexDirection: 'column', gap: '1.3rem' }}>
             {/* United Color-Coded Headword + Random Word + Knowledge Ring */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.85rem' }}>
-              <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.65rem', minWidth: 0 }}>
+              <div style={{ minWidth: 0, flex: '1 1 auto' }}>
                 <h1 style={{ margin: 0, lineHeight: 1.08 }}>
-                  <ColoredWord dossier={dossier} core={core} style={{ fontSize: 'clamp(2.35rem, 4.8vw, 3.15rem)' }} />
+                  <ColoredWord dossier={dossier} core={core} style={{ fontSize: 'clamp(1.95rem, 6.2vw, 3.15rem)' }} />
                 </h1>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.45rem', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
                   <span style={{ fontStyle: 'italic', fontWeight: 500 }}>{dossier.pos.join(', ')}</span>
@@ -126,13 +126,12 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                 </div>
               </div>
 
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>
                 <button
-                  className="bare-icon-btn"
+                  className="bare-icon-btn touch-icon-btn"
                   onClick={onSurpriseMe}
                   title="Random word"
                   aria-label="Jump to random word"
-                  style={{ padding: '0.45rem' }}
                 >
                   <Dices size={20} />
                 </button>
@@ -259,7 +258,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
           </article>
 
           {/* RIGHT COLUMN: UNIFIED ETYMOLOGY TIMELINE + INLINE WORD FAMILY RAILS */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem', position: 'sticky', top: '4.9rem' }}>
+          <div className="dossier-sticky-col">
             <UnifiedEtymologyTimeline
               core={core}
               dossier={dossier}

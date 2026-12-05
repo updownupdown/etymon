@@ -82,7 +82,7 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', minWidth: 0, flex: '1 1 auto' }}>
           {/* Clean, naturally spaced IPA text (no cramped/gapped clickable letters!) */}
           {activeIpa ? (
             <span
@@ -93,6 +93,7 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
                 color: 'var(--ipa-accent)',
                 letterSpacing: '0.01em',
                 lineHeight: 1.4,
+                overflowWrap: 'anywhere',
               }}
               aria-label={`IPA pronunciation ${activeIpa}`}
             >
@@ -104,7 +105,7 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
 
           {/* Bare speaker icon directly next to IPA */}
           <button
-            className="bare-icon-btn"
+            className="bare-icon-btn touch-icon-btn"
             onClick={handlePlay}
             aria-label={`Listen to ${dossier.word} (${accent.toUpperCase()})`}
             title={`Listen (${accent.toUpperCase()})`}
@@ -117,12 +118,12 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
                 <span />
               </span>
             ) : (
-              <Volume2 size={19} />
+              <Volume2 size={20} />
             )}
           </button>
         </div>
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
           {hasUs && hasUk && (
             <div className="segmented-bar" role="tablist" aria-label="IPA accent">
               <button
@@ -146,22 +147,18 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
 
           {clickablePhonemes.length > 0 && (
             <button
-              className="bare-icon-btn"
+              className="bare-icon-btn touch-icon-btn"
               onClick={toggleExpand}
               aria-expanded={expanded}
               aria-label={expanded ? 'Collapse IPA breakdown' : 'Expand IPA sound breakdown'}
               title={expanded ? 'Hide sound breakdown' : 'Inspect IPA sounds'}
               style={{
-                padding: '0.35rem',
                 color: expanded ? 'var(--ipa-accent)' : 'var(--ink-secondary)',
               }}
             >
               <ChevronDown
-                size={18}
-                style={{
-                  transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 180ms ease',
-                }}
+                size={22}
+                className={`chevron-rot ${expanded ? 'open' : ''}`}
               />
             </button>
           )}

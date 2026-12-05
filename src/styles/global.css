@@ -9,6 +9,8 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
@@ -21,6 +23,8 @@ body {
 #root {
   position: relative;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }
@@ -67,6 +71,8 @@ a:hover {
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.08;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ui-heading {
@@ -94,6 +100,24 @@ a:hover {
 
 .bare-icon-btn:active {
   transform: scale(0.92);
+}
+
+.touch-icon-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+.chevron-rot {
+  display: block;
+  flex-shrink: 0;
+  transform-origin: center;
+  transition: transform 190ms var(--ease-smooth);
+  will-change: transform;
+}
+
+.chevron-rot.open {
+  transform: rotate(180deg);
 }
 
 /* App Shell */
@@ -412,11 +436,15 @@ a:hover {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-subtle {
   background: var(--bg-subtle);
   border-radius: var(--radius-md);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-interactive {
@@ -424,6 +452,8 @@ a:hover {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
+  min-width: 0;
+  max-width: 100%;
   transition: transform 180ms var(--ease-spring), border-color 160ms ease, box-shadow 180ms ease;
 }
 
@@ -973,13 +1003,17 @@ a:hover {
   margin: 0;
   padding: 0;
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .uet-rung {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 0.78rem;
+  gap: 0.72rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .uet-line {
@@ -1003,11 +1037,14 @@ a:hover {
   z-index: 1;
 }
 
-/* Horizontal Scrollable Cousin Pill Rail */
+/* Horizontal Scrollable Cousin Pill Rail (strictly contained inside parent width) */
 .pill-rail {
   display: flex;
   align-items: center;
   gap: 0.38rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   padding: 0.1rem 0 0.25rem;
   scrollbar-width: none;
@@ -1019,6 +1056,28 @@ a:hover {
   display: none;
 }
 
+/* Mobile-First Dossier Card & Sticky Right Column */
+.dossier-card {
+  padding: 1.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dossier-sticky-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+  max-width: 100%;
+  position: sticky;
+  top: 4.9rem;
+}
+
+.explore-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* IPA Guide Desktop Side-by-Side Split Layout (>= 960px) */
 .ipa-desktop-split {
   display: grid;
@@ -1027,17 +1086,28 @@ a:hover {
   align-items: start;
 }
 
+.ipa-desktop-split > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 960px) {
   .explore-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dossier-sticky-col {
+    position: static;
   }
   .ipa-desktop-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 768px) {
+  .dossier-card {
+    padding: 1.15rem 1.05rem;
+  }
   .desktop-nav {
     display: none;
   }

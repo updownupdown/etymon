@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Link2 } from 'lucide-react';
+import { ChevronDown, Link2 } from 'lucide-react';
 import type { IndexEntry, LineageStep, RootEntry, WordDossier } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import type { LexiconCore } from '../lib/lexiconStore';
@@ -472,18 +472,19 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
           <OriginGlyph kind={rung.visual} />
         </span>
 
-        {/* Right column: header row + inline pill rail or expanded glossed list */}
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+        {/* Right column: header row + inline pill rail or expanded pill tray */}
+        <div style={{ flex: '1 1 0', minWidth: 0, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
           <div
             style={{
               display: 'flex',
-              alignItems: 'baseline',
+              alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '0.55rem',
+              gap: '0.45rem',
+              minWidth: 0,
             }}
           >
             {/* Left: Form + PIE Helper + Meaning */}
-            <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.38rem', flexWrap: 'wrap', minWidth: 0 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.35rem', flexWrap: 'wrap', minWidth: 0, flex: '1 1 auto' }}>
               {rung.root ? (
                 <button
                   type="button"
@@ -527,8 +528,8 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               )}
             </div>
 
-            {/* Right: Language label + bare chevron (NO count next to chevron!) */}
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>
+            {/* Right: Language label + bare 20px touch-friendly smoothly-rotated chevron (NO count) */}
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem', flexShrink: 0 }}>
               <span
                 style={{
                   fontSize: '0.76rem',
@@ -543,13 +544,19 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               {hasCousins && (
                 <button
                   type="button"
-                  className="bare-icon-btn"
+                  className="bare-icon-btn touch-icon-btn"
                   onClick={() => toggleExpand(rung.key)}
                   aria-expanded={isExpanded}
                   aria-label={isExpanded ? `Collapse ${rung.form} related words` : `Expand ${rung.form} related words`}
-                  style={{ padding: '0.2rem', color: isExpanded ? styleMeta.color : 'var(--ink-muted)' }}
+                  style={{
+                    marginRight: '-0.35rem',
+                    color: isExpanded ? styleMeta.color : 'var(--ink-muted)',
+                  }}
                 >
-                  {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  <ChevronDown
+                    size={20}
+                    className={`chevron-rot ${isExpanded ? 'open' : ''}`}
+                  />
                 </button>
               )}
             </div>
@@ -566,7 +573,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                   className="chip chip-clickable"
                   onClick={() => onSelectWord(entry.id)}
                   style={{
-                    padding: '0.22rem 0.65rem',
+                    padding: '0.24rem 0.68rem',
                     fontSize: '0.86rem',
                     flexShrink: 0,
                   }}
@@ -580,71 +587,46 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             </div>
           )}
 
-          {/* Expanded State: Stacked 2-Column Glossed List + "View all N →" at bottom */}
+          {/* Expanded State: Clean Definition-Free Word Pills + "View all N →" at bottom */}
           {hasCousins && isExpanded && (
             <div
               className="view-enter"
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '0.45rem',
-                padding: '0.55rem 0.65rem',
+                gap: '0.55rem',
+                padding: '0.6rem 0.7rem',
                 borderRadius: 'var(--radius-md)',
                 background: 'var(--bg-subtle)',
               }}
             >
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(185px, 1fr))',
-                  gap: '0.35rem 0.65rem',
-                }}
-              >
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
                 {shownExpanded.map((entry) => (
                   <button
                     key={entry.id}
                     type="button"
+                    className="chip chip-clickable"
                     onClick={() => onSelectWord(entry.id)}
                     style={{
-                      textAlign: 'left',
-                      padding: '0.35rem 0.45rem',
-                      borderRadius: 'var(--radius-sm)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.08rem',
+                      padding: '0.26rem 0.72rem',
                       background: 'var(--bg-surface)',
-                      border: '1px solid var(--border-subtle)',
-                      minWidth: 0,
                     }}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.34rem', minWidth: 0 }}>
-                      <span className={`status-dot ${userWords[entry.id]?.status || 'undiscovered'}`} />
-                      <span className="word-specimen" style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
-                        {entry.word}
-                      </span>
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '0.78rem',
-                        color: 'var(--ink-secondary)',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {entry.shortGloss}
+                    <span className={`status-dot ${userWords[entry.id]?.status || 'undiscovered'}`} />
+                    <span className="word-specimen" style={{ fontSize: '0.98rem', fontWeight: 500, color: 'var(--ink-primary)' }}>
+                      {entry.word}
                     </span>
                   </button>
                 ))}
               </div>
 
               {showViewAll && rung.root && (
-                <div style={{ display: 'flex', justifyContent: 'flex-start', paddingTop: '0.15rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-start', paddingTop: '0.05rem' }}>
                   <button
                     type="button"
                     onClick={() => onSelectRoot(rung.root!.id)}
                     style={{
-                      fontSize: '0.84rem',
+                      fontSize: '0.86rem',
                       fontWeight: 600,
                       color: 'var(--root-accent)',
                       padding: '0.2rem 0.1rem',
@@ -667,9 +649,8 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
 
   return (
     <section
-      className="card"
+      className="card dossier-card"
       style={{
-        padding: '1.35rem 1.45rem',
         display: 'flex',
         flexDirection: 'column',
         gap: '1.1rem',
@@ -700,7 +681,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
 
             <div
               style={{
-                flex: 1,
+                flex: '1 1 0',
                 minWidth: 0,
                 display: 'flex',
                 alignItems: 'baseline',
@@ -708,10 +689,10 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                 gap: '0.5rem',
               }}
             >
-              <span className="word-specimen" style={{ fontSize: '1.22rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
+              <span className="word-specimen" style={{ fontSize: '1.22rem', fontWeight: 700, color: 'var(--ink-primary)', overflowWrap: 'anywhere' }}>
                 {dossier.word}
               </span>
-              <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--accent)', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--accent)', whiteSpace: 'nowrap', flexShrink: 0 }}>
                 Modern English
               </span>
             </div>
@@ -732,6 +713,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             display: 'flex',
             flexDirection: 'column',
             gap: '0.65rem',
+            minWidth: 0,
           }}
         >
           <div style={{ fontSize: '0.74rem', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
@@ -752,6 +734,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             display: 'flex',
             flexDirection: 'column',
             gap: '0.45rem',
+            minWidth: 0,
           }}
         >
           <div
@@ -759,7 +742,8 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '0.5rem',
+              flexWrap: 'wrap',
+              gap: '0.35rem 0.5rem',
             }}
           >
             <span
@@ -804,6 +788,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             display: 'flex',
             flexDirection: 'column',
             gap: '0.45rem',
+            minWidth: 0,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
@@ -812,13 +797,19 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             </span>
             <button
               type="button"
-              className="bare-icon-btn"
+              className="bare-icon-btn touch-icon-btn"
               onClick={() => toggleExpand('__related__')}
               aria-expanded={relatedExpanded}
               aria-label={relatedExpanded ? 'Collapse derived words' : 'Expand derived words'}
-              style={{ padding: '0.2rem', color: relatedExpanded ? 'var(--accent)' : 'var(--ink-muted)' }}
+              style={{
+                marginRight: '-0.35rem',
+                color: relatedExpanded ? 'var(--accent)' : 'var(--ink-muted)',
+              }}
             >
-              {relatedExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              <ChevronDown
+                size={20}
+                className={`chevron-rot ${relatedExpanded ? 'open' : ''}`}
+              />
             </button>
           </div>
 
@@ -830,7 +821,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                   type="button"
                   className="chip chip-clickable"
                   onClick={() => onSelectWord(entry.id)}
-                  style={{ padding: '0.22rem 0.65rem', flexShrink: 0 }}
+                  style={{ padding: '0.24rem 0.68rem', flexShrink: 0 }}
                 >
                   <span className={`status-dot ${userWords[entry.id]?.status || 'undiscovered'}`} />
                   <span className="word-specimen" style={{ fontSize: '0.96rem', fontWeight: 500 }}>
@@ -843,10 +834,10 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             <div
               className="view-enter"
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(185px, 1fr))',
-                gap: '0.35rem 0.65rem',
-                padding: '0.55rem 0.65rem',
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '0.4rem',
+                padding: '0.6rem 0.7rem',
                 borderRadius: 'var(--radius-md)',
                 background: 'var(--bg-subtle)',
               }}
@@ -855,35 +846,16 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                 <button
                   key={entry.id}
                   type="button"
+                  className="chip chip-clickable"
                   onClick={() => onSelectWord(entry.id)}
                   style={{
-                    textAlign: 'left',
-                    padding: '0.35rem 0.45rem',
-                    borderRadius: 'var(--radius-sm)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.08rem',
+                    padding: '0.26rem 0.72rem',
                     background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-subtle)',
-                    minWidth: 0,
                   }}
                 >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.34rem' }}>
-                    <span className={`status-dot ${userWords[entry.id]?.status || 'undiscovered'}`} />
-                    <span className="word-specimen" style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
-                      {entry.word}
-                    </span>
-                  </span>
-                  <span
-                    style={{
-                      fontSize: '0.78rem',
-                      color: 'var(--ink-secondary)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {entry.shortGloss}
+                  <span className={`status-dot ${userWords[entry.id]?.status || 'undiscovered'}`} />
+                  <span className="word-specimen" style={{ fontSize: '0.98rem', fontWeight: 500, color: 'var(--ink-primary)' }}>
+                    {entry.word}
                   </span>
                 </button>
               ))}
