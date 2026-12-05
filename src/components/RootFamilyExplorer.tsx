@@ -113,7 +113,7 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
       kind: 'fallback' as const,
       rootForm: fallbackWord?.word || activeWordId,
       rootLang: fallbackWord?.origin || 'English',
-      rootMeaning: 'Connected words',
+      rootMeaning: 'Related & derived words',
       totalWords: branches.reduce((s, b) => s + b.totalInBranch, 0),
       mastered: 0,
       learning: 0,
@@ -158,8 +158,14 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
         </div>
 
         {tree.rootMeaning && (
-          <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', fontStyle: 'italic' }}>
-            “{tree.rootMeaning}”
+          <div
+            style={{
+              fontSize: tree.kind === 'root' ? '0.94rem' : '0.86rem',
+              color: 'var(--ink-secondary)',
+              fontStyle: tree.kind === 'root' ? 'italic' : 'normal',
+            }}
+          >
+            {tree.kind === 'root' ? `“${tree.rootMeaning}”` : tree.rootMeaning}
           </div>
         )}
 

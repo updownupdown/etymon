@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AudioLines,
   BarChart3,
@@ -51,6 +51,8 @@ import type { KnowledgeLevel } from './components/KnowledgeBadge';
 
 type TabId = 'home' | 'word' | 'roots' | 'ipa' | 'practice' | 'collection';
 type ActiveModal = 'search' | 'progress' | 'settings' | null;
+type WordParent = 'home' | 'roots' | 'root' | 'collection' | 'practice' | 'ipa';
+type PracticeParent = 'home' | 'collection' | 'root';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -61,13 +63,11 @@ const BASE = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-function pushHash(hash: string): boolean {
+function pushHash(hash: string): void {
   const normalized = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '#';
   if (window.location.hash !== normalized) {
     window.history.pushState(null, '', normalized);
-    return true;
   }
-  return false;
 }
 
 export function App() {
@@ -81,9 +81,9 @@ export function App() {
   const [practiceTrack, setPracticeTrack] = useState<CuratedTrack | null>(null);
   const [ipaFocusSymbol, setIpaFocusSymbol] = useState<string | null>(null);
 
+  const [wordParent, setWordParent] = useState<WordParent>('home');
+  const [practiceParent, setPracticeParent] = useState<PracticeParent>('home');
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
-  const [navDepth, setNavDepth] = useState<number>(0);
-  const isPoppingRef = useRef(false);
 
   const [userWords, setUserWords] = useState<Record<string, UserWordRecord>>({});
   const [activity, setActivity] = useState<Record<string, DailyActivity>>({});
@@ -114,9 +114,7 @@ export function App() {
   }, []);
 
   const recordPush = useCallback((hash: string) => {
-    if (pushHash(hash)) {
-      setNavDepth((d) => d + 1);
-    }
+    pushHash(hash);
   }, []);
 
   // Sync React view state from window.location.hash (enables seamless Browser & PWA Back/Forward)
@@ -204,11 +202,6 @@ export function App() {
   useEffect(() => {
     if (!core) return;
     const onPop = () => {
-      if (isPoppingRef.current) {
-        isPoppingRef.current = false;
-      } else {
-        setNavDepth((d) => Math.max(0, d - 1));
-      }
       setActiveModal(null);
       applyLocationHash(core);
       window.scrollTo(0, 0);
@@ -276,32 +269,19 @@ export function App() {
     setInstallPrompt(null);
   };
 
-  // App-wide Back handler
-  const handleAppBack = useCallback(() => {
-    if (navDepth > 0) {
-      isPoppingRef.current = true;
-      setNavDepth((d) => Math.max(0, d - 1));
-      window.history.back();
-      return;
-    }
-    // Fallback if user landed directly on a deep link
-    if (tab === 'roots' && selectedRootId) {
-      setSelectedRootId(null);
-      recordPush('roots');
-    } else {
-      setTab('home');
-      recordPush('');
-    }
-    window.scrollTo(0, 0);
-  }, [navDepth, tab, selectedRootId, recordPush]);
-
-  const showBackButton =
-    navDepth > 0 || tab === 'word' || tab === 'collection' || (tab === 'roots' && Boolean(selectedRootId));
-
   // Navigation Handlers — ALL instant auto-scroll to top (no sluggish smooth scroll)
   const openWord = useCallback(
     (wordId: string) => {
       const wid = wordId.toLowerCase();
+      // Preserve parent section when entering a word from a non-word view so Back always goes UP a level
+      if (tab !== 'word') {
+        if (tab === 'roots' && selectedRootId) setWordParent('root');
+        else if (tab === 'roots') setWordParent('roots');
+        else if (tab === 'collection') setWordParent('collection');
+        else if (tab === 'practice') setWordParent('practice');
+        else if (tab === 'ipa') setWordParent('ipa');
+        else setWordParent('home');
+      }
       setActiveWordId(wid);
       setTab('word');
       setActiveModal(null);
@@ -314,7 +294,7 @@ export function App() {
       });
       window.scrollTo(0, 0);
     },
-    [recordPush]
+    [recordPush, tab, selectedRootId]
   );
 
   const openRoot = useCallback(
@@ -341,6 +321,8 @@ export function App() {
 
   const startCollectionPractice = useCallback(
     (track: CuratedTrack) => {
+      setSelectedCollectionId(track.id);
+      setPracticeParent('collection');
       setPracticeTrack(track);
       setTab('practice');
       setActiveModal(null);
@@ -352,6 +334,8 @@ export function App() {
 
   const startRootPractice = useCallback(
     (root: RootEntry) => {
+      setSelectedRootId(root.id);
+      setPracticeParent('root');
       setPracticeTrack({
         id: `root:${root.id}`,
         title: `${root.form} family`,
@@ -369,6 +353,7 @@ export function App() {
 
   const clearPracticeCollection = useCallback(() => {
     setPracticeTrack(null);
+    setPracticeParent('home');
     recordPush('practice');
   }, [recordPush]);
 
@@ -397,6 +382,7 @@ export function App() {
         recordPush('roots');
       } else if (next === 'practice') {
         setPracticeTrack(null);
+        setPracticeParent('home');
         recordPush('practice');
       } else {
         recordPush(next);
@@ -405,6 +391,69 @@ export function App() {
     },
     [recordPush]
   );
+
+  // Strict Hierarchical Up-a-Level Navigation (NEVER acts as browser history)
+  const handleGoUp = useCallback(() => {
+    setActiveModal(null);
+    if (tab === 'word') {
+      if (wordParent === 'collection' && selectedCollectionId) {
+        setTab('collection');
+        recordPush(`collection/${encodeURIComponent(selectedCollectionId)}`);
+      } else if (wordParent === 'root' && selectedRootId) {
+        setTab('roots');
+        recordPush(`root/${encodeURIComponent(selectedRootId)}`);
+      } else if (wordParent === 'roots') {
+        setSelectedRootId(null);
+        setTab('roots');
+        recordPush('roots');
+      } else if (wordParent === 'practice') {
+        setTab('practice');
+        recordPush('practice');
+      } else if (wordParent === 'ipa') {
+        setTab('ipa');
+        recordPush('ipa');
+      } else {
+        setTab('home');
+        recordPush('');
+      }
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (tab === 'roots' && selectedRootId) {
+      setSelectedRootId(null);
+      recordPush('roots');
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (tab === 'practice' && practiceTrack) {
+      if (practiceParent === 'collection' && selectedCollectionId) {
+        setPracticeTrack(null);
+        setTab('collection');
+        recordPush(`collection/${encodeURIComponent(selectedCollectionId)}`);
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (practiceParent === 'root' && selectedRootId) {
+        setPracticeTrack(null);
+        setTab('roots');
+        recordPush(`root/${encodeURIComponent(selectedRootId)}`);
+        window.scrollTo(0, 0);
+        return;
+      }
+      setPracticeTrack(null);
+      setPracticeParent('home');
+      recordPush('practice');
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    // All top-level sections (Roots index, Collection, Practice, IPA) go UP to Home
+    setTab('home');
+    recordPush('');
+    window.scrollTo(0, 0);
+  }, [tab, wordParent, practiceParent, selectedCollectionId, selectedRootId, practiceTrack, recordPush]);
 
   // User Data Mutations
   const handleUpdatePreferences = useCallback((patch: Partial<UserPreferences>) => {
@@ -516,6 +565,21 @@ export function App() {
     ? core.collections.tracks.find((t) => t.id === selectedCollectionId) || null
     : null;
 
+  const headerSectionTitle: string | null =
+    tab === 'home'
+      ? null
+      : tab === 'roots'
+        ? selectedRootId
+          ? 'Root'
+          : 'Roots'
+        : tab === 'practice'
+          ? 'Practice'
+          : tab === 'ipa'
+            ? 'IPA'
+            : tab === 'collection'
+              ? 'Collection'
+              : 'Word';
+
   // Ordered: Home · Roots · Practice (3rd) · IPA (4th/last)
   const navItems: {
     id: 'home' | 'roots' | 'practice' | 'ipa';
@@ -531,29 +595,27 @@ export function App() {
 
   return (
     <>
-      {/* Clean Top Header — App-wide Back + Logo #1 + 4-Tab Nav + 3 Bare Icons (no plates!) */}
+      {/* Clean Top Header — Logo #1 + Etyma on Home ONLY; Back + Section Name on all other pages */}
       <header className="app-header">
         <div className="header-inner">
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-            {showBackButton && (
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem', minWidth: '116px' }}>
+            {tab === 'home' ? (
+              <div className="brand-btn" aria-label="Etyma">
+                <img src={`${BASE}favicon.svg`} alt="" className="brand-mark" />
+                <span className="brand-name">Etyma</span>
+              </div>
+            ) : (
               <button
-                className="bare-icon-btn"
-                onClick={handleAppBack}
-                aria-label="Go back"
+                className="brand-btn"
+                onClick={handleGoUp}
+                aria-label="Go up a level"
                 title="Back"
-                style={{ padding: '0.36rem', marginLeft: '-0.25rem' }}
+                style={{ gap: '0.22rem', marginLeft: '-0.3rem', padding: '0.2rem 0.35rem 0.2rem 0.15rem' }}
               >
-                <ChevronLeft size={21} />
+                <ChevronLeft size={21} style={{ color: 'var(--ink-secondary)', flexShrink: 0 }} />
+                <span className="header-section-title">{headerSectionTitle}</span>
               </button>
             )}
-            <button
-              className="brand-btn"
-              onClick={() => switchTab('home')}
-              aria-label="Etyma Home"
-            >
-              <img src={`${BASE}favicon.svg`} alt="" className="brand-mark" />
-              <span className="brand-name">Etyma</span>
-            </button>
           </div>
 
           {/* Desktop 4-Tab Primary Nav: Home · Roots · Practice · IPA */}
@@ -638,7 +700,6 @@ export function App() {
             track={activeCollection}
             userWords={userWords}
             ipaAccent={preferences.ipaAccent}
-            onBack={handleAppBack}
             onSelectWord={openWord}
             onPracticeCollection={startCollectionPractice}
           />

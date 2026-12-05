@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ChevronDown, Dices, GitBranch, GraduationCap, Search, Sparkles } from 'lucide-react';
+import { ChevronDown, Dices, GitBranch, GraduationCap, Search, Sparkles } from 'lucide-react';
 import type { RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
@@ -112,26 +112,20 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
       : baseWordIds;
 
     return (
-      <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <button className="btn btn-secondary btn-sm" onClick={() => onSelectRoot(null)}>
-            <ArrowLeft size={15} /> All Roots
+      <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <button
+            className="bare-icon-btn"
+            onClick={onRandomRoot}
+            title="Random root"
+            aria-label="Jump to random root"
+            style={{ padding: '0.45rem' }}
+          >
+            <Dices size={20} />
           </button>
-
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-            <button
-              className="bare-icon-btn"
-              onClick={onRandomRoot}
-              title="Random root"
-              aria-label="Jump to random root"
-              style={{ padding: '0.45rem' }}
-            >
-              <Dices size={20} />
-            </button>
-            <button className="btn btn-primary btn-sm" onClick={() => onPracticeRoot(activeRoot)}>
-              <GraduationCap size={15} /> Practice this root
-            </button>
-          </div>
+          <button className="btn btn-primary btn-sm" onClick={() => onPracticeRoot(activeRoot)}>
+            <GraduationCap size={15} /> Practice this root
+          </button>
         </div>
 
         {/* Unified Compact Root Header + Branch Filter + Scannable Word Grid */}

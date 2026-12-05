@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, GraduationCap, Volume2 } from 'lucide-react';
+import { GraduationCap, Volume2 } from 'lucide-react';
 import type { CuratedTrack } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import type { LexiconCore } from '../lib/lexiconStore';
@@ -10,7 +10,6 @@ interface CollectionDetailViewProps {
   track: CuratedTrack;
   userWords: Record<string, UserWordRecord>;
   ipaAccent: 'us' | 'uk';
-  onBack: () => void;
   onSelectWord: (wordId: string) => void;
   onPracticeCollection: (track: CuratedTrack) => void;
 }
@@ -20,7 +19,6 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
   track,
   userWords,
   ipaAccent,
-  onBack,
   onSelectWord,
   onPracticeCollection,
 }) => {
@@ -30,12 +28,8 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
   const pctL = Math.round((learning / Math.max(1, track.wordIds.length)) * 100);
 
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <button className="btn btn-secondary btn-sm" onClick={onBack}>
-          <ArrowLeft size={15} /> Back
-        </button>
-
+    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.75rem' }}>
         <button className="btn btn-primary btn-sm" onClick={() => onPracticeCollection(track)}>
           <GraduationCap size={16} /> Practice this collection
         </button>

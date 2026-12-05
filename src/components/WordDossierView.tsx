@@ -382,7 +382,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               </div>
             )}
 
-            {((dossier.derived && dossier.derived.length > 0) || (dossier.related && dossier.related.length > 0)) && (
+            {activeRoot && ((dossier.derived && dossier.derived.length > 0) || (dossier.related && dossier.related.length > 0)) && (
               <div className="card" style={{ padding: '1.1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
                 <div className="eyebrow">Derived &amp; Related</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>

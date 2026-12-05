@@ -27,11 +27,11 @@ export const KNOWLEDGE_LEVELS: {
 ];
 
 /**
- * Unmistakable, cleanly legible anatomical side-profile Brain silhouette SVG
- * with crisp cortex folds — clearly readable even at 16-20px.
+ * Realistic sideways (lateral-view) anatomical Brain SVG with frontal/parietal/occipital dome,
+ * temporal lobe, cerebellum, short brainstem, and organic cortical ripples (gyri/sulci).
  */
 export const BrainGlyph: React.FC<{ size?: number; color?: string }> = ({
-  size = 18,
+  size = 19,
   color = 'currentColor',
 }) => (
   <svg
@@ -42,22 +42,40 @@ export const BrainGlyph: React.FC<{ size?: number; color?: string }> = ({
     aria-hidden="true"
     style={{ display: 'block', flexShrink: 0 }}
   >
-    {/* Solid recognizable brain silhouette (cerebrum + cerebellum + short stem) */}
+    {/* Main lateral cerebrum silhouette (facing right) */}
     <path
-      d="M9.4 4.2C7.4 4.2 5.7 5.5 5.3 7.3C3.8 7.8 2.8 9.2 2.8 10.9C2.8 12.6 3.9 14 5.4 14.5C5.6 16.4 7.2 17.8 9.2 17.8H11.6V19.6C11.6 20.1 12 20.5 12.5 20.5C13 20.5 13.4 20.1 13.4 19.6V17.4C14.3 17.7 15.3 17.8 16.2 17.6C18.3 17.2 19.8 15.6 20 13.6C21 12.9 21.5 11.7 21.3 10.3C21.1 8.8 19.9 7.6 18.5 7.2C18.1 5.4 16.4 4.2 14.4 4.2C13.4 4.2 12.5 4.5 11.9 5.1C11.2 4.5 10.3 4.2 9.4 4.2Z"
+      d="M7.2 15.2C4.5 14.9 2.6 12.9 2.8 10.3C2.9 8.2 4.3 6.5 6.4 5.8C7.6 4.1 9.8 3.2 12.2 3.4C14.7 3.6 16.9 4.8 18.2 6.6C20.2 7.2 21.4 9.0 21.2 11.1C21.0 13.4 19.2 14.9 16.9 15.0C15.9 15.9 14.5 16.2 13.1 15.8C11.9 16.2 10.4 16.0 9.4 15.3C8.7 15.5 7.9 15.4 7.2 15.2Z"
       fill={color}
-      opacity="0.18"
-      stroke={color}
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    {/* Crisp cortical folds (gyri/sulci) for instant visual recognition */}
-    <path
-      d="M12 5.3V16.8M8.8 8.2C8.8 9.4 7.8 10.2 6.8 10.2M9.2 13.4C8.2 13.4 7.5 12.8 7.3 12M15.2 8.2C15.2 9.4 16.2 10.2 17.2 10.2M14.8 13.4C15.8 13.4 16.5 12.8 16.7 12"
+      fillOpacity="0.16"
       stroke={color}
       strokeWidth="1.55"
       strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Cerebellum tucked under occipital lobe (back-left) */}
+    <path
+      d="M5.6 15.1C5.4 17.0 6.9 18.3 8.9 18.1C10.0 18.0 10.8 17.3 11.2 16.3"
+      fill={color}
+      fillOpacity="0.12"
+      stroke={color}
+      strokeWidth="1.45"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Short brainstem descending gently */}
+    <path
+      d="M10.8 16.7C11.0 18.2 10.6 19.5 10.0 20.4M12.6 16.1C12.7 17.8 12.3 19.3 11.7 20.4"
+      stroke={color}
+      strokeWidth="1.45"
+      strokeLinecap="round"
+    />
+    {/* Organic lateral cortical ripples (Sylvian fissure, central sulcus & gyri folds) */}
+    <path
+      d="M11.6 4.2C11.1 6.0 11.9 7.6 10.9 9.2M15.4 5.5C14.7 7.1 15.5 8.5 14.4 9.7M7.4 6.6C8.4 7.5 8.2 9.1 7.0 9.9M5.2 11.2C6.8 10.7 8.4 11.8 10.2 11.2C12.1 10.6 13.8 11.6 15.8 10.9C17.2 10.4 18.4 11.0 19.1 10.2M12.6 13.6C13.9 12.9 15.4 13.6 16.8 12.9M6.7 13.4C7.9 12.9 9.0 13.4 9.9 12.9"
+      stroke={color}
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </svg>
 );

@@ -103,36 +103,20 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
         </div>
 
         {hasUs && hasUk && (
-          <div
-            style={{
-              display: 'inline-flex',
-              background: 'var(--bg-surface)',
-              borderRadius: 'var(--radius-pill)',
-              padding: '2px',
-              fontSize: '0.78rem',
-            }}
-          >
+          <div className="segmented-bar" role="tablist" aria-label="IPA accent">
             <button
+              role="tab"
+              aria-selected={accent === 'us'}
+              className={`segmented-btn ${accent === 'us' ? 'active' : ''}`}
               onClick={() => toggleAccent('us')}
-              style={{
-                padding: '0.16rem 0.58rem',
-                borderRadius: 'var(--radius-pill)',
-                fontWeight: 600,
-                background: accent === 'us' ? 'var(--accent)' : 'transparent',
-                color: accent === 'us' ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-              }}
             >
               US
             </button>
             <button
+              role="tab"
+              aria-selected={accent === 'uk'}
+              className={`segmented-btn ${accent === 'uk' ? 'active' : ''}`}
               onClick={() => toggleAccent('uk')}
-              style={{
-                padding: '0.16rem 0.58rem',
-                borderRadius: 'var(--radius-pill)',
-                fontWeight: 600,
-                background: accent === 'uk' ? 'var(--accent)' : 'transparent',
-                color: accent === 'uk' ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-              }}
             >
               UK
             </button>
