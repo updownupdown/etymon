@@ -157,17 +157,17 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
             gap: '0.75rem',
           }}
         >
-          <div style={{ fontSize: '0.84rem', lineHeight: 1.5 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <span className="mono-ipa" style={{ fontWeight: 700, color: 'var(--accent-teal)', fontSize: '1rem' }}>
+          <div style={{ fontSize: '0.94rem', lineHeight: 1.55 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+              <span className="mono-ipa" style={{ fontWeight: 700, color: 'var(--accent-teal)', fontSize: '1.12rem' }}>
                 /{selectedPhoneme.symbol}/
               </span>
               <strong style={{ color: 'var(--ink-primary)' }}>{selectedPhoneme.name}</strong>
-              <span className="chip" style={{ fontSize: '0.7rem', padding: '0.1rem 0.45rem' }}>
+              <span className="chip" style={{ fontSize: '0.78rem', padding: '0.12rem 0.52rem' }}>
                 {selectedPhoneme.category}
               </span>
             </div>
-            <div style={{ color: 'var(--ink-secondary)', marginTop: '0.22rem' }}>
+            <div style={{ color: 'var(--ink-secondary)', marginTop: '0.25rem' }}>
               {selectedPhoneme.cue}{' '}
               <span style={{ color: 'var(--ink-muted)' }}>({selectedPhoneme.articulation}.)</span>
             </div>
@@ -175,13 +175,13 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
               <button
                 onClick={() => onJumpToIpaLab(selectedPhoneme.symbol)}
                 style={{
-                  marginTop: '0.35rem',
-                  fontSize: '0.78rem',
+                  marginTop: '0.4rem',
+                  fontSize: '0.88rem',
                   fontWeight: 600,
                   color: 'var(--accent-teal)',
                 }}
               >
-                Open /{selectedPhoneme.symbol}/ in IPA Lab →
+                See aligned words for /{selectedPhoneme.symbol}/ in IPA Chart →
               </button>
             )}
           </div>
@@ -190,13 +190,13 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
             aria-label="Close phoneme details"
             style={{ color: 'var(--ink-muted)', padding: '0.2rem' }}
           >
-            <X size={15} />
+            <X size={16} />
           </button>
         </div>
       ) : (
         activeIpa && (
-          <div style={{ marginTop: '0.45rem', fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-            Tap any IPA symbol above to inspect tongue position, voicing, and stress.
+          <div style={{ marginTop: '0.5rem', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+            Tap any IPA symbol to inspect how it is pronounced.
           </div>
         )
       )}

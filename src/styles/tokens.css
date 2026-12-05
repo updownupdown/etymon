@@ -36,6 +36,19 @@
   --accent-crimson: #B93E3E;
   --accent-crimson-soft: #FAE8E8;
 
+  /* Morpheme Word Anatomy palette (Light) */
+  --morph-prefix-bg: #EAF1F8;
+  --morph-prefix-ink: #2C5C8A;
+  --morph-prefix-border: rgba(44, 92, 138, 0.28);
+
+  --morph-root-bg: #F9EAE4;
+  --morph-root-ink: #B34E2B;
+  --morph-root-border: rgba(179, 78, 43, 0.3);
+
+  --morph-suffix-bg: #E7F3EC;
+  --morph-suffix-ink: #2F6E4B;
+  --morph-suffix-border: rgba(47, 110, 75, 0.28);
+
   /* Origin family hues */
   --origin-latin: #216875;
   --origin-greek: #B85633;
@@ -69,14 +82,14 @@
   --bg-surface: #1E1C19;
   --bg-subtle: #26231F;
   --bg-inset: #2F2B26;
-  --bg-glass: rgba(21, 20, 18, 0.86);
+  --bg-glass: rgba(21, 20, 18, 0.88);
 
   --ink-primary: #F3EFE7;
-  --ink-secondary: #B4ACA0;
-  --ink-muted: #827B70;
+  --ink-secondary: #C2BAB0;
+  --ink-muted: #938C81;
 
   --border-subtle: #2F2B26;
-  --border-strong: #433D35;
+  --border-strong: #464038;
 
   --accent-terra: #E07852;
   --accent-terra-hover: #EB8965;
@@ -94,6 +107,19 @@
 
   --accent-crimson: #E26B6B;
   --accent-crimson-soft: rgba(226, 107, 107, 0.16);
+
+  /* Morpheme Word Anatomy palette (Dark) */
+  --morph-prefix-bg: rgba(114, 164, 212, 0.16);
+  --morph-prefix-ink: #7FB3E3;
+  --morph-prefix-border: rgba(127, 179, 227, 0.32);
+
+  --morph-root-bg: rgba(224, 120, 82, 0.17);
+  --morph-root-ink: #EB8965;
+  --morph-root-border: rgba(235, 137, 101, 0.34);
+
+  --morph-suffix-bg: rgba(103, 180, 135, 0.16);
+  --morph-suffix-ink: #76C497;
+  --morph-suffix-border: rgba(118, 196, 151, 0.32);
 
   --origin-latin: #55B0C0;
   --origin-greek: #E07852;

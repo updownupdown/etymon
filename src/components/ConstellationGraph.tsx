@@ -399,10 +399,10 @@ export const ConstellationGraph: React.FC<ConstellationGraphProps> = ({
                     />
                     <text
                       x={b.x}
-                      y={b.y + 4}
+                      y={b.y + 4.5}
                       textAnchor="middle"
                       fill="var(--ink-secondary)"
-                      fontSize="11.5"
+                      fontSize="12.5"
                       fontWeight="500"
                       fontFamily="Outfit, sans-serif"
                     >
@@ -423,10 +423,10 @@ export const ConstellationGraph: React.FC<ConstellationGraphProps> = ({
                   >
                     <rect
                       x={w.x - 94}
-                      y={w.y - 17}
-                      width={188}
-                      height={34}
-                      rx={17}
+                      y={w.y - 18}
+                      width={192}
+                      height={36}
+                      rx={18}
                       fill={
                         w.isActive
                           ? 'var(--accent-terra-soft)'
@@ -459,9 +459,9 @@ export const ConstellationGraph: React.FC<ConstellationGraphProps> = ({
                     />
                     <text
                       x={w.x - 62}
-                      y={w.y + 4.5}
+                      y={w.y + 5}
                       fill="var(--ink-primary)"
-                      fontSize="13.5"
+                      fontSize="14.5"
                       fontWeight={w.isActive ? '700' : '500'}
                       fontFamily="Newsreader, Georgia, serif"
                     >

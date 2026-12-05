@@ -268,25 +268,25 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     }}
                   >
                     <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', flexWrap: 'wrap' }}>
                         <span className={`status-dot ${status}`} />
-                        <span className="serif" style={{ fontWeight: 600, fontSize: '1.08rem', color: 'var(--ink-primary)' }}>
+                        <span className="serif" style={{ fontWeight: 600, fontSize: '1.16rem', color: 'var(--ink-primary)' }}>
                           {w.word}
                         </span>
-                        <span style={{ fontSize: '0.75rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
+                        <span style={{ fontSize: '0.84rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
                           {w.pos}
                         </span>
                         {w.ipa && (
-                          <span className="mono-ipa" style={{ fontSize: '0.78rem', color: 'var(--accent-teal)' }}>
+                          <span className="mono-ipa" style={{ fontSize: '0.88rem', color: 'var(--accent-teal)' }}>
                             {w.ipa}
                           </span>
                         )}
                       </div>
                       <div
                         style={{
-                          fontSize: '0.82rem',
+                          fontSize: '0.9rem',
                           color: 'var(--ink-secondary)',
-                          marginTop: '0.15rem',
+                          marginTop: '0.18rem',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -295,7 +295,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {w.shortGloss}
                       </div>
                     </div>
-                    <span className="chip" style={{ flexShrink: 0, fontSize: '0.72rem' }}>
+                    <span className="chip" style={{ flexShrink: 0, fontSize: '0.8rem' }}>
                       {w.origin}
                     </span>
                   </button>
@@ -303,22 +303,6 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               })
             )}
           </div>
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '0.55rem 1.1rem',
-            borderTop: '1px solid var(--border-subtle)',
-            background: 'var(--bg-subtle)',
-            fontSize: '0.74rem',
-            color: 'var(--ink-muted)',
-          }}
-        >
-          <span>Tip: prefix with <code>/</code> to search by IPA pronunciation</span>
-          <span>↑↓ navigate · ↵ open · esc close</span>
         </div>
       </div>
     </div>

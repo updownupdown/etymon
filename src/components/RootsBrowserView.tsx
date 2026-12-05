@@ -320,41 +320,34 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
             >
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
                     {r.langName}
                   </span>
-                  <span className="chip" style={{ fontSize: '0.72rem', padding: '0.14rem 0.52rem' }}>
-                    <GitBranch size={11} /> {r.totalWords}
+                  <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', fontWeight: 500 }}>
+                    <GitBranch size={12} style={{ verticalAlign: '-1px', marginRight: '0.2rem' }} />
+                    {r.totalWords} words
                   </span>
                 </div>
 
-                <div className="serif" style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--accent-terra)', marginTop: '0.28rem' }}>
+                <div className="serif" style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--accent-terra)', marginTop: '0.28rem' }}>
                   {r.form}
                 </div>
-                <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: '0.12rem', fontStyle: 'italic' }}>
+                <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', marginTop: '0.12rem', fontStyle: 'italic' }}>
                   “{r.meaning}”
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
-                {r.wordIds.slice(0, 5).map((wid) => (
-                  <span
-                    key={wid}
-                    className="chip"
-                    style={{ fontSize: '0.72rem', padding: '0.12rem 0.48rem', background: 'var(--bg-canvas)' }}
-                  >
-                    <span className={`status-dot ${userWords[wid]?.status || 'undiscovered'}`} />
-                    {wid}
-                  </span>
-                ))}
+              <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
+                {r.wordIds.slice(0, 5).join(', ')}
+                {r.wordIds.length > 5 ? '…' : ''}
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
-                <div className="progress-track" style={{ height: '5px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.38rem' }}>
+                <div className="progress-track" style={{ height: '6px' }}>
                   <div className="progress-fill-sage" style={{ width: `${pctM}%` }} />
                   <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
                 </div>
-                <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'flex', justifyContent: 'space-between' }}>
                   <span>{mastered + learning} of {r.wordIds.length} illuminated</span>
                   <span style={{ color: 'var(--accent-teal)', fontWeight: 600 }}>Explore →</span>
                 </div>

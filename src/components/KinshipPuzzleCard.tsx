@@ -103,7 +103,7 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
               </span>
             )}
           </div>
-          <h3 className="serif" style={{ margin: '0.3rem 0 0', fontSize: '1.25rem', fontWeight: 600 }}>
+          <h3 className="serif" style={{ margin: '0.35rem 0 0', fontSize: '1.4rem', fontWeight: 600 }}>
             Which 3 words share {puzzle.rootLang}{' '}
             <span style={{ color: 'var(--accent-terra)', fontStyle: 'italic' }}>{puzzle.rootForm}</span>{' '}
             <span style={{ color: 'var(--ink-secondary)', fontWeight: 400 }}>
@@ -118,13 +118,13 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
           onClick={onNextPuzzle}
           title="Try another Root Kinship puzzle"
         >
-          <RefreshCw size={13} />
+          <RefreshCw size={14} />
           Shuffle
         </button>
       </div>
 
       {/* 5 Candidate Words */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
         {candidates.map((w) => {
           const isPicked = picked.includes(w);
           const isKin = kinSet.has(w);
@@ -157,20 +157,20 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.45rem',
-                padding: '0.55rem 0.95rem',
+                padding: '0.62rem 1.1rem',
                 borderRadius: 'var(--radius-pill)',
                 background: bg,
                 border: `1.5px solid ${border}`,
                 color,
                 fontFamily: 'var(--font-serif)',
-                fontSize: '1.05rem',
+                fontSize: '1.16rem',
                 fontWeight: 600,
                 transition: 'all 160ms var(--ease-spring)',
               }}
-              title={submitted ? `Inspect "${w}" dossier` : `Select "${w}"`}
+              title={submitted ? `Inspect “${w}”` : `Select “${w}”`}
             >
-              {submitted && isKin && <Check size={14} />}
-              {submitted && isPicked && !isKin && <X size={14} />}
+              {submitted && isKin && <Check size={15} />}
+              {submitted && isPicked && !isKin && <X size={15} />}
               {w}
             </button>
           );
@@ -179,8 +179,8 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
 
       {!submitted ? (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-            Select 3 words ({picked.length}/3 selected)
+          <span style={{ fontSize: '0.9rem', color: 'var(--ink-muted)' }}>
+            Select 3 words ({picked.length} of 3 selected)
           </span>
           <button
             className="btn btn-primary btn-sm"
@@ -195,24 +195,24 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
         <div
           className="view-enter card-subtle"
           style={{
-            padding: '0.85rem 1rem',
+            padding: '1rem 1.15rem',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.5rem',
+            gap: '0.55rem',
           }}
         >
-          <div style={{ fontSize: '0.88rem', fontWeight: 700, color: isPerfect ? 'var(--accent-sage)' : 'var(--accent-amber)' }}>
+          <div style={{ fontSize: '0.96rem', fontWeight: 700, color: isPerfect ? 'var(--accent-sage)' : 'var(--accent-amber)' }}>
             {isPerfect
-              ? 'Spot on — all 3 etymological cousins identified!'
-              : `${correctCount} of 3 cousins matched — here is the full linguistic story:`}
+              ? 'Spot on — all 3 cousins share this ancient root!'
+              : `${correctCount} of 3 matched — here is the story:`}
           </div>
-          <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
+          <p style={{ margin: 0, fontSize: '0.94rem', color: 'var(--ink-secondary)', lineHeight: 1.58 }}>
             {puzzle.explanation}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.2rem' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
-              <Compass size={12} style={{ verticalAlign: '-1px', marginRight: '0.25rem' }} />
-              Tap any word pill above to open its dossier &amp; constellation
+            <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+              <Compass size={13} style={{ verticalAlign: '-2px', marginRight: '0.3rem' }} />
+              Tap any word above to explore its full dossier
             </span>
             <button className="btn btn-secondary btn-sm" onClick={onNextPuzzle}>
               Next Puzzle →

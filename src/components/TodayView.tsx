@@ -15,6 +15,7 @@ import { getDailyPuzzle, getDailyWordId, loadWordDossier, type LexiconCore } fro
 import { playWordPronunciation } from '../lib/ipaData';
 import { todayKey } from '../lib/userDb';
 import { KinshipPuzzleCard } from './KinshipPuzzleCard';
+import { WordAnatomy } from './WordAnatomy';
 
 interface TodayViewProps {
   core: LexiconCore;
@@ -56,7 +57,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
   useEffect(() => {
     if (!dailyWordId) return;
-    loadWordDossier(core, dailyWordId).then(setDailyDossier);
+    loadWordDossier(core, dailyWordId).then(setDailyDossier).catch(() => {});
   }, [core, dailyWordId]);
 
   const activePuzzle: KinshipPuzzle | null = React.useMemo(() => {
@@ -86,62 +87,64 @@ export const TodayView: React.FC<TodayViewProps> = ({
   };
 
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      {/* Hero Momentum Row */}
+    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+      {/* Hero Row: Daily Practice + Etymon of the Day */}
       <section
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-          gap: '1.15rem',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+          gap: '1.25rem',
         }}
       >
-        {/* Daily Review & Momentum Card */}
+        {/* Daily Review Card */}
         <div
           className="card"
           style={{
-            padding: '1.45rem 1.55rem',
+            padding: '1.65rem 1.7rem',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '1.1rem',
+            gap: '1.25rem',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.75rem' }}>
             <div>
               <div className="eyebrow">Daily Practice</div>
-              <h2 className="serif" style={{ margin: '0.28rem 0 0', fontSize: '1.65rem', fontWeight: 600, lineHeight: 1.2 }}>
+              <h2 className="serif" style={{ margin: '0.3rem 0 0', fontSize: '1.8rem', fontWeight: 600, lineHeight: 1.2 }}>
                 {dueCount > 0 ? (
                   <>
                     <span style={{ color: 'var(--accent-terra)' }}>{dueCount}</span>{' '}
-                    {dueCount === 1 ? 'card' : 'cards'} ready for recall
+                    {dueCount === 1 ? 'word' : 'words'} ready to review
                   </>
                 ) : learningTotal > 0 ? (
                   'All caught up for today'
                 ) : (
-                  'Start your living lexicon'
+                  'Build your living vocabulary'
                 )}
               </h2>
             </div>
 
-            <div
-              className="chip"
-              style={{
-                background: streak > 0 ? 'var(--accent-amber-soft)' : 'var(--bg-subtle)',
-                color: streak > 0 ? 'var(--accent-amber)' : 'var(--ink-muted)',
-                borderColor: 'transparent',
-                fontWeight: 700,
-              }}
-            >
-              <Flame size={14} />
-              {streak}d rhythm
-            </div>
+            {streak > 0 && (
+              <div
+                className="chip"
+                style={{
+                  background: 'var(--accent-amber-soft)',
+                  color: 'var(--accent-amber)',
+                  borderColor: 'transparent',
+                  fontWeight: 700,
+                }}
+              >
+                <Flame size={15} />
+                {streak}d streak
+              </div>
+            )}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
-              <span>Today’s reviews: <strong>{todayStats.reviews}</strong> / {dailyGoal}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
+              <span>Today: <strong>{todayStats.reviews}</strong> / {dailyGoal} reviews</span>
               <span>
-                <strong style={{ color: 'var(--accent-sage)' }}>{masteredTotal}</strong> mastered · {learningTotal} learning
+                <strong style={{ color: 'var(--accent-sage)' }}>{masteredTotal}</strong> mastered · {learningTotal} studying
               </span>
             </div>
             <div className="progress-track">
@@ -149,52 +152,52 @@ export const TodayView: React.FC<TodayViewProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
             <button className="btn btn-primary" onClick={onStartPractice}>
-              <GraduationCap size={17} />
-              {dueCount > 0 ? 'Start Review Session' : learningTotal > 0 ? 'Practice Ahead' : 'Build Starter Deck'}
+              <GraduationCap size={18} />
+              {dueCount > 0 ? 'Start Practice' : learningTotal > 0 ? 'Practice Ahead' : 'Pick a Starter Pack'}
             </button>
             <button
               className="btn btn-secondary"
               onClick={() => onSelectWord(dailyWordId)}
             >
-              <Compass size={16} />
-              Explore Free
+              <Compass size={17} />
+              Explore Words
             </button>
           </div>
         </div>
 
-        {/* Etymon of the Day Spotlight */}
+        {/* Etymon of the Day */}
         <div
           className="card"
           style={{
-            padding: '1.45rem 1.55rem',
+            padding: '1.65rem 1.7rem',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '0.9rem',
+            gap: '1rem',
             background: 'linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-subtle) 100%)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
             <span className="eyebrow" style={{ color: 'var(--accent-teal)' }}>
-              Etymon of the Day
+              Word of the Day
             </span>
             {dailyDossier && (
-              <span className="chip" style={{ fontSize: '0.72rem' }}>
-                {dailyDossier.origin} · {dailyDossier.primaryPos}
+              <span style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
+                {dailyDossier.origin} · <em>{dailyDossier.primaryPos}</em>
               </span>
             )}
           </div>
 
           {dailyDossier ? (
             <>
-              <div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
                   <button
                     onClick={() => onSelectWord(dailyDossier.id)}
                     className="display-word"
-                    style={{ fontSize: '2.15rem', textAlign: 'left', color: 'var(--ink-primary)' }}
+                    style={{ fontSize: '2.35rem', textAlign: 'left', color: 'var(--ink-primary)' }}
                   >
                     {dailyDossier.word}
                   </button>
@@ -202,53 +205,45 @@ export const TodayView: React.FC<TodayViewProps> = ({
                     className="icon-btn"
                     onClick={handlePlayDaily}
                     aria-label={`Pronounce ${dailyDossier.word}`}
-                    style={{ width: 32, height: 32, color: 'var(--accent-teal)' }}
+                    style={{ width: 36, height: 36, color: 'var(--accent-teal)' }}
                   >
-                    <Volume2 size={16} />
+                    <Volume2 size={17} />
                   </button>
                 </div>
 
                 {(dailyDossier.ipa.us || dailyDossier.ipa.uk) && (
-                  <div className="mono-ipa" style={{ fontSize: '0.88rem', color: 'var(--accent-teal)', marginTop: '0.2rem' }}>
+                  <div className="mono-ipa" style={{ fontSize: '0.98rem', color: 'var(--accent-teal)' }}>
                     {dailyDossier.ipa.us || dailyDossier.ipa.uk}
                   </div>
                 )}
 
-                <p style={{ margin: '0.55rem 0 0', fontSize: '0.9rem', color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+                <p style={{ margin: 0, fontSize: '0.98rem', color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
                   {dailyDossier.senses[0]?.gloss}
                 </p>
 
-                {dailyDossier.lineage.length > 0 && (
-                  <div style={{ marginTop: '0.5rem', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                    From {dailyDossier.lineage[0].langName}{' '}
-                    <span className="serif" style={{ fontStyle: 'italic', color: 'var(--accent-terra)', fontWeight: 600 }}>
-                      {dailyDossier.lineage[0].form}
-                    </span>
-                    {dailyDossier.lineage[0].meaning ? ` (“${dailyDossier.lineage[0].meaning}”)` : ''}
-                  </div>
-                )}
+                <WordAnatomy dossier={dailyDossier} compact />
               </div>
 
-              <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
                 <button className="btn btn-secondary btn-sm" onClick={() => onSelectWord(dailyDossier.id)}>
-                  Explore Constellation <ArrowRight size={14} />
+                  Explore Roots <ArrowRight size={15} />
                 </button>
                 {dailyStatus === 'undiscovered' ? (
                   <button
                     className="btn btn-teal btn-sm"
                     onClick={() => onSetStatus(dailyDossier.id, 'learning')}
                   >
-                    <BookmarkPlus size={14} /> Add to Deck
+                    <BookmarkPlus size={15} /> Add to Practice
                   </button>
                 ) : (
-                  <span className="chip" style={{ color: 'var(--accent-sage)', fontWeight: 600 }}>
-                    {dailyStatus === 'mastered' ? 'Mastered ✓' : 'In Study Deck'}
+                  <span style={{ fontSize: '0.88rem', color: 'var(--accent-sage)', fontWeight: 600 }}>
+                    {dailyStatus === 'mastered' ? 'Mastered ✓' : 'In Practice Deck'}
                   </span>
                 )}
               </div>
             </>
           ) : (
-            <div style={{ color: 'var(--ink-muted)', fontSize: '0.9rem' }}>Loading today’s etymon…</div>
+            <div style={{ color: 'var(--ink-muted)', fontSize: '0.96rem' }}>Loading today’s word…</div>
           )}
         </div>
       </section>
@@ -265,25 +260,25 @@ export const TodayView: React.FC<TodayViewProps> = ({
         />
       )}
 
-      {/* Curated Vocabulary Tracks */}
-      <section style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+      {/* Curated Vocabulary Tracks (Cleaner, Calmer Cards) */}
+      <section style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
           <div>
             <div className="eyebrow">Curated Tracks</div>
-            <h2 className="serif" style={{ margin: '0.15rem 0 0', fontSize: '1.45rem', fontWeight: 600 }}>
-              Guided Voyages Through English
+            <h2 className="serif" style={{ margin: '0.15rem 0 0', fontSize: '1.6rem', fontWeight: 600 }}>
+              Guided Collections
             </h2>
           </div>
-          <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-            {core.manifest.wordCount.toLocaleString()} words · {core.manifest.rootCount.toLocaleString()} root constellations
+          <span style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
+            {core.manifest.wordCount.toLocaleString()} words · {core.manifest.rootCount.toLocaleString()} root families
           </span>
         </div>
 
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))',
-            gap: '1rem',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+            gap: '1.1rem',
           }}
         >
           {core.collections.tracks.map((track) => {
@@ -297,52 +292,30 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 key={track.id}
                 className="card-interactive"
                 style={{
-                  padding: '1.2rem 1.25rem',
+                  padding: '1.35rem 1.4rem',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  gap: '0.85rem',
+                  gap: '1rem',
                 }}
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                    <span className="chip" style={{ fontSize: '0.7rem', color: 'var(--accent-terra)', background: 'var(--accent-terra-soft)', borderColor: 'transparent', fontWeight: 600 }}>
-                      {track.tag}
-                    </span>
-                    <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-                      {mastered + learning}/{track.wordIds.length} illuminated
+                    <span className="eyebrow" style={{ color: 'var(--accent-terra)' }}>{track.tag}</span>
+                    <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                      {mastered + learning} / {track.wordIds.length} words
                     </span>
                   </div>
 
-                  <h3 className="serif" style={{ margin: '0.55rem 0 0.25rem', fontSize: '1.2rem', fontWeight: 600 }}>
+                  <h3 className="serif" style={{ margin: '0.4rem 0 0.3rem', fontSize: '1.3rem', fontWeight: 600 }}>
                     {track.title}
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--ink-secondary)', lineHeight: 1.48 }}>
+                  <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.52 }}>
                     {track.subtitle}
                   </p>
                 </div>
 
-                {/* Preview words */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem' }}>
-                  {track.wordIds.slice(0, 5).map((wid) => (
-                    <button
-                      key={wid}
-                      className="chip chip-clickable"
-                      style={{ fontSize: '0.74rem', padding: '0.16rem 0.55rem' }}
-                      onClick={() => onSelectWord(wid)}
-                    >
-                      <span className={`status-dot ${userWords[wid]?.status || 'undiscovered'}`} />
-                      {wid}
-                    </button>
-                  ))}
-                  {track.wordIds.length > 5 && (
-                    <span style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', alignSelf: 'center', marginLeft: '0.15rem' }}>
-                      +{track.wordIds.length - 5}
-                    </span>
-                  )}
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
                   <div className="progress-track" style={{ height: '6px' }}>
                     <div className="progress-fill-sage" style={{ width: `${pctM}%` }} />
                     <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
@@ -352,13 +325,13 @@ export const TodayView: React.FC<TodayViewProps> = ({
                       className="btn btn-secondary btn-sm"
                       onClick={() => onSelectWord(track.wordIds[0])}
                     >
-                      <BookOpen size={13} /> Browse
+                      <BookOpen size={14} /> Explore
                     </button>
                     <button
                       className="btn btn-teal btn-sm"
                       onClick={() => onAddTrackToDeck(track)}
                     >
-                      <Sparkles size={13} /> + Add 5 to Deck
+                      <Sparkles size={14} /> + Add 5 to Practice
                     </button>
                   </div>
                 </div>
@@ -370,17 +343,17 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
       {/* Recently Explored Shelf */}
       {recentWords.length > 0 && (
-        <section className="card" style={{ padding: '1.15rem 1.3rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        <section className="card" style={{ padding: '1.25rem 1.4rem', display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
           <div className="eyebrow">Recently Explored</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-            {recentWords.slice(0, 14).map((wid) => (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            {recentWords.slice(0, 10).map((wid) => (
               <button
                 key={wid}
                 className="chip chip-clickable"
                 onClick={() => onSelectWord(wid)}
               >
                 <span className={`status-dot ${userWords[wid]?.status || 'undiscovered'}`} />
-                <span className="serif" style={{ fontSize: '0.92rem', fontWeight: 500 }}>{wid}</span>
+                <span className="serif" style={{ fontSize: '0.98rem', fontWeight: 500 }}>{wid}</span>
               </button>
             ))}
           </div>

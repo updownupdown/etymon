@@ -4,6 +4,8 @@ import {
   BookmarkCheck,
   BookmarkPlus,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Dices,
   GitBranch,
   History,
@@ -15,6 +17,7 @@ import type { RootEntry, WordDossier } from '../types/lexicon';
 import type { MasteryStatus, UserWordRecord } from '../types/user';
 import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { IpaStudio } from './IpaStudio';
+import { WordAnatomy } from './WordAnatomy';
 import { ConstellationGraph } from './ConstellationGraph';
 
 interface WordDossierViewProps {
@@ -53,6 +56,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   const [activeRootIdx, setActiveRootIdx] = useState(0);
   const [editingNote, setEditingNote] = useState(false);
   const [noteDraft, setNoteDraft] = useState('');
+  const [showAllSenses, setShowAllSenses] = useState(false);
 
   const record = userWords[wordId];
   const status: MasteryStatus = record?.status || 'undiscovered';
@@ -63,6 +67,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     setLoadErr(null);
     setActiveRootIdx(0);
     setEditingNote(false);
+    setShowAllSenses(false);
     setNoteDraft(userWords[wordId]?.note || '');
 
     loadWordDossier(core, wordId)
@@ -75,7 +80,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
       .catch(() => {
         if (!cancelled) {
           setDossier(null);
-          setLoadErr('Could not load this word shard. If you are offline, download the Full Offline Pack in Atlas → Settings.');
+          setLoadErr('Could not load this word. If you are offline, download the Offline Pack in Settings.');
           setLoading(false);
         }
       });
@@ -89,77 +94,83 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     .filter((r): r is RootEntry => Boolean(r));
   const activeRoot = roots[activeRootIdx] || roots[0] || null;
 
-  const tierLabel = dossier?.tier === 1 ? 'Core' : dossier?.tier === 2 ? 'Elevated' : 'Scholarly';
-
   const handleSaveNote = () => {
     onSaveNote(wordId, noteDraft.trim());
     setEditingNote(false);
   };
 
+  const visibleSenses = dossier
+    ? showAllSenses
+      ? dossier.senses
+      : dossier.senses.slice(0, 3)
+    : [];
+
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-      {/* Exploration Trail & Quick Actions */}
+    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+      {/* Clean Trail Bar (only shown when navigating multiple words) + Random Word */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          justifyContent: trail.length > 1 ? 'space-between' : 'flex-end',
           gap: '0.75rem',
           flexWrap: 'wrap',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            overflowX: 'auto',
-            maxWidth: '100%',
-            paddingBottom: '2px',
-          }}
-        >
-          <span
+        {trail.length > 1 && (
+          <div
             style={{
-              display: 'inline-flex',
+              display: 'flex',
               alignItems: 'center',
-              gap: '0.3rem',
-              fontSize: '0.76rem',
-              color: 'var(--ink-muted)',
-              fontWeight: 600,
-              flexShrink: 0,
+              gap: '0.45rem',
+              overflowX: 'auto',
+              maxWidth: '100%',
+              paddingBottom: '2px',
             }}
           >
-            <History size={13} /> Trail
-          </span>
-          {trail.slice(0, 7).map((tid, idx) => (
-            <React.Fragment key={`${tid}-${idx}`}>
-              {idx > 0 && <ArrowRight size={12} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />}
-              <button
-                className={`chip ${tid === wordId ? 'chip-active' : 'chip-clickable'}`}
-                onClick={() => onSelectWord(tid)}
-                style={{ flexShrink: 0 }}
-              >
-                {tid}
-              </button>
-            </React.Fragment>
-          ))}
-        </div>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.32rem',
+                fontSize: '0.84rem',
+                color: 'var(--ink-muted)',
+                fontWeight: 600,
+                flexShrink: 0,
+              }}
+            >
+              <History size={14} /> Trail
+            </span>
+            {trail.slice(0, 6).map((tid, idx) => (
+              <React.Fragment key={`${tid}-${idx}`}>
+                {idx > 0 && <ArrowRight size={13} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />}
+                <button
+                  className={`chip ${tid === wordId ? 'chip-active' : 'chip-clickable'}`}
+                  onClick={() => onSelectWord(tid)}
+                  style={{ flexShrink: 0 }}
+                >
+                  {tid}
+                </button>
+              </React.Fragment>
+            ))}
+          </div>
+        )}
 
         <button className="btn btn-secondary btn-sm" onClick={onSurpriseMe}>
-          <Dices size={14} />
-          Surprise Word
+          <Dices size={15} />
+          Random Word
         </button>
       </div>
 
       {loading ? (
-        <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
-          Opening dossier for <span className="serif" style={{ fontStyle: 'italic' }}>{wordId}</span>…
+        <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '1rem' }}>
+          Opening <span className="serif" style={{ fontStyle: 'italic' }}>{wordId}</span>…
         </div>
       ) : loadErr ? (
         <div className="card" style={{ padding: '2.5rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.85rem' }}>
-          <div style={{ color: 'var(--ink-secondary)', maxWidth: '460px' }}>{loadErr}</div>
+          <div style={{ color: 'var(--ink-secondary)', maxWidth: '460px', fontSize: '0.98rem' }}>{loadErr}</div>
           <button className="btn btn-primary btn-sm" onClick={() => setRetryNonce((n) => n + 1)}>
-            Retry Loading “{wordId}”
+            Retry “{wordId}”
           </button>
         </div>
       ) : !dossier ? (
@@ -168,85 +179,73 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
         </div>
       ) : (
         <div className="explore-grid">
-          {/* LEFT COLUMN: WORD DOSSIER */}
-          <article className="card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            {/* Headword & Mastery Controls */}
+          {/* LEFT COLUMN: STREAMLINED WORD DOSSIER */}
+          <article className="card" style={{ padding: '1.65rem', display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+            {/* Headword & Single Clean Mastery Action */}
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
               <div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.65rem', flexWrap: 'wrap' }}>
-                  <h1 className="display-word" style={{ margin: 0, fontSize: 'clamp(2rem, 4vw, 2.75rem)' }}>
-                    {dossier.word}
-                  </h1>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-                  {dossier.pos.map((p) => (
-                    <span
-                      key={p}
-                      className="chip"
-                      style={{ fontStyle: 'italic', background: 'var(--bg-subtle)', color: 'var(--ink-primary)' }}
-                    >
-                      {p}
-                    </span>
-                  ))}
-                  <span className="chip">{dossier.origin} origin</span>
-                  <span className="chip">{tierLabel}</span>
+                <h1 className="display-word" style={{ margin: 0, fontSize: 'clamp(2.2rem, 4.5vw, 3rem)' }}>
+                  {dossier.word}
+                </h1>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.45rem', fontSize: '0.94rem', color: 'var(--ink-secondary)' }}>
+                  <span style={{ fontStyle: 'italic', fontWeight: 500 }}>{dossier.pos.join(', ')}</span>
+                  <span style={{ color: 'var(--border-strong)' }}>·</span>
+                  <span>{dossier.origin} origin</span>
                 </div>
               </div>
 
-              {/* Mastery Control Trio */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.35rem' }}>
                 {status === 'undiscovered' && (
                   <>
                     <button
                       className="btn btn-primary btn-sm"
                       onClick={() => onSetStatus(dossier.id, 'learning')}
                     >
-                      <BookmarkPlus size={15} />
-                      Add to Study Deck
+                      <BookmarkPlus size={16} />
+                      Add to Practice
                     </button>
                     <button
-                      className="btn btn-secondary btn-sm"
                       onClick={() => onSetStatus(dossier.id, 'mastered')}
-                      title="Mark as already known"
+                      style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', fontWeight: 500 }}
                     >
-                      <CheckCircle2 size={15} />
-                      Know It
+                      I already know this
                     </button>
                   </>
                 )}
                 {status === 'learning' && (
-                  <>
+                  <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
                     <button
                       className="btn btn-amber btn-sm"
                       onClick={() => onSetStatus(dossier.id, 'undiscovered')}
-                      title="Remove from study deck"
+                      title="Remove from practice deck"
                     >
-                      <BookmarkCheck size={15} />
-                      In Study Deck
+                      <BookmarkCheck size={16} />
+                      Studying
                     </button>
                     <button
                       className="btn btn-sage btn-sm"
                       onClick={() => onSetStatus(dossier.id, 'mastered')}
                     >
-                      <CheckCircle2 size={15} />
-                      Mark Mastered
-                    </button>
-                  </>
-                )}
-                {status === 'mastered' && (
-                  <>
-                    <button
-                      className="btn btn-sage btn-sm"
-                      onClick={() => onSetStatus(dossier.id, 'learning')}
-                      title="Move back to active study deck"
-                    >
-                      <CheckCircle2 size={15} />
+                      <CheckCircle2 size={16} />
                       Mastered
                     </button>
-                  </>
+                  </div>
+                )}
+                {status === 'mastered' && (
+                  <button
+                    className="btn btn-sage btn-sm"
+                    onClick={() => onSetStatus(dossier.id, 'learning')}
+                    title="Move back to active practice"
+                  >
+                    <CheckCircle2 size={16} />
+                    Mastered ✓
+                  </button>
                 )}
               </div>
             </div>
+
+            {/* Color-Coded Word Anatomy (Prefix / Root / Suffix) */}
+            <WordAnatomy dossier={dossier} />
 
             {/* Interactive IPA Studio */}
             <IpaStudio
@@ -257,35 +256,38 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
             />
 
             {/* Definitions & Examples */}
-            <section style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <div className="eyebrow">Definitions &amp; Nuance</div>
+            <section style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="eyebrow">Definitions</div>
               <ol
                 style={{
                   margin: 0,
-                  paddingLeft: '1.25rem',
+                  paddingLeft: '1.35rem',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '0.75rem',
+                  gap: '0.85rem',
+                  fontSize: '1.02rem',
                 }}
               >
-                {dossier.senses.map((s, idx) => (
+                {visibleSenses.map((s, idx) => (
                   <li key={idx} style={{ paddingLeft: '0.2rem' }}>
-                    <div style={{ lineHeight: 1.55 }}>
-                      <span
-                        style={{
-                          fontSize: '0.74rem',
-                          fontWeight: 600,
-                          fontStyle: 'italic',
-                          color: 'var(--ink-muted)',
-                          marginRight: '0.45rem',
-                        }}
-                      >
-                        ({s.pos})
-                      </span>
+                    <div style={{ lineHeight: 1.58 }}>
+                      {dossier.pos.length > 1 && (
+                        <span
+                          style={{
+                            fontSize: '0.86rem',
+                            fontWeight: 500,
+                            fontStyle: 'italic',
+                            color: 'var(--ink-muted)',
+                            marginRight: '0.45rem',
+                          }}
+                        >
+                          ({s.pos})
+                        </span>
+                      )}
                       {s.tags && s.tags.length > 0 && (
                         <span
                           style={{
-                            fontSize: '0.7rem',
+                            fontSize: '0.78rem',
                             textTransform: 'uppercase',
                             letterSpacing: '0.05em',
                             color: 'var(--accent-terra)',
@@ -303,11 +305,11 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                       <blockquote
                         className="serif"
                         style={{
-                          margin: '0.35rem 0 0',
-                          paddingLeft: '0.75rem',
-                          borderLeft: '2px solid var(--border-strong)',
+                          margin: '0.4rem 0 0',
+                          paddingLeft: '0.85rem',
+                          borderLeft: '2.5px solid var(--border-strong)',
                           fontStyle: 'italic',
-                          fontSize: '0.94rem',
+                          fontSize: '1.02rem',
                           color: 'var(--ink-secondary)',
                         }}
                       >
@@ -316,15 +318,15 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                     )}
 
                     {s.synonyms && s.synonyms.some((syn) => core.indexMap.has(syn)) && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap', marginTop: '0.4rem' }}>
-                        <span style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>Synonyms:</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.45rem' }}>
+                        <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>Synonyms:</span>
                         {s.synonyms
                           .filter((syn) => core.indexMap.has(syn))
                           .map((syn) => (
                             <button
                               key={syn}
                               className="chip chip-clickable"
-                              style={{ fontSize: '0.72rem', padding: '0.12rem 0.5rem' }}
+                              style={{ padding: '0.18rem 0.62rem' }}
                               onClick={() => onSelectWord(syn)}
                             >
                               {syn}
@@ -335,39 +337,58 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                   </li>
                 ))}
               </ol>
+
+              {dossier.senses.length > 3 && (
+                <div>
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setShowAllSenses((v) => !v)}
+                  >
+                    {showAllSenses ? (
+                      <>
+                        <ChevronUp size={15} /> Show fewer definitions
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown size={15} /> Show {dossier.senses.length - 3} more definitions
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </section>
 
             {/* Etymological Doublets Callout */}
             {dossier.doublets && dossier.doublets.length > 0 && (
               <section
                 style={{
-                  padding: '0.85rem 1rem',
+                  padding: '1rem 1.15rem',
                   borderRadius: 'var(--radius-md)',
                   background: 'var(--accent-terra-soft)',
-                  border: '1px solid rgba(184, 86, 51, 0.22)',
+                  border: '1px solid rgba(184, 86, 51, 0.24)',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '0.45rem',
+                  gap: '0.5rem',
                 }}
               >
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.4rem',
-                    fontSize: '0.76rem',
+                    gap: '0.45rem',
+                    fontSize: '0.82rem',
                     fontWeight: 700,
                     letterSpacing: '0.06em',
                     textTransform: 'uppercase',
                     color: 'var(--accent-terra)',
                   }}
                 >
-                  <Link2 size={14} /> Etymological Doublets
+                  <Link2 size={15} /> Etymological Doublets
                 </div>
-                <div style={{ fontSize: '0.83rem', color: 'var(--ink-secondary)' }}>
-                  Twin words descended from the exact same ancient source via different historical routes:
+                <div style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+                  Twin words born from the exact same root via different historical roads:
                 </div>
-                <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                   {dossier.doublets.map((d) => (
                     <button
                       key={d}
@@ -376,7 +397,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                       onClick={() => onSelectWord(d)}
                     >
                       <span className={`status-dot ${userWords[d]?.status || 'undiscovered'}`} />
-                      <span className="serif" style={{ fontSize: '0.92rem' }}>{d}</span>
+                      <span className="serif" style={{ fontSize: '1.02rem' }}>{d}</span>
                     </button>
                   ))}
                 </div>
@@ -386,37 +407,14 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
             {/* Etymology Lineage & Prose */}
             <section
               style={{
-                paddingTop: '1rem',
+                paddingTop: '1.1rem',
                 borderTop: '1px solid var(--border-subtle)',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '0.8rem',
+                gap: '0.9rem',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <div className="eyebrow">Etymology &amp; Historical Lineage</div>
-                {dossier.morphemes && dossier.morphemes.length >= 2 && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexWrap: 'wrap' }}>
-                    {dossier.morphemes.map((m, i) => (
-                      <React.Fragment key={`${m}-${i}`}>
-                        {i > 0 && <span style={{ color: 'var(--ink-muted)', fontSize: '0.75rem' }}>+</span>}
-                        <span
-                          className="mono-ipa"
-                          style={{
-                            fontSize: '0.76rem',
-                            padding: '0.12rem 0.45rem',
-                            borderRadius: '6px',
-                            background: 'var(--bg-subtle)',
-                            border: '1px solid var(--border-subtle)',
-                          }}
-                        >
-                          {m}
-                        </span>
-                      </React.Fragment>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <div className="eyebrow">Etymology &amp; History</div>
 
               {dossier.lineage.length > 0 && (
                 <ol className="lineage-list">
@@ -428,8 +426,8 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                     return (
                       <li key={`${step.lang}-${step.form}-${i}`} className={`lineage-item ${isFirst ? 'root-step' : ''}`}>
                         <span className="lineage-dot">{i + 1}</span>
-                        <div style={{ fontSize: '0.88rem', lineHeight: 1.45 }}>
-                          <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--ink-muted)', marginRight: '0.4rem' }}>
+                        <div style={{ fontSize: '0.96rem', lineHeight: 1.5 }}>
+                          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--ink-muted)', marginRight: '0.45rem' }}>
                             {step.langName}
                           </span>
                           {linkedRoot ? (
@@ -438,37 +436,24 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                               onClick={() => onSelectRoot(linkedRoot.id)}
                               style={{
                                 fontWeight: 700,
-                                fontSize: '1.02rem',
+                                fontSize: '1.12rem',
                                 color: 'var(--accent-terra)',
                                 textDecoration: 'underline',
                                 textDecorationStyle: 'dotted',
                                 textUnderlineOffset: '3px',
                               }}
-                              title={`Open ${linkedRoot.form} root constellation (${linkedRoot.totalWords} words)`}
+                              title={`Explore ${linkedRoot.form} root family`}
                             >
                               {step.form}
                             </button>
                           ) : (
-                            <span className="serif" style={{ fontWeight: 600, fontSize: '1rem', fontStyle: 'italic' }}>
+                            <span className="serif" style={{ fontWeight: 600, fontSize: '1.08rem', fontStyle: 'italic' }}>
                               {step.form}
                             </span>
                           )}
                           {step.meaning && (
-                            <span style={{ color: 'var(--ink-secondary)', marginLeft: '0.4rem' }}>
+                            <span style={{ color: 'var(--ink-secondary)', marginLeft: '0.45rem' }}>
                               “{step.meaning}”
-                            </span>
-                          )}
-                          {step.relation && step.relation !== 'derived' && (
-                            <span
-                              style={{
-                                fontSize: '0.68rem',
-                                marginLeft: '0.45rem',
-                                color: 'var(--ink-muted)',
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.04em',
-                              }}
-                            >
-                              · {step.relation}
                             </span>
                           )}
                         </div>
@@ -477,11 +462,11 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                   })}
                   <li className="lineage-item current-step">
                     <span className="lineage-dot">★</span>
-                    <div style={{ fontSize: '0.88rem' }}>
-                      <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--accent-teal)', marginRight: '0.4rem' }}>
+                    <div style={{ fontSize: '0.96rem' }}>
+                      <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--accent-teal)', marginRight: '0.45rem' }}>
                         Modern English
                       </span>
-                      <span className="serif" style={{ fontWeight: 700, fontSize: '1.04rem' }}>
+                      <span className="serif" style={{ fontWeight: 700, fontSize: '1.12rem' }}>
                         {dossier.word}
                       </span>
                     </div>
@@ -490,54 +475,33 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               )}
 
               {dossier.etymologyText && (
-                <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
+                <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--ink-secondary)', lineHeight: 1.65 }}>
                   {dossier.etymologyText}
                 </p>
               )}
             </section>
 
-            {/* Personal Note / Mnemonic */}
-            <section
-              style={{
-                paddingTop: '0.9rem',
-                borderTop: '1px solid var(--border-subtle)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.45rem' }}>
-                <span className="eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <NotebookPen size={13} /> Personal Mnemonic / Note
-                </span>
-                {!editingNote && (
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      setNoteDraft(record?.note || '');
-                      setEditingNote(true);
-                    }}
-                  >
-                    {record?.note ? 'Edit' : '+ Add Note'}
-                  </button>
-                )}
-              </div>
-
+            {/* Personal Note (quiet when empty, visible when saved or editing) */}
+            <section style={{ paddingTop: '0.95rem', borderTop: '1px solid var(--border-subtle)' }}>
               {editingNote ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                  <div className="eyebrow">Personal Note / Mnemonic</div>
                   <textarea
                     value={noteDraft}
                     onChange={(e) => setNoteDraft(e.target.value)}
                     rows={3}
-                    placeholder="Write a personal hook, imagery, or sentence to remember this word..."
+                    placeholder="Write a personal hook or memory cue for this word..."
                     style={{
                       width: '100%',
-                      padding: '0.65rem 0.8rem',
+                      padding: '0.75rem 0.9rem',
                       borderRadius: 'var(--radius-sm)',
                       border: '1px solid var(--border-strong)',
                       background: 'var(--bg-canvas)',
-                      fontSize: '0.86rem',
+                      fontSize: '0.95rem',
                       resize: 'vertical',
                     }}
                   />
-                  <div style={{ display: 'flex', gap: '0.45rem', justifyContent: 'flex-end' }}>
+                  <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
                     <button className="btn btn-secondary btn-sm" onClick={() => setEditingNote(false)}>
                       Cancel
                     </button>
@@ -547,27 +511,43 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                   </div>
                 </div>
               ) : record?.note ? (
-                <div
-                  className="card-subtle"
-                  style={{ padding: '0.65rem 0.85rem', fontSize: '0.86rem', color: 'var(--ink-secondary)', whiteSpace: 'pre-wrap' }}
-                >
-                  {record.note}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span className="eyebrow">Your Note</span>
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => {
+                        setNoteDraft(record.note || '');
+                        setEditingNote(true);
+                      }}
+                    >
+                      Edit
+                    </button>
+                  </div>
+                  <div className="card-subtle" style={{ padding: '0.75rem 0.95rem', fontSize: '0.94rem', color: 'var(--ink-secondary)', whiteSpace: 'pre-wrap' }}>
+                    {record.note}
+                  </div>
                 </div>
               ) : (
-                <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                  Saved locally in your browser — also shown during FSRS reviews.
-                </div>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setNoteDraft('');
+                    setEditingNote(true);
+                  }}
+                >
+                  <NotebookPen size={15} /> Add a personal note
+                </button>
               )}
             </section>
           </article>
 
           {/* RIGHT COLUMN: INTERACTIVE CONSTELLATION + RELATED */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem', position: 'sticky', top: '4.7rem' }}>
-            {/* Root Family Switcher if multiple roots */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem', position: 'sticky', top: '4.9rem' }}>
             {roots.length > 1 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                <span className="eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                  <GitBranch size={13} /> Ancestor Roots:
+                <span className="eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem' }}>
+                  <GitBranch size={14} /> Roots:
                 </span>
                 {roots.map((r, i) => (
                   <button
@@ -576,7 +556,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                     onClick={() => setActiveRootIdx(i)}
                   >
                     <span className="serif" style={{ fontWeight: 600 }}>{r.form}</span>
-                    <span style={{ opacity: 0.8 }}>({r.langName})</span>
+                    <span style={{ opacity: 0.85 }}>({r.langName})</span>
                   </button>
                 ))}
               </div>
@@ -591,12 +571,11 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               onSelectWord={onSelectWord}
             />
 
-            {/* Jump to Full Root Page or Derived/Related Shelf */}
             {activeRoot && (
               <div
                 className="card"
                 style={{
-                  padding: '0.95rem 1.1rem',
+                  padding: '1rem 1.2rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -604,9 +583,9 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                   flexWrap: 'wrap',
                 }}
               >
-                <div style={{ fontSize: '0.85rem' }}>
-                  <Sparkles size={14} style={{ color: 'var(--accent-terra)', verticalAlign: '-2px', marginRight: '0.35rem' }} />
-                  Explore all <strong>{activeRoot.totalWords}</strong> English descendants of{' '}
+                <div style={{ fontSize: '0.92rem' }}>
+                  <Sparkles size={15} style={{ color: 'var(--accent-terra)', verticalAlign: '-2px', marginRight: '0.35rem' }} />
+                  All <strong>{activeRoot.totalWords}</strong> English words from{' '}
                   <span className="serif" style={{ fontWeight: 700 }}>{activeRoot.form}</span>
                 </div>
                 <button className="btn btn-secondary btn-sm" onClick={() => onSelectRoot(activeRoot.id)}>
@@ -616,11 +595,11 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
             )}
 
             {((dossier.derived && dossier.derived.length > 0) || (dossier.related && dossier.related.length > 0)) && (
-              <div className="card" style={{ padding: '1rem 1.15rem', display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-                <div className="eyebrow">Derived &amp; Linked Words</div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+              <div className="card" style={{ padding: '1.1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <div className="eyebrow">Derived &amp; Related Words</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
                   {Array.from(new Set([...(dossier.derived || []), ...(dossier.related || [])]))
-                    .slice(0, 18)
+                    .slice(0, 14)
                     .map((w) => (
                       <button
                         key={w}
