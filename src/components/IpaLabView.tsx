@@ -346,7 +346,10 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
   };
 
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+    <div
+      className={topMode === 'drill' ? 'view-enter ipa-drill-stage' : 'view-enter'}
+      style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}
+    >
       {/* Consistent-Height Toggles Row: Learn/Drill + Chart Layout */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div className="segmented-bar" role="tablist" aria-label="IPA mode">
@@ -531,7 +534,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
         </div>
       )}
 
-      {/* FOCUSED SOUND INSPECTOR MODAL (opens cleanly on tap, never fights the chart for screen space!) */}
+      {/* REGULAR SOUND INSPECTOR MODAL (portaled cleanly to document.body, flat uncluttered body) */}
       <AppModal
         open={Boolean(inspectPhoneme)}
         onClose={() => setInspectPhoneme(null)}
@@ -539,16 +542,16 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
         headerContent={
           inspectPhoneme && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', width: '100%' }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.6rem', minWidth: 0, flexWrap: 'wrap' }}>
-                <span className="mono-ipa" style={{ fontSize: '1.65rem', fontWeight: 700, color: 'var(--accent)', lineHeight: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', minWidth: 0, flexWrap: 'wrap' }}>
+                <span className="mono-ipa" style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--accent)', lineHeight: 1 }}>
                   /{inspectPhoneme.symbol}/
                 </span>
-                <span className="ui-heading" style={{ fontSize: '1.12rem', color: 'var(--ink-primary)' }}>
+                <span className="ui-heading" style={{ fontSize: '1.08rem', color: 'var(--ink-primary)' }}>
                   {inspectPhoneme.name}
                 </span>
               </div>
 
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem', flexShrink: 0 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.1rem', flexShrink: 0 }}>
                 <button
                   className="bare-icon-btn"
                   onClick={() => stepPhoneme(-1)}
@@ -571,9 +574,9 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
         }
       >
         {inspectPhoneme && (
-          <div style={{ maxWidth: '680px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-            <div className="card" style={{ padding: '1.2rem 1.35rem', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-              <div style={{ fontSize: '0.98rem', color: 'var(--ink-primary)', lineHeight: 1.55 }}>
+          <div style={{ maxWidth: '640px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.38rem' }}>
+              <div style={{ fontSize: '1rem', color: 'var(--ink-primary)', lineHeight: 1.55 }}>
                 {inspectPhoneme.cue}
               </div>
               <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
@@ -582,16 +585,25 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
             </div>
 
             {alignedWords.length > 0 && (
-              <div className="card" style={{ padding: '0.75rem 0.9rem', display: 'flex', flexDirection: 'column', gap: '0.24rem' }}>
+              <div
+                style={{
+                  paddingTop: '0.9rem',
+                  borderTop: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.28rem',
+                }}
+              >
+                <div className="eyebrow" style={{ marginBottom: '0.3rem' }}>Words with this sound</div>
                 {alignedWords.map(({ entry, ipaBefore, ipaMatch, ipaAfter, wordBefore, wordMatch, wordAfter }) => (
                   <div
                     key={entry.id}
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'minmax(110px, 1fr) minmax(135px, 1.35fr) auto',
+                      gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.15fr) auto',
                       alignItems: 'center',
-                      gap: '0.7rem',
-                      padding: '0.44rem 0.5rem',
+                      gap: '0.5rem',
+                      padding: '0.42rem 0.25rem',
                       borderRadius: 'var(--radius-sm)',
                     }}
                   >
@@ -605,21 +617,23 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                         display: 'grid',
                         gridTemplateColumns: wordMatch ? '1fr auto 1fr' : '1fr',
                         alignItems: 'baseline',
-                        fontSize: '1.16rem',
+                        fontSize: '1.12rem',
                         fontWeight: 500,
                         color: 'var(--ink-primary)',
                         textAlign: 'left',
+                        minWidth: 0,
+                        overflow: 'hidden',
                       }}
                       title={`Open ${entry.word}`}
                     >
                       {wordMatch ? (
                         <>
-                          <span style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{wordBefore}</span>
+                          <span style={{ textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden' }}>{wordBefore}</span>
                           <span style={{ color: 'var(--accent)', fontWeight: 700 }}>{wordMatch}</span>
-                          <span style={{ textAlign: 'left', whiteSpace: 'nowrap' }}>{wordAfter}</span>
+                          <span style={{ textAlign: 'left', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{wordAfter}</span>
                         </>
                       ) : (
-                        <span>{entry.word}</span>
+                        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{entry.word}</span>
                       )}
                     </button>
 
@@ -629,7 +643,8 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                         display: 'grid',
                         gridTemplateColumns: '1fr auto 1fr',
                         alignItems: 'baseline',
-                        fontSize: '1.05rem',
+                        fontSize: '1.02rem',
+                        minWidth: 0,
                         overflow: 'hidden',
                       }}
                     >
@@ -659,107 +674,109 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
         )}
       </AppModal>
 
-      {/* DRILL MODE */}
+      {/* DRILL MODE — Vertically Centered with Equal Space Above & Below */}
       {topMode === 'drill' && ipaQuiz && (
-        <div style={{ maxWidth: '620px', width: '100%', margin: '0 auto' }}>
-          <div className="card" style={{ padding: '1.5rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '28px' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', height: '28px' }}>
-                <span className="eyebrow" style={{ color: 'var(--accent)', lineHeight: 1 }}>IPA Drill</span>
-                <span
-                  aria-live="polite"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.22rem',
-                    fontSize: '0.88rem',
-                    fontWeight: 700,
-                    color: 'var(--accent-amber)',
-                    lineHeight: 1,
-                    visibility: drillStreak >= 1 ? 'visible' : 'hidden',
-                  }}
-                >
-                  <Flame size={15} />
-                  <span>{drillStreak}</span>
-                </span>
-              </div>
-
-              <button className="bare-icon-btn" onClick={advanceDrill} title="Skip" aria-label="Skip drill">
-                <RefreshCw size={16} />
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.55rem', padding: '0.5rem 0', flexWrap: 'wrap' }}>
-              <span className="mono-ipa" style={{ fontSize: 'clamp(1.75rem, 4.5vw, 2.25rem)', fontWeight: 600, color: 'var(--accent)' }}>
-                {ipaQuiz.target.ipa}
-              </span>
-              <button
-                className="bare-icon-btn"
-                onClick={() => playWordPronunciation(ipaQuiz.target.word, undefined, ipaAccent)}
-                aria-label="Hear pronunciation hint"
-              >
-                <Volume2 size={21} />
-              </button>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
-              {ipaQuiz.options.map((opt) => {
-                const picked = quizAnswer === opt.id;
-                const isTarget = opt.id === ipaQuiz.target.id;
-                let bg = 'var(--bg-subtle)';
-                let border = 'var(--border-subtle)';
-                let color = 'var(--ink-primary)';
-                let sweepColor = 'transparent';
-
-                if (quizAnswer) {
-                  if (isTarget) {
-                    bg = 'var(--accent-sage-soft)';
-                    border = 'var(--accent-sage)';
-                    color = 'var(--accent-sage)';
-                    sweepColor = 'rgba(35, 132, 90, 0.2)';
-                  } else if (picked) {
-                    bg = 'var(--accent-crimson-soft)';
-                    border = 'var(--accent-crimson)';
-                    color = 'var(--accent-crimson)';
-                    sweepColor = 'rgba(194, 59, 67, 0.18)';
-                  }
-                }
-
-                return (
-                  <button
-                    key={`${quizSeed}-${opt.id}`}
-                    onClick={() => handleDrillPick(opt.id)}
-                    className="word-specimen"
+        <div className="ipa-drill-wrap">
+          <div style={{ maxWidth: '620px', width: '100%', margin: '0 auto' }}>
+            <div className="card" style={{ padding: '1.5rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '28px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', height: '28px' }}>
+                  <span className="eyebrow" style={{ color: 'var(--accent)', lineHeight: 1 }}>IPA Drill</span>
+                  <span
+                    aria-live="polite"
                     style={{
-                      position: 'relative',
-                      overflow: 'hidden',
-                      padding: '0.9rem 0.9rem',
-                      borderRadius: 'var(--radius-md)',
-                      background: bg,
-                      border: `1.5px solid ${border}`,
-                      color,
-                      fontSize: '1.24rem',
-                      fontWeight: 600,
-                      display: 'flex',
+                      display: 'inline-flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      transition: 'border-color 140ms ease, color 140ms ease, background 140ms ease',
+                      gap: '0.22rem',
+                      fontSize: '0.88rem',
+                      fontWeight: 700,
+                      color: 'var(--accent-amber)',
+                      lineHeight: 1,
+                      visibility: drillStreak >= 1 ? 'visible' : 'hidden',
                     }}
                   >
-                    {picked && (
-                      <span
-                        className="drill-progress-fill"
-                        style={{
-                          background: sweepColor,
-                          animationDuration: `${advanceDelayMs}ms`,
-                        }}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span style={{ position: 'relative', zIndex: 1 }}>{opt.word}</span>
-                  </button>
-                );
-              })}
+                    <Flame size={15} />
+                    <span>{drillStreak}</span>
+                  </span>
+                </div>
+
+                <button className="bare-icon-btn" onClick={advanceDrill} title="Skip" aria-label="Skip drill">
+                  <RefreshCw size={16} />
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.55rem', padding: '0.5rem 0', flexWrap: 'wrap' }}>
+                <span className="mono-ipa" style={{ fontSize: 'clamp(1.75rem, 4.5vw, 2.25rem)', fontWeight: 600, color: 'var(--accent)' }}>
+                  {ipaQuiz.target.ipa}
+                </span>
+                <button
+                  className="bare-icon-btn"
+                  onClick={() => playWordPronunciation(ipaQuiz.target.word, undefined, ipaAccent)}
+                  aria-label="Hear pronunciation hint"
+                >
+                  <Volume2 size={21} />
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                {ipaQuiz.options.map((opt) => {
+                  const picked = quizAnswer === opt.id;
+                  const isTarget = opt.id === ipaQuiz.target.id;
+                  let bg = 'var(--bg-subtle)';
+                  let border = 'var(--border-subtle)';
+                  let color = 'var(--ink-primary)';
+                  let sweepColor = 'transparent';
+
+                  if (quizAnswer) {
+                    if (isTarget) {
+                      bg = 'var(--accent-sage-soft)';
+                      border = 'var(--accent-sage)';
+                      color = 'var(--accent-sage)';
+                      sweepColor = 'rgba(35, 132, 90, 0.2)';
+                    } else if (picked) {
+                      bg = 'var(--accent-crimson-soft)';
+                      border = 'var(--accent-crimson)';
+                      color = 'var(--accent-crimson)';
+                      sweepColor = 'rgba(194, 59, 67, 0.18)';
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={`${quizSeed}-${opt.id}`}
+                      onClick={() => handleDrillPick(opt.id)}
+                      className="word-specimen"
+                      style={{
+                        position: 'relative',
+                        overflow: 'hidden',
+                        padding: '0.9rem 0.9rem',
+                        borderRadius: 'var(--radius-md)',
+                        background: bg,
+                        border: `1.5px solid ${border}`,
+                        color,
+                        fontSize: '1.24rem',
+                        fontWeight: 600,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        transition: 'border-color 140ms ease, color 140ms ease, background 140ms ease',
+                      }}
+                    >
+                      {picked && (
+                        <span
+                          className="drill-progress-fill"
+                          style={{
+                            background: sweepColor,
+                            animationDuration: `${advanceDelayMs}ms`,
+                          }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span style={{ position: 'relative', zIndex: 1 }}>{opt.word}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

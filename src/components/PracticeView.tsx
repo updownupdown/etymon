@@ -304,37 +304,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setSpeaking(false);
   };
 
-  if (currentWordId && loadError) {
-    return (
-      <div className="view-enter" style={{ maxWidth: '600px', margin: '0.5rem auto', textAlign: 'center' }}>
-        <div className="card" style={{ padding: '2.2rem 1.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.9rem' }}>
-          <div style={{ color: 'var(--ink-secondary)', fontSize: '0.96rem' }}>
-            {loadError}
-          </div>
-          <div style={{ display: 'flex', gap: '0.6rem' }}>
-            <button className="btn btn-primary btn-sm" onClick={() => setRetryNonce((n) => n + 1)}>
-              Retry
-            </button>
-            <button className="btn btn-secondary btn-sm" onClick={() => setCursor((c) => c + 1)}>
-              Skip word
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (currentWordId && (loadingCard || !activeDossier || activeDossier.id !== currentWordId)) {
-    return (
-      <div className="view-enter" style={{ maxWidth: '640px', margin: '0.5rem auto', textAlign: 'center' }}>
-        <div className="card" style={{ padding: '3rem 1.8rem', color: 'var(--ink-muted)', fontSize: '1rem' }}>
-          Loading next card…
-        </div>
-      </div>
-    );
-  }
-
-  if (!currentWordId || !activeDossier) {
+  if (!currentWordId) {
     return (
       <div className="view-enter" style={{ maxWidth: '600px', margin: '0.5rem auto', textAlign: 'center' }}>
         <div
@@ -378,32 +348,43 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     );
   }
 
+  const cardReady = !loadError && !loadingCard && Boolean(activeDossier && activeDossier.id === currentWordId);
   const pct = Math.min(100, Math.round(((cursor + 1) / Math.max(1, sessionQueue.length)) * 100));
   const activeIpa =
-    ipaAccent === 'uk'
-      ? activeDossier.ipa.uk || activeDossier.ipa.us
-      : activeDossier.ipa.us || activeDossier.ipa.uk;
-  const primaryRoot = activeDossier.rootIds[0] ? core.rootMap.get(activeDossier.rootIds[0]) : null;
-  const siblings = primaryRoot
-    ? primaryRoot.wordIds.filter((w) => w !== activeDossier.id).slice(0, 4)
-    : activeDossier.doublets || activeDossier.related?.slice(0, 4) || [];
-  const quote = pickBestQuote(activeDossier.word, activeDossier.senses[0]?.examples?.[0]);
+    cardReady && activeDossier
+      ? ipaAccent === 'uk'
+        ? activeDossier.ipa.uk || activeDossier.ipa.us
+        : activeDossier.ipa.us || activeDossier.ipa.uk
+      : undefined;
+  const primaryRoot = cardReady && activeDossier?.rootIds[0] ? core.rootMap.get(activeDossier.rootIds[0]) : null;
+  const siblings =
+    cardReady && activeDossier
+      ? primaryRoot
+        ? primaryRoot.wordIds.filter((w) => w !== activeDossier.id).slice(0, 4)
+        : activeDossier.doublets || activeDossier.related?.slice(0, 4) || []
+      : [];
+  const quote =
+    cardReady && activeDossier
+      ? pickBestQuote(activeDossier.word, activeDossier.senses[0]?.examples?.[0])
+      : null;
 
   const RevealIcon =
     promptKind === 'meaning' ? BookOpen : promptKind === 'root' ? GitBranch : AudioLines;
 
   // Combined prompt + reveal label (tells the user directly what they are guessing in one place!)
   const combinedRevealLabel =
-    promptKind === 'meaning'
-      ? 'Reveal meaning'
-      : promptKind === 'root'
-        ? `Reveal the ${activeDossier.primaryPos}`
-        : 'Reveal word';
+    !cardReady || !activeDossier
+      ? 'Reveal'
+      : promptKind === 'meaning'
+        ? 'Reveal meaning'
+        : promptKind === 'root'
+          ? `Reveal the ${activeDossier.primaryPos}`
+          : 'Reveal word';
 
   return (
-    <div className="practice-stage view-enter">
-      {/* Compact Top Bar: Mode Select + Collection Pill + Overlapped Progress Counter */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', flexWrap: 'wrap' }}>
+    <div className="practice-stage">
+      {/* Persistent Top Bar: Mode Select + Collection Pill + Animated Progress Bar */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', flexWrap: 'wrap', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <select
             className="ui-select"
@@ -430,7 +411,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           )}
         </div>
 
-        {/* Overlapped Progress Bar + Count (saves vertical space) */}
+        {/* Smoothly Animated Progress Pill */}
         <div
           className="practice-progress-pill"
           role="progressbar"
@@ -447,6 +428,25 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
       {/* VERTICALLY CENTERED MAIN WORD CARD (equalized whitespace above & below) */}
       <div className="practice-card-wrap">
+        {loadError ? (
+          <div className="card" style={{ padding: '2.2rem 1.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.9rem', width: '100%', textAlign: 'center' }}>
+            <div style={{ color: 'var(--ink-secondary)', fontSize: '0.96rem' }}>
+              {loadError}
+            </div>
+            <div style={{ display: 'flex', gap: '0.6rem' }}>
+              <button className="btn btn-primary btn-sm" onClick={() => setRetryNonce((n) => n + 1)}>
+                Retry
+              </button>
+              <button className="btn btn-secondary btn-sm" onClick={() => setCursor((c) => c + 1)}>
+                Skip word
+              </button>
+            </div>
+          </div>
+        ) : !cardReady || !activeDossier ? (
+          <div className="card" style={{ padding: '3rem 1.8rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.96rem', width: '100%' }}>
+            Loading card…
+          </div>
+        ) : (
         <div className="card" style={{ padding: '1.5rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1.05rem', width: '100%' }}>
           {/* PROMPT CONTENT */}
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '0.6rem', padding: '0.4rem 0' }}>
@@ -618,14 +618,16 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             </div>
           )}
         </div>
+        )}
       </div>
 
-      {/* BOTTOM ACTION BAR — sticky above bottom nav on phones for thumb access */}
+      {/* PERSISTENT FIXED BOTTOM ACTION BAR — never shifts, only replaces its contents */}
       <div className="practice-action-bar">
         {!revealed ? (
           <button
             className="btn btn-primary"
-            style={{ width: '100%', padding: '0.9rem', fontSize: '1rem' }}
+            style={{ width: '100%', height: '46px', padding: '0 1.2rem', fontSize: '1rem' }}
+            disabled={!cardReady}
             onClick={handleReveal}
           >
             <RevealIcon size={17} />
@@ -633,7 +635,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           </button>
         ) : (
           <div
-            className="view-enter"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -664,7 +665,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             <button
               className="btn btn-primary"
               onClick={() => handleCommitAndNext()}
-              style={{ padding: '0.78rem 1.85rem', fontSize: '1rem' }}
+              style={{ height: '46px', padding: '0 1.85rem', fontSize: '1rem' }}
             >
               Next <ArrowRight size={17} />
             </button>

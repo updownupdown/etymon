@@ -80,52 +80,70 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
         gap: '1rem',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.75rem' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-            <Sparkles size={14} style={{ color: 'var(--accent-terra)' }} />
-            <span className="eyebrow" style={{ color: 'var(--accent-terra)' }}>
-              {isDaily ? 'Daily Root Kinship' : 'Root Kinship Challenge'}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+          <Sparkles size={14} style={{ color: 'var(--accent)' }} />
+          <span className="eyebrow" style={{ color: 'var(--accent)' }}>
+            {isDaily ? 'Daily Root Kinship' : 'Root Kinship Challenge'}
+          </span>
+          {solved && (
+            <span
+              className="chip"
+              style={{
+                background: 'var(--accent-sage-soft)',
+                color: 'var(--accent-sage)',
+                borderColor: 'transparent',
+                padding: '0.1rem 0.5rem',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+              }}
+            >
+              Solved ✓
             </span>
-            {solved && (
-              <span
-                className="chip"
-                style={{
-                  background: 'var(--accent-sage-soft)',
-                  color: 'var(--accent-sage)',
-                  borderColor: 'transparent',
-                  padding: '0.1rem 0.5rem',
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                }}
-              >
-                Solved ✓
-              </span>
-            )}
-          </div>
-          <h3 className="ui-heading" style={{ margin: '0.35rem 0 0', fontSize: '1.22rem', fontWeight: 600 }}>
-            Which 3 words share{' '}
-            <span className="word-specimen" style={{ color: 'var(--accent)', fontSize: '1.42rem', fontWeight: 700 }}>
-              {puzzle.rootForm}
-            </span>{' '}
-            <span style={{ color: 'var(--ink-secondary)', fontWeight: 400 }}>
-              (“{puzzle.rootMeaning}”)
-            </span>
-            <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', fontWeight: 500, marginLeft: '0.45rem' }}>
-              {puzzle.rootLang}
-            </span>
-            ?
-          </h3>
+          )}
         </div>
 
         <button
-          className="btn btn-secondary btn-sm"
+          className="bare-icon-btn"
           onClick={onNextPuzzle}
-          title="Try another Root Kinship puzzle"
+          aria-label="Shuffle puzzle"
+          title="Try another puzzle"
+          style={{ padding: '0.32rem' }}
         >
-          <RefreshCw size={14} />
-          Shuffle
+          <RefreshCw size={17} />
         </button>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+        <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
+          Which 3 words share this root?
+        </h3>
+
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.2rem',
+            padding: '0.75rem 1rem',
+            borderRadius: 'var(--radius-md)',
+            background: 'var(--accent-soft)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', flexWrap: 'wrap' }}>
+            <span
+              className="word-specimen"
+              style={{ color: 'var(--accent)', fontSize: '1.5rem', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.15 }}
+            >
+              {puzzle.rootForm}
+            </span>
+            <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', fontWeight: 500 }}>
+              {puzzle.rootLang}
+            </span>
+          </div>
+          <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', fontStyle: 'italic' }}>
+            “{puzzle.rootMeaning}”
+          </div>
+        </div>
       </div>
 
       {/* 5 Candidate Words */}

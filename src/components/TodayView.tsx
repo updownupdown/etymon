@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  Compass,
+  ArrowUpRight,
   Flame,
   GraduationCap,
   Volume2,
@@ -154,13 +154,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
               <GraduationCap size={18} />
               Start Practice
             </button>
-            <button
-              className="btn btn-secondary"
-              onClick={() => onSelectWord(dailyWordId)}
-            >
-              <Compass size={17} />
-              Open Word
-            </button>
           </div>
         </div>
 
@@ -226,8 +219,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
               </div>
 
               <div>
-                <button className="btn btn-secondary btn-sm" onClick={() => onSelectWord(dailyDossier.id)}>
-                  Open Entry <ArrowRight size={15} />
+                <button className="btn btn-secondary" onClick={() => onSelectWord(dailyDossier.id)}>
+                  <ArrowUpRight size={18} />
+                  Open Word
                 </button>
               </div>
             </>

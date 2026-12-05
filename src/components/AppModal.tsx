@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface AppModalProps {
@@ -13,7 +14,7 @@ interface AppModalProps {
 
 /**
  * Shared full-width edge-spaced modal with sticky header, close X button, and clickable mask.
- * Used uniformly by Settings, Progress, and Search.
+ * Portaled directly to document.body so it is never nested inside page stacking contexts.
  */
 export const AppModal: React.FC<AppModalProps> = ({
   open,
@@ -38,9 +39,9 @@ export const AppModal: React.FC<AppModalProps> = ({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
       className="app-modal-mask"
       onMouseDown={(e) => {
@@ -76,6 +77,7 @@ export const AppModal: React.FC<AppModalProps> = ({
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
