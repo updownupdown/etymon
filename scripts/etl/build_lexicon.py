@@ -512,8 +512,19 @@ def extract_etymology_info(entry: dict[str, Any]) -> dict[str, Any]:
     if len(combined) > 7:
         combined = combined[:3] + combined[-4:]
 
+    # Snap long prose cleanly to a sentence boundary so it never slices mid-word or mid-bracket
+    prose_out = clean_prose
+    if len(prose_out) > 900:
+        clipped = prose_out[:900].rstrip()
+        last_sent = max(clipped.rfind(". "), clipped.rfind("! "), clipped.rfind("? "))
+        if last_sent >= 320:
+            prose_out = clipped[: last_sent + 1]
+        else:
+            last_clause = max(clipped.rfind("; "), clipped.rfind(", "))
+            prose_out = (clipped[:last_clause] if last_clause >= 320 else clipped.rsplit(" ", 1)[0]) + "…"
+
     return {
-        "etymologyText": clean_prose[:900],
+        "etymologyText": prose_out,
         "lineage": combined,
         "doublets": doublets[:6],
         "morphemes": morphemes,

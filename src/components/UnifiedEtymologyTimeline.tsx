@@ -472,8 +472,8 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
           <OriginGlyph kind={rung.visual} />
         </span>
 
-        {/* Right column: header row + inline pill rail or expanded pill tray */}
-        <div style={{ flex: '1 1 0', minWidth: 0, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+        {/* Right column: header row + consistent gloss line + inline pill rail or expanded pill tray */}
+        <div style={{ flex: '1 1 0', minWidth: 0, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
           <div
             style={{
               display: 'flex',
@@ -483,8 +483,8 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               minWidth: 0,
             }}
           >
-            {/* Left: Form + PIE Helper + Meaning */}
-            <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.35rem', flexWrap: 'wrap', minWidth: 0, flex: '1 1 auto' }}>
+            {/* Left: Form + PIE Helper */}
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', flexWrap: 'wrap', minWidth: 0, flex: '1 1 auto' }}>
               {rung.root ? (
                 <button
                   type="button"
@@ -520,12 +520,6 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               )}
 
               <PieNotationHelper form={rung.form} lang={rung.lang} />
-
-              {rung.meaning && (
-                <span style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', lineHeight: 1.35 }}>
-                  “{rung.meaning.length > 52 ? `${rung.meaning.slice(0, 50)}…` : rung.meaning}”
-                </span>
-              )}
             </div>
 
             {/* Right: Language label + bare 20px touch-friendly smoothly-rotated chevron (NO count) */}
@@ -561,6 +555,13 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               )}
             </div>
           </div>
+
+          {/* Meaning ALWAYS rendered cleanly underneath the form for consistent vertical rhythm */}
+          {rung.meaning && (
+            <div style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', lineHeight: 1.4, marginTop: '-0.12rem' }}>
+              “{rung.meaning.length > 64 ? `${rung.meaning.slice(0, 62)}…` : rung.meaning}”
+            </div>
+          )}
 
           {/* Default Collapsed State: Horizontal Scrollable Pill Rail */}
           {hasCousins && !isExpanded && (
@@ -864,21 +865,171 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
         </div>
       )}
 
-      {/* CONCISE HISTORICAL NOTE (Wiktionary Prose Reference) */}
-      {dossier.etymologyText && (
-        <p
-          style={{
-            margin: 0,
-            paddingTop: '0.85rem',
-            borderTop: '1px solid var(--border-subtle)',
-            fontSize: '0.88rem',
-            color: 'var(--ink-secondary)',
-            lineHeight: 1.6,
-          }}
-        >
-          {dossier.etymologyText}
-        </p>
-      )}
+      {/* FORMATTED HISTORICAL NOTE (sentence-safe cleanup + styled roots & glosses) */}
+      {dossier.etymologyText && <FormattedEtymologyNote raw={dossier.etymologyText} />}
     </section>
   );
 };
+
+/**
+ * Cleans legacy mid-word/mid-bracket 900-char Wiktionary truncations, splits dense
+ * multi-sentence blocks into scannable paragraphs, and highlights quoted glosses
+ * and reconstructed Proto-* roots inline.
+ */
+function sanitizeAndSplitEtymology(raw: string): string[] {
+  let text = raw
+    .replace(/\s+/g, ' ')
+    .replace(/\bCognates\s+Cognate with\b/gi, 'Cognate with')
+    .replace(/\bfurther possible etymology and cognates\s+/gi, '\n')
+    .replace(/\s+\*\s+(?=[A-Z])/g, '; ')
+    .trim();
+
+  // Detect abrupt truncation (missing terminal punctuation or unclosed bracket/paren/quote)
+  const hasUnclosedBracket = (text.match(/\[/g) || []).length > (text.match(/\]/g) || []).length;
+  const hasUnclosedParen = (text.match(/\(/g) || []).length > (text.match(/\)/g) || []).length;
+  const hasUnclosedQuote = (text.match(/“/g) || []).length > (text.match(/”/g) || []).length;
+  const endsCleanly = /[.!?”\])]$/.test(text);
+
+  if (!endsCleanly || hasUnclosedBracket || hasUnclosedParen || hasUnclosedQuote) {
+    // Snap back to the last complete sentence ending outside parentheses
+    let depth = 0;
+    let lastSentenceEnd = -1;
+    let lastClauseEnd = -1;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '(' || ch === '[') depth++;
+      else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+      else if (depth === 0) {
+        if ((ch === '.' || ch === '!' || ch === '?') && (i === text.length - 1 || text[i + 1] === ' ')) {
+          // Avoid splitting after "c." (circa)
+          const before = text.slice(Math.max(0, i - 3), i + 1);
+          if (!/\bc\.$|\be\.g\.$|\bi\.e\.$/i.test(before)) {
+            lastSentenceEnd = i;
+          }
+        } else if ((ch === ';' || ch === ',') && text[i + 1] === ' ') {
+          lastClauseEnd = i;
+        }
+      }
+    }
+
+    if (lastSentenceEnd >= Math.floor(text.length * 0.35)) {
+      text = text.slice(0, lastSentenceEnd + 1).trim();
+    } else if (lastClauseEnd >= Math.floor(text.length * 0.35)) {
+      text = `${text.slice(0, lastClauseEnd).trim()}…`;
+    } else {
+      text = text.replace(/\s+\[[^\]]*$/, '').replace(/\s+\S*$/, '').trim();
+      if (text && !/[.!?…]$/.test(text)) text += '…';
+    }
+  }
+
+  // Split into clean sentences (preserving parens and "c. 1562")
+  const rawChunks = text.split('\n').flatMap((chunk) => {
+    const sentences: string[] = [];
+    let start = 0;
+    let depth = 0;
+    for (let i = 0; i < chunk.length; i++) {
+      const ch = chunk[i];
+      if (ch === '(' || ch === '[') depth++;
+      else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+      else if (depth === 0 && (ch === '.' || ch === '!' || ch === '?') && chunk[i + 1] === ' ') {
+        const before = chunk.slice(Math.max(0, i - 4), i + 1);
+        const after = chunk.slice(i + 2, i + 6);
+        if (!/\bc\.$|\bed\.$|\bvol\.$|\bno\.$/i.test(before) && /^[A-Z]/.test(after)) {
+          sentences.push(chunk.slice(start, i + 1).trim());
+          start = i + 2;
+        }
+      }
+    }
+    const tail = chunk.slice(start).trim();
+    if (tail) sentences.push(tail);
+    return sentences;
+  });
+
+  // Group into breathable paragraphs: break before new topics or whenever a paragraph is already substantial
+  const paragraphs: string[] = [];
+  let current = '';
+  const TOPIC_STARTERS = /^(?:The noun|The verb|The adjective|Spelling|Cognate|Doublet|Compare|Equivalent|By surface|Previous|First appears|Coined|In the|Later|Originally)/i;
+
+  for (const s of rawChunks) {
+    if (!current) {
+      current = s;
+    } else if (current.length > 220 || s.length > 220 || TOPIC_STARTERS.test(s)) {
+      paragraphs.push(current);
+      current = s;
+    } else {
+      current = `${current} ${s}`;
+    }
+  }
+  if (current) paragraphs.push(current);
+  return paragraphs;
+}
+
+function renderFormattedSentence(paragraph: string): React.ReactNode {
+  // Highlight reconstructed Proto-* roots (*dwóh₁, *gʰeh₁bʰ-) and quoted glosses (“...”)
+  const tokenRx = /(\*[a-zA-Z\u00C0-\u024F\u02B0-\u02FF\u1D00-\u1EFF\u2080-\u2089-]+|“[^”]{1,120}”)/g;
+  const parts = paragraph.split(tokenRx);
+  return parts.map((seg, i) => {
+    if (!seg) return null;
+    if (seg.startsWith('*') && seg.length >= 2) {
+      return (
+        <span
+          key={i}
+          className="word-specimen"
+          style={{ fontStyle: 'italic', fontWeight: 600, color: 'var(--root-accent)' }}
+        >
+          {seg}
+        </span>
+      );
+    }
+    if (seg.startsWith('“') && seg.endsWith('”')) {
+      return (
+        <span
+          key={i}
+          className="word-specimen"
+          style={{ fontStyle: 'italic', color: 'var(--ink-secondary)' }}
+        >
+          {seg}
+        </span>
+      );
+    }
+    return <React.Fragment key={i}>{seg}</React.Fragment>;
+  });
+}
+
+const FormattedEtymologyNote: React.FC<{ raw: string }> = ({ raw }) => {
+  const paragraphs = useMemo(() => sanitizeAndSplitEtymology(raw), [raw]);
+  if (paragraphs.length === 0) return null;
+
+  return (
+    <div
+      style={{
+        paddingTop: '0.95rem',
+        borderTop: '1px solid var(--border-subtle)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.6rem',
+      }}
+    >
+      <div className="eyebrow" style={{ fontSize: '0.74rem' }}>
+        Historical Note
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        {paragraphs.map((p, idx) => (
+          <p
+            key={idx}
+            style={{
+              margin: 0,
+              fontSize: '0.97rem',
+              color: 'var(--ink-primary)',
+              lineHeight: 1.66,
+              overflowWrap: 'break-word',
+            }}
+          >
+            {renderFormattedSentence(p)}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+};
+

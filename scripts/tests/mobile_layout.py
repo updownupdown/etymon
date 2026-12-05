@@ -39,6 +39,7 @@ ROUTES = [
     ("#word/facially", "Word: facially"),
     ("#word/satisfying", "Word: satisfying"),
     ("#word/cavalier", "Word: cavalier"),
+    ("#word/doubt", "Word: doubt"),
     ("#roots", "Roots browser"),
     ("#practice", "Practice"),
     ("#sets", "Sets"),
