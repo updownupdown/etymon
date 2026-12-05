@@ -406,22 +406,51 @@ const CURATED_ANATOMIES: Record<string, MorphemePart[]> = {
     { text: 'crepuscul', kind: 'root', meaning: 'twilight, dusk (Latin crepusculum)' },
     { text: 'ar', kind: 'suffix', meaning: 'relating to' },
   ],
+  homophobia: [
+    { text: 'homo', kind: 'root', meaning: 'short for homosexual (Greek homos, “same”)' },
+    { text: 'phobia', kind: 'suffix', meaning: 'fear or aversion (Greek phobos)' },
+  ],
 };
 
-function findRootHint(dossier: WordDossier): string | undefined {
+function stripDiacriticsLower(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z]/gi, '')
+    .toLowerCase();
+}
+
+/**
+ * Only attach a root hint when the word has a single unambiguous root lineage
+ * (never misattributing a second compound branch like PIE *sek- onto "homo").
+ */
+function findVerifiedRootHint(dossier: WordDossier, coreText: string): string | undefined {
+  const pieSteps = dossier.lineage.filter((l) => l.lang === 'ine-pro');
+  if (pieSteps.length > 1) {
+    // Multi-root compound: only match a lineage step whose form clearly shares the stem
+    const cleanCore = stripDiacriticsLower(coreText);
+    if (cleanCore.length >= 3) {
+      const matched = dossier.lineage.find((l) => {
+        if (!l.meaning || l.meaning.endsWith(' root')) return false;
+        const lf = stripDiacriticsLower(l.form);
+        return lf.startsWith(cleanCore.slice(0, 3)) || cleanCore.startsWith(lf.slice(0, 3));
+      });
+      if (matched) return `${matched.meaning} (${matched.langName} ${matched.form})`;
+    }
+    return undefined;
+  }
+
   const firstMeaning = dossier.lineage.find((l) => l.meaning && !l.meaning.endsWith(' root'));
   if (firstMeaning) {
     return `${firstMeaning.meaning} (${firstMeaning.langName} ${firstMeaning.form})`;
-  }
-  if (dossier.lineage[0]) {
-    return `${dossier.lineage[0].langName} ${dossier.lineage[0].form}`;
   }
   return undefined;
 }
 
 /**
  * Segment an English word into color-coded morphemes (prefix, root, suffix).
- * Returns null if the word is best viewed as a single indivisible root.
+ * Only splits using authoritative hand-verified anatomies or explicit Wiktionary
+ * affix/compound templates — never guesses splits heuristically.
  */
 export function analyzeWordMorphemes(dossier: WordDossier): MorphemePart[] | null {
   const w = dossier.word.toLowerCase();
@@ -429,65 +458,60 @@ export function analyzeWordMorphemes(dossier: WordDossier): MorphemePart[] | nul
     return CURATED_ANATOMIES[w];
   }
 
-  // Only attempt structural splitting on clean single alphabetic words >= 5 letters
   if (w.length < 5 || !/^[a-z]+$/.test(w)) {
     return null;
   }
 
-  const isClassical =
-    dossier.origin === 'Latin' ||
-    dossier.origin === 'Greek' ||
-    dossier.origin === 'French';
+  // Only split when Wiktionary provided explicit morpheme decomposition
+  if (!dossier.morphemes || dossier.morphemes.length < 2) {
+    return null;
+  }
 
-  // Check if Wiktionary gave us explicit morphemes (e.g. ["un-", "happy"] or ["nation", "-al"])
+  // Clean any legacy Wiktionary template modifiers (e.g. "homo-<t:...>")
+  const cleanedMorphemes = dossier.morphemes
+    .map((m) => m.replace(/<.*$/, '').replace(/>.*$/, '').trim().toLowerCase())
+    .filter((m) => /^[a-z-]+$/.test(m) && m.replace(/-/g, '').length >= 2);
+
+  if (cleanedMorphemes.length < 2) {
+    return null;
+  }
+
   let matchedPrefix: { text: string; meaning?: string } | null = null;
   let matchedSuffix: { text: string; meaning?: string } | null = null;
   let core = w;
 
-  if (dossier.morphemes && dossier.morphemes.length >= 2) {
-    const first = dossier.morphemes[0].toLowerCase();
-    const last = dossier.morphemes[dossier.morphemes.length - 1].toLowerCase();
-    if (first.endsWith('-')) {
-      const pClean = first.slice(0, -1);
-      if (pClean.length >= 2 && core.startsWith(pClean) && core.length - pClean.length >= 3) {
-        const def = PREFIXES.find((p) => p.form === pClean);
-        matchedPrefix = { text: pClean, meaning: def?.meaning || 'prefix' };
-        core = core.slice(pClean.length);
-      }
-    }
-    if (last.startsWith('-')) {
-      const sClean = last.slice(1);
-      if (sClean.length >= 2 && core.endsWith(sClean) && core.length - sClean.length >= 3) {
-        const def = SUFFIXES.find((s) => s.form === sClean);
-        matchedSuffix = { text: sClean, meaning: def?.meaning || 'suffix' };
-        core = core.slice(0, core.length - sClean.length);
-      }
+  const first = cleanedMorphemes[0];
+  const last = cleanedMorphemes[cleanedMorphemes.length - 1];
+
+  if (first.endsWith('-')) {
+    const pClean = first.replace(/-+$/g, '');
+    if (pClean.length >= 2 && core.startsWith(pClean) && core.length - pClean.length >= 3) {
+      const def = PREFIXES.find((p) => p.form === pClean);
+      matchedPrefix = { text: pClean, meaning: def?.meaning };
+      core = core.slice(pClean.length);
     }
   }
 
-  // Fallback to validated prefix dictionary
-  if (!matchedPrefix) {
-    for (const p of PREFIXES) {
-      if (!core.startsWith(p.form)) continue;
-      const remLen = core.length - p.form.length;
-      if (remLen < p.minRem) continue;
-      if (p.strict && !isClassical && core.length < 8) continue;
-      matchedPrefix = { text: p.form, meaning: p.meaning };
-      core = core.slice(p.form.length);
-      break;
+  if (last.startsWith('-')) {
+    const sClean = last.replace(/^-+/g, '');
+    if (sClean.length >= 2 && core.endsWith(sClean) && core.length - sClean.length >= 3) {
+      const def = SUFFIXES.find((s) => s.form === sClean);
+      matchedSuffix = { text: sClean, meaning: def?.meaning };
+      core = core.slice(0, core.length - sClean.length);
     }
   }
 
-  // Fallback to validated suffix dictionary
-  if (!matchedSuffix) {
-    for (const s of SUFFIXES) {
-      if (!core.endsWith(s.form)) continue;
-      const remLen = core.length - s.form.length;
-      if (remLen < s.minRem) continue;
-      if (s.strict && !isClassical && w.length < 7) continue;
-      matchedSuffix = { text: s.form, meaning: s.meaning };
-      core = core.slice(0, core.length - s.form.length);
-      break;
+  // Handle clean 2-part compounds from Wiktionary (e.g. ["break", "water"])
+  if (!matchedPrefix && !matchedSuffix && cleanedMorphemes.length === 2) {
+    const a = cleanedMorphemes[0].replace(/-/g, '');
+    const b = cleanedMorphemes[1].replace(/-/g, '');
+    if (a + b === w && a.length >= 2 && b.length >= 2) {
+      const pDef = PREFIXES.find((p) => p.form === a);
+      const sDef = SUFFIXES.find((s) => s.form === b);
+      return [
+        { text: a, kind: pDef ? 'prefix' : 'root', meaning: pDef?.meaning },
+        { text: b, kind: sDef ? 'suffix' : 'root', meaning: sDef?.meaning },
+      ];
     }
   }
 
@@ -500,7 +524,7 @@ export function analyzeWordMorphemes(dossier: WordDossier): MorphemePart[] | nul
     parts.push({ text: matchedPrefix.text, kind: 'prefix', meaning: matchedPrefix.meaning });
   }
   if (core.length > 0) {
-    parts.push({ text: core, kind: 'root', meaning: findRootHint(dossier) || 'core root' });
+    parts.push({ text: core, kind: 'root', meaning: findVerifiedRootHint(dossier, core) });
   }
   if (matchedSuffix) {
     parts.push({ text: matchedSuffix.text, kind: 'suffix', meaning: matchedSuffix.meaning });

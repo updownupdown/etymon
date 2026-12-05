@@ -1,13 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ChevronUp,
   Dices,
   GitBranch,
-  History,
   Link2,
   Sparkles,
 } from 'lucide-react';
@@ -24,14 +20,10 @@ import { OriginLineage } from './LinguisticPrimitives';
 interface WordDossierViewProps {
   core: LexiconCore;
   wordId: string;
-  historyList: string[]; // chronological: older -> newer
-  historyIndex: number;
   userWords: Record<string, UserWordRecord>;
   ipaAccent: 'us' | 'uk';
   onAccentChange: (accent: 'us' | 'uk') => void;
   onSelectWord: (wordId: string) => void;
-  onStepHistory: (delta: -1 | 1) => void;
-  onJumpHistoryIndex: (idx: number) => void;
   onSelectRoot: (rootId: string) => void;
   onSetKnowledgeLevel: (wordId: string, level: KnowledgeLevel) => void;
   onSurpriseMe: () => void;
@@ -41,14 +33,10 @@ interface WordDossierViewProps {
 export const WordDossierView: React.FC<WordDossierViewProps> = ({
   core,
   wordId,
-  historyList,
-  historyIndex,
   userWords,
   ipaAccent,
   onAccentChange,
   onSelectWord,
-  onStepHistory,
-  onJumpHistoryIndex,
   onSelectRoot,
   onSetKnowledgeLevel,
   onSurpriseMe,
@@ -60,20 +48,8 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   const [retryNonce, setRetryNonce] = useState(0);
   const [activeRootIdx, setActiveRootIdx] = useState(0);
   const [showAllSenses, setShowAllSenses] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const historyMenuRef = useRef<HTMLDivElement>(null);
 
   const record = userWords[wordId];
-
-  useEffect(() => {
-    const onOutside = (e: MouseEvent) => {
-      if (historyMenuRef.current && !historyMenuRef.current.contains(e.target as Node)) {
-        setHistoryOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,108 +89,9 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     : [];
 
   const curatedQuote = dossier ? pickBestQuote(dossier.word) : null;
-  const canGoBack = historyIndex > 0;
-  const canGoForward = historyIndex < historyList.length - 1;
 
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {/* Single-Line Compact Navigation Bar: < / > / History Icon / Random Icon */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.28rem' }}>
-        <div ref={historyMenuRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: '0.22rem' }}>
-          <button
-            className="bare-icon-btn"
-            disabled={!canGoBack}
-            onClick={() => onStepHistory(-1)}
-            title="Previous word"
-            aria-label="Previous word"
-            style={{ opacity: canGoBack ? 1 : 0.32, cursor: canGoBack ? 'pointer' : 'default' }}
-          >
-            <ChevronLeft size={19} />
-          </button>
-
-          <button
-            className="bare-icon-btn"
-            disabled={!canGoForward}
-            onClick={() => onStepHistory(1)}
-            title="Next word"
-            aria-label="Next word"
-            style={{ opacity: canGoForward ? 1 : 0.32, cursor: canGoForward ? 'pointer' : 'default' }}
-          >
-            <ChevronRight size={19} />
-          </button>
-
-          <button
-            className="bare-icon-btn"
-            onClick={() => setHistoryOpen((v) => !v)}
-            aria-expanded={historyOpen}
-            aria-label="Word history"
-            title="History"
-            style={{ color: historyOpen ? 'var(--accent)' : undefined }}
-          >
-            <History size={18} />
-          </button>
-
-          {historyOpen && (
-            <div
-              className="card view-enter"
-              style={{
-                position: 'absolute',
-                top: 'calc(100% + 6px)',
-                right: 0,
-                minWidth: '210px',
-                maxHeight: '280px',
-                overflowY: 'auto',
-                padding: '0.35rem',
-                zIndex: 50,
-                boxShadow: 'var(--shadow-md)',
-              }}
-            >
-              <div className="eyebrow" style={{ padding: '0.3rem 0.6rem', fontSize: '0.72rem' }}>
-                History
-              </div>
-              {historyList.map((wid, idx) => {
-                const isCurrent = idx === historyIndex;
-                return (
-                  <button
-                    key={`${wid}-${idx}`}
-                    onClick={() => {
-                      onJumpHistoryIndex(idx);
-                      setHistoryOpen(false);
-                    }}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.6rem',
-                      padding: '0.45rem 0.65rem',
-                      borderRadius: 'var(--radius-sm)',
-                      background: isCurrent ? 'var(--accent-soft)' : 'transparent',
-                      color: isCurrent ? 'var(--accent)' : 'var(--ink-primary)',
-                      textAlign: 'left',
-                    }}
-                  >
-                    <span className="word-specimen" style={{ fontSize: '1.04rem', fontWeight: isCurrent ? 700 : 500 }}>
-                      {wid}
-                    </span>
-                    {isCurrent && <Check size={14} />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        <button
-          className="bare-icon-btn"
-          onClick={onSurpriseMe}
-          title="Random word"
-          aria-label="Jump to random word"
-        >
-          <Dices size={19} />
-        </button>
-      </div>
-
+    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
       {loading ? (
         <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '1rem' }}>
           Opening <span className="word-specimen" style={{ fontStyle: 'italic' }}>{wordId}</span>…
@@ -234,8 +111,8 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
         <div className="explore-grid">
           {/* LEFT COLUMN: STREAMLINED WORD DOSSIER */}
           <article className="card" style={{ padding: '1.6rem', display: 'flex', flexDirection: 'column', gap: '1.3rem' }}>
-            {/* United Color-Coded Headword + Fixed-Size 3-Segment Knowledge Ring */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem' }}>
+            {/* United Color-Coded Headword + Random Word + Knowledge Ring */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.85rem' }}>
               <div style={{ minWidth: 0 }}>
                 <h1 style={{ margin: 0, lineHeight: 1.08 }}>
                   <ColoredWord dossier={dossier} style={{ fontSize: 'clamp(2.35rem, 4.8vw, 3.15rem)' }} />
@@ -247,11 +124,22 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                 </div>
               </div>
 
-              <KnowledgeBadge
-                record={record}
-                onChangeLevel={(lvl) => onSetKnowledgeLevel(dossier.id, lvl)}
-                size={42}
-              />
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
+                <button
+                  className="bare-icon-btn"
+                  onClick={onSurpriseMe}
+                  title="Random word"
+                  aria-label="Jump to random word"
+                  style={{ padding: '0.45rem' }}
+                >
+                  <Dices size={20} />
+                </button>
+                <KnowledgeBadge
+                  record={record}
+                  onChangeLevel={(lvl) => onSetKnowledgeLevel(dossier.id, lvl)}
+                  size={42}
+                />
+              </div>
             </div>
 
             {/* Borderless Color-Coded Morpheme Breakdown */}
@@ -265,7 +153,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               onJumpToIpaLab={onJumpToIpaLab}
             />
 
-            {/* Featured Literary Quote */}
+            {/* Featured Verified Literary Quote */}
             {curatedQuote && (
               <HighlightedQuote
                 text={curatedQuote.text}

@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ChevronDown, GitBranch, GraduationCap, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Dices, GitBranch, GraduationCap, Search, Sparkles } from 'lucide-react';
 import type { RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
+import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 
 interface RootsBrowserViewProps {
   core: LexiconCore;
@@ -11,6 +12,7 @@ interface RootsBrowserViewProps {
   onSelectRoot: (rootId: string | null) => void;
   onSelectWord: (wordId: string) => void;
   onPracticeRoot: (root: RootEntry) => void;
+  onRandomRoot: () => void;
 }
 
 const LANG_FILTERS = [
@@ -33,13 +35,13 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
   onSelectRoot,
   onSelectWord,
   onPracticeRoot,
+  onRandomRoot,
 }) => {
   const [query, setQuery] = useState('');
   const [langFilter, setLangFilter] = useState('all');
   const [sortBy, setSortBy] = useState<'size' | 'progress' | 'alpha'>('size');
   const [visibleCount, setVisibleCount] = useState(36);
 
-  // Compact root detail state
   const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
   const [wordLimit, setWordLimit] = useState<number>(24);
   const [rootWordFilter, setRootWordFilter] = useState('');
@@ -116,9 +118,20 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
             <ArrowLeft size={15} /> All Roots
           </button>
 
-          <button className="btn btn-primary btn-sm" onClick={() => onPracticeRoot(activeRoot)}>
-            <GraduationCap size={15} /> Practice this root
-          </button>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+            <button
+              className="bare-icon-btn"
+              onClick={onRandomRoot}
+              title="Random root"
+              aria-label="Jump to random root"
+              style={{ padding: '0.45rem' }}
+            >
+              <Dices size={20} />
+            </button>
+            <button className="btn btn-primary btn-sm" onClick={() => onPracticeRoot(activeRoot)}>
+              <GraduationCap size={15} /> Practice this root
+            </button>
+          </div>
         </div>
 
         {/* Unified Compact Root Header + Branch Filter + Scannable Word Grid */}
@@ -137,7 +150,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                   lineHeight: 1.1,
                 }}
               >
-                {activeRoot.form}
+                {sanitizeHistoricalForm(activeRoot.form)}
               </h1>
               <span style={{ fontSize: '1.06rem', color: 'var(--ink-secondary)' }}>
                 “{activeRoot.meaning}”
@@ -159,7 +172,6 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
             <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
           </div>
 
-          {/* Compact Branch Filter Bar + Inline Word Filter */}
           {(validBranches.length > 1 || baseWordIds.length > 18) && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.6rem', paddingTop: '0.15rem' }}>
               {validBranches.length > 1 && (
@@ -182,7 +194,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                         setWordLimit(24);
                       }}
                     >
-                      <span>{b.form}</span>
+                      <span>{sanitizeHistoricalForm(b.form)}</span>
                       <span style={{ fontSize: '0.76rem', opacity: 0.78 }}>{b.validWords.length}</span>
                     </button>
                   ))}
@@ -199,14 +211,16 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                     borderRadius: 'var(--radius-pill)',
                     background: 'var(--bg-canvas)',
                     border: '1px solid var(--border-strong)',
-                    minWidth: '180px',
+                    minWidth: '150px',
+                    flex: '1 1 160px',
+                    maxWidth: '240px',
                   }}
                 >
                   <Search size={14} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />
                   <input
                     value={rootWordFilter}
                     onChange={(e) => setRootWordFilter(e.target.value)}
-                    placeholder="Filter words…"
+                    placeholder="Search…"
                     style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.84rem', width: '100%' }}
                   />
                 </div>
@@ -214,7 +228,6 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
             </div>
           )}
 
-          {/* Scannable Compact Descendant Grid */}
           <div
             style={{
               display: 'grid',
@@ -282,29 +295,30 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
   }
 
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.85rem' }}>
+    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div>
           <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.75rem' }}>
             Word Roots
           </h1>
-          <p style={{ margin: '0.25rem 0 0', fontSize: '0.94rem', color: 'var(--ink-secondary)' }}>
+          <p style={{ margin: '0.22rem 0 0', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
             {filteredRoots.length.toLocaleString()} root families across PIE, Latin, Greek, Old English &amp; more.
           </p>
         </div>
 
-        {/* Search + Sort Controls */}
-        <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap', alignItems: 'center' }}>
+        {/* Single-Row Search + Sort Controls (fits on one row on typical phones!) */}
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'nowrap', alignItems: 'center', flex: '1 1 280px', maxWidth: '460px' }}>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '0.5rem',
-              padding: '0.46rem 0.85rem',
+              gap: '0.45rem',
+              padding: '0.44rem 0.78rem',
               borderRadius: 'var(--radius-pill)',
               background: 'var(--bg-surface)',
               border: '1px solid var(--border-strong)',
-              minWidth: '260px',
+              flex: '1 1 0',
+              minWidth: 0,
             }}
           >
             <Search size={15} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />
@@ -314,8 +328,8 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                 setQuery(e.target.value);
                 setVisibleCount(36);
               }}
-              placeholder="Filter roots, meanings, or words…"
-              style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.88rem', width: '100%' }}
+              placeholder="Search…"
+              style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.88rem', width: '100%', minWidth: 0 }}
             />
           </div>
 
@@ -324,6 +338,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'size' | 'progress' | 'alpha')}
             aria-label="Sort roots"
+            style={{ flexShrink: 0 }}
           >
             <option value="size">Most Descendants</option>
             <option value="progress">Most Illuminated</option>
@@ -332,8 +347,8 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
         </div>
       </div>
 
-      {/* Language Filter Strip */}
-      <div style={{ display: 'flex', gap: '0.4rem', overflowX: 'auto', paddingBottom: '0.2rem' }}>
+      {/* Language Filter Pills — wrapping cleanly onto multiple lines (no horizontal scroll) */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.38rem' }}>
         {LANG_FILTERS.map((lf) => (
           <button
             key={lf.code}
@@ -342,7 +357,6 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
               setLangFilter(lf.code);
               setVisibleCount(36);
             }}
-            style={{ flexShrink: 0 }}
           >
             {lf.label}
           </button>
@@ -417,7 +431,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.28rem' }}>
                     <GitBranch size={14} style={{ color: 'var(--accent)', flexShrink: 0 }} />
                     <span className="word-specimen" style={{ fontSize: '1.45rem', fontWeight: 700, fontStyle: 'italic', color: 'var(--accent)' }}>
-                      {r.form}
+                      {sanitizeHistoricalForm(r.form)}
                     </span>
                   </div>
                   <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', marginTop: '0.12rem' }}>

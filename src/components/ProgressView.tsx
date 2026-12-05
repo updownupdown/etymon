@@ -76,14 +76,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   }, [userWords, core, activity]);
 
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
-      <div>
-        <div className="eyebrow" style={{ color: 'var(--accent)' }}>Your Lexicon Atlas</div>
-        <h1 className="ui-heading" style={{ margin: '0.2rem 0 0', fontSize: '1.85rem' }}>
-          Progress
-        </h1>
-      </div>
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', maxWidth: '920px', margin: '0 auto' }}>
       {/* Stat Cards */}
       <div
         style={{

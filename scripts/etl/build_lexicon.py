@@ -179,11 +179,19 @@ def normalize_root_form(form: str) -> str:
     return f"{star}{stripped}"
 
 
+TREE_REL_SUFFIX_RE = re.compile(
+    r"(?:(?<=[\s\-\)])(?:back-form|slbor|ubor|lbor|influ|calq|bor|inh|der|nom|aff|cmp|vr)\.?$|(?:back-form|influ|calq|slbor|ubor|bor|inh|der|nom|aff|cmp|vr)\.$)"
+)
+
+
 def clean_display_form(form: str) -> str:
-    form = re.sub(r"<[^>]+>", "", form).strip()
+    # Strip Wiktionary template modifiers like <t:...> or <id:...> (even if unclosed)
+    form = re.sub(r"<[^>]*>?", "", form).strip()
     form = re.sub(r"\s+", " ", form)
-    # Strip trailing Wiktionary tree relation suffixes that occasionally glue onto forms
-    form = re.sub(r"(?:influ|lbor|slbor|ubor|bor|inh|der|nom|aff|cmp|calq|vr|back-form)\.$", "", form).strip()
+    # Only strip Wiktionary tree relation markers safely (never chop real word letters like 'homosexual' -> 'homosexua')
+    form = TREE_REL_SUFFIX_RE.sub("", form).strip()
+    # Also strip glued 'der' directly after a closing paren or hyphen (e.g. "*per-der", "καρώ (karṓ)der")
+    form = re.sub(r"(?<=[\-\)])(?:der|bor|inh|aff|cmp|lbor|slbor|ubor)$", "", form).strip()
     form = re.sub(r"[?,.;:]+$", "", form).strip()
     return form
 
@@ -273,7 +281,7 @@ def is_affix_form(form: str) -> bool:
 
 
 def parse_tree_lines(text: str) -> list[dict[str, str]]:
-    """Extract ordered ancestor steps from Wiktionary's 'Etymology tree' block."""
+    """Extract ancestor steps from Wiktionary's 'Etymology tree' block (fallback only when templates are absent)."""
     if not text or not text.lstrip().startswith("Etymology tree"):
         return []
     steps: list[dict[str, str]] = []
@@ -293,7 +301,6 @@ def parse_tree_lines(text: str) -> list[dict[str, str]]:
                 break
         if not matched_lang or matched_lang == "en":
             continue
-        rest = re.sub(r"(?:lbor|slbor|ubor|bor|inh|der|nom|aff|cmp|calq|vr|back-form)\.?$", "", rest).strip()
         rest = clean_display_form(rest)
         if not rest or is_affix_form(rest) or len(rest) > 40:
             continue
@@ -448,8 +455,9 @@ def extract_etymology_info(entry: dict[str, Any]) -> dict[str, Any]:
             for k in sorted((k for k in args.keys() if k.isdigit()), key=int):
                 if int(k) < 2:
                     continue
-                val = clean_display_form(str(args[k]))
-                if val and len(val) <= 24 and ":" not in val:
+                raw_val = re.sub(r"<.*", "", str(args[k])).strip()
+                val = clean_display_form(raw_val)
+                if val and len(val) <= 24 and re.match(r"^[a-zA-Z'-]+$", val):
                     if name == "prefix" and int(k) == 2 and not val.endswith("-"):
                         val = val + "-"
                     elif name == "suffix" and int(k) == 3 and not val.startswith("-"):
@@ -458,11 +466,13 @@ def extract_etymology_info(entry: dict[str, Any]) -> dict[str, Any]:
             if len(parts) >= 2 and not morphemes:
                 morphemes = parts[:4]
 
-    # Combine tree steps and template steps, then order strictly oldest -> newest by historical era
+    # Prefer structured Wiktionary etymology templates (direct lineage) over flat 2D Etymology tree text
+    # Only fall back to tree_steps when structured templates yielded nothing (or to enrich missing PIE root)
     combined: list[dict[str, str]] = []
     seen_combined = set()
 
-    for st in tree_steps + list(reversed(tpl_steps)):
+    source_steps = list(reversed(tpl_steps)) if tpl_steps else tree_steps
+    for st in source_steps:
         if is_affix_form(st["form"]):
             continue
         key = (st["lang"], normalize_root_form(st["form"]))
@@ -473,6 +483,16 @@ def extract_etymology_info(entry: dict[str, Any]) -> dict[str, Any]:
             for existing in combined:
                 if (existing["lang"], normalize_root_form(existing["form"])) == key and not existing.get("meaning"):
                     existing["meaning"] = st["meaning"]
+
+    # If structured templates had no PIE root but tree_steps has a single unambiguous PIE root, add it
+    if tpl_steps and not any(s["lang"] == "ine-pro" for s in combined):
+        tree_pies = [s for s in tree_steps if s["lang"] == "ine-pro" and not is_affix_form(s["form"])]
+        if len(tree_pies) == 1:
+            st = tree_pies[0]
+            key = (st["lang"], normalize_root_form(st["form"]))
+            if key not in seen_combined:
+                seen_combined.add(key)
+                combined.insert(0, st)
 
     # Enrich meanings from FAMOUS_ROOT_GLOSSES
     for st in combined:

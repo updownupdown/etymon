@@ -3,10 +3,7 @@ import {
   Download,
   HardDriveDownload,
   Keyboard,
-  Monitor,
-  Moon,
   Smartphone,
-  Sun,
   Upload,
 } from 'lucide-react';
 import type { UserPreferences } from '../types/user';
@@ -28,14 +25,53 @@ interface SettingsViewProps {
 }
 
 const SHORTCUTS = [
-  { keys: '/  or  ⌘K / Ctrl+K', action: 'Open search for words, roots, and IPA' },
-  { keys: '↑  /  ↓  /  Enter', action: 'Navigate and open search results' },
-  { keys: 'Esc', action: 'Close search' },
-  { keys: 'Space  or  Enter', action: 'Reveal answer, then advance to Next card in Practice' },
-  { keys: '1', action: 'Mark card as struggled (review soon)' },
-  { keys: '2', action: 'Mark card as uncertain' },
-  { keys: '3', action: 'Mark card as confident' },
+  { keys: '/  or  ⌘K', action: 'Open search' },
+  { keys: '↑ / ↓ / Enter', action: 'Navigate & open search results' },
+  { keys: 'Esc', action: 'Close modal' },
+  { keys: 'Space / Enter', action: 'Reveal answer, then Next in Practice' },
+  { keys: '1 / 2 / 3', action: 'Set knowledge ring in Practice' },
 ];
+
+interface RadioOption<T extends string | number> {
+  value: T;
+  label: string;
+}
+
+function RadioGroupRow<T extends string | number>({
+  name,
+  value,
+  options,
+  onChange,
+}: {
+  name: string;
+  value: T;
+  options: RadioOption<T>[];
+  onChange: (val: T) => void;
+}) {
+  return (
+    <div className="radio-group" role="radiogroup" aria-label={name}>
+      {options.map((opt) => {
+        const checked = opt.value === value;
+        return (
+          <label
+            key={String(opt.value)}
+            className={`radio-option ${checked ? 'checked' : ''}`}
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={checked}
+              onChange={() => onChange(opt.value)}
+              className="radio-input"
+            />
+            <span className="radio-dot" aria-hidden="true" />
+            <span>{opt.label}</span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   core,
@@ -104,89 +140,71 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
-    <div className="view-enter" style={{ maxWidth: '760px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <div>
-        <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.85rem' }}>
-          Settings
-        </h1>
-      </div>
-
-      {/* Appearance & Study Preferences */}
-      <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem', maxWidth: '860px', margin: '0 auto' }}>
+      {/* Appearance & Study Preferences (Radio Button Toggles) */}
+      <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
         <div className="eyebrow">Preferences</div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
-            <div style={{ fontWeight: 600, fontSize: '1rem' }}>Appearance</div>
-            <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>Light, Dark, or match your device</div>
+            <div style={{ fontWeight: 600, fontSize: '0.98rem' }}>Appearance</div>
+            <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>Light, Dark, or match your device</div>
           </div>
-          <div style={{ display: 'flex', gap: '0.4rem' }}>
-            {(
-              [
-                ['light', 'Light', Sun],
-                ['dark', 'Dark', Moon],
-                ['system', 'System', Monitor],
-              ] as const
-            ).map(([val, label, Icon]) => (
-              <button
-                key={val}
-                className={`chip ${preferences.theme === val ? 'chip-active' : 'chip-clickable'}`}
-                onClick={() => onUpdatePreferences({ theme: val })}
-              >
-                <Icon size={14} /> {label}
-              </button>
-            ))}
-          </div>
+          <RadioGroupRow
+            name="Appearance"
+            value={preferences.theme}
+            options={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+              { value: 'system', label: 'System' },
+            ]}
+            onChange={(val) => onUpdatePreferences({ theme: val })}
+          />
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', paddingTop: '0.95rem', borderTop: '1px solid var(--border-subtle)' }}>
           <div>
-            <div style={{ fontWeight: 600, fontSize: '1rem' }}>Default IPA &amp; Audio Accent</div>
-            <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>General American (US) or Received Pronunciation (UK)</div>
+            <div style={{ fontWeight: 600, fontSize: '0.98rem' }}>Default IPA &amp; Audio Accent</div>
+            <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>General American (US) or Received Pronunciation (UK)</div>
           </div>
-          <div style={{ display: 'flex', gap: '0.4rem' }}>
-            <button
-              className={`chip ${preferences.ipaAccent === 'us' ? 'chip-active' : 'chip-clickable'}`}
-              onClick={() => onUpdatePreferences({ ipaAccent: 'us' })}
-            >
-              US (GA)
-            </button>
-            <button
-              className={`chip ${preferences.ipaAccent === 'uk' ? 'chip-active' : 'chip-clickable'}`}
-              onClick={() => onUpdatePreferences({ ipaAccent: 'uk' })}
-            >
-              UK (RP)
-            </button>
-          </div>
+          <RadioGroupRow
+            name="Default IPA accent"
+            value={preferences.ipaAccent}
+            options={[
+              { value: 'us', label: 'US (GA)' },
+              { value: 'uk', label: 'UK (RP)' },
+            ]}
+            onChange={(val) => onUpdatePreferences({ ipaAccent: val })}
+          />
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', paddingTop: '0.95rem', borderTop: '1px solid var(--border-subtle)' }}>
           <div>
-            <div style={{ fontWeight: 600, fontSize: '1rem' }}>Daily Practice Goal</div>
-            <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>Target spaced-repetition reviews per day</div>
+            <div style={{ fontWeight: 600, fontSize: '0.98rem' }}>Daily Practice Goal</div>
+            <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>Target spaced-repetition reviews per day</div>
           </div>
-          <div style={{ display: 'flex', gap: '0.4rem' }}>
-            {[8, 12, 20, 30].map((n) => (
-              <button
-                key={n}
-                className={`chip ${preferences.dailyGoal === n ? 'chip-active' : 'chip-clickable'}`}
-                onClick={() => onUpdatePreferences({ dailyGoal: n })}
-              >
-                {n} / day
-              </button>
-            ))}
-          </div>
+          <RadioGroupRow
+            name="Daily Practice Goal"
+            value={preferences.dailyGoal}
+            options={[
+              { value: 8, label: '8' },
+              { value: 12, label: '12' },
+              { value: 20, label: '20' },
+              { value: 30, label: '30' },
+            ]}
+            onChange={(val) => onUpdatePreferences({ dailyGoal: val })}
+          />
         </div>
       </div>
 
       {/* Install as App (PWA) */}
-      <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-        <div style={{ maxWidth: '490px' }}>
+      <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+        <div style={{ maxWidth: '500px' }}>
           <div className="eyebrow" style={{ color: 'var(--accent)' }}>Install App</div>
-          <div style={{ fontWeight: 600, fontSize: '1.05rem', marginTop: '0.2rem' }}>
+          <div style={{ fontWeight: 600, fontSize: '1.02rem', marginTop: '0.2rem' }}>
             Install Etyma on your device
           </div>
-          <p style={{ margin: '0.25rem 0 0', fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
+          <p style={{ margin: '0.22rem 0 0', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
             {canInstallPwa
               ? 'Launch Etyma full-screen from your home screen or desktop dock with offline support.'
               : 'Use your browser’s “Install App” or “Add to Home Screen” menu to install Etyma as a standalone PWA.'}
@@ -199,13 +217,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         )}
       </div>
 
-      {/* Keyboard Shortcuts Reference */}
-      <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+      {/* Keyboard Shortcuts Reference — Always single-line, right-aligned */}
+      <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
           <Keyboard size={16} style={{ color: 'var(--accent)' }} />
           <span className="eyebrow">Keyboard Shortcuts</span>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
           {SHORTCUTS.map((s) => (
             <div
               key={s.keys}
@@ -213,25 +231,28 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: '1rem',
-                padding: '0.52rem 0.75rem',
+                flexWrap: 'nowrap',
+                gap: '0.85rem',
+                padding: '0.5rem 0.72rem',
                 borderRadius: 'var(--radius-sm)',
                 background: 'var(--bg-subtle)',
-                fontSize: '0.92rem',
-                flexWrap: 'wrap',
+                fontSize: '0.9rem',
               }}
             >
-              <span style={{ color: 'var(--ink-secondary)' }}>{s.action}</span>
+              <span style={{ color: 'var(--ink-secondary)', minWidth: 0 }}>{s.action}</span>
               <code
                 className="mono-ipa"
                 style={{
-                  fontSize: '0.84rem',
+                  fontSize: '0.8rem',
                   fontWeight: 600,
-                  padding: '0.18rem 0.55rem',
+                  padding: '0.18rem 0.52rem',
                   borderRadius: '6px',
                   background: 'var(--bg-surface)',
                   border: '1px solid var(--border-subtle)',
                   color: 'var(--ink-primary)',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  marginLeft: 'auto',
                 }}
               >
                 {s.keys}
@@ -242,14 +263,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Offline Lexicon Pack */}
-      <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+      <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
           <div style={{ maxWidth: '470px' }}>
             <div className="eyebrow" style={{ color: 'var(--accent-teal)' }}>Offline PWA Pack</div>
-            <h3 className="ui-heading" style={{ margin: '0.2rem 0 0', fontSize: '1.22rem' }}>
+            <h3 className="ui-heading" style={{ margin: '0.2rem 0 0', fontSize: '1.16rem' }}>
               Full Offline Dictionary &amp; Etymology Graph
             </h3>
-            <p style={{ margin: '0.35rem 0 0', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+            <p style={{ margin: '0.32rem 0 0', fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
               Words are cached automatically as you explore. Download all {core.manifest.shardCount} shards (~{Math.round((core.manifest.totalBytes * 0.28) / 1e6)} MB) to browse all {core.manifest.wordCount.toLocaleString()} words completely offline.
             </p>
           </div>
@@ -267,8 +288,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-          <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.38rem' }}>
+          <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
             Cached locally: <strong>{downloadingPack ? packProgress.loaded : cachedShards}</strong> / {core.manifest.shardCount} shards
           </div>
           <div className="progress-track">
@@ -283,9 +304,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Local Backup / Restore */}
-      <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+      <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
         <div className="eyebrow">Your Data &amp; Backup</div>
-        <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+        <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
           All review schedules and mastered words stay private in your browser’s local storage. Export a JSON snapshot anytime to move between devices.
         </p>
         <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
@@ -309,7 +330,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Attribution */}
-      <div className="card-subtle" style={{ padding: '1.1rem 1.25rem', fontSize: '0.88rem', color: 'var(--ink-muted)', lineHeight: 1.55 }}>
+      <div className="card-subtle" style={{ padding: '1rem 1.2rem', fontSize: '0.86rem', color: 'var(--ink-muted)', lineHeight: 1.55 }}>
         <strong style={{ color: 'var(--ink-secondary)' }}>Lexicon Attribution:</strong> Built from{' '}
         {core.manifest.source} ({core.manifest.license}) · Snapshot{' '}
         {core.manifest.builtAt.slice(0, 10)} · {core.manifest.wordCount.toLocaleString()} English lemmas &amp;{' '}

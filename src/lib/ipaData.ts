@@ -105,7 +105,7 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     category: 'vowel',
     articulation: 'Tongue low-mid and relaxed, lips unrounded',
     cue: 'Short "u" as in strut, cup, or subtle.',
-    examples: ['subtle', 'hubris', 'sanguine'],
+    examples: ['subtle', 'hubris', 'abundant'],
   },
   {
     symbol: 'ɑː',
@@ -137,7 +137,7 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     category: 'vowel',
     articulation: 'Tongue mid-back, lips noticeably rounded',
     cue: 'Long "aw" as in thought, law, or auspicious.',
-    examples: ['auspicious', 'euphoria', 'sonorous'],
+    examples: ['auspicious', 'euphoria', 'cautious'],
   },
   {
     symbol: 'ʊ',
@@ -163,7 +163,7 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     category: 'diphthong',
     articulation: 'Glides smoothly from mid-front /e/ toward high-front /ɪ/',
     cue: 'Long "a" as in face, day, or perspicacious.',
-    examples: ['perspicacious', 'loquacious', 'halcyon'],
+    examples: ['perspicacious', 'loquacious', 'equivocate'],
   },
   {
     symbol: 'aɪ',
@@ -186,8 +186,8 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     name: 'GOAT Diphthong (US)',
     category: 'diphthong',
     articulation: 'Glides from mid-back rounded /o/ toward /ʊ/',
-    cue: 'General American long "o" as in goat, loquacious, or colloquial.',
-    examples: ['colloquial', 'loquacious', 'ethos'],
+    cue: 'General American long "o" as in goat, colloquial, or ethos.',
+    examples: ['colloquial', 'prolix', 'ethos'],
   },
   {
     symbol: 'əʊ',
@@ -210,7 +210,7 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     name: 'Palatal Glide + Long U',
     category: 'diphthong',
     articulation: 'Palatal /j/ onset sliding into close rounded /uː/',
-    cue: '"yoo" as in music, euphoria, or luminous.',
+    cue: '"yoo" as in music, euphoria, or hubris.',
     examples: ['euphoria', 'conspicuous', 'hubris'],
   },
 
@@ -407,6 +407,14 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     cue: '"w" (or "u" in "qu-") as in eloquent, wistful, or warden.',
     examples: ['eloquent', 'wistful', 'warden'],
   },
+  {
+    symbol: 'ɾ',
+    name: 'Alveolar Tap (Flap)',
+    category: 'consonant',
+    articulation: 'Tongue tip makes a single rapid tap against the alveolar ridge',
+    cue: 'Quick "d"-like tap for medial "t/d" in General American water, better, or erudite.',
+    examples: ['water', 'better', 'erudite'],
+  },
 ];
 
 // Normalize ASCII 'g' and 'r' aliases to IPA entries so Wiktionary variants resolve seamlessly
@@ -424,7 +432,6 @@ PHONEME_MAP.set('e', PHONEME_MAP.get('ɛ')!);
 PHONEME_MAP.set('a', PHONEME_MAP.get('æ')!);
 PHONEME_MAP.set('o', PHONEME_MAP.get('oʊ')!);
 PHONEME_MAP.set('ɫ', PHONEME_MAP.get('l')!);
-PHONEME_MAP.set('ɾ', PHONEME_MAP.get('t')!);
 PHONEME_MAP.set('t͡ʃ', PHONEME_MAP.get('tʃ')!);
 PHONEME_MAP.set('d͡ʒ', PHONEME_MAP.get('dʒ')!);
 

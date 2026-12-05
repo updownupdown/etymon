@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AudioLines,
   BarChart3,
   BookOpen,
+  ChevronLeft,
   GitBranch,
   GraduationCap,
   Home,
@@ -36,6 +37,7 @@ import {
   setWordKnowledgeLevel,
   type Grade,
 } from './lib/userDb';
+import { AppModal } from './components/AppModal';
 import { SearchModal } from './components/SearchModal';
 import { TodayView } from './components/TodayView';
 import { WordDossierView } from './components/WordDossierView';
@@ -47,7 +49,8 @@ import { SettingsView } from './components/SettingsView';
 import { CollectionDetailView } from './components/CollectionDetailView';
 import type { KnowledgeLevel } from './components/KnowledgeBadge';
 
-type TabId = 'home' | 'word' | 'roots' | 'ipa' | 'practice' | 'progress' | 'settings' | 'collection';
+type TabId = 'home' | 'word' | 'roots' | 'ipa' | 'practice' | 'collection';
+type ActiveModal = 'search' | 'progress' | 'settings' | null;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -58,11 +61,13 @@ const BASE = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-function pushHash(hash: string) {
+function pushHash(hash: string): boolean {
   const normalized = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '#';
   if (window.location.hash !== normalized) {
     window.history.pushState(null, '', normalized);
+    return true;
   }
+  return false;
 }
 
 export function App() {
@@ -76,11 +81,9 @@ export function App() {
   const [practiceTrack, setPracticeTrack] = useState<CuratedTrack | null>(null);
   const [ipaFocusSymbol, setIpaFocusSymbol] = useState<string | null>(null);
 
-  // Chronological word history (older -> newer) with pointer
-  const [historyList, setHistoryList] = useState<string[]>(['perspicacious']);
-  const [historyIndex, setHistoryIndex] = useState<number>(0);
-
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [navDepth, setNavDepth] = useState<number>(0);
+  const isPoppingRef = useRef(false);
 
   const [userWords, setUserWords] = useState<Record<string, UserWordRecord>>({});
   const [activity, setActivity] = useState<Record<string, DailyActivity>>({});
@@ -108,6 +111,12 @@ export function App() {
     setSolvedPuzzles(state.solvedPuzzles);
     setRecentWords(state.recentWords);
     setPreferences(state.preferences);
+  }, []);
+
+  const recordPush = useCallback((hash: string) => {
+    if (pushHash(hash)) {
+      setNavDepth((d) => d + 1);
+    }
   }, []);
 
   // Sync React view state from window.location.hash (enables seamless Browser & PWA Back/Forward)
@@ -168,10 +177,10 @@ export function App() {
       setTab('practice');
       return;
     } else if (hash === 'progress' || hash === 'atlas') {
-      setTab('progress');
+      setActiveModal('progress');
       return;
     } else if (hash === 'settings') {
-      setTab('settings');
+      setActiveModal('settings');
       return;
     }
     setTab('home');
@@ -184,8 +193,6 @@ export function App() {
         const daily = getDailyWordId(c);
         if (daily && c.indexMap.has(daily)) {
           setActiveWordId(daily);
-          setHistoryList([daily]);
-          setHistoryIndex(0);
         }
         applyLocationHash(c);
       })
@@ -194,10 +201,18 @@ export function App() {
     hydrateUser();
   }, [hydrateUser, applyLocationHash]);
 
-  // Listen to browser / PWA back & forward buttons
   useEffect(() => {
     if (!core) return;
-    const onPop = () => applyLocationHash(core);
+    const onPop = () => {
+      if (isPoppingRef.current) {
+        isPoppingRef.current = false;
+      } else {
+        setNavDepth((d) => Math.max(0, d - 1));
+      }
+      setActiveModal(null);
+      applyLocationHash(core);
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', onPop);
     return () => {
@@ -228,19 +243,19 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setSearchOpen((v) => !v);
+        setActiveModal((m) => (m === 'search' ? null : 'search'));
       } else if (
         e.key === '/' &&
-        !searchOpen &&
+        !activeModal &&
         !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)
       ) {
         e.preventDefault();
-        setSearchOpen(true);
+        setActiveModal('search');
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [searchOpen]);
+  }, [activeModal]);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -261,95 +276,101 @@ export function App() {
     setInstallPrompt(null);
   };
 
-  // Navigation Handlers — ALL push to browser history so Back/Forward work seamlessly
+  // App-wide Back handler
+  const handleAppBack = useCallback(() => {
+    if (navDepth > 0) {
+      isPoppingRef.current = true;
+      setNavDepth((d) => Math.max(0, d - 1));
+      window.history.back();
+      return;
+    }
+    // Fallback if user landed directly on a deep link
+    if (tab === 'roots' && selectedRootId) {
+      setSelectedRootId(null);
+      recordPush('roots');
+    } else {
+      setTab('home');
+      recordPush('');
+    }
+    window.scrollTo(0, 0);
+  }, [navDepth, tab, selectedRootId, recordPush]);
+
+  const showBackButton =
+    navDepth > 0 || tab === 'word' || tab === 'collection' || (tab === 'roots' && Boolean(selectedRootId));
+
+  // Navigation Handlers — ALL instant auto-scroll to top (no sluggish smooth scroll)
   const openWord = useCallback(
     (wordId: string) => {
       const wid = wordId.toLowerCase();
       setActiveWordId(wid);
       setTab('word');
-      pushHash(`word/${encodeURIComponent(wid)}`);
-
-      setHistoryList((prev) => {
-        const base = prev.slice(0, historyIndex + 1);
-        if (base[base.length - 1] === wid) return base;
-        const next = [...base, wid].slice(-25);
-        setHistoryIndex(next.length - 1);
-        return next;
-      });
+      setActiveModal(null);
+      recordPush(`word/${encodeURIComponent(wid)}`);
 
       setRecentWords((prev) => {
         const next = [wid, ...prev.filter((x) => x !== wid)].slice(0, 24);
         saveMeta('recentWords', next);
         return next;
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
     },
-    [historyIndex]
+    [recordPush]
   );
 
-  const handleStepHistory = useCallback(
-    (delta: -1 | 1) => {
-      const nextIdx = historyIndex + delta;
-      if (nextIdx < 0 || nextIdx >= historyList.length) return;
-      const wid = historyList[nextIdx];
-      setHistoryIndex(nextIdx);
-      setActiveWordId(wid);
-      setTab('word');
-      pushHash(`word/${encodeURIComponent(wid)}`);
+  const openRoot = useCallback(
+    (rootId: string | null) => {
+      setSelectedRootId(rootId);
+      setTab('roots');
+      setActiveModal(null);
+      recordPush(rootId ? `root/${encodeURIComponent(rootId)}` : 'roots');
+      window.scrollTo(0, 0);
     },
-    [historyIndex, historyList]
+    [recordPush]
   );
 
-  const handleJumpHistoryIndex = useCallback(
-    (idx: number) => {
-      if (idx < 0 || idx >= historyList.length) return;
-      const wid = historyList[idx];
-      setHistoryIndex(idx);
-      setActiveWordId(wid);
-      setTab('word');
-      pushHash(`word/${encodeURIComponent(wid)}`);
+  const openCollection = useCallback(
+    (trackId: string) => {
+      setSelectedCollectionId(trackId);
+      setTab('collection');
+      setActiveModal(null);
+      recordPush(`collection/${encodeURIComponent(trackId)}`);
+      window.scrollTo(0, 0);
     },
-    [historyList]
+    [recordPush]
   );
 
-  const openRoot = useCallback((rootId: string | null) => {
-    setSelectedRootId(rootId);
-    setTab('roots');
-    pushHash(rootId ? `root/${encodeURIComponent(rootId)}` : 'roots');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const startCollectionPractice = useCallback(
+    (track: CuratedTrack) => {
+      setPracticeTrack(track);
+      setTab('practice');
+      setActiveModal(null);
+      recordPush(`practice/collection/${encodeURIComponent(track.id)}`);
+      window.scrollTo(0, 0);
+    },
+    [recordPush]
+  );
 
-  const openCollection = useCallback((trackId: string) => {
-    setSelectedCollectionId(trackId);
-    setTab('collection');
-    pushHash(`collection/${encodeURIComponent(trackId)}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  const startCollectionPractice = useCallback((track: CuratedTrack) => {
-    setPracticeTrack(track);
-    setTab('practice');
-    pushHash(`practice/collection/${encodeURIComponent(track.id)}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  const startRootPractice = useCallback((root: RootEntry) => {
-    setPracticeTrack({
-      id: `root:${root.id}`,
-      title: `${root.form} family`,
-      subtitle: root.meaning,
-      tag: root.langName,
-      wordIds: root.wordIds,
-    });
-    setTab('practice');
-    pushHash(`practice/root/${encodeURIComponent(root.id)}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const startRootPractice = useCallback(
+    (root: RootEntry) => {
+      setPracticeTrack({
+        id: `root:${root.id}`,
+        title: `${root.form} family`,
+        subtitle: root.meaning,
+        tag: root.langName,
+        wordIds: root.wordIds,
+      });
+      setTab('practice');
+      setActiveModal(null);
+      recordPush(`practice/root/${encodeURIComponent(root.id)}`);
+      window.scrollTo(0, 0);
+    },
+    [recordPush]
+  );
 
   const clearPracticeCollection = useCallback(() => {
     setPracticeTrack(null);
-    pushHash('practice');
-  }, []);
+    recordPush('practice');
+  }, [recordPush]);
 
   const handleSurpriseMe = useCallback(() => {
     if (!core) return;
@@ -357,22 +378,33 @@ export function App() {
     if (next) openWord(next);
   }, [core, activeWordId, openWord]);
 
-  const switchTab = useCallback((next: TabId) => {
-    setTab(next);
-    if (next === 'home') {
-      pushHash('');
-    } else if (next === 'roots') {
-      // Clicking Roots always takes the user cleanly to Roots home!
-      setSelectedRootId(null);
-      pushHash('roots');
-    } else if (next === 'practice') {
-      setPracticeTrack(null);
-      pushHash('practice');
-    } else {
-      pushHash(next);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const handleRandomRoot = useCallback(() => {
+    if (!core || core.roots.length === 0) return;
+    const rich = core.roots.filter((r) => r.totalWords >= 8 && r.id !== selectedRootId);
+    const pool = rich.length > 0 ? rich : core.roots;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) openRoot(pick.id);
+  }, [core, selectedRootId, openRoot]);
+
+  const switchTab = useCallback(
+    (next: TabId) => {
+      setTab(next);
+      setActiveModal(null);
+      if (next === 'home') {
+        recordPush('');
+      } else if (next === 'roots') {
+        setSelectedRootId(null);
+        recordPush('roots');
+      } else if (next === 'practice') {
+        setPracticeTrack(null);
+        recordPush('practice');
+      } else {
+        recordPush(next);
+      }
+      window.scrollTo(0, 0);
+    },
+    [recordPush]
+  );
 
   // User Data Mutations
   const handleUpdatePreferences = useCallback((patch: Partial<UserPreferences>) => {
@@ -433,12 +465,15 @@ export function App() {
     [solvedPuzzles, showToast]
   );
 
-  const handleJumpToIpaLab = useCallback((symbol: string) => {
-    setIpaFocusSymbol(symbol);
-    setTab('ipa');
-    pushHash('ipa');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const handleJumpToIpaLab = useCallback(
+    (symbol: string) => {
+      setIpaFocusSymbol(symbol);
+      setTab('ipa');
+      recordPush('ipa');
+      window.scrollTo(0, 0);
+    },
+    [recordPush]
+  );
 
   const dueCount = useMemo(() => {
     const now = Date.now();
@@ -481,33 +516,47 @@ export function App() {
     ? core.collections.tracks.find((t) => t.id === selectedCollectionId) || null
     : null;
 
+  // Ordered: Home · Roots · Practice (3rd) · IPA (4th/last)
   const navItems: {
-    id: 'home' | 'roots' | 'ipa' | 'practice';
+    id: 'home' | 'roots' | 'practice' | 'ipa';
     label: string;
     icon: React.ComponentType<{ size?: number }>;
     badge?: number;
   }[] = [
     { id: 'home', label: 'Home', icon: Home },
     { id: 'roots', label: 'Roots', icon: GitBranch },
-    { id: 'ipa', label: 'IPA', icon: AudioLines },
     { id: 'practice', label: 'Practice', icon: GraduationCap, badge: dueCount > 0 ? dueCount : undefined },
+    { id: 'ipa', label: 'IPA', icon: AudioLines },
   ];
 
   return (
     <>
-      {/* Clean Top Header — Theme & Install live in Settings only */}
+      {/* Clean Top Header — App-wide Back + Logo #1 + 4-Tab Nav + 3 Bare Icons (no plates!) */}
       <header className="app-header">
         <div className="header-inner">
-          <button
-            className="brand-btn"
-            onClick={() => switchTab('home')}
-            aria-label="Etyma Home"
-          >
-            <img src={`${BASE}favicon.svg`} alt="" className="brand-mark" />
-            <span className="brand-name">Etyma</span>
-          </button>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+            {showBackButton && (
+              <button
+                className="bare-icon-btn"
+                onClick={handleAppBack}
+                aria-label="Go back"
+                title="Back"
+                style={{ padding: '0.36rem', marginLeft: '-0.25rem' }}
+              >
+                <ChevronLeft size={21} />
+              </button>
+            )}
+            <button
+              className="brand-btn"
+              onClick={() => switchTab('home')}
+              aria-label="Etyma Home"
+            >
+              <img src={`${BASE}favicon.svg`} alt="" className="brand-mark" />
+              <span className="brand-name">Etyma</span>
+            </button>
+          </div>
 
-          {/* Desktop 4-Tab Primary Nav: Home · Roots · IPA · Practice */}
+          {/* Desktop 4-Tab Primary Nav: Home · Roots · Practice · IPA */}
           <nav className="desktop-nav" aria-label="Main navigation">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -526,40 +575,43 @@ export function App() {
             })}
           </nav>
 
-          {/* Right Header Actions: Search · Progress · Settings */}
+          {/* Right Header Actions: 3 Bare Icons (Search · Progress · Settings — no plates!) */}
           <div className="header-actions">
             <button
-              className="search-trigger"
-              onClick={() => setSearchOpen(true)}
+              className="bare-icon-btn"
+              onClick={() => setActiveModal('search')}
               aria-label="Search words, roots, or IPA"
+              title="Search"
+              style={{ padding: '0.45rem', color: activeModal === 'search' ? 'var(--accent)' : 'var(--ink-secondary)' }}
             >
-              <Search size={16} />
-              <span>Search…</span>
+              <Search size={19} />
             </button>
 
             <button
-              className={`icon-btn ${tab === 'progress' ? 'active' : ''}`}
-              onClick={() => switchTab(tab === 'progress' ? 'home' : 'progress')}
-              aria-label="Progress and Atlas"
+              className="bare-icon-btn"
+              onClick={() => setActiveModal('progress')}
+              aria-label="Progress"
               title="Progress"
+              style={{ padding: '0.45rem', color: activeModal === 'progress' ? 'var(--accent)' : 'var(--ink-secondary)' }}
             >
-              <BarChart3 size={17} />
+              <BarChart3 size={19} />
             </button>
 
             <button
-              className={`icon-btn ${tab === 'settings' ? 'active' : ''}`}
-              onClick={() => switchTab(tab === 'settings' ? 'home' : 'settings')}
+              className="bare-icon-btn"
+              onClick={() => setActiveModal('settings')}
               aria-label="Settings"
               title="Settings"
+              style={{ padding: '0.45rem', color: activeModal === 'settings' ? 'var(--accent)' : 'var(--ink-secondary)' }}
             >
-              <Settings size={17} />
+              <Settings size={19} />
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="app-main">
+      <main className={`app-main ${tab === 'practice' ? 'app-main-practice' : ''}`}>
         {tab === 'home' && (
           <TodayView
             core={core}
@@ -586,7 +638,7 @@ export function App() {
             track={activeCollection}
             userWords={userWords}
             ipaAccent={preferences.ipaAccent}
-            onBack={() => window.history.back()}
+            onBack={handleAppBack}
             onSelectWord={openWord}
             onPracticeCollection={startCollectionPractice}
           />
@@ -596,14 +648,10 @@ export function App() {
           <WordDossierView
             core={core}
             wordId={activeWordId}
-            historyList={historyList}
-            historyIndex={historyIndex}
             userWords={userWords}
             ipaAccent={preferences.ipaAccent}
             onAccentChange={(acc) => handleUpdatePreferences({ ipaAccent: acc })}
             onSelectWord={openWord}
-            onStepHistory={handleStepHistory}
-            onJumpHistoryIndex={handleJumpHistoryIndex}
             onSelectRoot={(rid) => openRoot(rid)}
             onSetKnowledgeLevel={handleSetKnowledgeLevel}
             onSurpriseMe={handleSurpriseMe}
@@ -619,6 +667,7 @@ export function App() {
             onSelectRoot={openRoot}
             onSelectWord={openWord}
             onPracticeRoot={startRootPractice}
+            onRandomRoot={handleRandomRoot}
           />
         )}
 
@@ -645,31 +694,9 @@ export function App() {
             onSelectRoot={(rid) => openRoot(rid)}
           />
         )}
-
-        {tab === 'progress' && (
-          <ProgressView
-            core={core}
-            userWords={userWords}
-            activity={activity}
-            solvedPuzzlesCount={solvedPuzzles.length}
-            onSelectRoot={(rid) => openRoot(rid)}
-          />
-        )}
-
-        {tab === 'settings' && (
-          <SettingsView
-            core={core}
-            preferences={preferences}
-            canInstallPwa={Boolean(installPrompt)}
-            onInstallPwa={handleInstallPwa}
-            onUpdatePreferences={handleUpdatePreferences}
-            onImportComplete={hydrateUser}
-            onToast={showToast}
-          />
-        )}
       </main>
 
-      {/* Mobile PWA 4-Tab Bottom Navigation */}
+      {/* Mobile PWA 4-Tab Bottom Navigation: Home · Roots · Practice · IPA */}
       <nav className="mobile-nav" aria-label="Mobile navigation">
         <div className="mobile-nav-grid">
           {navItems.map((item) => {
@@ -690,17 +717,46 @@ export function App() {
         </div>
       </nav>
 
-      {/* Universal Search Modal (with Recent History quick-jump) */}
+      {/* Shared Full-Width Modals: Search · Progress · Settings */}
       <SearchModal
-        open={searchOpen}
+        open={activeModal === 'search'}
         core={core}
         userWords={userWords}
-        recentWords={recentWords}
-        onClose={() => setSearchOpen(false)}
+        onClose={() => setActiveModal(null)}
         onSelectWord={openWord}
         onSelectRoot={(rid) => openRoot(rid)}
         onSurpriseMe={handleSurpriseMe}
       />
+
+      <AppModal
+        open={activeModal === 'progress'}
+        title="Progress"
+        onClose={() => setActiveModal(null)}
+      >
+        <ProgressView
+          core={core}
+          userWords={userWords}
+          activity={activity}
+          solvedPuzzlesCount={solvedPuzzles.length}
+          onSelectRoot={(rid) => openRoot(rid)}
+        />
+      </AppModal>
+
+      <AppModal
+        open={activeModal === 'settings'}
+        title="Settings"
+        onClose={() => setActiveModal(null)}
+      >
+        <SettingsView
+          core={core}
+          preferences={preferences}
+          canInstallPwa={Boolean(installPrompt)}
+          onInstallPwa={handleInstallPwa}
+          onUpdatePreferences={handleUpdatePreferences}
+          onImportComplete={hydrateUser}
+          onToast={showToast}
+        />
+      </AppModal>
 
       {/* Toast Feedback */}
       {toast && (

@@ -5,11 +5,8 @@ import {
   AudioLines,
   BookOpen,
   CheckCircle2,
-  Frown,
   GitBranch,
   Layers,
-  Meh,
-  Smile,
   Volume2,
   X,
 } from 'lucide-react';
@@ -21,6 +18,7 @@ import { playWordPronunciation } from '../lib/ipaData';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
 import { OriginLineage, RootToken } from './LinguisticPrimitives';
+import { KnowledgeRingButton, type KnowledgeLevel } from './KnowledgeBadge';
 
 interface PracticeViewProps {
   core: LexiconCore;
@@ -66,34 +64,14 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
-const FACE_OPTIONS: {
+const BRAIN_RING_OPTIONS: {
   grade: Grade;
+  level: KnowledgeLevel;
   ariaLabel: string;
-  icon: React.ComponentType<{ size?: number }>;
-  color: string;
-  bg: string;
 }[] = [
-  {
-    grade: Rating.Again,
-    ariaLabel: 'Struggled — review again soon',
-    icon: Frown,
-    color: 'var(--accent-crimson)',
-    bg: 'var(--accent-crimson-soft)',
-  },
-  {
-    grade: Rating.Hard,
-    ariaLabel: 'Uncertain — review sooner',
-    icon: Meh,
-    color: 'var(--accent-amber)',
-    bg: 'var(--accent-amber-soft)',
-  },
-  {
-    grade: Rating.Good,
-    ariaLabel: 'Confident — standard interval',
-    icon: Smile,
-    color: 'var(--accent-sage)',
-    bg: 'var(--accent-sage-soft)',
-  },
+  { grade: Rating.Again, level: 1, ariaLabel: 'Learning (1/3) — review again soon' },
+  { grade: Rating.Hard, level: 2, ariaLabel: 'Familiar (2/3) — review sooner' },
+  { grade: Rating.Good, level: 3, ariaLabel: 'Confident (3/3) — standard interval' },
 ];
 
 const BATCH_SIZE = 15;
@@ -126,7 +104,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const userWordsRef = useRef(userWords);
   userWordsRef.current = userWords;
 
-  // Master discovery pool combining dailyPool + all curated collections
   const curatedPool = useMemo(() => {
     const set = new Set<string>();
     for (const id of core.collections.dailyPool) {
@@ -164,7 +141,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         );
       }
 
-      // Automated general Practice: blend due FSRS words + fresh varied curated words
       const dueIds = Object.values(wordsMap)
         .filter((r) => isRecordDue(r, now) && !seen.has(r.wordId) && core.indexMap.has(r.wordId))
         .sort((a, b) => {
@@ -184,7 +160,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         picked.add(id);
       }
 
-      // If the user has explored almost the whole curated pool this session, reset session memory
       if (picked.size < BATCH_SIZE) {
         seen.clear();
         const fallback = shuffleArray(curatedPool.filter((id) => !picked.has(id)));
@@ -199,7 +174,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     [core, curatedPool]
   );
 
-  // Initialize queue whenever collection scope changes
   useEffect(() => {
     const batch = buildNextBatch(collectionTrack);
     setSessionQueue(batch);
@@ -246,7 +220,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     };
   }, [core, currentWordId, retryNonce]);
 
-  // Silently prefetch the next 2 cards in the session so Next is instantaneous
   useEffect(() => {
     const next1 = sessionQueue[cursor + 1];
     const next2 = sessionQueue[cursor + 2];
@@ -294,7 +267,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setRevealed(false);
   };
 
-  // Silent keyboard shortcuts (documented only in Settings)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
@@ -332,7 +304,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setSpeaking(false);
   };
 
-  // Explicit error recovery instead of infinite loading screen
   if (currentWordId && loadError) {
     return (
       <div className="view-enter" style={{ maxWidth: '600px', margin: '0.5rem auto', textAlign: 'center' }}>
@@ -353,7 +324,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     );
   }
 
-  // Loading shard
   if (currentWordId && (loadingCard || !activeDossier || activeDossier.id !== currentWordId)) {
     return (
       <div className="view-enter" style={{ maxWidth: '640px', margin: '0.5rem auto', textAlign: 'center' }}>
@@ -364,7 +334,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     );
   }
 
-  // Round Finished
   if (!currentWordId || !activeDossier) {
     return (
       <div className="view-enter" style={{ maxWidth: '600px', margin: '0.5rem auto', textAlign: 'center' }}>
@@ -420,26 +389,22 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     : activeDossier.doublets || activeDossier.related?.slice(0, 4) || [];
   const quote = pickBestQuote(activeDossier.word, activeDossier.senses[0]?.examples?.[0]);
 
-  const PromptIcon =
+  const RevealIcon =
     promptKind === 'meaning' ? BookOpen : promptKind === 'root' ? GitBranch : AudioLines;
 
-  const promptHeaderText =
+  // Combined prompt + reveal label (tells the user directly what they are guessing in one place!)
+  const combinedRevealLabel =
     promptKind === 'meaning'
-      ? 'Define this word'
+      ? 'Reveal meaning'
       : promptKind === 'root'
-        ? `Find the ${activeDossier.primaryPos}`
-        : 'Identify the word';
-
-  const revealBtnLabel = promptKind === 'meaning' ? 'Show meaning' : 'Show word';
+        ? `Reveal the ${activeDossier.primaryPos}`
+        : 'Reveal word';
 
   return (
-    <div
-      className="view-enter"
-      style={{ maxWidth: '680px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '0.95rem' }}
-    >
-      {/* Clean Header Strip */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+    <div className="practice-stage view-enter">
+      {/* Compact Top Bar: Mode Select + Collection Pill + Overlapped Progress Counter */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <select
             className="ui-select"
             value={practiceMode}
@@ -457,7 +422,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               className="chip chip-active"
               onClick={onClearCollection}
               title="Exit collection practice"
-              style={{ gap: '0.4rem' }}
+              style={{ gap: '0.35rem', padding: '0.28rem 0.7rem' }}
             >
               <span>{collectionTrack.title}</span>
               <X size={14} />
@@ -465,263 +430,247 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           )}
         </div>
 
-        <span style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', fontWeight: 500 }}>
-          {cursor + 1} / {sessionQueue.length}
-        </span>
-      </div>
-
-      <div className="progress-track" style={{ height: '5px' }}>
-        <div className="progress-fill-terra" style={{ width: `${pct}%` }} />
-      </div>
-
-      {/* CLEARLY BOUNDED WORD CARD */}
-      <div className="card" style={{ padding: '1.4rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        {/* Prompt Type Label + Icon */}
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: 'var(--accent)', fontSize: '0.9rem', fontWeight: 600 }}>
-          <PromptIcon size={16} />
-          <span>{promptHeaderText}</span>
+        {/* Overlapped Progress Bar + Count (saves vertical space) */}
+        <div
+          className="practice-progress-pill"
+          role="progressbar"
+          aria-valuenow={cursor + 1}
+          aria-valuemin={1}
+          aria-valuemax={sessionQueue.length}
+        >
+          <div className="practice-progress-fill" style={{ width: `${pct}%` }} />
+          <span className="practice-progress-text">
+            {cursor + 1} of {sessionQueue.length}
+          </span>
         </div>
+      </div>
 
-        {/* PROMPT CONTENT */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '0.65rem', padding: '0.35rem 0' }}>
-          {promptKind === 'meaning' && (
-            <>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                <ColoredWord dossier={activeDossier} style={{ fontSize: 'clamp(2.4rem, 5.5vw, 3.25rem)' }} />
-                {revealed && (
-                  <button
-                    className="bare-icon-btn"
-                    onClick={() => onSelectWord(activeDossier.id)}
-                    title={`Open full entry for ${activeDossier.word}`}
-                    aria-label={`Open full entry for ${activeDossier.word}`}
-                    style={{ alignSelf: 'flex-start', marginTop: '0.25rem' }}
-                  >
-                    <ArrowUpRight size={20} />
-                  </button>
-                )}
-              </div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-                <span style={{ fontSize: '0.94rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
-                  {activeDossier.primaryPos}
-                </span>
-                {activeIpa && (
-                  <>
-                    <span style={{ color: 'var(--border-strong)' }}>·</span>
-                    <span className="mono-ipa" style={{ fontSize: '1.22rem', color: 'var(--accent)' }}>
-                      {activeIpa}
-                    </span>
+      {/* VERTICALLY CENTERED MAIN WORD CARD (equalized whitespace above & below) */}
+      <div className="practice-card-wrap">
+        <div className="card" style={{ padding: '1.5rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1.05rem', width: '100%' }}>
+          {/* PROMPT CONTENT */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '0.6rem', padding: '0.4rem 0' }}>
+            {promptKind === 'meaning' && (
+              <>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <ColoredWord dossier={activeDossier} style={{ fontSize: 'clamp(2.4rem, 5.5vw, 3.25rem)' }} />
+                  {revealed && (
                     <button
                       className="bare-icon-btn"
-                      onClick={handleSpeak}
-                      aria-label={`Pronounce ${activeDossier.word}`}
-                      style={{ color: speaking ? 'var(--accent)' : 'var(--ink-secondary)' }}
+                      onClick={() => onSelectWord(activeDossier.id)}
+                      title={`Open full entry for ${activeDossier.word}`}
+                      aria-label={`Open full entry for ${activeDossier.word}`}
+                      style={{ alignSelf: 'flex-start', marginTop: '0.25rem' }}
                     >
-                      <Volume2 size={19} />
+                      <ArrowUpRight size={20} />
                     </button>
-                  </>
+                  )}
+                </div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '0.94rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
+                    {activeDossier.primaryPos}
+                  </span>
+                  {activeIpa && (
+                    <>
+                      <span style={{ color: 'var(--border-strong)' }}>·</span>
+                      <span className="mono-ipa" style={{ fontSize: '1.2rem', color: 'var(--accent)' }}>
+                        {activeIpa}
+                      </span>
+                      <button
+                        className="bare-icon-btn"
+                        onClick={handleSpeak}
+                        aria-label={`Pronounce ${activeDossier.word}`}
+                        style={{ color: speaking ? 'var(--accent)' : 'var(--ink-secondary)' }}
+                      >
+                        <Volume2 size={19} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+
+            {promptKind === 'root' && (
+              <>
+                <div style={{ fontSize: '1.32rem', fontWeight: 500, maxWidth: '540px', lineHeight: 1.4, color: 'var(--ink-primary)' }}>
+                  {activeDossier.senses[0]?.gloss}
+                </div>
+
+                {activeDossier.lineage[0] && (
+                  <div
+                    style={{
+                      padding: '0.5rem 1rem',
+                      borderRadius: 'var(--radius-md)',
+                      background: 'var(--accent-soft)',
+                      marginTop: '0.15rem',
+                    }}
+                  >
+                    <RootToken
+                      form={activeDossier.lineage[0].form}
+                      meaning={activeDossier.lineage[0].meaning}
+                      langName={activeDossier.lineage[0].langName}
+                      size="lg"
+                    />
+                  </div>
                 )}
-              </div>
-            </>
-          )}
 
-          {promptKind === 'root' && (
-            <>
-              <div style={{ fontSize: '1.35rem', fontWeight: 500, maxWidth: '540px', lineHeight: 1.4, color: 'var(--ink-primary)' }}>
-                {activeDossier.senses[0]?.gloss}
-              </div>
+                {siblings.length > 0 && !revealed && (
+                  <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
+                    Related: {siblings.slice(0, 3).join(', ')}
+                  </div>
+                )}
+              </>
+            )}
 
-              {activeDossier.lineage[0] && (
-                <div
-                  style={{
-                    padding: '0.5rem 1rem',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'var(--accent-soft)',
-                    marginTop: '0.2rem',
-                  }}
-                >
-                  <RootToken
-                    form={activeDossier.lineage[0].form}
-                    meaning={activeDossier.lineage[0].meaning}
-                    langName={activeDossier.lineage[0].langName}
-                    size="lg"
-                  />
+            {promptKind === 'ipa' && (
+              <>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <span className="mono-ipa" style={{ fontSize: 'clamp(1.85rem, 4.5vw, 2.45rem)', color: 'var(--accent)', fontWeight: 600 }}>
+                    {activeIpa}
+                  </span>
+                  <button
+                    className="bare-icon-btn"
+                    onClick={handleSpeak}
+                    aria-label="Hear pronunciation"
+                    style={{ color: speaking ? 'var(--accent)' : 'var(--ink-secondary)' }}
+                  >
+                    <Volume2 size={22} />
+                  </button>
+                </div>
+                <div style={{ fontSize: '0.96rem', color: 'var(--ink-secondary)', maxWidth: '480px' }}>
+                  <span style={{ fontStyle: 'italic', color: 'var(--ink-muted)', marginRight: '0.4rem' }}>
+                    {activeDossier.primaryPos}
+                  </span>
+                  {activeDossier.senses[0]?.gloss.slice(0, 92)}
+                  {(activeDossier.senses[0]?.gloss.length || 0) > 92 ? '…' : ''}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* REVEALED ANSWER SECTION */}
+          {revealed && (
+            <div
+              className="view-enter"
+              style={{
+                borderTop: '1px solid var(--border-subtle)',
+                paddingTop: '1.2rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.05rem',
+              }}
+            >
+              {promptKind !== 'meaning' && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
+                    <ColoredWord dossier={activeDossier} style={{ fontSize: '2.15rem' }} />
+                    <button
+                      className="bare-icon-btn"
+                      onClick={() => onSelectWord(activeDossier.id)}
+                      title={`Open full entry for ${activeDossier.word}`}
+                      aria-label={`Open full entry for ${activeDossier.word}`}
+                    >
+                      <ArrowUpRight size={19} />
+                    </button>
+                  </div>
+                  {activeIpa && (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--accent)' }}>
+                        {activeIpa}
+                      </span>
+                      <button
+                        className="bare-icon-btn"
+                        onClick={handleSpeak}
+                        aria-label={`Pronounce ${activeDossier.word}`}
+                      >
+                        <Volume2 size={18} />
+                      </button>
+                    </span>
+                  )}
                 </div>
               )}
 
-              {siblings.length > 0 && !revealed && (
-                <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
-                  Related: {siblings.slice(0, 3).join(', ')}
+              {promptKind !== 'root' && (
+                <div style={{ fontSize: '1.05rem', lineHeight: 1.56, color: 'var(--ink-primary)' }}>
+                  {activeDossier.senses[0]?.gloss}
                 </div>
               )}
-            </>
-          )}
 
-          {promptKind === 'ipa' && (
-            <>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                <span className="mono-ipa" style={{ fontSize: 'clamp(1.85rem, 4.5vw, 2.45rem)', color: 'var(--accent)', fontWeight: 600 }}>
-                  {activeIpa}
-                </span>
-                <button
-                  className="bare-icon-btn"
-                  onClick={handleSpeak}
-                  aria-label="Hear pronunciation"
-                  style={{ color: speaking ? 'var(--accent)' : 'var(--ink-secondary)' }}
-                >
-                  <Volume2 size={22} />
-                </button>
-              </div>
-              <div style={{ fontSize: '0.96rem', color: 'var(--ink-secondary)', maxWidth: '480px' }}>
-                <span style={{ fontStyle: 'italic', color: 'var(--ink-muted)', marginRight: '0.4rem' }}>
-                  {activeDossier.primaryPos}
-                </span>
-                {activeDossier.senses[0]?.gloss.slice(0, 92)}
-                {(activeDossier.senses[0]?.gloss.length || 0) > 92 ? '…' : ''}
-              </div>
-            </>
+              {quote && (
+                <HighlightedQuote
+                  text={quote.text}
+                  author={quote.author}
+                  targetWord={activeDossier.word}
+                />
+              )}
+
+              <WordAnatomy dossier={activeDossier} compact />
+
+              {activeDossier.lineage.length > 0 && (
+                <OriginLineage
+                  lineage={activeDossier.lineage}
+                  roots={core.roots}
+                  onSelectRoot={onSelectRoot}
+                  maxSteps={3}
+                  showModernEnd={false}
+                />
+              )}
+            </div>
           )}
         </div>
+      </div>
 
-        {/* REVEALED ANSWER SECTION */}
-        {revealed && (
+      {/* BOTTOM ACTION BAR — sticky above bottom nav on phones for thumb access */}
+      <div className="practice-action-bar">
+        {!revealed ? (
+          <button
+            className="btn btn-primary"
+            style={{ width: '100%', padding: '0.9rem', fontSize: '1rem' }}
+            onClick={handleReveal}
+          >
+            <RevealIcon size={17} />
+            {combinedRevealLabel}
+          </button>
+        ) : (
           <div
             className="view-enter"
             style={{
-              borderTop: '1px solid var(--border-subtle)',
-              paddingTop: '1.25rem',
               display: 'flex',
-              flexDirection: 'column',
-              gap: '1.1rem',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+              width: '100%',
             }}
           >
-            {promptKind !== 'meaning' && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
-                  <ColoredWord dossier={activeDossier} style={{ fontSize: '2.2rem' }} />
-                  <button
-                    className="bare-icon-btn"
-                    onClick={() => onSelectWord(activeDossier.id)}
-                    title={`Open full entry for ${activeDossier.word}`}
-                    aria-label={`Open full entry for ${activeDossier.word}`}
-                  >
-                    <ArrowUpRight size={19} />
-                  </button>
-                </div>
-                {activeIpa && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                    <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--accent)' }}>
-                      {activeIpa}
-                    </span>
-                    <button
-                      className="bare-icon-btn"
-                      onClick={handleSpeak}
-                      aria-label={`Pronounce ${activeDossier.word}`}
-                    >
-                      <Volume2 size={18} />
-                    </button>
-                  </span>
-                )}
-              </div>
-            )}
+            {/* Left: 3 Brain + Ring Knowledge Confidence Buttons (unified with KnowledgeBadge!) */}
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }} role="radiogroup" aria-label="Knowledge level">
+              {BRAIN_RING_OPTIONS.map((opt) => {
+                const active = selectedGrade === opt.grade;
+                return (
+                  <KnowledgeRingButton
+                    key={opt.level}
+                    level={opt.level}
+                    size={44}
+                    selected={active}
+                    muted={!active}
+                    onClick={() => setSelectedGrade(opt.grade)}
+                    ariaLabel={opt.ariaLabel}
+                  />
+                );
+              })}
+            </div>
 
-            {/* Definition */}
-            {promptKind !== 'root' && (
-              <div style={{ fontSize: '1.06rem', lineHeight: 1.58, color: 'var(--ink-primary)' }}>
-                {activeDossier.senses[0]?.gloss}
-              </div>
-            )}
-
-            {/* Highlighted Quote */}
-            {quote && (
-              <HighlightedQuote
-                text={quote.text}
-                author={quote.author}
-                targetWord={activeDossier.word}
-              />
-            )}
-
-            {/* Borderless Morpheme Breakdown */}
-            <WordAnatomy dossier={activeDossier} compact />
-
-            {/* Unified Vertical Origin Lineage */}
-            {activeDossier.lineage.length > 0 && (
-              <OriginLineage
-                lineage={activeDossier.lineage}
-                roots={core.roots}
-                onSelectRoot={onSelectRoot}
-                maxSteps={3}
-                showModernEnd={false}
-              />
-            )}
+            {/* Right: Clear Primary Next Button */}
+            <button
+              className="btn btn-primary"
+              onClick={() => handleCommitAndNext()}
+              style={{ padding: '0.78rem 1.85rem', fontSize: '1rem' }}
+            >
+              Next <ArrowRight size={17} />
+            </button>
           </div>
         )}
       </div>
-
-      {/* SEPARATE ACTION BAR BELOW THE WORD CARD */}
-      {!revealed ? (
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button
-            className="btn btn-primary"
-            style={{ width: '100%', padding: '0.92rem', fontSize: '1rem' }}
-            onClick={handleReveal}
-          >
-            {revealBtnLabel}
-          </button>
-        </div>
-      ) : (
-        <div
-          className="view-enter"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '1rem',
-            padding: '0.25rem 0.15rem',
-          }}
-        >
-          {/* Left: 3 Icon-Only Facial Expression Difficulty Buttons (no text, no "Difficulty" label) */}
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }} role="radiogroup" aria-label="Recall ease">
-            {FACE_OPTIONS.map((opt) => {
-              const Icon = opt.icon;
-              const active = selectedGrade === opt.grade;
-              return (
-                <button
-                  key={opt.ariaLabel}
-                  role="radio"
-                  aria-checked={active}
-                  aria-label={opt.ariaLabel}
-                  title={opt.ariaLabel}
-                  onClick={() => setSelectedGrade(opt.grade)}
-                  style={{
-                    width: 42,
-                    height: 42,
-                    borderRadius: '50%',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: active ? opt.bg : 'var(--bg-surface)',
-                    color: active ? opt.color : 'var(--ink-muted)',
-                    border: `1.5px solid ${active ? opt.color : 'var(--border-strong)'}`,
-                    transform: active ? 'scale(1.06)' : 'scale(1)',
-                    transition: 'all 150ms var(--ease-spring)',
-                  }}
-                >
-                  <Icon size={20} />
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Right: Clear Primary Next Button */}
-          <button
-            className="btn btn-primary"
-            onClick={() => handleCommitAndNext()}
-            style={{ padding: '0.78rem 1.85rem', fontSize: '1rem' }}
-          >
-            Next <ArrowRight size={17} />
-          </button>
-        </div>
-      )}
     </div>
   );
 };
