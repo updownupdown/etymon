@@ -1,0 +1,251 @@
+import type {
+  CollectionsData,
+  IndexEntry,
+  KinshipPuzzle,
+  LexiconManifest,
+  OriginBucket,
+  RawIndexTuple,
+  RootEntry,
+  WordDossier,
+} from '../types/lexicon';
+
+const BASE = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+export interface LexiconCore {
+  manifest: LexiconManifest;
+  index: IndexEntry[];
+  indexMap: Map<string, IndexEntry>;
+  roots: RootEntry[];
+  rootMap: Map<string, RootEntry>;
+  collections: CollectionsData;
+}
+
+const shardCache = new Map<string, Record<string, WordDossier>>();
+const pendingShardFetches = new Map<string, Promise<Record<string, WordDossier>>>();
+
+let corePromise: Promise<LexiconCore> | null = null;
+
+function dataUrl(path: string): string {
+  return `${BASE}data/${path}`;
+}
+
+export function loadLexiconCore(): Promise<LexiconCore> {
+  if (!corePromise) {
+    corePromise = (async () => {
+      const [manifestRes, indexRes, rootsRes, collectionsRes] = await Promise.all([
+        fetch(dataUrl('manifest.json')),
+        fetch(dataUrl('index.json')),
+        fetch(dataUrl('roots.json')),
+        fetch(dataUrl('collections.json')),
+      ]);
+
+      if (!manifestRes.ok || !indexRes.ok || !rootsRes.ok || !collectionsRes.ok) {
+        throw new Error('Failed to load Etyma lexicon dataset. Make sure public/data/ is built.');
+      }
+
+      const [manifest, rawIndex, roots, collections] = (await Promise.all([
+        manifestRes.json(),
+        indexRes.json(),
+        rootsRes.json(),
+        collectionsRes.json(),
+      ])) as [LexiconManifest, RawIndexTuple[], RootEntry[], CollectionsData];
+
+      const index: IndexEntry[] = new Array(rawIndex.length);
+      const indexMap = new Map<string, IndexEntry>();
+      for (let i = 0; i < rawIndex.length; i++) {
+        const t = rawIndex[i];
+        const entry: IndexEntry = {
+          id: t[0],
+          word: t[1],
+          pos: t[2],
+          ipa: t[3],
+          origin: t[4],
+          tier: t[5],
+          rootIds: t[6],
+          shortGloss: t[7],
+          shard: t[8],
+        };
+        index[i] = entry;
+        indexMap.set(entry.id, entry);
+      }
+
+      const rootMap = new Map<string, RootEntry>();
+      for (const r of roots) {
+        rootMap.set(r.id, r);
+      }
+
+      return { manifest, index, indexMap, roots, rootMap, collections };
+    })();
+  }
+  return corePromise;
+}
+
+export async function loadShard(shardKey: string): Promise<Record<string, WordDossier>> {
+  const cached = shardCache.get(shardKey);
+  if (cached) return cached;
+
+  let pending = pendingShardFetches.get(shardKey);
+  if (!pending) {
+    pending = fetch(dataUrl(`shards/${shardKey}.json`))
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to fetch shard ${shardKey}`);
+        return res.json() as Promise<Record<string, WordDossier>>;
+      })
+      .then((data) => {
+        shardCache.set(shardKey, data);
+        pendingShardFetches.delete(shardKey);
+        return data;
+      })
+      .catch((err) => {
+        pendingShardFetches.delete(shardKey);
+        throw err;
+      });
+    pendingShardFetches.set(shardKey, pending);
+  }
+  return pending;
+}
+
+export async function loadWordDossier(core: LexiconCore, wordId: string): Promise<WordDossier | null> {
+  const key = wordId.toLowerCase();
+  const entry = core.indexMap.get(key);
+  if (!entry) return null;
+  const shard = await loadShard(entry.shard);
+  return shard[key] || null;
+}
+
+export function searchLexicon(
+  core: LexiconCore,
+  query: string,
+  options: { origin?: OriginBucket | 'All'; tier?: 0 | 1 | 2 | 3; limit?: number } = {}
+): IndexEntry[] {
+  const q = query.trim().toLowerCase();
+  const { origin = 'All', tier = 0, limit = 40 } = options;
+
+  const isIpaQuery = q.startsWith('/') || /[ˈˌəɜɪɛæʃʒθðŋɔʊɑ]/.test(q);
+  const cleanIpa = q.replace(/^\/|\/$/g, '');
+
+  const exact: IndexEntry[] = [];
+  const prefix: IndexEntry[] = [];
+  const contains: IndexEntry[] = [];
+  const glossOrIpa: IndexEntry[] = [];
+
+  for (let i = 0; i < core.index.length; i++) {
+    const e = core.index[i];
+    if (origin !== 'All' && e.origin !== origin) continue;
+    if (tier !== 0 && e.tier !== tier) continue;
+
+    if (!q) {
+      if (exact.length < limit) exact.push(e);
+      if (exact.length >= limit) break;
+      continue;
+    }
+
+    if (isIpaQuery) {
+      if (e.ipa && e.ipa.toLowerCase().includes(cleanIpa)) {
+        glossOrIpa.push(e);
+        if (glossOrIpa.length >= limit) break;
+      }
+      continue;
+    }
+
+    if (e.id === q) {
+      exact.push(e);
+    } else if (e.id.startsWith(q)) {
+      if (prefix.length < limit) prefix.push(e);
+    } else if (e.id.includes(q)) {
+      if (contains.length < limit) contains.push(e);
+    } else if (e.shortGloss.toLowerCase().includes(q) || e.rootIds.some((r) => r.toLowerCase().includes(q))) {
+      if (glossOrIpa.length < limit) glossOrIpa.push(e);
+    }
+  }
+
+  return [...exact, ...prefix, ...contains, ...glossOrIpa].slice(0, limit);
+}
+
+export function getDayIndex(date = new Date()): number {
+  const utcDays = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  return Math.abs(utcDays);
+}
+
+export function getDailyWordId(core: LexiconCore, date = new Date()): string {
+  const pool = core.collections.dailyPool;
+  if (!pool.length) return core.index[0]?.id || '';
+  return pool[getDayIndex(date) % pool.length];
+}
+
+export function getDailyPuzzle(core: LexiconCore, date = new Date()): KinshipPuzzle | null {
+  const puzzles = core.collections.kinshipPuzzles;
+  if (!puzzles.length) return null;
+  return puzzles[getDayIndex(date) % puzzles.length];
+}
+
+export function pickRandomFascinatingWord(core: LexiconCore, excludeId?: string): string {
+  const pool = core.collections.dailyPool.length > 0 ? core.collections.dailyPool : core.index.map((e) => e.id);
+  for (let i = 0; i < 8; i++) {
+    const candidate = pool[Math.floor(Math.random() * pool.length)];
+    if (candidate && candidate !== excludeId) return candidate;
+  }
+  return pool[0] || '';
+}
+
+export function foldDiacritics(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[ʰʷʸʲ₁₂₃]/g, '')
+    .toLowerCase();
+}
+
+export async function downloadFullOfflinePack(
+  manifest: LexiconManifest,
+  onProgress: (loaded: number, total: number) => void
+): Promise<{ succeeded: number; total: number }> {
+  const shards = manifest.shards;
+  const total = shards.length;
+  let loaded = 0;
+  let succeeded = 0;
+  onProgress(0, total);
+
+  const cache = typeof caches !== 'undefined' ? await caches.open('etyma-lexicon-shards-v1') : null;
+  const concurrency = 6;
+  let cursor = 0;
+
+  async function worker() {
+    while (cursor < total) {
+      const idx = cursor++;
+      const sk = shards[idx];
+      const url = dataUrl(`shards/${sk}.json`);
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          if (cache) {
+            await cache.put(url, res.clone());
+          }
+          const json = (await res.json()) as Record<string, WordDossier>;
+          shardCache.set(sk, json);
+          succeeded += 1;
+        }
+      } catch {
+        // Leave shard uncached so caller sees accurate count
+      }
+      loaded += 1;
+      onProgress(loaded, total);
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, total) }, () => worker()));
+  return { succeeded, total };
+}
+
+export async function getCachedShardCount(manifest: LexiconManifest): Promise<number> {
+  if (typeof caches === 'undefined') return shardCache.size;
+  try {
+    const cache = await caches.open('etyma-lexicon-shards-v1');
+    const keys = await cache.keys();
+    return Math.min(manifest.shardCount, keys.length);
+  } catch {
+    return shardCache.size;
+  }
+}

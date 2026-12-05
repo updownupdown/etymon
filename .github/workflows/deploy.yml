@@ -1,0 +1,70 @@
+name: Deploy Etyma PWA to GitHub Pages
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch precompiled Wiktionary lexicon (or build fresh if missing)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p public
+          if gh release download lexicon-latest -p lexicon-bundle.tar.gz -O lexicon-bundle.tar.gz 2>/dev/null; then
+            echo "Unpacking lexicon-bundle.tar.gz from lexicon-latest release..."
+            tar -xzf lexicon-bundle.tar.gz -C public
+            rm -f lexicon-bundle.tar.gz
+          else
+            echo "No lexicon-latest release found — building fresh from Kaikki.org..."
+            python3 scripts/etl/build_lexicon.py --mode full --out public/data --max-words 28000
+          fi
+          ls -lh public/data/manifest.json
+
+      - name: Build Etyma PWA
+        env:
+          VITE_BASE_PATH: '/${{ github.event.repository.name }}/'
+        run: npm run build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

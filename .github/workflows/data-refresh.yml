@@ -1,0 +1,56 @@
+name: Refresh Wiktionary Lexicon
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_words:
+        description: 'Maximum number of English lemmas to compile'
+        required: false
+        default: '28000'
+  schedule:
+    # Refresh monthly on the 5th at 04:00 UTC (shortly after Kaikki.org monthly dumps)
+    - cron: '0 4 5 * *'
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  build-lexicon:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compile lexicon from Kaikki.org Wiktionary dump
+        run: |
+          MAX_WORDS="${{ github.event.inputs.max_words || '28000' }}"
+          python3 scripts/etl/build_lexicon.py --mode full --out public/data --max-words "$MAX_WORDS"
+
+      - name: Archive compiled lexicon bundle
+        run: |
+          tar -czf lexicon-bundle.tar.gz -C public data
+          ls -lh lexicon-bundle.tar.gz
+
+      - name: Publish bundle to lexicon-latest GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view lexicon-latest >/dev/null 2>&1; then
+            gh release upload lexicon-latest lexicon-bundle.tar.gz --clobber
+          else
+            gh release create lexicon-latest lexicon-bundle.tar.gz \
+              --title "Lexicon Snapshot (Latest)" \
+              --notes "Pre-compiled English Wiktionary lexicon (CC BY-SA 4.0 via Kaikki.org) used by the GitHub Pages deploy workflow."
+          fi
+
+      - name: Trigger GitHub Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run deploy.yml || true

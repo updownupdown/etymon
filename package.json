@@ -1,0 +1,30 @@
+{
+  "name": "etyma",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An interactive English vocabulary, etymology constellation, IPA phonetics, and FSRS spaced-repetition PWA powered by Wiktionary data.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "data:seed": "python3 scripts/etl/build_lexicon.py --mode seed --out public/data",
+    "data:full": "python3 scripts/etl/build_lexicon.py --mode full --out public/data"
+  },
+  "dependencies": {
+    "idb": "^8.0.2",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "ts-fsrs": "^4.6.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vite-plugin-pwa": "^0.21.1"
+  }
+}
