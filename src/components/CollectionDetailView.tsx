@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, BookmarkPlus, Volume2 } from 'lucide-react';
+import { ArrowLeft, GraduationCap, Volume2 } from 'lucide-react';
 import type { CuratedTrack } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import type { LexiconCore } from '../lib/lexiconStore';
@@ -12,7 +12,7 @@ interface CollectionDetailViewProps {
   ipaAccent: 'us' | 'uk';
   onBack: () => void;
   onSelectWord: (wordId: string) => void;
-  onAddTrackToDeck: (track: CuratedTrack) => void;
+  onPracticeCollection: (track: CuratedTrack) => void;
 }
 
 export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
@@ -22,7 +22,7 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
   ipaAccent,
   onBack,
   onSelectWord,
-  onAddTrackToDeck,
+  onPracticeCollection,
 }) => {
   const mastered = track.wordIds.filter((id) => userWords[id]?.status === 'mastered').length;
   const learning = track.wordIds.filter((id) => userWords[id]?.status === 'learning').length;
@@ -36,8 +36,8 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
           <ArrowLeft size={15} /> Back
         </button>
 
-        <button className="btn btn-primary btn-sm" onClick={() => onAddTrackToDeck(track)}>
-          <BookmarkPlus size={15} /> Add 5 to Practice
+        <button className="btn btn-primary btn-sm" onClick={() => onPracticeCollection(track)}>
+          <GraduationCap size={16} /> Practice this collection
         </button>
       </div>
 

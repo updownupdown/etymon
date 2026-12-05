@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Dices, Search, Sparkles, X } from 'lucide-react';
+import { Dices, GitBranch, History, Search, Sparkles, X } from 'lucide-react';
 import type { IndexEntry, OriginBucket, RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, searchLexicon, type LexiconCore } from '../lib/lexiconStore';
@@ -8,6 +8,7 @@ interface SearchModalProps {
   open: boolean;
   core: LexiconCore;
   userWords: Record<string, UserWordRecord>;
+  recentWords?: string[];
   onClose: () => void;
   onSelectWord: (wordId: string) => void;
   onSelectRoot: (rootId: string) => void;
@@ -29,6 +30,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   open,
   core,
   userWords,
+  recentWords = [],
   onClose,
   onSelectWord,
   onSelectRoot,
@@ -187,6 +189,32 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
         {/* Results */}
         <div style={{ maxHeight: '56vh', overflowY: 'auto', padding: '0.5rem' }}>
+          {!query.trim() && origin === 'All' && recentWords.length > 0 && (
+            <div style={{ marginBottom: '0.65rem', padding: '0.2rem 0.55rem 0.45rem', borderBottom: '1px solid var(--border-subtle)' }}>
+              <div className="eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.45rem' }}>
+                <History size={12} /> History
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                {recentWords.slice(0, 8).map((wid) => (
+                  <button
+                    key={wid}
+                    className="chip chip-clickable"
+                    onClick={() => {
+                      onSelectWord(wid);
+                      onClose();
+                    }}
+                    style={{ padding: '0.24rem 0.68rem' }}
+                  >
+                    <span className={`status-dot ${userWords[wid]?.status || 'undiscovered'}`} />
+                    <span className="word-specimen" style={{ fontSize: '0.98rem', fontWeight: 500 }}>
+                      {wid}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {rootResults.length > 0 && (
             <div style={{ marginBottom: '0.4rem' }}>
               <div className="eyebrow" style={{ padding: '0.35rem 0.65rem' }}>
@@ -211,18 +239,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       gap: '0.75rem',
                       padding: '0.6rem 0.75rem',
                       borderRadius: 'var(--radius-md)',
-                      background: active ? 'var(--accent-terra-soft)' : 'transparent',
+                      background: active ? 'var(--accent-soft)' : 'transparent',
                     }}
                   >
                     <div style={{ minWidth: 0 }}>
-                      <span className="serif" style={{ fontWeight: 700, fontSize: '1.02rem', color: 'var(--accent-terra)' }}>
-                        {r.form}
+                      <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.38rem', flexWrap: 'wrap' }}>
+                        <GitBranch size={13} style={{ color: 'var(--accent)', alignSelf: 'center' }} />
+                        <span className="word-specimen" style={{ fontWeight: 700, fontStyle: 'italic', fontSize: '1.1rem', color: 'var(--accent)' }}>
+                          {r.form}
+                        </span>
+                        <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                          {r.langName}
+                        </span>
                       </span>
-                      <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginLeft: '0.5rem' }}>
-                        {r.langName}
-                      </span>
-                      <div style={{ fontSize: '0.82rem', color: 'var(--ink-secondary)', marginTop: '0.1rem' }}>
-                        "{r.meaning}"
+                      <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: '0.1rem' }}>
+                        “{r.meaning}”
                       </div>
                     </div>
                     <span className="chip" style={{ flexShrink: 0 }}>
@@ -236,7 +267,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
           <div>
             <div className="eyebrow" style={{ padding: '0.35rem 0.65rem' }}>
-              {query.trim() || origin !== 'All' ? `Words (${wordResults.length})` : 'Curated Starting Points'}
+              {query.trim() || origin !== 'All' ? `Words (${wordResults.length})` : 'Suggested Words'}
             </div>
             {wordResults.length === 0 ? (
               <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.9rem' }}>

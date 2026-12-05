@@ -5,6 +5,7 @@ import {
   Keyboard,
   Monitor,
   Moon,
+  Smartphone,
   Sun,
   Upload,
 } from 'lucide-react';
@@ -19,6 +20,8 @@ import { exportUserBackup, importUserBackup, todayKey } from '../lib/userDb';
 interface SettingsViewProps {
   core: LexiconCore;
   preferences: UserPreferences;
+  canInstallPwa: boolean;
+  onInstallPwa: () => void;
   onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
   onImportComplete: () => void;
   onToast: (msg: string) => void;
@@ -29,15 +32,16 @@ const SHORTCUTS = [
   { keys: '↑  /  ↓  /  Enter', action: 'Navigate and open search results' },
   { keys: 'Esc', action: 'Close search' },
   { keys: 'Space  or  Enter', action: 'Reveal answer, then advance to Next card in Practice' },
-  { keys: '1', action: 'Set Practice difficulty to Again' },
-  { keys: '2', action: 'Set Practice difficulty to Hard' },
-  { keys: '3', action: 'Set Practice difficulty to Good' },
-  { keys: '4', action: 'Set Practice difficulty to Easy' },
+  { keys: '1', action: 'Mark card as struggled (review soon)' },
+  { keys: '2', action: 'Mark card as uncertain' },
+  { keys: '3', action: 'Mark card as confident' },
 ];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   core,
   preferences,
+  canInstallPwa,
+  onInstallPwa,
   onUpdatePreferences,
   onImportComplete,
   onToast,
@@ -114,7 +118,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
             <div style={{ fontWeight: 600, fontSize: '1rem' }}>Appearance</div>
-            <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>Archival Ivory or Midnight Folio dark mode</div>
+            <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>Light, Dark, or match your device</div>
           </div>
           <div style={{ display: 'flex', gap: '0.4rem' }}>
             {(
@@ -175,10 +179,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </div>
 
+      {/* Install as App (PWA) */}
+      <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+        <div style={{ maxWidth: '490px' }}>
+          <div className="eyebrow" style={{ color: 'var(--accent)' }}>Install App</div>
+          <div style={{ fontWeight: 600, fontSize: '1.05rem', marginTop: '0.2rem' }}>
+            Install Etyma on your device
+          </div>
+          <p style={{ margin: '0.25rem 0 0', fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
+            {canInstallPwa
+              ? 'Launch Etyma full-screen from your home screen or desktop dock with offline support.'
+              : 'Use your browser’s “Install App” or “Add to Home Screen” menu to install Etyma as a standalone PWA.'}
+          </p>
+        </div>
+        {canInstallPwa && (
+          <button className="btn btn-primary btn-sm" onClick={onInstallPwa}>
+            <Smartphone size={15} /> Install Etyma
+          </button>
+        )}
+      </div>
+
       {/* Keyboard Shortcuts Reference */}
       <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-          <Keyboard size={16} style={{ color: 'var(--accent-terra)' }} />
+          <Keyboard size={16} style={{ color: 'var(--accent)' }} />
           <span className="eyebrow">Keyboard Shortcuts</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
@@ -222,7 +246,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
           <div style={{ maxWidth: '470px' }}>
             <div className="eyebrow" style={{ color: 'var(--accent-teal)' }}>Offline PWA Pack</div>
-            <h3 className="serif" style={{ margin: '0.2rem 0 0', fontSize: '1.3rem' }}>
+            <h3 className="ui-heading" style={{ margin: '0.2rem 0 0', fontSize: '1.22rem' }}>
               Full Offline Dictionary &amp; Etymology Graph
             </h3>
             <p style={{ margin: '0.35rem 0 0', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
@@ -262,7 +286,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
         <div className="eyebrow">Your Data &amp; Backup</div>
         <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
-          All review schedules, mastered words, and notes stay private in your browser’s local storage. Export a JSON snapshot anytime to move between devices.
+          All review schedules and mastered words stay private in your browser’s local storage. Export a JSON snapshot anytime to move between devices.
         </p>
         <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
           <button className="btn btn-secondary btn-sm" onClick={handleExport}>
@@ -289,7 +313,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <strong style={{ color: 'var(--ink-secondary)' }}>Lexicon Attribution:</strong> Built from{' '}
         {core.manifest.source} ({core.manifest.license}) · Snapshot{' '}
         {core.manifest.builtAt.slice(0, 10)} · {core.manifest.wordCount.toLocaleString()} English lemmas &amp;{' '}
-        {core.manifest.rootCount.toLocaleString()} root constellations.
+        {core.manifest.rootCount.toLocaleString()} root families.
       </div>
     </div>
   );

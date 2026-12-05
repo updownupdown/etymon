@@ -88,11 +88,14 @@ export async function loadShard(shardKey: string): Promise<Record<string, WordDo
 
   let pending = pendingShardFetches.get(shardKey);
   if (!pending) {
-    pending = fetch(dataUrl(`shards/${shardKey}.json`))
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to fetch shard ${shardKey}`);
-        return res.json() as Promise<Record<string, WordDossier>>;
-      })
+    const fetchOnce = async (): Promise<Record<string, WordDossier>> => {
+      const res = await fetch(dataUrl(`shards/${shardKey}.json`));
+      if (!res.ok) throw new Error(`HTTP ${res.status} loading shard ${shardKey}`);
+      return (await res.json()) as Record<string, WordDossier>;
+    };
+
+    pending = fetchOnce()
+      .catch(() => fetchOnce())
       .then((data) => {
         shardCache.set(shardKey, data);
         pendingShardFetches.delete(shardKey);

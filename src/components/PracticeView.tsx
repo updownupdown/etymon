@@ -1,20 +1,17 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   AudioLines,
   BookOpen,
-  Check,
   CheckCircle2,
-  Compass,
+  Frown,
   GitBranch,
-  GraduationCap,
   Layers,
-  RotateCcw,
-  Sparkles,
+  Meh,
+  Smile,
   Volume2,
-  Zap,
+  X,
 } from 'lucide-react';
 import type { CuratedTrack, WordDossier } from '../types/lexicon';
 import type { PracticeMode, UserWordRecord } from '../types/user';
@@ -23,16 +20,19 @@ import { isRecordDue, Rating, type Grade } from '../lib/userDb';
 import { playWordPronunciation } from '../lib/ipaData';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
+import { OriginLineage, RootToken } from './LinguisticPrimitives';
 
 interface PracticeViewProps {
   core: LexiconCore;
   userWords: Record<string, UserWordRecord>;
   practiceMode: PracticeMode;
   ipaAccent: 'us' | 'uk';
+  collectionTrack?: CuratedTrack | null;
+  onClearCollection?: () => void;
   onModeChange: (mode: PracticeMode) => void;
   onRateCard: (wordId: string, grade: Grade) => void;
   onSelectWord: (wordId: string) => void;
-  onAddTrackToDeck: (track: CuratedTrack) => void;
+  onSelectRoot: (rootId: string) => void;
 }
 
 type PromptKind = 'meaning' | 'root' | 'ipa';
@@ -52,134 +52,246 @@ function choosePromptKind(mode: PracticeMode, dossier: WordDossier, idx: number)
 }
 
 function guessDifficultyFromElapsedMs(elapsedMs: number): Grade {
-  if (elapsedMs < 3500) return Rating.Easy;
-  if (elapsedMs < 9000) return Rating.Good;
-  if (elapsedMs < 18000) return Rating.Hard;
+  if (elapsedMs < 4500) return Rating.Good;
+  if (elapsedMs < 12000) return Rating.Hard;
   return Rating.Again;
 }
 
-const DIFFICULTY_OPTIONS: {
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const FACE_OPTIONS: {
   grade: Grade;
-  label: string;
+  ariaLabel: string;
   icon: React.ComponentType<{ size?: number }>;
   color: string;
   bg: string;
 }[] = [
-  { grade: Rating.Again, label: 'Again', icon: RotateCcw, color: 'var(--accent-crimson)', bg: 'var(--accent-crimson-soft)' },
-  { grade: Rating.Hard, label: 'Hard', icon: AlertCircle, color: 'var(--accent-amber)', bg: 'var(--accent-amber-soft)' },
-  { grade: Rating.Good, label: 'Good', icon: Check, color: 'var(--accent-sage)', bg: 'var(--accent-sage-soft)' },
-  { grade: Rating.Easy, label: 'Easy', icon: Zap, color: 'var(--accent)', bg: 'var(--accent-soft)' },
+  {
+    grade: Rating.Again,
+    ariaLabel: 'Struggled — review again soon',
+    icon: Frown,
+    color: 'var(--accent-crimson)',
+    bg: 'var(--accent-crimson-soft)',
+  },
+  {
+    grade: Rating.Hard,
+    ariaLabel: 'Uncertain — review sooner',
+    icon: Meh,
+    color: 'var(--accent-amber)',
+    bg: 'var(--accent-amber-soft)',
+  },
+  {
+    grade: Rating.Good,
+    ariaLabel: 'Confident — standard interval',
+    icon: Smile,
+    color: 'var(--accent-sage)',
+    bg: 'var(--accent-sage-soft)',
+  },
 ];
+
+const BATCH_SIZE = 15;
 
 export const PracticeView: React.FC<PracticeViewProps> = ({
   core,
   userWords,
   practiceMode,
   ipaAccent,
+  collectionTrack = null,
+  onClearCollection,
   onModeChange,
   onRateCard,
   onSelectWord,
-  onAddTrackToDeck,
+  onSelectRoot,
 }) => {
-  const [practiceAhead, setPracticeAhead] = useState(false);
   const [sessionQueue, setSessionQueue] = useState<string[]>([]);
   const [cursor, setCursor] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [selectedGrade, setSelectedGrade] = useState<Grade>(Rating.Good);
   const [activeDossier, setActiveDossier] = useState<WordDossier | null>(null);
   const [loadingCard, setLoadingCard] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
   const [sessionReviewed, setSessionReviewed] = useState(0);
   const [speaking, setSpeaking] = useState(false);
+
   const cardShownAtRef = useRef<number>(Date.now());
+  const seenInSessionRef = useRef<Set<string>>(new Set());
+  const userWordsRef = useRef(userWords);
+  userWordsRef.current = userWords;
 
-  const deckRecords = useMemo(
-    () => Object.values(userWords).filter((r) => r.status !== 'undiscovered'),
-    [userWords]
-  );
-
-  const dueRecords = useMemo(() => {
-    const now = Date.now();
-    return deckRecords
-      .filter((r) => isRecordDue(r, now))
-      .sort((a, b) => {
-        const da = a.fsrsCard?.due ? new Date(a.fsrsCard.due).getTime() : 0;
-        const db = b.fsrsCard?.due ? new Date(b.fsrsCard.due).getTime() : 0;
-        return da - db;
-      });
-  }, [deckRecords]);
-
-  useEffect(() => {
-    const queueExhausted = sessionQueue.length === 0 || cursor >= sessionQueue.length;
-    if (queueExhausted && sessionReviewed === 0) {
-      if (dueRecords.length > 0) {
-        setSessionQueue(dueRecords.slice(0, 20).map((r) => r.wordId));
-        setCursor(0);
-        setRevealed(false);
-      } else if (practiceAhead && deckRecords.length > 0) {
-        const sorted = [...deckRecords].sort((a, b) => (a.lastReviewedAt || 0) - (b.lastReviewedAt || 0));
-        setSessionQueue(sorted.slice(0, 15).map((r) => r.wordId));
-        setCursor(0);
-        setRevealed(false);
+  // Master discovery pool combining dailyPool + all curated collections
+  const curatedPool = useMemo(() => {
+    const set = new Set<string>();
+    for (const id of core.collections.dailyPool) {
+      if (core.indexMap.has(id)) set.add(id);
+    }
+    for (const t of core.collections.tracks) {
+      for (const id of t.wordIds) {
+        if (core.indexMap.has(id)) set.add(id);
       }
     }
-  }, [dueRecords, deckRecords, practiceAhead, sessionQueue.length, cursor, sessionReviewed]);
+    return Array.from(set);
+  }, [core]);
+
+  const buildNextBatch = useCallback(
+    (track: CuratedTrack | null): string[] => {
+      const wordsMap = userWordsRef.current;
+      const seen = seenInSessionRef.current;
+      const now = Date.now();
+
+      if (track) {
+        const valid = track.wordIds.filter((id) => core.indexMap.has(id));
+        const unseen = valid.filter((id) => !seen.has(id));
+        const source = unseen.length > 0 ? unseen : valid;
+        if (unseen.length === 0) {
+          for (const id of valid) seen.delete(id);
+        }
+        const due = source.filter((id) => wordsMap[id] && isRecordDue(wordsMap[id], now));
+        const nonMastered = source.filter(
+          (id) => !due.includes(id) && wordsMap[id]?.status !== 'mastered'
+        );
+        const mastered = source.filter((id) => wordsMap[id]?.status === 'mastered');
+        return [...shuffleArray(due), ...shuffleArray(nonMastered), ...shuffleArray(mastered)].slice(
+          0,
+          Math.min(BATCH_SIZE, valid.length)
+        );
+      }
+
+      // Automated general Practice: blend due FSRS words + fresh varied curated words
+      const dueIds = Object.values(wordsMap)
+        .filter((r) => isRecordDue(r, now) && !seen.has(r.wordId) && core.indexMap.has(r.wordId))
+        .sort((a, b) => {
+          const da = a.fsrsCard?.due ? new Date(a.fsrsCard.due).getTime() : 0;
+          const db = b.fsrsCard?.due ? new Date(b.fsrsCard.due).getTime() : 0;
+          return da - db;
+        })
+        .map((r) => r.wordId)
+        .slice(0, 8);
+
+      const picked = new Set<string>(dueIds);
+      const freshUnseen = curatedPool.filter(
+        (id) => !picked.has(id) && !seen.has(id) && wordsMap[id]?.status !== 'mastered'
+      );
+      for (const id of shuffleArray(freshUnseen)) {
+        if (picked.size >= BATCH_SIZE) break;
+        picked.add(id);
+      }
+
+      // If the user has explored almost the whole curated pool this session, reset session memory
+      if (picked.size < BATCH_SIZE) {
+        seen.clear();
+        const fallback = shuffleArray(curatedPool.filter((id) => !picked.has(id)));
+        for (const id of fallback) {
+          if (picked.size >= BATCH_SIZE) break;
+          picked.add(id);
+        }
+      }
+
+      return Array.from(picked);
+    },
+    [core, curatedPool]
+  );
+
+  // Initialize queue whenever collection scope changes
+  useEffect(() => {
+    const batch = buildNextBatch(collectionTrack);
+    setSessionQueue(batch);
+    setCursor(0);
+    setSessionReviewed(0);
+    setRevealed(false);
+    setLoadError(null);
+  }, [collectionTrack, buildNextBatch]);
 
   const currentWordId = sessionQueue[cursor] || null;
-  const currentRecord = currentWordId ? userWords[currentWordId] : null;
 
   useEffect(() => {
     if (!currentWordId) {
       setActiveDossier(null);
       setLoadingCard(false);
+      setLoadError(null);
       return;
     }
     let cancelled = false;
     setLoadingCard(true);
+    setLoadError(null);
     loadWordDossier(core, currentWordId)
       .then((d) => {
-        if (!cancelled) {
+        if (cancelled) return;
+        if (!d) {
+          setActiveDossier(null);
+          setLoadError(`Could not find entry for “${currentWordId}”.`);
+        } else {
           setActiveDossier(d);
-          setLoadingCard(false);
           cardShownAtRef.current = Date.now();
         }
+        setLoadingCard(false);
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
           setActiveDossier(null);
+          setLoadError(err instanceof Error ? err.message : 'Failed to load card.');
           setLoadingCard(false);
         }
       });
+
     return () => {
       cancelled = true;
     };
-  }, [core, currentWordId]);
+  }, [core, currentWordId, retryNonce]);
+
+  // Silently prefetch the next 2 cards in the session so Next is instantaneous
+  useEffect(() => {
+    const next1 = sessionQueue[cursor + 1];
+    const next2 = sessionQueue[cursor + 2];
+    if (next1) loadWordDossier(core, next1).catch(() => {});
+    if (next2) loadWordDossier(core, next2).catch(() => {});
+  }, [core, sessionQueue, cursor]);
 
   const promptKind: PromptKind = activeDossier
     ? choosePromptKind(practiceMode, activeDossier, cursor)
     : 'meaning';
 
-  const handleReveal = () => {
+  const handleReveal = useCallback(() => {
     const elapsed = Date.now() - cardShownAtRef.current;
     setSelectedGrade(guessDifficultyFromElapsedMs(elapsed));
     setRevealed(true);
-  };
+  }, []);
 
-  const handleCommitAndNext = (gradeOverride?: Grade) => {
-    if (!currentWordId) return;
-    const finalGrade = gradeOverride ?? selectedGrade;
-    onRateCard(currentWordId, finalGrade);
-    setSessionReviewed((n) => n + 1);
+  const handleCommitAndNext = useCallback(
+    (gradeOverride?: Grade) => {
+      if (!currentWordId) return;
+      const finalGrade = gradeOverride ?? selectedGrade;
+      onRateCard(currentWordId, finalGrade);
+      seenInSessionRef.current.add(currentWordId);
+      setSessionReviewed((n) => n + 1);
+      setRevealed(false);
+
+      if (finalGrade === Rating.Again) {
+        setSessionQueue((q) => {
+          const next = [...q];
+          const insertAt = Math.min(next.length, cursor + 3);
+          next.splice(insertAt, 0, currentWordId);
+          return next;
+        });
+      }
+      setCursor((c) => c + 1);
+    },
+    [currentWordId, selectedGrade, onRateCard, cursor]
+  );
+
+  const handleStartAnotherBatch = () => {
+    const nextBatch = buildNextBatch(collectionTrack);
+    setSessionQueue(nextBatch);
+    setCursor(0);
+    setSessionReviewed(0);
     setRevealed(false);
-
-    if (finalGrade === Rating.Again) {
-      setSessionQueue((q) => {
-        const next = [...q];
-        const insertAt = Math.min(next.length, cursor + 3);
-        next.splice(insertAt, 0, currentWordId);
-        return next;
-      });
-    }
-    setCursor((c) => c + 1);
   };
 
   // Silent keyboard shortcuts (documented only in Settings)
@@ -203,12 +315,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         } else if (e.key === '1') setSelectedGrade(Rating.Again);
         else if (e.key === '2') setSelectedGrade(Rating.Hard);
         else if (e.key === '3') setSelectedGrade(Rating.Good);
-        else if (e.key === '4') setSelectedGrade(Rating.Easy);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeDossier, revealed, cursor, currentWordId, selectedGrade]);
+  }, [activeDossier, revealed, handleReveal, handleCommitAndNext]);
 
   const handleSpeak = async () => {
     if (!activeDossier || speaking) return;
@@ -221,67 +332,31 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setSpeaking(false);
   };
 
-  // Empty Deck Onboarding
-  if (deckRecords.length === 0) {
+  // Explicit error recovery instead of infinite loading screen
+  if (currentWordId && loadError) {
     return (
-      <div className="view-enter" style={{ maxWidth: '780px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-        <div className="card" style={{ padding: '2.2rem 1.8rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.85rem' }}>
-          <div
-            style={{
-              width: 54,
-              height: 54,
-              borderRadius: '16px',
-              background: 'var(--accent-soft)',
-              color: 'var(--accent)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <GraduationCap size={27} />
+      <div className="view-enter" style={{ maxWidth: '600px', margin: '0.5rem auto', textAlign: 'center' }}>
+        <div className="card" style={{ padding: '2.2rem 1.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.9rem' }}>
+          <div style={{ color: 'var(--ink-secondary)', fontSize: '0.96rem' }}>
+            {loadError}
           </div>
-          <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.85rem' }}>
-            Start your practice deck
-          </h1>
-          <p style={{ margin: 0, maxWidth: '500px', color: 'var(--ink-secondary)', fontSize: '0.98rem' }}>
-            Pick a collection below or add words while exploring.
-          </p>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-            gap: '1rem',
-          }}
-        >
-          {core.collections.tracks.slice(0, 6).map((t) => (
-            <div key={t.id} className="card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.9rem' }}>
-              <div>
-                <span className="eyebrow" style={{ color: 'var(--accent)' }}>{t.tag}</span>
-                <h3 className="ui-heading" style={{ margin: '0.35rem 0 0.3rem', fontSize: '1.16rem' }}>{t.title}</h3>
-                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>{t.subtitle}</p>
-              </div>
-              <button
-                className="btn btn-primary btn-sm"
-                onClick={() => {
-                  onAddTrackToDeck(t);
-                  setSessionQueue([]);
-                }}
-              >
-                <Sparkles size={15} /> Add 5 words
-              </button>
-            </div>
-          ))}
+          <div style={{ display: 'flex', gap: '0.6rem' }}>
+            <button className="btn btn-primary btn-sm" onClick={() => setRetryNonce((n) => n + 1)}>
+              Retry
+            </button>
+            <button className="btn btn-secondary btn-sm" onClick={() => setCursor((c) => c + 1)}>
+              Skip word
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
   // Loading shard
-  if (currentWordId && (loadingCard || !activeDossier)) {
+  if (currentWordId && (loadingCard || !activeDossier || activeDossier.id !== currentWordId)) {
     return (
-      <div className="view-enter" style={{ maxWidth: '640px', margin: '1rem auto', textAlign: 'center' }}>
+      <div className="view-enter" style={{ maxWidth: '640px', margin: '0.5rem auto', textAlign: 'center' }}>
         <div className="card" style={{ padding: '3rem 1.8rem', color: 'var(--ink-muted)', fontSize: '1rem' }}>
           Loading next card…
         </div>
@@ -289,11 +364,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     );
   }
 
-  // Session Finished / No Due Cards
+  // Round Finished
   if (!currentWordId || !activeDossier) {
     return (
-      <div className="view-enter" style={{ maxWidth: '600px', margin: '1rem auto', textAlign: 'center' }}>
-        <div className="card celebrate" style={{ padding: '2.5rem 2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
+      <div className="view-enter" style={{ maxWidth: '600px', margin: '0.5rem auto', textAlign: 'center' }}>
+        <div
+          className="card celebrate"
+          style={{ padding: '2.5rem 2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}
+        >
           <div
             style={{
               width: 56,
@@ -309,33 +387,22 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             <CheckCircle2 size={28} />
           </div>
           <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.85rem' }}>
-            {sessionReviewed > 0 ? 'Session complete' : 'All caught up'}
+            Round complete
           </h1>
           <p style={{ margin: 0, color: 'var(--ink-secondary)', maxWidth: '420px', fontSize: '0.98rem' }}>
-            {sessionReviewed > 0
-              ? `Reviewed ${sessionReviewed} ${sessionReviewed === 1 ? 'word' : 'words'}.`
-              : `No words are due right now across your ${deckRecords.length}-word deck.`}
+            {collectionTrack
+              ? `Reviewed ${sessionReviewed} ${sessionReviewed === 1 ? 'word' : 'words'} from “${collectionTrack.title}”.`
+              : `Reviewed ${sessionReviewed} ${sessionReviewed === 1 ? 'word' : 'words'}. Ready for a fresh mix?`}
           </p>
           <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.3rem' }}>
-            <button
-              className="btn btn-primary"
-              onClick={() => {
-                setPracticeAhead(true);
-                const sorted = [...deckRecords].sort((a, b) => (a.lastReviewedAt || 0) - (b.lastReviewedAt || 0));
-                setSessionQueue(sorted.slice(0, 12).map((r) => r.wordId));
-                setCursor(0);
-                setSessionReviewed(0);
-                setRevealed(false);
-              }}
-            >
-              <Layers size={16} /> Practice ahead
+            <button className="btn btn-primary" onClick={handleStartAnotherBatch}>
+              <Layers size={16} /> Keep practicing
             </button>
-            <button
-              className="btn btn-secondary"
-              onClick={() => onSelectWord(deckRecords[0].wordId)}
-            >
-              <Compass size={16} /> Explore
-            </button>
+            {collectionTrack && onClearCollection && (
+              <button className="btn btn-secondary" onClick={onClearCollection}>
+                Return to Smart Mix
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -352,9 +419,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     ? primaryRoot.wordIds.filter((w) => w !== activeDossier.id).slice(0, 4)
     : activeDossier.doublets || activeDossier.related?.slice(0, 4) || [];
   const quote = pickBestQuote(activeDossier.word, activeDossier.senses[0]?.examples?.[0]);
-  const distinctLineage = activeDossier.lineage
-    .filter((st, idx, arr) => arr.findIndex((x) => x.langName === st.langName) === idx)
-    .slice(0, 3);
 
   const PromptIcon =
     promptKind === 'meaning' ? BookOpen : promptKind === 'root' ? GitBranch : AudioLines;
@@ -369,28 +433,37 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const revealBtnLabel = promptKind === 'meaning' ? 'Show meaning' : 'Show word';
 
   return (
-    <div className="view-enter" style={{ maxWidth: '680px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+    <div
+      className="view-enter"
+      style={{ maxWidth: '680px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '0.95rem' }}
+    >
       {/* Clean Header Strip */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <select
-          value={practiceMode}
-          onChange={(e) => onModeChange(e.target.value as PracticeMode)}
-          aria-label="Practice mode"
-          style={{
-            padding: '0.42rem 0.9rem',
-            borderRadius: 'var(--radius-pill)',
-            background: 'var(--bg-surface)',
-            border: '1px solid var(--border-subtle)',
-            fontSize: '0.9rem',
-            fontWeight: 500,
-            color: 'var(--ink-primary)',
-          }}
-        >
-          <option value="mixed">Smart Mix</option>
-          <option value="meaning">Word Meaning</option>
-          <option value="root">Root Detective</option>
-          <option value="ipa">IPA Pronunciation</option>
-        </select>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+          <select
+            className="ui-select"
+            value={practiceMode}
+            onChange={(e) => onModeChange(e.target.value as PracticeMode)}
+            aria-label="Practice mode"
+          >
+            <option value="mixed">Smart Mix</option>
+            <option value="meaning">Word Meaning</option>
+            <option value="root">Root Detective</option>
+            <option value="ipa">IPA Pronunciation</option>
+          </select>
+
+          {collectionTrack && onClearCollection && (
+            <button
+              className="chip chip-active"
+              onClick={onClearCollection}
+              title="Exit collection practice"
+              style={{ gap: '0.4rem' }}
+            >
+              <span>{collectionTrack.title}</span>
+              <X size={14} />
+            </button>
+          )}
+        </div>
 
         <span style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', fontWeight: 500 }}>
           {cursor + 1} / {sessionQueue.length}
@@ -401,33 +474,31 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         <div className="progress-fill-terra" style={{ width: `${pct}%` }} />
       </div>
 
-      {/* CLEARLY BOUNDED WORD CARD (Question + Answer only; Actions sit cleanly OUTSIDE below!) */}
+      {/* CLEARLY BOUNDED WORD CARD */}
       <div className="card" style={{ padding: '1.4rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         {/* Prompt Type Label + Icon */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: 'var(--accent)', fontSize: '0.9rem', fontWeight: 600 }}>
-            <PromptIcon size={16} />
-            <span>{promptHeaderText}</span>
-          </div>
-
-          {revealed && (
-            <button
-              className="bare-icon-btn"
-              onClick={() => onSelectWord(activeDossier.id)}
-              title="Open full word entry"
-              aria-label={`Open full entry for ${activeDossier.word}`}
-            >
-              <ArrowUpRight size={19} />
-            </button>
-          )}
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: 'var(--accent)', fontSize: '0.9rem', fontWeight: 600 }}>
+          <PromptIcon size={16} />
+          <span>{promptHeaderText}</span>
         </div>
 
         {/* PROMPT CONTENT */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '0.65rem', padding: '0.35rem 0' }}>
           {promptKind === 'meaning' && (
             <>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
                 <ColoredWord dossier={activeDossier} style={{ fontSize: 'clamp(2.4rem, 5.5vw, 3.25rem)' }} />
+                {revealed && (
+                  <button
+                    className="bare-icon-btn"
+                    onClick={() => onSelectWord(activeDossier.id)}
+                    title={`Open full entry for ${activeDossier.word}`}
+                    aria-label={`Open full entry for ${activeDossier.word}`}
+                    style={{ alignSelf: 'flex-start', marginTop: '0.25rem' }}
+                  >
+                    <ArrowUpRight size={20} />
+                  </button>
+                )}
               </div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', justifyContent: 'center' }}>
                 <span style={{ fontSize: '0.94rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
@@ -455,37 +526,25 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
           {promptKind === 'root' && (
             <>
-              {/* Meaning first — clear and natural reading order */}
               <div style={{ fontSize: '1.35rem', fontWeight: 500, maxWidth: '540px', lineHeight: 1.4, color: 'var(--ink-primary)' }}>
                 {activeDossier.senses[0]?.gloss}
               </div>
 
-              {/* Root clue (large root form, smaller language label) */}
               {activeDossier.lineage[0] && (
                 <div
                   style={{
-                    display: 'inline-flex',
-                    alignItems: 'baseline',
-                    gap: '0.5rem',
-                    padding: '0.48rem 1rem',
+                    padding: '0.5rem 1rem',
                     borderRadius: 'var(--radius-md)',
                     background: 'var(--accent-soft)',
-                    flexWrap: 'wrap',
-                    justifyContent: 'center',
                     marginTop: '0.2rem',
                   }}
                 >
-                  <span className="word-specimen" style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--accent)' }}>
-                    {activeDossier.lineage[0].form}
-                  </span>
-                  {activeDossier.lineage[0].meaning && (
-                    <span style={{ fontSize: '0.94rem', color: 'var(--ink-primary)' }}>
-                      “{activeDossier.lineage[0].meaning}”
-                    </span>
-                  )}
-                  <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                    {activeDossier.lineage[0].langName}
-                  </span>
+                  <RootToken
+                    form={activeDossier.lineage[0].form}
+                    meaning={activeDossier.lineage[0].meaning}
+                    langName={activeDossier.lineage[0].langName}
+                    size="lg"
+                  />
                 </div>
               )}
 
@@ -529,15 +588,25 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             className="view-enter"
             style={{
               borderTop: '1px solid var(--border-subtle)',
-              paddingTop: '1.3rem',
+              paddingTop: '1.25rem',
               display: 'flex',
               flexDirection: 'column',
               gap: '1.1rem',
             }}
           >
             {promptKind !== 'meaning' && (
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.65rem', flexWrap: 'wrap' }}>
-                <ColoredWord dossier={activeDossier} style={{ fontSize: '2.2rem' }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
+                  <ColoredWord dossier={activeDossier} style={{ fontSize: '2.2rem' }} />
+                  <button
+                    className="bare-icon-btn"
+                    onClick={() => onSelectWord(activeDossier.id)}
+                    title={`Open full entry for ${activeDossier.word}`}
+                    aria-label={`Open full entry for ${activeDossier.word}`}
+                  >
+                    <ArrowUpRight size={19} />
+                  </button>
+                </div>
                 {activeIpa && (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
                     <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--accent)' }}>
@@ -574,29 +643,15 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             {/* Borderless Morpheme Breakdown */}
             <WordAnatomy dossier={activeDossier} compact />
 
-            {/* Compact Lineage (larger root form, smaller language label) */}
-            {distinctLineage.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.45rem', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
-                {distinctLineage.map((st, i) => (
-                  <React.Fragment key={`${st.lang}-${i}`}>
-                    {i > 0 && <span style={{ color: 'var(--ink-muted)' }}>→</span>}
-                    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.3rem' }}>
-                      <span className="word-specimen" style={{ fontSize: '1.12rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
-                        {st.form}
-                      </span>
-                      <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-                        {st.langName}
-                      </span>
-                    </span>
-                  </React.Fragment>
-                ))}
-              </div>
-            )}
-
-            {currentRecord?.note && (
-              <div className="card-subtle" style={{ padding: '0.7rem 0.9rem', fontSize: '0.9rem', color: 'var(--accent-teal)' }}>
-                {currentRecord.note}
-              </div>
+            {/* Unified Vertical Origin Lineage */}
+            {activeDossier.lineage.length > 0 && (
+              <OriginLineage
+                lineage={activeDossier.lineage}
+                roots={core.roots}
+                onSelectRoot={onSelectRoot}
+                maxSteps={3}
+                showModernEnd={false}
+              />
             )}
           </div>
         )}
@@ -621,53 +676,47 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '1rem',
-            flexWrap: 'wrap',
             padding: '0.25rem 0.15rem',
           }}
         >
-          {/* Left: Optional Difficulty Icon Picker (preselected automatically by response time) */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
-              Difficulty
-            </span>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }} role="radiogroup" aria-label="Difficulty">
-              {DIFFICULTY_OPTIONS.map((opt) => {
-                const Icon = opt.icon;
-                const active = selectedGrade === opt.grade;
-                return (
-                  <button
-                    key={opt.label}
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setSelectedGrade(opt.grade)}
-                    title={opt.label}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      padding: active ? '0.46rem 0.82rem' : '0.46rem 0.56rem',
-                      borderRadius: 'var(--radius-pill)',
-                      background: active ? opt.bg : 'var(--bg-surface)',
-                      color: active ? opt.color : 'var(--ink-muted)',
-                      border: `1.5px solid ${active ? opt.color : 'var(--border-subtle)'}`,
-                      fontSize: '0.84rem',
-                      fontWeight: 600,
-                      transition: 'all 150ms var(--ease-spring)',
-                    }}
-                  >
-                    <Icon size={16} />
-                    {active && <span>{opt.label}</span>}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Left: 3 Icon-Only Facial Expression Difficulty Buttons (no text, no "Difficulty" label) */}
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }} role="radiogroup" aria-label="Recall ease">
+            {FACE_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const active = selectedGrade === opt.grade;
+              return (
+                <button
+                  key={opt.ariaLabel}
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={opt.ariaLabel}
+                  title={opt.ariaLabel}
+                  onClick={() => setSelectedGrade(opt.grade)}
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: '50%',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: active ? opt.bg : 'var(--bg-surface)',
+                    color: active ? opt.color : 'var(--ink-muted)',
+                    border: `1.5px solid ${active ? opt.color : 'var(--border-strong)'}`,
+                    transform: active ? 'scale(1.06)' : 'scale(1)',
+                    transition: 'all 150ms var(--ease-spring)',
+                  }}
+                >
+                  <Icon size={20} />
+                </button>
+              );
+            })}
           </div>
 
           {/* Right: Clear Primary Next Button */}
           <button
             className="btn btn-primary"
             onClick={() => handleCommitAndNext()}
-            style={{ padding: '0.78rem 1.8rem', fontSize: '1rem' }}
+            style={{ padding: '0.78rem 1.85rem', fontSize: '1rem' }}
           >
             Next <ArrowRight size={17} />
           </button>

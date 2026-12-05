@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, GitBranch } from 'lucide-react';
 import type { IndexEntry, RootEntry, WordDossier } from '../types/lexicon';
 import type { MasteryStatus, UserWordRecord } from '../types/user';
 
@@ -139,11 +139,14 @@ export const RootFamilyExplorer: React.FC<RootFamilyExplorerProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', flexWrap: 'wrap' }}>
-            <span className="word-specimen" style={{ fontSize: '1.65rem', fontWeight: 700, color: 'var(--accent)', lineHeight: 1.1 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', flexWrap: 'wrap' }}>
+            {tree.kind === 'root' && (
+              <GitBranch size={15} style={{ color: 'var(--accent)', alignSelf: 'center', flexShrink: 0 }} />
+            )}
+            <span className="word-specimen" style={{ fontSize: '1.6rem', fontWeight: 700, fontStyle: tree.kind === 'root' ? 'italic' : 'normal', color: 'var(--accent)', lineHeight: 1.1 }}>
               {tree.rootForm}
             </span>
-            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--ink-muted)' }}>
               {tree.rootLang}
             </span>
           </div>

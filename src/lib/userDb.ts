@@ -188,6 +188,48 @@ export function setWordMasteryRecord(
   };
 }
 
+export function setWordKnowledgeLevel(
+  wordId: string,
+  level: 1 | 2 | 3,
+  existing?: UserWordRecord
+): UserWordRecord {
+  const now = new Date();
+  const baseCard: Card =
+    (existing?.fsrsCard ? hydrateCard(existing.fsrsCard) : undefined) ?? createEmptyCard(now);
+  if (level === 3) {
+    return {
+      wordId,
+      status: 'mastered',
+      fsrsCard: { ...baseCard, stability: Math.max(baseCard.stability || 0, 14) },
+      addedAt: existing?.addedAt || Date.now(),
+      lastReviewedAt: existing?.lastReviewedAt || Date.now(),
+      reviewCount: Math.max(existing?.reviewCount || 0, 3),
+      lapses: existing?.lapses || 0,
+    };
+  }
+  if (level === 2) {
+    return {
+      wordId,
+      status: 'learning',
+      fsrsCard: { ...baseCard, stability: Math.max(baseCard.stability || 0, 4) },
+      addedAt: existing?.addedAt || Date.now(),
+      lastReviewedAt: existing?.lastReviewedAt || Date.now(),
+      reviewCount: Math.max(existing?.reviewCount || 0, 2),
+      lapses: existing?.lapses || 0,
+    };
+  }
+  // level === 1 (Early Learning)
+  return {
+    wordId,
+    status: 'learning',
+    fsrsCard: { ...baseCard, stability: Math.min(baseCard.stability || 1, 1.5), due: now },
+    addedAt: existing?.addedAt || Date.now(),
+    lastReviewedAt: existing?.lastReviewedAt,
+    reviewCount: Math.min(existing?.reviewCount || 0, 1),
+    lapses: existing?.lapses || 0,
+  };
+}
+
 export function getSchedulingPreviews(record: UserWordRecord, now = new Date()): Record<Grade, { card: Card; label: string }> {
   const baseCard: Card = (record.fsrsCard ? hydrateCard(record.fsrsCard) : undefined) ?? createEmptyCard(now);
   const outcomes = scheduler.repeat(baseCard, now);

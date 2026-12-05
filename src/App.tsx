@@ -1,22 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AudioLines,
+  BarChart3,
   BookOpen,
-  Compass,
-  Download,
   GitBranch,
   GraduationCap,
   Home,
-  Map as MapIcon,
-  Moon,
   Search,
   Settings,
-  Sun,
 } from 'lucide-react';
-import type { CuratedTrack } from './types/lexicon';
+import type { CuratedTrack, RootEntry } from './types/lexicon';
 import type {
   DailyActivity,
-  MasteryStatus,
   PracticeMode,
   UserPreferences,
   UserWordRecord,
@@ -38,7 +33,7 @@ import {
   recordActivityDelta,
   saveMeta,
   saveWordRecord,
-  setWordMasteryRecord,
+  setWordKnowledgeLevel,
   type Grade,
 } from './lib/userDb';
 import { SearchModal } from './components/SearchModal';
@@ -50,9 +45,9 @@ import { PracticeView } from './components/PracticeView';
 import { ProgressView } from './components/ProgressView';
 import { SettingsView } from './components/SettingsView';
 import { CollectionDetailView } from './components/CollectionDetailView';
+import type { KnowledgeLevel } from './components/KnowledgeBadge';
 
-type TabId = 'home' | 'explore' | 'practice' | 'progress' | 'settings' | 'collection';
-type ExploreSubTab = 'word' | 'roots' | 'ipa';
+type TabId = 'home' | 'word' | 'roots' | 'ipa' | 'practice' | 'progress' | 'settings' | 'collection';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -64,7 +59,7 @@ const BASE = import.meta.env.BASE_URL.endsWith('/')
   : `${import.meta.env.BASE_URL}/`;
 
 function pushHash(hash: string) {
-  const normalized = hash.startsWith('#') ? hash : `#${hash}`;
+  const normalized = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '#';
   if (window.location.hash !== normalized) {
     window.history.pushState(null, '', normalized);
   }
@@ -75,13 +70,13 @@ export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [tab, setTab] = useState<TabId>('home');
-  const [exploreSub, setExploreSub] = useState<ExploreSubTab>('word');
   const [activeWordId, setActiveWordId] = useState<string>('perspicacious');
   const [selectedRootId, setSelectedRootId] = useState<string | null>(null);
   const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
+  const [practiceTrack, setPracticeTrack] = useState<CuratedTrack | null>(null);
   const [ipaFocusSymbol, setIpaFocusSymbol] = useState<string | null>(null);
 
-  // Chronological word history (older on left, newer on right) with pointer
+  // Chronological word history (older -> newer) with pointer
   const [historyList, setHistoryList] = useState<string[]>(['perspicacious']);
   const [historyIndex, setHistoryIndex] = useState<number>(0);
 
@@ -102,7 +97,7 @@ export function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3000);
+    const t = setTimeout(() => setToast(null), 2800);
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -115,23 +110,21 @@ export function App() {
     setPreferences(state.preferences);
   }, []);
 
-  // Sync React view state from window.location.hash (enables seamless Browser & PWA Back/Forward!)
+  // Sync React view state from window.location.hash (enables seamless Browser & PWA Back/Forward)
   const applyLocationHash = useCallback((c: LexiconCore) => {
     const hash = window.location.hash.replace(/^#/, '');
     if (hash.startsWith('word/')) {
       const wid = decodeURIComponent(hash.slice(5)).toLowerCase();
       if (c.indexMap.has(wid)) {
         setActiveWordId(wid);
-        setExploreSub('word');
-        setTab('explore');
+        setTab('word');
         return;
       }
     } else if (hash.startsWith('root/')) {
       const rid = decodeURIComponent(hash.slice(5));
       if (c.rootMap.has(rid)) {
         setSelectedRootId(rid);
-        setExploreSub('roots');
-        setTab('explore');
+        setTab('roots');
         return;
       }
     } else if (hash.startsWith('collection/')) {
@@ -141,16 +134,37 @@ export function App() {
         setTab('collection');
         return;
       }
+    } else if (hash.startsWith('practice/collection/')) {
+      const cid = decodeURIComponent(hash.slice(20));
+      const found = c.collections.tracks.find((t) => t.id === cid) || null;
+      setPracticeTrack(found);
+      setTab('practice');
+      return;
+    } else if (hash.startsWith('practice/root/')) {
+      const rid = decodeURIComponent(hash.slice(14));
+      const root = c.rootMap.get(rid);
+      if (root) {
+        setPracticeTrack({
+          id: `root:${root.id}`,
+          title: `${root.form} family`,
+          subtitle: root.meaning,
+          tag: root.langName,
+          wordIds: root.wordIds,
+        });
+      } else {
+        setPracticeTrack(null);
+      }
+      setTab('practice');
+      return;
     } else if (hash === 'roots') {
       setSelectedRootId(null);
-      setExploreSub('roots');
-      setTab('explore');
+      setTab('roots');
       return;
     } else if (hash === 'ipa') {
-      setExploreSub('ipa');
-      setTab('explore');
+      setTab('ipa');
       return;
     } else if (hash === 'practice') {
+      setPracticeTrack(null);
       setTab('practice');
       return;
     } else if (hash === 'progress' || hash === 'atlas') {
@@ -209,7 +223,7 @@ export function App() {
     }
   }, [effectiveDark, preferences.theme]);
 
-  // Silent global search shortcut (listed in Settings)
+  // Silent global search shortcut (documented only in Settings)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -247,30 +261,31 @@ export function App() {
     setInstallPrompt(null);
   };
 
-  // Navigation Handlers — ALL push to browser history so Back/Forward work seamlessly!
-  const openWord = useCallback((wordId: string) => {
-    const wid = wordId.toLowerCase();
-    setActiveWordId(wid);
-    setExploreSub('word');
-    setTab('explore');
-    pushHash(`word/${encodeURIComponent(wid)}`);
+  // Navigation Handlers — ALL push to browser history so Back/Forward work seamlessly
+  const openWord = useCallback(
+    (wordId: string) => {
+      const wid = wordId.toLowerCase();
+      setActiveWordId(wid);
+      setTab('word');
+      pushHash(`word/${encodeURIComponent(wid)}`);
 
-    // Append chronologically (older on left -> newer on right)
-    setHistoryList((prev) => {
-      const base = prev.slice(0, historyIndex + 1);
-      if (base[base.length - 1] === wid) return base;
-      const next = [...base, wid].slice(-25);
-      setHistoryIndex(next.length - 1);
-      return next;
-    });
+      setHistoryList((prev) => {
+        const base = prev.slice(0, historyIndex + 1);
+        if (base[base.length - 1] === wid) return base;
+        const next = [...base, wid].slice(-25);
+        setHistoryIndex(next.length - 1);
+        return next;
+      });
 
-    setRecentWords((prev) => {
-      const next = [wid, ...prev.filter((x) => x !== wid)].slice(0, 24);
-      saveMeta('recentWords', next);
-      return next;
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [historyIndex]);
+      setRecentWords((prev) => {
+        const next = [wid, ...prev.filter((x) => x !== wid)].slice(0, 24);
+        saveMeta('recentWords', next);
+        return next;
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [historyIndex]
+  );
 
   const handleStepHistory = useCallback(
     (delta: -1 | 1) => {
@@ -279,8 +294,7 @@ export function App() {
       const wid = historyList[nextIdx];
       setHistoryIndex(nextIdx);
       setActiveWordId(wid);
-      setExploreSub('word');
-      setTab('explore');
+      setTab('word');
       pushHash(`word/${encodeURIComponent(wid)}`);
     },
     [historyIndex, historyList]
@@ -292,8 +306,7 @@ export function App() {
       const wid = historyList[idx];
       setHistoryIndex(idx);
       setActiveWordId(wid);
-      setExploreSub('word');
-      setTab('explore');
+      setTab('word');
       pushHash(`word/${encodeURIComponent(wid)}`);
     },
     [historyList]
@@ -301,8 +314,7 @@ export function App() {
 
   const openRoot = useCallback((rootId: string | null) => {
     setSelectedRootId(rootId);
-    setExploreSub('roots');
-    setTab('explore');
+    setTab('roots');
     pushHash(rootId ? `root/${encodeURIComponent(rootId)}` : 'roots');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -314,49 +326,53 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const startCollectionPractice = useCallback((track: CuratedTrack) => {
+    setPracticeTrack(track);
+    setTab('practice');
+    pushHash(`practice/collection/${encodeURIComponent(track.id)}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const startRootPractice = useCallback((root: RootEntry) => {
+    setPracticeTrack({
+      id: `root:${root.id}`,
+      title: `${root.form} family`,
+      subtitle: root.meaning,
+      tag: root.langName,
+      wordIds: root.wordIds,
+    });
+    setTab('practice');
+    pushHash(`practice/root/${encodeURIComponent(root.id)}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const clearPracticeCollection = useCallback(() => {
+    setPracticeTrack(null);
+    pushHash('practice');
+  }, []);
+
   const handleSurpriseMe = useCallback(() => {
     if (!core) return;
     const next = pickRandomFascinatingWord(core, activeWordId);
     if (next) openWord(next);
   }, [core, activeWordId, openWord]);
 
-  const switchTab = useCallback(
-    (next: TabId) => {
-      setTab(next);
-      if (next === 'home') {
-        pushHash('');
-      } else if (next === 'explore') {
-        if (exploreSub === 'word') {
-          pushHash(`word/${encodeURIComponent(activeWordId)}`);
-        } else if (exploreSub === 'roots') {
-          pushHash(selectedRootId ? `root/${encodeURIComponent(selectedRootId)}` : 'roots');
-        } else {
-          pushHash('ipa');
-        }
-      } else if (next === 'collection' && selectedCollectionId) {
-        pushHash(`collection/${encodeURIComponent(selectedCollectionId)}`);
-      } else {
-        pushHash(next);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    [activeWordId, selectedRootId, selectedCollectionId, exploreSub]
-  );
-
-  const switchExploreSub = useCallback(
-    (sub: ExploreSubTab) => {
-      setExploreSub(sub);
-      setTab('explore');
-      if (sub === 'word') {
-        pushHash(`word/${encodeURIComponent(activeWordId)}`);
-      } else if (sub === 'roots') {
-        pushHash(selectedRootId ? `root/${encodeURIComponent(selectedRootId)}` : 'roots');
-      } else {
-        pushHash('ipa');
-      }
-    },
-    [activeWordId, selectedRootId]
-  );
+  const switchTab = useCallback((next: TabId) => {
+    setTab(next);
+    if (next === 'home') {
+      pushHash('');
+    } else if (next === 'roots') {
+      // Clicking Roots always takes the user cleanly to Roots home!
+      setSelectedRootId(null);
+      pushHash('roots');
+    } else if (next === 'practice') {
+      setPracticeTrack(null);
+      pushHash('practice');
+    } else {
+      pushHash(next);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   // User Data Mutations
   const handleUpdatePreferences = useCallback((patch: Partial<UserPreferences>) => {
@@ -367,27 +383,20 @@ export function App() {
     });
   }, []);
 
-  const handleSetStatus = useCallback(
-    async (wordId: string, status: MasteryStatus) => {
+  const handleSetKnowledgeLevel = useCallback(
+    async (wordId: string, level: KnowledgeLevel) => {
       const existing = userWords[wordId];
-      if (status === 'undiscovered') {
-        if (existing?.note) {
-          const updated: UserWordRecord = { ...existing, status: 'undiscovered' };
-          setUserWords((prev) => ({ ...prev, [wordId]: updated }));
-          await saveWordRecord(updated);
-        } else {
-          setUserWords((prev) => {
-            const next = { ...prev };
-            delete next[wordId];
-            return next;
-          });
-          await deleteWordRecord(wordId);
-        }
-        showToast(`Removed “${wordId}” from practice`);
+      if (level === 0) {
+        setUserWords((prev) => {
+          const next = { ...prev };
+          delete next[wordId];
+          return next;
+        });
+        await deleteWordRecord(wordId);
         return;
       }
 
-      const updated = setWordMasteryRecord(wordId, status, existing);
+      const updated = setWordKnowledgeLevel(wordId, level, existing);
       setUserWords((prev) => ({ ...prev, [wordId]: updated }));
       await saveWordRecord(updated);
 
@@ -395,61 +404,8 @@ export function App() {
         const act = await recordActivityDelta({ wordsDiscovered: 1 });
         setActivity((prev) => ({ ...prev, [act.date]: act }));
       }
-      showToast(
-        status === 'mastered'
-          ? `Marked “${wordId}” as Mastered`
-          : `Added “${wordId}” to Practice`
-      );
     },
-    [userWords, showToast]
-  );
-
-  const handleSaveNote = useCallback(
-    async (wordId: string, note: string) => {
-      const existing = userWords[wordId];
-      const updated: UserWordRecord = existing
-        ? { ...existing, note }
-        : {
-            wordId,
-            status: 'undiscovered',
-            note,
-            addedAt: Date.now(),
-            reviewCount: 0,
-            lapses: 0,
-          };
-      setUserWords((prev) => ({ ...prev, [wordId]: updated }));
-      await saveWordRecord(updated);
-      showToast('Note saved locally');
-    },
-    [userWords, showToast]
-  );
-
-  const handleBatchAddToDeck = useCallback(
-    async (wordIds: string[], label: string) => {
-      const toAdd = wordIds.filter((id) => !userWords[id] || userWords[id].status === 'undiscovered').slice(0, 5);
-      if (toAdd.length === 0) {
-        showToast(`All words from ${label} are already in your deck!`);
-        return;
-      }
-      const nextMap = { ...userWords };
-      for (const wid of toAdd) {
-        const rec = createLearningRecord(wid, nextMap[wid]);
-        nextMap[wid] = rec;
-        await saveWordRecord(rec);
-      }
-      setUserWords(nextMap);
-      const act = await recordActivityDelta({ wordsDiscovered: toAdd.length });
-      setActivity((prev) => ({ ...prev, [act.date]: act }));
-      showToast(`Added ${toAdd.length} words from ${label} to Practice`);
-    },
-    [userWords, showToast]
-  );
-
-  const handleAddTrackToDeck = useCallback(
-    (track: CuratedTrack) => {
-      handleBatchAddToDeck(track.wordIds, `“${track.title}”`);
-    },
-    [handleBatchAddToDeck]
+    [userWords]
   );
 
   const handleRateCard = useCallback(
@@ -479,8 +435,7 @@ export function App() {
 
   const handleJumpToIpaLab = useCallback((symbol: string) => {
     setIpaFocusSymbol(symbol);
-    setExploreSub('ipa');
-    setTab('explore');
+    setTab('ipa');
     pushHash('ipa');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -526,16 +481,21 @@ export function App() {
     ? core.collections.tracks.find((t) => t.id === selectedCollectionId) || null
     : null;
 
-  const navItems: { id: 'home' | 'explore' | 'practice' | 'progress'; label: string; icon: React.ComponentType<{ size?: number }>; badge?: number }[] = [
+  const navItems: {
+    id: 'home' | 'roots' | 'ipa' | 'practice';
+    label: string;
+    icon: React.ComponentType<{ size?: number }>;
+    badge?: number;
+  }[] = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'explore', label: 'Explore', icon: Compass },
+    { id: 'roots', label: 'Roots', icon: GitBranch },
+    { id: 'ipa', label: 'IPA', icon: AudioLines },
     { id: 'practice', label: 'Practice', icon: GraduationCap, badge: dueCount > 0 ? dueCount : undefined },
-    { id: 'progress', label: 'Progress', icon: MapIcon },
   ];
 
   return (
     <>
-      {/* Top Header */}
+      {/* Clean Top Header — Theme & Install live in Settings only */}
       <header className="app-header">
         <div className="header-inner">
           <button
@@ -547,7 +507,7 @@ export function App() {
             <span className="brand-name">Etyma</span>
           </button>
 
-          {/* Desktop 4-Tab Primary Nav */}
+          {/* Desktop 4-Tab Primary Nav: Home · Roots · IPA · Practice */}
           <nav className="desktop-nav" aria-label="Main navigation">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -566,7 +526,7 @@ export function App() {
             })}
           </nav>
 
-          {/* Header Actions */}
+          {/* Right Header Actions: Search · Progress · Settings */}
           <div className="header-actions">
             <button
               className="search-trigger"
@@ -577,32 +537,19 @@ export function App() {
               <span>Search…</span>
             </button>
 
-            {installPrompt && (
-              <button
-                className="btn btn-teal btn-sm"
-                onClick={handleInstallPwa}
-                title="Install Etyma as an app"
-              >
-                <Download size={15} />
-                Install
-              </button>
-            )}
-
             <button
-              className="icon-btn"
-              onClick={() =>
-                handleUpdatePreferences({ theme: effectiveDark ? 'light' : 'dark' })
-              }
-              aria-label={effectiveDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={effectiveDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              className={`icon-btn ${tab === 'progress' ? 'active' : ''}`}
+              onClick={() => switchTab(tab === 'progress' ? 'home' : 'progress')}
+              aria-label="Progress and Atlas"
+              title="Progress"
             >
-              {effectiveDark ? <Sun size={17} /> : <Moon size={17} />}
+              <BarChart3 size={17} />
             </button>
 
             <button
               className={`icon-btn ${tab === 'settings' ? 'active' : ''}`}
               onClick={() => switchTab(tab === 'settings' ? 'home' : 'settings')}
-              aria-label="Settings and keyboard shortcuts"
+              aria-label="Settings"
               title="Settings"
             >
               <Settings size={17} />
@@ -627,8 +574,8 @@ export function App() {
             onSelectWord={openWord}
             onOpenCollection={openCollection}
             onStartPractice={() => switchTab('practice')}
-            onSetStatus={handleSetStatus}
-            onAddTrackToDeck={handleAddTrackToDeck}
+            onPracticeCollection={startCollectionPractice}
+            onSetKnowledgeLevel={handleSetKnowledgeLevel}
             onPuzzleSolved={handlePuzzleSolved}
           />
         )}
@@ -641,75 +588,47 @@ export function App() {
             ipaAccent={preferences.ipaAccent}
             onBack={() => window.history.back()}
             onSelectWord={openWord}
-            onAddTrackToDeck={handleAddTrackToDeck}
+            onPracticeCollection={startCollectionPractice}
           />
         )}
 
-        {tab === 'explore' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <div className="segmented-bar" role="tablist" aria-label="Explore mode">
-                <button
-                  className={`segmented-btn ${exploreSub === 'word' ? 'active' : ''}`}
-                  onClick={() => switchExploreSub('word')}
-                >
-                  <BookOpen size={15} /> Word
-                </button>
-                <button
-                  className={`segmented-btn ${exploreSub === 'roots' ? 'active' : ''}`}
-                  onClick={() => switchExploreSub('roots')}
-                >
-                  <GitBranch size={15} /> Roots
-                </button>
-                <button
-                  className={`segmented-btn ${exploreSub === 'ipa' ? 'active' : ''}`}
-                  onClick={() => switchExploreSub('ipa')}
-                >
-                  <AudioLines size={15} /> IPA Chart
-                </button>
-              </div>
-            </div>
+        {tab === 'word' && (
+          <WordDossierView
+            core={core}
+            wordId={activeWordId}
+            historyList={historyList}
+            historyIndex={historyIndex}
+            userWords={userWords}
+            ipaAccent={preferences.ipaAccent}
+            onAccentChange={(acc) => handleUpdatePreferences({ ipaAccent: acc })}
+            onSelectWord={openWord}
+            onStepHistory={handleStepHistory}
+            onJumpHistoryIndex={handleJumpHistoryIndex}
+            onSelectRoot={(rid) => openRoot(rid)}
+            onSetKnowledgeLevel={handleSetKnowledgeLevel}
+            onSurpriseMe={handleSurpriseMe}
+            onJumpToIpaLab={handleJumpToIpaLab}
+          />
+        )}
 
-            {exploreSub === 'word' && (
-              <WordDossierView
-                core={core}
-                wordId={activeWordId}
-                historyList={historyList}
-                historyIndex={historyIndex}
-                userWords={userWords}
-                ipaAccent={preferences.ipaAccent}
-                onAccentChange={(acc) => handleUpdatePreferences({ ipaAccent: acc })}
-                onSelectWord={openWord}
-                onStepHistory={handleStepHistory}
-                onJumpHistoryIndex={handleJumpHistoryIndex}
-                onSelectRoot={(rid) => openRoot(rid)}
-                onSetStatus={handleSetStatus}
-                onSaveNote={handleSaveNote}
-                onSurpriseMe={handleSurpriseMe}
-                onJumpToIpaLab={handleJumpToIpaLab}
-              />
-            )}
+        {tab === 'roots' && (
+          <RootsBrowserView
+            core={core}
+            selectedRootId={selectedRootId}
+            userWords={userWords}
+            onSelectRoot={openRoot}
+            onSelectWord={openWord}
+            onPracticeRoot={startRootPractice}
+          />
+        )}
 
-            {exploreSub === 'roots' && (
-              <RootsBrowserView
-                core={core}
-                selectedRootId={selectedRootId}
-                userWords={userWords}
-                onSelectRoot={openRoot}
-                onSelectWord={openWord}
-                onBatchAddToDeck={handleBatchAddToDeck}
-              />
-            )}
-
-            {exploreSub === 'ipa' && (
-              <IpaLabView
-                core={core}
-                initialSymbol={ipaFocusSymbol}
-                ipaAccent={preferences.ipaAccent}
-                onSelectWord={openWord}
-              />
-            )}
-          </div>
+        {tab === 'ipa' && (
+          <IpaLabView
+            core={core}
+            initialSymbol={ipaFocusSymbol}
+            ipaAccent={preferences.ipaAccent}
+            onSelectWord={openWord}
+          />
         )}
 
         {tab === 'practice' && (
@@ -718,10 +637,12 @@ export function App() {
             userWords={userWords}
             practiceMode={preferences.practiceMode}
             ipaAccent={preferences.ipaAccent}
+            collectionTrack={practiceTrack}
+            onClearCollection={clearPracticeCollection}
             onModeChange={(mode: PracticeMode) => handleUpdatePreferences({ practiceMode: mode })}
             onRateCard={handleRateCard}
             onSelectWord={openWord}
-            onAddTrackToDeck={handleAddTrackToDeck}
+            onSelectRoot={(rid) => openRoot(rid)}
           />
         )}
 
@@ -739,6 +660,8 @@ export function App() {
           <SettingsView
             core={core}
             preferences={preferences}
+            canInstallPwa={Boolean(installPrompt)}
+            onInstallPwa={handleInstallPwa}
             onUpdatePreferences={handleUpdatePreferences}
             onImportComplete={hydrateUser}
             onToast={showToast}
@@ -767,11 +690,12 @@ export function App() {
         </div>
       </nav>
 
-      {/* Universal Search Modal */}
+      {/* Universal Search Modal (with Recent History quick-jump) */}
       <SearchModal
         open={searchOpen}
         core={core}
         userWords={userWords}
+        recentWords={recentWords}
         onClose={() => setSearchOpen(false)}
         onSelectWord={openWord}
         onSelectRoot={(rid) => openRoot(rid)}

@@ -1,9 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  BookmarkCheck,
-  BookmarkPlus,
   Check,
-  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -12,21 +9,22 @@ import {
   GitBranch,
   History,
   Link2,
-  NotebookPen,
   Sparkles,
 } from 'lucide-react';
 import type { RootEntry, WordDossier } from '../types/lexicon';
-import type { MasteryStatus, UserWordRecord } from '../types/user';
+import type { UserWordRecord } from '../types/user';
 import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { IpaStudio } from './IpaStudio';
 import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
 import { RootFamilyExplorer } from './RootFamilyExplorer';
+import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
+import { OriginLineage } from './LinguisticPrimitives';
 
 interface WordDossierViewProps {
   core: LexiconCore;
   wordId: string;
-  historyList: string[]; // chronological: older on the left, newer on the right
+  historyList: string[]; // chronological: older -> newer
   historyIndex: number;
   userWords: Record<string, UserWordRecord>;
   ipaAccent: 'us' | 'uk';
@@ -35,8 +33,7 @@ interface WordDossierViewProps {
   onStepHistory: (delta: -1 | 1) => void;
   onJumpHistoryIndex: (idx: number) => void;
   onSelectRoot: (rootId: string) => void;
-  onSetStatus: (wordId: string, status: MasteryStatus) => void;
-  onSaveNote: (wordId: string, note: string) => void;
+  onSetKnowledgeLevel: (wordId: string, level: KnowledgeLevel) => void;
   onSurpriseMe: () => void;
   onJumpToIpaLab: (symbol: string) => void;
 }
@@ -53,8 +50,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   onStepHistory,
   onJumpHistoryIndex,
   onSelectRoot,
-  onSetStatus,
-  onSaveNote,
+  onSetKnowledgeLevel,
   onSurpriseMe,
   onJumpToIpaLab,
 }) => {
@@ -63,14 +59,11 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [activeRootIdx, setActiveRootIdx] = useState(0);
-  const [editingNote, setEditingNote] = useState(false);
-  const [noteDraft, setNoteDraft] = useState('');
   const [showAllSenses, setShowAllSenses] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyMenuRef = useRef<HTMLDivElement>(null);
 
   const record = userWords[wordId];
-  const status: MasteryStatus = record?.status || 'undiscovered';
 
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
@@ -87,9 +80,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     setLoading(true);
     setLoadErr(null);
     setActiveRootIdx(0);
-    setEditingNote(false);
     setShowAllSenses(false);
-    setNoteDraft(userWords[wordId]?.note || '');
 
     loadWordDossier(core, wordId)
       .then((res) => {
@@ -115,11 +106,6 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     .filter((r): r is RootEntry => Boolean(r));
   const activeRoot = roots[activeRootIdx] || roots[0] || null;
 
-  const handleSaveNote = () => {
-    onSaveNote(wordId, noteDraft.trim());
-    setEditingNote(false);
-  };
-
   const visibleSenses = dossier
     ? showAllSenses
       ? dossier.senses
@@ -131,95 +117,93 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   const canGoForward = historyIndex < historyList.length - 1;
 
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
-      {/* Compact Right-Aligned History Dropdown + Prev/Next + Bare Dice Icon */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.45rem' }}>
-        {historyList.length > 1 && (
-          <div ref={historyMenuRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}>
-            <button
-              className="bare-icon-btn"
-              disabled={!canGoBack}
-              onClick={() => onStepHistory(-1)}
-              title="Previous word"
-              aria-label="Previous word"
-              style={{ opacity: canGoBack ? 1 : 0.35, cursor: canGoBack ? 'pointer' : 'default' }}
-            >
-              <ChevronLeft size={18} />
-            </button>
+    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      {/* Single-Line Compact Navigation Bar: < / > / History Icon / Random Icon */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.28rem' }}>
+        <div ref={historyMenuRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: '0.22rem' }}>
+          <button
+            className="bare-icon-btn"
+            disabled={!canGoBack}
+            onClick={() => onStepHistory(-1)}
+            title="Previous word"
+            aria-label="Previous word"
+            style={{ opacity: canGoBack ? 1 : 0.32, cursor: canGoBack ? 'pointer' : 'default' }}
+          >
+            <ChevronLeft size={19} />
+          </button>
 
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={() => setHistoryOpen((v) => !v)}
-              aria-expanded={historyOpen}
-              style={{ gap: '0.38rem', padding: '0.38rem 0.72rem' }}
-            >
-              <History size={14} />
-              <span>History</span>
-              <ChevronDown size={14} />
-            </button>
+          <button
+            className="bare-icon-btn"
+            disabled={!canGoForward}
+            onClick={() => onStepHistory(1)}
+            title="Next word"
+            aria-label="Next word"
+            style={{ opacity: canGoForward ? 1 : 0.32, cursor: canGoForward ? 'pointer' : 'default' }}
+          >
+            <ChevronRight size={19} />
+          </button>
 
-            <button
-              className="bare-icon-btn"
-              disabled={!canGoForward}
-              onClick={() => onStepHistory(1)}
-              title="Next word"
-              aria-label="Next word"
-              style={{ opacity: canGoForward ? 1 : 0.35, cursor: canGoForward ? 'pointer' : 'default' }}
-            >
-              <ChevronRight size={18} />
-            </button>
+          <button
+            className="bare-icon-btn"
+            onClick={() => setHistoryOpen((v) => !v)}
+            aria-expanded={historyOpen}
+            aria-label="Word history"
+            title="History"
+            style={{ color: historyOpen ? 'var(--accent)' : undefined }}
+          >
+            <History size={18} />
+          </button>
 
-            {historyOpen && (
-              <div
-                className="card view-enter"
-                style={{
-                  position: 'absolute',
-                  top: 'calc(100% + 6px)',
-                  right: 0,
-                  minWidth: '210px',
-                  maxHeight: '280px',
-                  overflowY: 'auto',
-                  padding: '0.35rem',
-                  zIndex: 50,
-                  boxShadow: 'var(--shadow-md)',
-                }}
-              >
-                <div className="eyebrow" style={{ padding: '0.3rem 0.6rem', fontSize: '0.7rem' }}>
-                  Older → Newer
-                </div>
-                {historyList.map((wid, idx) => {
-                  const isCurrent = idx === historyIndex;
-                  return (
-                    <button
-                      key={`${wid}-${idx}`}
-                      onClick={() => {
-                        onJumpHistoryIndex(idx);
-                        setHistoryOpen(false);
-                      }}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '0.6rem',
-                        padding: '0.45rem 0.65rem',
-                        borderRadius: 'var(--radius-sm)',
-                        background: isCurrent ? 'var(--accent-soft)' : 'transparent',
-                        color: isCurrent ? 'var(--accent)' : 'var(--ink-primary)',
-                        textAlign: 'left',
-                      }}
-                    >
-                      <span className="word-specimen" style={{ fontSize: '1.04rem', fontWeight: isCurrent ? 700 : 500 }}>
-                        {wid}
-                      </span>
-                      {isCurrent && <Check size={14} />}
-                    </button>
-                  );
-                })}
+          {historyOpen && (
+            <div
+              className="card view-enter"
+              style={{
+                position: 'absolute',
+                top: 'calc(100% + 6px)',
+                right: 0,
+                minWidth: '210px',
+                maxHeight: '280px',
+                overflowY: 'auto',
+                padding: '0.35rem',
+                zIndex: 50,
+                boxShadow: 'var(--shadow-md)',
+              }}
+            >
+              <div className="eyebrow" style={{ padding: '0.3rem 0.6rem', fontSize: '0.72rem' }}>
+                History
               </div>
-            )}
-          </div>
-        )}
+              {historyList.map((wid, idx) => {
+                const isCurrent = idx === historyIndex;
+                return (
+                  <button
+                    key={`${wid}-${idx}`}
+                    onClick={() => {
+                      onJumpHistoryIndex(idx);
+                      setHistoryOpen(false);
+                    }}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.6rem',
+                      padding: '0.45rem 0.65rem',
+                      borderRadius: 'var(--radius-sm)',
+                      background: isCurrent ? 'var(--accent-soft)' : 'transparent',
+                      color: isCurrent ? 'var(--accent)' : 'var(--ink-primary)',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span className="word-specimen" style={{ fontSize: '1.04rem', fontWeight: isCurrent ? 700 : 500 }}>
+                      {wid}
+                    </span>
+                    {isCurrent && <Check size={14} />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
         <button
           className="bare-icon-btn"
@@ -227,7 +211,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
           title="Random word"
           aria-label="Jump to random word"
         >
-          <Dices size={20} />
+          <Dices size={19} />
         </button>
       </div>
 
@@ -249,10 +233,10 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
       ) : (
         <div className="explore-grid">
           {/* LEFT COLUMN: STREAMLINED WORD DOSSIER */}
-          <article className="card" style={{ padding: '1.65rem', display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
-            {/* United Color-Coded Headword + Clean Mastery Action */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-              <div>
+          <article className="card" style={{ padding: '1.6rem', display: 'flex', flexDirection: 'column', gap: '1.3rem' }}>
+            {/* United Color-Coded Headword + Fixed-Size 3-Segment Knowledge Ring */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem' }}>
+              <div style={{ minWidth: 0 }}>
                 <h1 style={{ margin: 0, lineHeight: 1.08 }}>
                   <ColoredWord dossier={dossier} style={{ fontSize: 'clamp(2.35rem, 4.8vw, 3.15rem)' }} />
                 </h1>
@@ -263,52 +247,11 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.35rem' }}>
-                {status === 'undiscovered' && (
-                  <>
-                    <button
-                      className="btn btn-primary btn-sm"
-                      onClick={() => onSetStatus(dossier.id, 'learning')}
-                    >
-                      <BookmarkPlus size={16} />
-                      Add to Practice
-                    </button>
-                    <button
-                      onClick={() => onSetStatus(dossier.id, 'mastered')}
-                      style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', fontWeight: 500 }}
-                    >
-                      I already know this
-                    </button>
-                  </>
-                )}
-                {status === 'learning' && (
-                  <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-                    <button
-                      className="btn btn-amber btn-sm"
-                      onClick={() => onSetStatus(dossier.id, 'undiscovered')}
-                    >
-                      <BookmarkCheck size={16} />
-                      Studying
-                    </button>
-                    <button
-                      className="btn btn-sage btn-sm"
-                      onClick={() => onSetStatus(dossier.id, 'mastered')}
-                    >
-                      <CheckCircle2 size={16} />
-                      Mastered
-                    </button>
-                  </div>
-                )}
-                {status === 'mastered' && (
-                  <button
-                    className="btn btn-sage btn-sm"
-                    onClick={() => onSetStatus(dossier.id, 'learning')}
-                  >
-                    <CheckCircle2 size={16} />
-                    Mastered ✓
-                  </button>
-                )}
-              </div>
+              <KnowledgeBadge
+                record={record}
+                onChangeLevel={(lvl) => onSetKnowledgeLevel(dossier.id, lvl)}
+                size={42}
+              />
             </div>
 
             {/* Borderless Color-Coded Morpheme Breakdown */}
@@ -322,7 +265,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               onJumpToIpaLab={onJumpToIpaLab}
             />
 
-            {/* Featured Literary Quote (if curated for this word) */}
+            {/* Featured Literary Quote */}
             {curatedQuote && (
               <HighlightedQuote
                 text={curatedQuote.text}
@@ -458,7 +401,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                     <button
                       key={d}
                       className="chip chip-clickable"
-                      style={{ background: 'var(--bg-surface)', fontWeight: 600 }}
+                      style={{ fontWeight: 600 }}
                       onClick={() => onSelectWord(d)}
                     >
                       <span className={`status-dot ${userWords[d]?.status || 'undiscovered'}`} />
@@ -469,7 +412,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               </section>
             )}
 
-            {/* Etymology Lineage & Prose (larger root forms, smaller language names) */}
+            {/* Unified Etymology Lineage & History */}
             <section
               style={{
                 paddingTop: '1.1rem',
@@ -482,127 +425,19 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               <div className="eyebrow">Etymology &amp; History</div>
 
               {dossier.lineage.length > 0 && (
-                <ol className="lineage-list">
-                  {dossier.lineage.map((step, i) => {
-                    const isFirst = i === 0;
-                    const linkedRoot = core.roots.find(
-                      (r) => r.lang === step.lang && r.form.toLowerCase() === step.form.toLowerCase()
-                    );
-                    return (
-                      <li key={`${step.lang}-${step.form}-${i}`} className={`lineage-item ${isFirst ? 'root-step' : ''}`}>
-                        <span className="lineage-dot">{i + 1}</span>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.42rem', lineHeight: 1.45 }}>
-                          {linkedRoot ? (
-                            <button
-                              className="word-specimen"
-                              onClick={() => onSelectRoot(linkedRoot.id)}
-                              style={{
-                                fontWeight: 700,
-                                fontSize: '1.22rem',
-                                color: 'var(--accent)',
-                                textDecoration: 'underline',
-                                textDecorationStyle: 'dotted',
-                                textUnderlineOffset: '3px',
-                              }}
-                              title={`Explore ${linkedRoot.form} root family`}
-                            >
-                              {step.form}
-                            </button>
-                          ) : (
-                            <span className="word-specimen" style={{ fontWeight: 600, fontSize: '1.16rem', fontStyle: 'italic' }}>
-                              {step.form}
-                            </span>
-                          )}
-                          {step.meaning && (
-                            <span style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)' }}>
-                              “{step.meaning}”
-                            </span>
-                          )}
-                          <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--ink-muted)' }}>
-                            {step.langName}
-                          </span>
-                        </div>
-                      </li>
-                    );
-                  })}
-                  <li className="lineage-item current-step">
-                    <span className="lineage-dot">★</span>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.42rem' }}>
-                      <span className="word-specimen" style={{ fontWeight: 700, fontSize: '1.2rem' }}>
-                        {dossier.word}
-                      </span>
-                      <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--accent-teal)' }}>
-                        Modern English
-                      </span>
-                    </div>
-                  </li>
-                </ol>
+                <OriginLineage
+                  lineage={dossier.lineage}
+                  currentWord={dossier.word}
+                  roots={core.roots}
+                  onSelectRoot={onSelectRoot}
+                  showModernEnd={true}
+                />
               )}
 
               {dossier.etymologyText && (
                 <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--ink-secondary)', lineHeight: 1.65 }}>
                   {dossier.etymologyText}
                 </p>
-              )}
-            </section>
-
-            {/* Quiet Collapsible Personal Note */}
-            <section style={{ paddingTop: '0.95rem', borderTop: '1px solid var(--border-subtle)' }}>
-              {editingNote ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-                  <div className="eyebrow">Personal Note</div>
-                  <textarea
-                    value={noteDraft}
-                    onChange={(e) => setNoteDraft(e.target.value)}
-                    rows={3}
-                    placeholder="Write a personal hook or memory cue..."
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem 0.9rem',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--border-strong)',
-                      background: 'var(--bg-canvas)',
-                      fontSize: '0.95rem',
-                      resize: 'vertical',
-                    }}
-                  />
-                  <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-                    <button className="btn btn-secondary btn-sm" onClick={() => setEditingNote(false)}>
-                      Cancel
-                    </button>
-                    <button className="btn btn-primary btn-sm" onClick={handleSaveNote}>
-                      Save
-                    </button>
-                  </div>
-                </div>
-              ) : record?.note ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span className="eyebrow">Your Note</span>
-                    <button
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => {
-                        setNoteDraft(record.note || '');
-                        setEditingNote(true);
-                      }}
-                    >
-                      Edit
-                    </button>
-                  </div>
-                  <div className="card-subtle" style={{ padding: '0.75rem 0.95rem', fontSize: '0.94rem', color: 'var(--ink-secondary)', whiteSpace: 'pre-wrap' }}>
-                    {record.note}
-                  </div>
-                </div>
-              ) : (
-                <button
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    setNoteDraft('');
-                    setEditingNote(true);
-                  }}
-                >
-                  <NotebookPen size={15} /> Add note
-                </button>
               )}
             </section>
           </article>
@@ -620,7 +455,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                     className={`chip ${i === activeRootIdx ? 'chip-active' : 'chip-clickable'}`}
                     onClick={() => setActiveRootIdx(i)}
                   >
-                    <span className="word-specimen" style={{ fontWeight: 600, fontSize: '1rem' }}>{r.form}</span>
+                    <span className="word-specimen" style={{ fontWeight: 600, fontStyle: 'italic', fontSize: '1rem' }}>{r.form}</span>
                     <span style={{ fontSize: '0.74rem', opacity: 0.8 }}>{r.langName}</span>
                   </button>
                 ))}
@@ -651,7 +486,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                 <div style={{ fontSize: '0.92rem' }}>
                   <Sparkles size={15} style={{ color: 'var(--accent)', verticalAlign: '-2px', marginRight: '0.35rem' }} />
                   All <strong>{activeRoot.totalWords}</strong> words from{' '}
-                  <span className="word-specimen" style={{ fontWeight: 700, fontSize: '1.08rem' }}>{activeRoot.form}</span>
+                  <span className="word-specimen" style={{ fontWeight: 700, fontStyle: 'italic', fontSize: '1.08rem' }}>{activeRoot.form}</span>
                 </div>
                 <button className="btn btn-secondary btn-sm" onClick={() => onSelectRoot(activeRoot.id)}>
                   Open Family →
