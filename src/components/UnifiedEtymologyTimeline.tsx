@@ -1,10 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Link2 } from 'lucide-react';
+import { ChevronDown, Globe2, Link2 } from 'lucide-react';
 import type { IndexEntry, LineageStep, RootEntry, WordDossier } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
-import type { LexiconCore } from '../lib/lexiconStore';
+import { loadCognates, type CognateTuple, type CognatesData, type LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { PieNotationHelper } from './PieNotationHelper';
+import {
+  classifyOriginVisual,
+  ORIGIN_VISUAL_STYLE,
+  OriginGlyph,
+  type OriginVisualKind,
+} from './OriginBadge';
 
 interface UnifiedEtymologyTimelineProps {
   core: LexiconCore;
@@ -14,8 +20,6 @@ interface UnifiedEtymologyTimelineProps {
   onSelectWord: (wordId: string) => void;
   onSelectRoot: (rootId: string) => void;
 }
-
-type OriginVisualKind = 'pie' | 'latin' | 'greek' | 'french' | 'germanic' | 'global' | 'english';
 
 const LANG_CODE_LABELS: Record<string, string> = {
   'ine-pro': 'Proto-Indo-European',
@@ -61,114 +65,6 @@ function friendlyLangName(lang: string, fallbackName: string): string {
   return fallbackName || lang;
 }
 
-function classifyOriginVisual(lang: string, langName: string): OriginVisualKind {
-  const l = lang.toLowerCase();
-  const n = langName.toLowerCase();
-  if (l === 'en') return 'english';
-  if (l === 'ine-pro' || l.endsWith('-pro')) {
-    if (l === 'gem-pro' || n.includes('germanic')) return 'germanic';
-    return 'pie';
-  }
-  if (l === 'grc' || l === 'el' || n.includes('greek') || n.includes('hellenic')) return 'greek';
-  if (l === 'fro' || l === 'frm' || l === 'fr' || l === 'xno' || n.includes('french') || n.includes('norman')) return 'french';
-  if (
-    l === 'la' ||
-    l.startsWith('la-') ||
-    l.startsWith('roa-') ||
-    l === 'it' ||
-    l === 'pro' ||
-    l === 'es' ||
-    l === 'pt' ||
-    n.includes('latin') ||
-    n.includes('italian') ||
-    n.includes('occitan') ||
-    n.includes('spanish')
-  ) {
-    return 'latin';
-  }
-  if (
-    l === 'ang' ||
-    l === 'enm' ||
-    l === 'non' ||
-    l === 'de' ||
-    l === 'nl' ||
-    l === 'gmh' ||
-    l === 'goh' ||
-    l === 'dum' ||
-    n.includes('english') ||
-    n.includes('german') ||
-    n.includes('norse') ||
-    n.includes('dutch')
-  ) {
-    return 'germanic';
-  }
-  return 'global';
-}
-
-const ORIGIN_VISUAL_STYLE: Record<OriginVisualKind, { bg: string; color: string; border: string }> = {
-  pie: { bg: 'var(--root-soft)', color: 'var(--root-accent)', border: 'var(--root-accent)' },
-  latin: { bg: 'var(--accent-soft)', color: 'var(--origin-latin)', border: 'var(--origin-latin)' },
-  greek: { bg: 'var(--root-soft)', color: 'var(--origin-greek)', border: 'var(--origin-greek)' },
-  french: { bg: 'var(--ipa-soft)', color: 'var(--origin-french)', border: 'var(--origin-french)' },
-  germanic: { bg: 'var(--accent-sage-soft)', color: 'var(--origin-germanic)', border: 'var(--origin-germanic)' },
-  global: { bg: 'var(--set-soft)', color: 'var(--origin-arabic)', border: 'var(--origin-arabic)' },
-  english: { bg: 'var(--accent)', color: 'var(--accent-ink)', border: 'var(--accent)' },
-};
-
-const OriginGlyph: React.FC<{ kind: OriginVisualKind }> = ({ kind }) => {
-  switch (kind) {
-    case 'pie':
-      // 8-ray ancient proto-root burst
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-          <path d="M8 2.2v11.6M2.2 8h11.6M3.9 3.9l8.2 8.2M12.1 3.9l-8.2 8.2" />
-        </svg>
-      );
-    case 'latin':
-      // Classical Roman column
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3.5 3.5h9M4.5 12.5h7M6 3.5v9M8 3.5v9M10 3.5v9" />
-        </svg>
-      );
-    case 'greek':
-      // Crisp Omega
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3.2 12.2h3.1c-1.3-1-2.1-2.5-2.1-4.3a3.8 3.8 0 1 1 7.6 0c0 1.8-.8 3.3-2.1 4.3h3.1" />
-        </svg>
-      );
-    case 'french':
-      // Minimal fleur-de-lis motif
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M8 2.5v10.5M4.5 9.8h7M8 5.2c-1.8-1-3.5.3-3 2.3.3 1.1 1.4 1.8 3 2.3M8 5.2c1.8-1 3.5.3 3 2.3-.3 1.1-1.4 1.8-3 2.3" />
-        </svg>
-      );
-    case 'germanic':
-      // Runic / northern twig
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M8 2.5v11M8 7.5L4.5 4M8 7.5L11.5 4" />
-        </svg>
-      );
-    case 'global':
-      // Four-point compass star
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <path d="M8 1.8l1.6 4.6L14.2 8l-4.6 1.6L8 14.2l-1.6-4.6L1.8 8l4.6-1.6L8 1.8z" />
-        </svg>
-      );
-    case 'english':
-      // Crisp diamond mark for Modern English
-      return (
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <path d="M8 2.2L13.8 8 8 13.8 2.2 8 8 2.2z" />
-        </svg>
-      );
-  }
-};
-
 function foldNorm(s: string): string {
   return sanitizeHistoricalForm(s)
     .normalize('NFD')
@@ -203,10 +99,23 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
   onSelectRoot,
 }) => {
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
+  const [cognatesDb, setCognatesDb] = useState<CognatesData | null>(null);
 
   useEffect(() => {
     setExpandedKeys({});
   }, [dossier.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCognates()
+      .then((db) => {
+        if (!cancelled) setCognatesDb(db);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const toggleExpand = (key: string) => {
     setExpandedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -439,6 +348,32 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
     () => (dossier.doublets || []).filter((d) => d !== dossier.id && core.indexMap.has(d)),
     [dossier, core]
   );
+
+  const livingCognates = useMemo<{ items: CognateTuple[]; viaRoot?: string }>(() => {
+    if (!cognatesDb) return { items: [] };
+    const direct = cognatesDb.byWord[dossier.id] || (baseDossier ? cognatesDb.byWord[baseDossier.id] : undefined);
+    if (direct && direct.length >= 2) {
+      return { items: direct };
+    }
+    const candidateRoots = [
+      ...dossier.rootIds,
+      ...(baseDossier?.rootIds || []),
+    ];
+    for (const rid of candidateRoots) {
+      const fromRoot = cognatesDb.byRoot[rid];
+      if (fromRoot && fromRoot.length >= 2) {
+        const rootObj = core.rootMap.get(rid);
+        return {
+          items: fromRoot,
+          viaRoot: rootObj ? sanitizeHistoricalForm(rootObj.form) : undefined,
+        };
+      }
+    }
+    if (direct && direct.length > 0) {
+      return { items: direct };
+    }
+    return { items: [] };
+  }, [cognatesDb, dossier, baseDossier, core]);
 
   const renderRung = (rung: TimelineRung, isLastInTrack: boolean) => {
     const isExpanded = Boolean(expandedKeys[rung.key]);
@@ -862,6 +797,101 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* LIVING COGNATES ACROSS LANGUAGES (Idea 4 — Tier B) */}
+      {livingCognates.items.length > 0 && (
+        <div
+          style={{
+            paddingTop: '0.85rem',
+            borderTop: '1px solid var(--border-subtle)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.55rem',
+            minWidth: 0,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '0.35rem 0.5rem',
+            }}
+          >
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                letterSpacing: '0.07em',
+                textTransform: 'uppercase',
+                color: 'var(--root-accent)',
+              }}
+            >
+              <Globe2 size={14} /> Living Cognates
+            </span>
+            {livingCognates.viaRoot && (
+              <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                via <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 600, color: 'var(--root-accent)' }}>{livingCognates.viaRoot}</span>
+              </span>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.42rem' }}>
+            {livingCognates.items.map(([code, langName, form, gloss], i) => (
+              <div
+                key={`${code}-${form}-${i}`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.38rem',
+                  padding: '0.3rem 0.65rem',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border-subtle)',
+                  maxWidth: '100%',
+                }}
+                title={`${langName}: ${form}${gloss ? ` (“${gloss}”)` : ''}`}
+              >
+                <span
+                  style={{
+                    fontSize: '0.66rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.05em',
+                    padding: '0.12rem 0.34rem',
+                    borderRadius: '6px',
+                    background: 'var(--root-soft)',
+                    color: 'var(--root-accent)',
+                    lineHeight: 1.1,
+                    flexShrink: 0,
+                  }}
+                >
+                  {code}
+                </span>
+                <span
+                  className="word-specimen"
+                  style={{
+                    fontSize: '0.98rem',
+                    fontWeight: 600,
+                    color: 'var(--ink-primary)',
+                    lineHeight: 1.15,
+                  }}
+                >
+                  {form}
+                </span>
+                {gloss && (
+                  <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', lineHeight: 1.15 }}>
+                    “{gloss}”
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

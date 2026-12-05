@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import type { WordDossier } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
-import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import { loadAttestations, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { extractEnglishBaseWord } from '../lib/morphemes';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { IpaStudio } from './IpaStudio';
@@ -41,6 +41,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
 }) => {
   const [dossier, setDossier] = useState<WordDossier | null>(null);
   const [baseDossier, setBaseDossier] = useState<WordDossier | null>(null);
+  const [attestation, setAttestation] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
@@ -53,7 +54,16 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     setLoading(true);
     setLoadErr(null);
     setBaseDossier(null);
+    setAttestation(null);
     setShowAllSenses(false);
+
+    loadAttestations()
+      .then((map) => {
+        if (!cancelled) {
+          setAttestation(map[wordId.toLowerCase()] || null);
+        }
+      })
+      .catch(() => {});
 
     loadWordDossier(core, wordId)
       .then((res) => {
@@ -112,18 +122,34 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
       ) : (
         <div className="explore-grid">
           {/* LEFT COLUMN: STREAMLINED WORD DOSSIER */}
-          <article className="card dossier-card" style={{ display: 'flex', flexDirection: 'column', gap: '1.3rem' }}>
-            {/* United Color-Coded Headword + Random Word + Knowledge Ring */}
+          <article className="card dossier-card" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+            {/* Eyebrow Metadata (pos · origin · attestation) Above United Color-Coded Headword */}
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.65rem', minWidth: 0 }}>
               <div style={{ minWidth: 0, flex: '1 1 auto' }}>
-                <h1 style={{ margin: 0, lineHeight: 1.08 }}>
-                  <ColoredWord dossier={dossier} core={core} style={{ fontSize: 'clamp(1.95rem, 6.2vw, 3.15rem)' }} />
-                </h1>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.45rem', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    flexWrap: 'wrap',
+                    marginBottom: '0.28rem',
+                    fontSize: '0.88rem',
+                    color: 'var(--ink-secondary)',
+                  }}
+                >
                   <span style={{ fontStyle: 'italic', fontWeight: 500 }}>{dossier.pos.join(', ')}</span>
                   <span style={{ color: 'var(--border-strong)' }}>·</span>
                   <span>{dossier.origin}</span>
+                  {attestation && (
+                    <>
+                      <span style={{ color: 'var(--border-strong)' }}>·</span>
+                      <span style={{ color: 'var(--ink-muted)', fontWeight: 500 }}>{attestation}</span>
+                    </>
+                  )}
                 </div>
+                <h1 style={{ margin: 0, lineHeight: 1.06 }}>
+                  <ColoredWord dossier={dossier} core={core} style={{ fontSize: 'clamp(1.95rem, 6.2vw, 3.15rem)' }} />
+                </h1>
               </div>
 
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>

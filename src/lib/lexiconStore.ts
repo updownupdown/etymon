@@ -118,6 +118,35 @@ export async function loadWordDossier(core: LexiconCore, wordId: string): Promis
   return shard[key] || null;
 }
 
+/** Compact tuple: [langCode, langName, form, optionalGloss] */
+export type CognateTuple = [string, string, string, string?];
+
+export interface CognatesData {
+  byRoot: Record<string, CognateTuple[]>;
+  byWord: Record<string, CognateTuple[]>;
+}
+
+let attestationsPromise: Promise<Record<string, string>> | null = null;
+let cognatesPromise: Promise<CognatesData> | null = null;
+
+export function loadAttestations(): Promise<Record<string, string>> {
+  if (!attestationsPromise) {
+    attestationsPromise = fetch(dataUrl('attestations.json'))
+      .then((res) => (res.ok ? res.json() : {}))
+      .catch(() => ({}));
+  }
+  return attestationsPromise;
+}
+
+export function loadCognates(): Promise<CognatesData> {
+  if (!cognatesPromise) {
+    cognatesPromise = fetch(dataUrl('cognates.json'))
+      .then((res) => (res.ok ? res.json() : { byRoot: {}, byWord: {} }))
+      .catch(() => ({ byRoot: {}, byWord: {} }));
+  }
+  return cognatesPromise;
+}
+
 export function searchLexicon(
   core: LexiconCore,
   query: string,

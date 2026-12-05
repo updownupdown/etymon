@@ -44,7 +44,8 @@ jobs:
             echo "No lexicon-latest release found — building fresh from Kaikki.org..."
             python3 scripts/etl/build_lexicon.py --mode full --out public/data --max-words 28000
           fi
-          ls -lh public/data/manifest.json
+          python3 scripts/etl/build_enrichments.py public/data
+          ls -lh public/data/manifest.json public/data/attestations.json public/data/cognates.json
 
       - name: Build Etyma PWA
         env:

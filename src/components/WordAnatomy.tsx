@@ -90,8 +90,9 @@ interface WordAnatomyProps {
 }
 
 /**
- * Borderless, pale-tinted morpheme breakdown cards (PREFIX / ROOT / SUFFIX label on top,
- * Newsreader morpheme in the middle, concise gloss below) — clean & airy with zero box borders.
+ * Option 1: Borderless, pale-tinted proportional columns on ONE single row — zero repeated
+ * morpheme text (the color-coded headword already shows the segments), with the meaning on top
+ * and the PREFIX / ROOT / SUFFIX micro-label neatly aligned at the bottom.
  */
 export const WordAnatomy: React.FC<WordAnatomyProps> = ({ dossier, core, compact = false }) => {
   const baseDossier = useResolvedBaseDossier(dossier, core);
@@ -99,58 +100,64 @@ export const WordAnatomy: React.FC<WordAnatomyProps> = ({ dossier, core, compact
 
   if (!parts || parts.length < 2) return null;
 
+  const weights = parts.map((p) => {
+    const meaningLen = p.meaning ? p.meaning.length : 12;
+    const glossWeight = Math.sqrt(Math.max(14, meaningLen));
+    const fragBonus = Math.min(2.2, p.text.length * 0.22);
+    return Number((glossWeight + fragBonus).toFixed(2));
+  });
+
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: compact ? '0.55rem' : '0.65rem' }}>
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'stretch',
+        gap: compact ? '0.42rem' : '0.5rem',
+        width: '100%',
+        minWidth: 0,
+      }}
+    >
       {parts.map((part, idx) => {
         const meta = KIND_STYLE[part.kind];
         return (
           <div
             key={`${part.text}-${idx}`}
             style={{
+              flex: `${weights[idx]} 1 0`,
+              minWidth: 0,
               display: 'flex',
               flexDirection: 'column',
+              justifyContent: 'space-between',
               alignItems: 'flex-start',
-              gap: '0.18rem',
-              padding: compact ? '0.65rem 0.9rem' : '0.75rem 1.05rem',
+              gap: '0.35rem',
+              padding: compact ? '0.52rem 0.65rem' : '0.62rem 0.78rem',
               borderRadius: 'var(--radius-md)',
               background: meta.bg,
-              minWidth: compact ? '88px' : '104px',
             }}
           >
             <span
               style={{
-                fontSize: '0.72rem',
+                fontSize: compact ? '0.78rem' : '0.84rem',
+                color: 'var(--ink-primary)',
+                lineHeight: 1.34,
+                overflowWrap: 'break-word',
+                width: '100%',
+              }}
+            >
+              {part.meaning || part.text}
+            </span>
+            <span
+              style={{
+                fontSize: '0.66rem',
                 fontWeight: 700,
                 letterSpacing: '0.08em',
                 color: meta.color,
-                opacity: 0.9,
+                opacity: 0.92,
+                lineHeight: 1,
               }}
             >
               {meta.label}
             </span>
-            <span
-              className="word-specimen"
-              style={{
-                fontSize: compact ? '1.35rem' : '1.55rem',
-                fontWeight: 600,
-                color: meta.color,
-                lineHeight: 1.15,
-              }}
-            >
-              {part.text}
-            </span>
-            {part.meaning && (
-              <span
-                style={{
-                  fontSize: '0.82rem',
-                  color: 'var(--ink-secondary)',
-                  lineHeight: 1.3,
-                  maxWidth: '210px',
-                }}
-              >
-                {part.meaning}
-              </span>
-            )}
           </div>
         );
       })}

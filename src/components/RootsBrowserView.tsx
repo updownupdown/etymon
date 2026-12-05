@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Dices, GitBranch, GraduationCap, Search, Sparkles } from 'lucide-react';
+import { ChevronDown, Dices, GraduationCap, Search, Sparkles } from 'lucide-react';
 import type { RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { PieNotationHelper } from './PieNotationHelper';
+import { OriginIconCircle } from './OriginBadge';
 
 interface RootsBrowserViewProps {
   core: LexiconCore;
@@ -131,9 +132,9 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
 
         {/* Unified Compact Root Header + Branch Filter + Scannable Word Grid */}
         <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', flexWrap: 'wrap' }}>
-              <GitBranch size={18} style={{ color: 'var(--root-accent)', alignSelf: 'center', flexShrink: 0 }} />
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+              <OriginIconCircle lang={activeRoot.lang} langName={activeRoot.langName} size={38} iconSize={22} />
               <h1
                 className="word-specimen"
                 style={{
@@ -149,11 +150,11 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
               </h1>
               <PieNotationHelper form={sanitizeHistoricalForm(activeRoot.form)} lang={activeRoot.lang} />
               {activeRoot.meaning && !/\broot$/i.test(activeRoot.meaning.trim()) && (
-                <span style={{ fontSize: '1.06rem', color: 'var(--ink-secondary)' }}>
+                <span style={{ fontSize: '1.14rem', fontWeight: 500, color: 'var(--ink-primary)' }}>
                   “{activeRoot.meaning}”
                 </span>
               )}
-              <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', fontWeight: 500 }}>
+              <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', fontWeight: 500 }}>
                 {activeRoot.langName}
               </span>
             </div>
@@ -349,7 +350,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
         </div>
       </div>
 
-      {/* Language Filter Pills — wrapping cleanly onto multiple lines (no horizontal scroll) */}
+      {/* Language Filter Pills — consistent font weight prevents 1px shift on click */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.38rem' }}>
         {LANG_FILTERS.map((lf) => {
           const active = langFilter === lf.code;
@@ -363,7 +364,6 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                       background: 'var(--root-accent)',
                       color: 'var(--root-ink)',
                       borderColor: 'var(--root-accent)',
-                      fontWeight: 600,
                     }
                   : undefined
               }
@@ -443,14 +443,14 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                     </span>
                   </div>
 
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.28rem' }}>
-                    <GitBranch size={14} style={{ color: 'var(--root-accent)', flexShrink: 0 }} />
-                    <span className="word-specimen" style={{ fontSize: '1.45rem', fontWeight: 700, fontStyle: 'italic', color: 'var(--root-accent)' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.35rem' }}>
+                    <OriginIconCircle lang={r.lang} langName={r.langName} size={32} iconSize={18} />
+                    <span className="word-specimen" style={{ fontSize: '1.48rem', fontWeight: 700, fontStyle: 'italic', color: 'var(--root-accent)', lineHeight: 1.1 }}>
                       {sanitizeHistoricalForm(r.form)}
                     </span>
                   </div>
                   {r.meaning && !/\broot$/i.test(r.meaning.trim()) && (
-                    <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', marginTop: '0.12rem' }}>
+                    <div style={{ fontSize: '1.08rem', fontWeight: 500, color: 'var(--ink-primary)', marginTop: '0.32rem', lineHeight: 1.38 }}>
                       “{r.meaning}”
                     </div>
                   )}
