@@ -967,9 +967,72 @@ a:hover {
   transition: width 320ms var(--ease-spring);
 }
 
+/* Unified Etymology Timeline (Option 1: Inline Rails + Expand) */
+.uet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.uet-rung {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.78rem;
+}
+
+.uet-line {
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--border-subtle);
+}
+
+.uet-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+/* Horizontal Scrollable Cousin Pill Rail */
+.pill-rail {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  overflow-x: auto;
+  padding: 0.1rem 0 0.25rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pill-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* IPA Guide Desktop Side-by-Side Split Layout (>= 960px) */
+.ipa-desktop-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(350px, 0.92fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 960px) {
   .explore-grid {
+    grid-template-columns: 1fr;
+  }
+  .ipa-desktop-split {
     grid-template-columns: 1fr;
   }
 }

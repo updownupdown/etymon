@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Volume2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ChevronDown, Volume2 } from 'lucide-react';
 import type { WordDossier } from '../types/lexicon';
 import { playWordPronunciation, tokenizeIpa, type PhonemeInfo } from '../lib/ipaData';
 
@@ -21,13 +21,32 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
   const [accent, setAccent] = useState<'us' | 'uk'>(
     defaultAccent === 'uk' && hasUk ? 'uk' : hasUs ? 'us' : hasUk ? 'uk' : 'us'
   );
+  const [expanded, setExpanded] = useState(false);
   const [selectedPhoneme, setSelectedPhoneme] = useState<PhonemeInfo | null>(null);
   const [playing, setPlaying] = useState(false);
 
+  useEffect(() => {
+    setExpanded(false);
+    setSelectedPhoneme(null);
+    setAccent(defaultAccent === 'uk' && hasUk ? 'uk' : hasUs ? 'us' : hasUk ? 'uk' : 'us');
+  }, [dossier.id, defaultAccent, hasUs, hasUk]);
+
   const activeIpa = accent === 'uk' ? dossier.ipa.uk || dossier.ipa.us : dossier.ipa.us || dossier.ipa.uk;
-  const activeAudio = accent === 'uk' ? dossier.audio?.uk || dossier.audio?.us : dossier.audio?.us || dossier.audio?.uk;
+  // Strictly match audio recording to the selected accent so UK never silently plays a US recording
+  const activeAudio = accent === 'uk' ? dossier.audio?.uk : dossier.audio?.us;
 
   const tokens = useMemo(() => (activeIpa ? tokenizeIpa(activeIpa) : []), [activeIpa]);
+  const clickablePhonemes = useMemo(() => {
+    const seen = new Set<string>();
+    const list: PhonemeInfo[] = [];
+    for (const t of tokens) {
+      if (t.info && !seen.has(t.info.symbol)) {
+        seen.add(t.info.symbol);
+        list.push(t.info);
+      }
+    }
+    return list;
+  }, [tokens]);
 
   const handlePlay = async () => {
     if (playing) return;
@@ -42,6 +61,16 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
     onAccentChange?.(next);
   };
 
+  const toggleExpand = () => {
+    setExpanded((prev) => {
+      const next = !prev;
+      if (next && !selectedPhoneme && clickablePhonemes.length > 0) {
+        setSelectedPhoneme(clickablePhonemes[0]);
+      }
+      return next;
+    });
+  };
+
   return (
     <div className="ipa-studio">
       <div
@@ -53,41 +82,32 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {/* Clean, naturally spaced IPA text (no cramped/gapped clickable letters!) */}
           {activeIpa ? (
-            <div className="ipa-tokens" aria-label={`IPA pronunciation ${activeIpa}`}>
-              <span className="ipa-token-sep">/</span>
-              {tokens.map((tok, idx) =>
-                tok.info ? (
-                  <button
-                    key={`${tok.text}-${idx}`}
-                    className={`ipa-token-btn ${selectedPhoneme?.symbol === tok.info.symbol ? 'selected' : ''}`}
-                    onClick={() =>
-                      setSelectedPhoneme((prev) =>
-                        prev?.symbol === tok.info?.symbol ? null : tok.info || null
-                      )
-                    }
-                    title={`${tok.info.name}`}
-                  >
-                    {tok.text}
-                  </button>
-                ) : (
-                  <span key={`${tok.text}-${idx}`} className="ipa-token-sep">
-                    {tok.text}
-                  </span>
-                )
-              )}
-              <span className="ipa-token-sep">/</span>
-            </div>
+            <span
+              className="mono-ipa"
+              style={{
+                fontSize: '1.22rem',
+                fontWeight: 500,
+                color: 'var(--ipa-accent)',
+                letterSpacing: '0.01em',
+                lineHeight: 1.4,
+              }}
+              aria-label={`IPA pronunciation ${activeIpa}`}
+            >
+              {activeIpa}
+            </span>
           ) : (
             <span style={{ fontSize: '0.9rem', color: 'var(--ink-muted)' }}>No IPA recorded</span>
           )}
 
-          {/* Bare speaker icon directly next to IPA (no label, no plate) */}
+          {/* Bare speaker icon directly next to IPA */}
           <button
             className="bare-icon-btn"
             onClick={handlePlay}
-            aria-label={`Listen to ${dossier.word}`}
+            aria-label={`Listen to ${dossier.word} (${accent.toUpperCase()})`}
+            title={`Listen (${accent.toUpperCase()})`}
             style={{ color: playing ? 'var(--ipa-accent)' : 'var(--ink-secondary)' }}
           >
             {playing ? (
@@ -102,73 +122,119 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
           </button>
         </div>
 
-        {hasUs && hasUk && (
-          <div className="segmented-bar" role="tablist" aria-label="IPA accent">
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+          {hasUs && hasUk && (
+            <div className="segmented-bar" role="tablist" aria-label="IPA accent">
+              <button
+                role="tab"
+                aria-selected={accent === 'us'}
+                className={`segmented-btn ${accent === 'us' ? 'active' : ''}`}
+                onClick={() => toggleAccent('us')}
+              >
+                US
+              </button>
+              <button
+                role="tab"
+                aria-selected={accent === 'uk'}
+                className={`segmented-btn ${accent === 'uk' ? 'active' : ''}`}
+                onClick={() => toggleAccent('uk')}
+              >
+                UK
+              </button>
+            </div>
+          )}
+
+          {clickablePhonemes.length > 0 && (
             <button
-              role="tab"
-              aria-selected={accent === 'us'}
-              className={`segmented-btn ${accent === 'us' ? 'active' : ''}`}
-              onClick={() => toggleAccent('us')}
+              className="bare-icon-btn"
+              onClick={toggleExpand}
+              aria-expanded={expanded}
+              aria-label={expanded ? 'Collapse IPA breakdown' : 'Expand IPA sound breakdown'}
+              title={expanded ? 'Hide sound breakdown' : 'Inspect IPA sounds'}
+              style={{
+                padding: '0.35rem',
+                color: expanded ? 'var(--ipa-accent)' : 'var(--ink-secondary)',
+              }}
             >
-              US
+              <ChevronDown
+                size={18}
+                style={{
+                  transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform 180ms ease',
+                }}
+              />
             </button>
-            <button
-              role="tab"
-              aria-selected={accent === 'uk'}
-              className={`segmented-btn ${accent === 'uk' ? 'active' : ''}`}
-              onClick={() => toggleAccent('uk')}
-            >
-              UK
-            </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
-      {selectedPhoneme && (
+      {/* Expandable Sound-by-Sound Breakdown Drawer */}
+      {expanded && clickablePhonemes.length > 0 && (
         <div
           className="view-enter"
           style={{
-            marginTop: '0.75rem',
-            paddingTop: '0.75rem',
+            marginTop: '0.85rem',
+            paddingTop: '0.85rem',
             borderTop: '1px solid var(--border-subtle)',
             display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
+            flexDirection: 'column',
             gap: '0.75rem',
           }}
         >
-          <div style={{ fontSize: '0.94rem', lineHeight: 1.55 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-              <span className="mono-ipa" style={{ fontWeight: 700, color: 'var(--ipa-accent)', fontSize: '1.15rem' }}>
-                /{selectedPhoneme.symbol}/
-              </span>
-              <strong style={{ color: 'var(--ink-primary)' }}>{selectedPhoneme.name}</strong>
-            </div>
-            <div style={{ color: 'var(--ink-secondary)', marginTop: '0.22rem' }}>
-              {selectedPhoneme.cue}{' '}
-              <span style={{ color: 'var(--ink-muted)' }}>({selectedPhoneme.articulation}.)</span>
-            </div>
-            {onJumpToIpaLab && (
-              <button
-                onClick={() => onJumpToIpaLab(selectedPhoneme.symbol)}
-                style={{
-                  marginTop: '0.4rem',
-                  fontSize: '0.88rem',
-                  fontWeight: 600,
-                  color: 'var(--ipa-accent)',
-                }}
-              >
-                Open /{selectedPhoneme.symbol}/ in IPA Chart →
-              </button>
-            )}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.38rem' }}>
+            {clickablePhonemes.map((info) => {
+              const active = selectedPhoneme?.symbol === info.symbol;
+              return (
+                <button
+                  key={info.symbol}
+                  onClick={() => setSelectedPhoneme(info)}
+                  className="mono-ipa"
+                  style={{
+                    minWidth: '38px',
+                    padding: '0.32rem 0.62rem',
+                    borderRadius: 'var(--radius-sm)',
+                    fontSize: '1.05rem',
+                    fontWeight: active ? 700 : 500,
+                    background: active ? 'var(--ipa-accent)' : 'var(--bg-surface)',
+                    color: active ? 'var(--ipa-ink)' : 'var(--ipa-accent)',
+                    border: `1px solid ${active ? 'var(--ipa-accent)' : 'var(--border-subtle)'}`,
+                    transition: 'all 130ms ease',
+                  }}
+                  title={info.name}
+                >
+                  /{info.symbol}/
+                </button>
+              );
+            })}
           </div>
-          <button
-            className="bare-icon-btn"
-            onClick={() => setSelectedPhoneme(null)}
-            aria-label="Close phoneme details"
-          >
-            <X size={16} />
-          </button>
+
+          {selectedPhoneme && (
+            <div style={{ fontSize: '0.92rem', lineHeight: 1.52 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span className="mono-ipa" style={{ fontWeight: 700, color: 'var(--ipa-accent)', fontSize: '1.1rem' }}>
+                  /{selectedPhoneme.symbol}/
+                </span>
+                <strong style={{ color: 'var(--ink-primary)' }}>{selectedPhoneme.name}</strong>
+              </div>
+              <div style={{ color: 'var(--ink-secondary)', marginTop: '0.2rem' }}>
+                {selectedPhoneme.cue}{' '}
+                <span style={{ color: 'var(--ink-muted)' }}>({selectedPhoneme.articulation}.)</span>
+              </div>
+              {onJumpToIpaLab && (
+                <button
+                  onClick={() => onJumpToIpaLab(selectedPhoneme.symbol)}
+                  style={{
+                    marginTop: '0.4rem',
+                    fontSize: '0.86rem',
+                    fontWeight: 600,
+                    color: 'var(--ipa-accent)',
+                  }}
+                >
+                  Open /{selectedPhoneme.symbol}/ in IPA Guide →
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

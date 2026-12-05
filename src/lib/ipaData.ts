@@ -475,6 +475,27 @@ export function lookupPhoneme(symbol: string): PhonemeInfo | undefined {
 
 let activeAudio: HTMLAudioElement | null = null;
 
+function pickVoiceForAccent(accent: 'us' | 'uk'): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return null;
+
+  const targetLang = accent === 'uk' ? 'en-gb' : 'en-us';
+  const preferredNames =
+    accent === 'uk'
+      ? ['google uk english', 'daniel', 'serena', 'arthur', 'martha', 'libby', 'ryan', 'sonia', 'kate']
+      : ['google us english', 'samantha', 'alex', 'ava', 'allison', 'aria', 'guy', 'jenny', 'aria'];
+
+  const matching = voices.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(targetLang));
+  if (matching.length === 0) return null;
+
+  for (const hint of preferredNames) {
+    const hit = matching.find((v) => v.name.toLowerCase().includes(hint));
+    if (hit) return hit;
+  }
+  return matching[0];
+}
+
 export function playWordPronunciation(word: string, audioUrl?: string, accent: 'us' | 'uk' = 'us'): Promise<'audio' | 'tts' | 'none'> {
   return new Promise((resolve) => {
     if (activeAudio) {
@@ -482,12 +503,14 @@ export function playWordPronunciation(word: string, audioUrl?: string, accent: '
       activeAudio = null;
     }
 
-    const fallbackTts = () => {
+    const speakWithVoice = () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         try {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(word);
           utter.lang = accent === 'uk' ? 'en-GB' : 'en-US';
+          const voice = pickVoiceForAccent(accent);
+          if (voice) utter.voice = voice;
           utter.rate = 0.92;
           utter.onend = () => resolve('tts');
           utter.onerror = () => resolve('none');
@@ -499,6 +522,24 @@ export function playWordPronunciation(word: string, audioUrl?: string, accent: '
         }
       }
       resolve('none');
+    };
+
+    const fallbackTts = () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        if (window.speechSynthesis.getVoices().length === 0) {
+          let fired = false;
+          const once = () => {
+            if (fired) return;
+            fired = true;
+            window.speechSynthesis.removeEventListener?.('voiceschanged', once);
+            speakWithVoice();
+          };
+          window.speechSynthesis.addEventListener?.('voiceschanged', once);
+          setTimeout(once, 180);
+          return;
+        }
+      }
+      speakWithVoice();
     };
 
     if (audioUrl && navigator.onLine !== false) {

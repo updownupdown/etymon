@@ -24,9 +24,9 @@
   --accent-soft: #EEF0FC;
   --accent-ink: #FFFFFF;
 
-  /* Dedicated Domain Colors: Violet = IPA/Sound, Teal = Roots/Etymology, Amber = Sets/Collections */
-  --ipa-accent: #7C3AED;
-  --ipa-soft: #F3EEFF;
+  /* Dedicated Domain Colors: Mulberry = IPA/Sound, Teal = Roots/Etymology, Amber = Sets/Collections */
+  --ipa-accent: #9B2C6D;
+  --ipa-soft: #FBEFF6;
   --ipa-ink: #FFFFFF;
 
   --root-accent: #0F766E;
@@ -69,7 +69,7 @@
   --origin-latin: #3D4DB7;
   --origin-greek: #0F766E;
   --origin-germanic: #23845A;
-  --origin-french: #7C3AED;
+  --origin-french: #9B2C6D;
   --origin-norse: #3F76A8;
   --origin-arabic: #B4690E;
   --origin-sanskrit: #B34D73;
@@ -112,8 +112,8 @@
   --accent-soft: #212642;
   --accent-ink: #0F1217;
 
-  --ipa-accent: #B794F6;
-  --ipa-soft: rgba(183, 148, 246, 0.16);
+  --ipa-accent: #E88AC1;
+  --ipa-soft: rgba(232, 138, 193, 0.16);
   --ipa-ink: #0F1217;
 
   --root-accent: #4FD1C5;
@@ -153,7 +153,7 @@
   --origin-latin: #8F9BFF;
   --origin-greek: #4FD1C5;
   --origin-germanic: #5CCF96;
-  --origin-french: #B794F6;
+  --origin-french: #E88AC1;
   --origin-norse: #77B4EB;
   --origin-arabic: #F5BE5B;
   --origin-sanskrit: #E68AA8;

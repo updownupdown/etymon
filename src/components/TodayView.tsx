@@ -77,10 +77,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const handlePlayDaily = async () => {
     if (!dailyDossier || speakingDaily) return;
     setSpeakingDaily(true);
-    const audioUrl =
-      ipaAccent === 'uk'
-        ? dailyDossier.audio?.uk || dailyDossier.audio?.us
-        : dailyDossier.audio?.us || dailyDossier.audio?.uk;
+    const audioUrl = ipaAccent === 'uk' ? dailyDossier.audio?.uk : dailyDossier.audio?.us;
     await playWordPronunciation(dailyDossier.word, audioUrl, ipaAccent);
     setSpeakingDaily(false);
   };
@@ -187,7 +184,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                     onClick={() => onSelectWord(dailyDossier.id)}
                     style={{ textAlign: 'left', padding: 0 }}
                   >
-                    <ColoredWord dossier={dailyDossier} style={{ fontSize: '2.35rem' }} />
+                    <ColoredWord dossier={dailyDossier} core={core} style={{ fontSize: '2.35rem' }} />
                   </button>
                   <KnowledgeBadge
                     record={userWords[dailyDossier.id]}
@@ -199,7 +196,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 {(dailyDossier.ipa.us || dailyDossier.ipa.uk) && (
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
                     <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--ipa-accent)' }}>
-                      {dailyDossier.ipa.us || dailyDossier.ipa.uk}
+                      {ipaAccent === 'uk'
+                        ? dailyDossier.ipa.uk || dailyDossier.ipa.us
+                        : dailyDossier.ipa.us || dailyDossier.ipa.uk}
                     </span>
                     <button
                       className="bare-icon-btn"
@@ -216,7 +215,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   {dailyDossier.senses[0]?.gloss}
                 </p>
 
-                <WordAnatomy dossier={dailyDossier} compact />
+                <WordAnatomy dossier={dailyDossier} core={core} compact />
               </div>
 
               <div>

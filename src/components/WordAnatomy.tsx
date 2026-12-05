@@ -1,6 +1,42 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { WordDossier } from '../types/lexicon';
-import { analyzeWordMorphemes, type MorphemeKind } from '../lib/morphemes';
+import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import { analyzeWordMorphemes, extractEnglishBaseWord, type MorphemeKind } from '../lib/morphemes';
+
+const baseDossierCache = new Map<string, WordDossier | null>();
+
+function useResolvedBaseDossier(dossier: WordDossier, core?: LexiconCore): WordDossier | null {
+  const baseWord = useMemo(() => extractEnglishBaseWord(dossier), [dossier]);
+  const [baseDossier, setBaseDossier] = useState<WordDossier | null>(() => {
+    if (!baseWord) return null;
+    return baseDossierCache.has(baseWord) ? baseDossierCache.get(baseWord) ?? null : null;
+  });
+
+  useEffect(() => {
+    if (!baseWord || !core || !core.indexMap.has(baseWord)) {
+      setBaseDossier(null);
+      return;
+    }
+    if (baseDossierCache.has(baseWord)) {
+      setBaseDossier(baseDossierCache.get(baseWord) ?? null);
+      return;
+    }
+    let cancelled = false;
+    loadWordDossier(core, baseWord)
+      .then((res) => {
+        baseDossierCache.set(baseWord, res);
+        if (!cancelled) setBaseDossier(res);
+      })
+      .catch(() => {
+        if (!cancelled) setBaseDossier(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [baseWord, core]);
+
+  return baseDossier;
+}
 
 const KIND_STYLE: Record<MorphemeKind, { label: string; bg: string; color: string }> = {
   prefix: { label: 'PREFIX', bg: 'var(--morph-prefix-bg)', color: 'var(--morph-prefix-ink)' },
@@ -11,6 +47,7 @@ const KIND_STYLE: Record<MorphemeKind, { label: string; bg: string; color: strin
 
 interface ColoredWordProps {
   dossier: WordDossier;
+  core?: LexiconCore;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -19,8 +56,9 @@ interface ColoredWordProps {
  * Renders the main word large and united (no gaps/dashes), with each morpheme
  * subtly color-coded by prefix / root / suffix for effortless structural recognition.
  */
-export const ColoredWord: React.FC<ColoredWordProps> = ({ dossier, className = 'display-word', style }) => {
-  const parts = useMemo(() => analyzeWordMorphemes(dossier), [dossier]);
+export const ColoredWord: React.FC<ColoredWordProps> = ({ dossier, core, className = 'display-word', style }) => {
+  const baseDossier = useResolvedBaseDossier(dossier, core);
+  const parts = useMemo(() => analyzeWordMorphemes(dossier, baseDossier), [dossier, baseDossier]);
 
   if (!parts || parts.length < 2) {
     return (
@@ -47,6 +85,7 @@ export const ColoredWord: React.FC<ColoredWordProps> = ({ dossier, className = '
 
 interface WordAnatomyProps {
   dossier: WordDossier;
+  core?: LexiconCore;
   compact?: boolean;
 }
 
@@ -54,8 +93,9 @@ interface WordAnatomyProps {
  * Borderless, pale-tinted morpheme breakdown cards (PREFIX / ROOT / SUFFIX label on top,
  * Newsreader morpheme in the middle, concise gloss below) — clean & airy with zero box borders.
  */
-export const WordAnatomy: React.FC<WordAnatomyProps> = ({ dossier, compact = false }) => {
-  const parts = useMemo(() => analyzeWordMorphemes(dossier), [dossier]);
+export const WordAnatomy: React.FC<WordAnatomyProps> = ({ dossier, core, compact = false }) => {
+  const baseDossier = useResolvedBaseDossier(dossier, core);
+  const parts = useMemo(() => analyzeWordMorphemes(dossier, baseDossier), [dossier, baseDossier]);
 
   if (!parts || parts.length < 2) return null;
 

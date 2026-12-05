@@ -4,6 +4,7 @@ import type { RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
+import { PieNotationHelper } from './PieNotationHelper';
 
 interface RootsBrowserViewProps {
   core: LexiconCore;
@@ -146,6 +147,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
               >
                 {sanitizeHistoricalForm(activeRoot.form)}
               </h1>
+              <PieNotationHelper form={sanitizeHistoricalForm(activeRoot.form)} lang={activeRoot.lang} />
               {activeRoot.meaning && !/\broot$/i.test(activeRoot.meaning.trim()) && (
                 <span style={{ fontSize: '1.06rem', color: 'var(--ink-secondary)' }}>
                   “{activeRoot.meaning}”

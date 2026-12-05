@@ -547,6 +547,20 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function cleanGloss(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  let s = raw.trim().replace(/\s+/g, ' ');
+  // Keep first clause if very long with semicolons
+  if (s.length > 48 && s.includes(';')) {
+    s = s.split(';')[0].trim();
+  }
+  if (s.length > 56 && s.includes(',')) {
+    const parts = s.split(',').map((p) => p.trim());
+    s = parts.slice(0, 2).join(', ');
+  }
+  return s.length >= 2 ? s : undefined;
+}
+
 /**
  * Extract an explicit parenthetical gloss directly attached to a morpheme in Wiktionary's
  * etymology text, e.g. `homo- (“same”) + sexual (“relating to sex or sexuality”)`.
@@ -561,8 +575,7 @@ function extractGlossFromEtymologyText(etymologyText: string | undefined, form: 
   );
   const m = etymologyText.match(re);
   if (m && m[1]) {
-    const cleaned = m[1].trim().replace(/\s+/g, ' ');
-    if (cleaned.length >= 2) return cleaned;
+    return cleanGloss(m[1]);
   }
   return undefined;
 }
@@ -615,6 +628,263 @@ function extractProseMorphemesFromEtymology(word: string, etymologyText: string 
 }
 
 /**
+ * If a word's Wiktionary etymology explicitly derives it from an English base word + affix
+ * (e.g. "From satisfy + -ing." or "From facial + -ly."), return that base word ID so we can
+ * follow the chain offline through our local lexicon shards.
+ */
+export function extractEnglishBaseWord(dossier: WordDossier): string | null {
+  const w = dossier.word.toLowerCase();
+  if (CURATED_ANATOMIES[w] || w.length < 5 || !/^[a-z]+$/.test(w)) return null;
+
+  const rawMorphemes =
+    dossier.morphemes && dossier.morphemes.length >= 2
+      ? dossier.morphemes
+      : extractProseMorphemesFromEtymology(w, dossier.etymologyText);
+
+  if (!rawMorphemes || rawMorphemes.length !== 2) return null;
+
+  const cleaned = rawMorphemes
+    .map((m) => m.replace(/<.*$/, '').replace(/>.*$/, '').trim().toLowerCase())
+    .filter((m) => /^[a-z-]+$/.test(m));
+  if (cleaned.length !== 2) return null;
+
+  const [first, second] = cleaned;
+  // Base + suffix (e.g. ["satisfy", "-ing"])
+  if (!first.startsWith('-') && !first.endsWith('-') && second.startsWith('-') && first.length >= 3 && first !== w) {
+    return first;
+  }
+  // Prefix + base (e.g. ["un-", "satisfying"])
+  if (first.endsWith('-') && !second.startsWith('-') && !second.endsWith('-') && second.length >= 3 && second !== w) {
+    return second;
+  }
+  return null;
+}
+
+function formatClassicalMeaning(gloss: string | undefined, form: string, langLabel?: string): string | undefined {
+  const g = cleanGloss(gloss);
+  const cleanForm = form.trim();
+  if (g && langLabel) return `${g} (${langLabel} ${cleanForm})`;
+  if (g) return `${g} (${cleanForm})`;
+  return undefined;
+}
+
+const LATIN_FACIO_FORMS = new Set(['facio', 'facere', 'fico', 'ficare', 'ficens', 'ficiens', 'factus', 'factor']);
+const CLASSICAL_SUFFIX_CANDIDATES = [
+  'acious', 'itious', 'atious', 'ation', 'ition', 'ical', 'ious', 'eous', 'uous',
+  'able', 'ible', 'ment', 'ance', 'ence', 'tion', 'sion', 'ity', 'ety', 'ive',
+  'ory', 'ary', 'ize', 'ise', 'ify', 'fy', 'ist', 'ism', 'ant', 'ent', 'ate',
+  'ous', 'ure', 'ing', 'age', 'ier', 'eer', 'al', 'ic', 'ar', 'id', 'il', 'ile',
+  'or', 'er', 'ed', 'ia', 'y',
+];
+
+function matchStemPrefix(word: string, rawClassicalForm: string): string | null {
+  const norm = stripDiacriticsLower(rawClassicalForm);
+  if (norm.length < 3) return null;
+
+  // Exact prefix of word matching norm (e.g. "satis" in "satisfy", "bene" in "benefactor")
+  if (word.startsWith(norm) && word.length - norm.length >= 2) {
+    return norm;
+  }
+  // Latin -x -> -c stem alternation (e.g. pāx -> pac- in pacify)
+  if (norm.endsWith('x')) {
+    const cStem = `${norm.slice(0, -1)}c`;
+    if (word.startsWith(cStem) && word.length - cStem.length >= 2) {
+      return cStem;
+    }
+  }
+  // Strip common Latin/Greek nominative endings (-us, -um, -a, -es, -is, -os, -on, -o, -e, -er)
+  const strippedBases = [
+    norm.replace(/(?:us|um|es|is|os|on|ae|er)$/, ''),
+    norm.replace(/[aeiou]$/, ''),
+  ].filter((b) => b.length >= 3);
+
+  for (const base of strippedBases) {
+    // Linking vowel -i- or -o- (e.g. bellum -> belli-, magnus -> magni-)
+    if (word.startsWith(`${base}i`) && word.length - (base.length + 1) >= 2) {
+      // Only leave 'i' with the second part for '-ify' verbs (clar + ify vs belli + ger, magni + fic + ent)
+      const afterBase = word.slice(base.length);
+      if (afterBase === 'ify') {
+        return base;
+      }
+      return `${base}i`;
+    }
+    if (word.startsWith(`${base}o`) && word.length - (base.length + 1) >= 2) {
+      return `${base}o`;
+    }
+    if (word.startsWith(base) && word.length - base.length >= 2) {
+      return base;
+    }
+  }
+
+  // Fallback: longest shared prefix >= 3 chars
+  let shared = 0;
+  while (shared < word.length && shared < norm.length && word[shared] === norm[shared]) {
+    shared++;
+  }
+  if (shared >= 3 && word.length - shared >= 2) {
+    return word.slice(0, shared);
+  }
+  return null;
+}
+
+/**
+ * Extract classical 2-part compounds or root+suffix formations directly from Wiktionary's
+ * prose etymology (e.g. `from satis (“enough, sufficient”) + faciō (“to make; to do”)` or
+ * `from faciēs (“form, figure; face”) + -ālis (“-al”)`).
+ * Strictly verifies that every extracted part maps cleanly onto the exact spelling of `word`.
+ */
+function extractClassicalCompoundFromEtymology(
+  word: string,
+  etymologyText: string | undefined
+): MorphemePart[] | null {
+  if (!etymologyText || word.length < 5 || !/^[a-z]+$/.test(word)) return null;
+
+  // Detect dominant classical language mentioned before the '+' formula
+  const plusIdx = etymologyText.indexOf('+');
+  if (plusIdx === -1) return null;
+  const beforePlus = etymologyText.slice(0, plusIdx);
+  const langMatch = beforePlus.match(
+    /(Medieval Latin|Late Latin|Vulgar Latin|Latin|Ancient Greek|Greek|Old French|Middle French|French)\b(?![^.]*\b(?:Latin|Greek|French)\b)/i
+  );
+  const classicalLang = langMatch ? langMatch[1] : undefined;
+
+  // Pattern: `formA (optional alt, “glossA”) + formB (optional alt or `(from verb (“glossB”))` or “glossB”)`
+  const compoundRx =
+    /(?:from|of|;)\s+(?:(?:Medieval|Late|Vulgar|Ancient|Old|Middle)\s+)?(?:(?:Latin|Greek|French)\s+)?([a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)(?:,\s*[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)?\s*\((?:[^()“"']{0,32},\s*)?[“"']([^”"')]{2,90})[”"']\)\s*\+\s*(-?[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)(?:,\s*[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)?(?:\s*\((?:from\s+([a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)\s*\((?:[^()“"']{0,24},\s*)?[“"']([^”"')]{2,90})[”"']\)|(?:[^()“"']{0,32},\s*)?[“"']([^”"')]{2,90})[”"'][^)]*)\))?/i;
+
+  const m = etymologyText.match(compoundRx);
+  if (!m) return null;
+
+  const rawA = m[1];
+  const glossA = m[2];
+  const rawB = m[3];
+  const nestedBForm = m[4];
+  const nestedBGloss = m[5];
+  const directBGloss = m[6];
+
+  const effectiveBForm = nestedBForm || rawB;
+  const effectiveBGloss = nestedBGloss || directBGloss;
+  const bNorm = stripDiacriticsLower(effectiveBForm);
+  const rawBNorm = stripDiacriticsLower(rawB);
+
+  const partA = matchStemPrefix(word, rawA);
+  if (!partA) return null;
+
+  const rest = word.slice(partA.length);
+  if (rest.length < 2) return null;
+
+  const isPrefixA = rawA.endsWith('-') || Boolean(PREFIXES.find((p) => p.form === partA && p.form.length >= 4));
+  const firstPart: MorphemePart = {
+    text: partA,
+    kind: isPrefixA ? 'prefix' : 'root',
+    meaning: formatClassicalMeaning(glossA, rawA, classicalLang),
+  };
+
+  // Case 1: Latin faciō / facere / -ficō / -ficēns compound (satisfy, clarify, amplify, pacify, benefactor, magnificent)
+  if (LATIN_FACIO_FORMS.has(bNorm) || LATIN_FACIO_FORMS.has(rawBNorm)) {
+    const facGloss = effectiveBGloss || 'to make, do';
+    const facLabel = formatClassicalMeaning(facGloss, nestedBForm || rawB.replace(/^-/, ''), classicalLang || 'Latin');
+
+    if (rest === 'fy' || rest === 'ify') {
+      return [firstPart, { text: rest, kind: 'root', meaning: facLabel }];
+    }
+    for (const stem of ['fact', 'fic', 'fect', 'fice']) {
+      if (rest === stem) {
+        return [firstPart, { text: stem, kind: 'root', meaning: facLabel }];
+      }
+      if (rest.startsWith(stem) && rest.length > stem.length) {
+        const tail = rest.slice(stem.length);
+        const sDef = SUFFIXES.find((s) => s.form === tail);
+        if (sDef || CLASSICAL_SUFFIX_CANDIDATES.includes(tail)) {
+          return [
+            firstPart,
+            { text: stem, kind: 'root', meaning: facLabel },
+            { text: tail, kind: 'suffix', meaning: sDef?.meaning },
+          ];
+        }
+      }
+    }
+  }
+
+  // Case 2: Classical suffix (e.g. `faciēs + -ālis` -> `faci` + `al`)
+  if (rawB.startsWith('-') && !nestedBForm) {
+    const sDef = SUFFIXES.find((s) => s.form === rest);
+    const matchesSuffix =
+      rest === rawBNorm ||
+      rawBNorm.startsWith(rest) ||
+      (effectiveBGloss && effectiveBGloss.toLowerCase().includes(`-${rest}`));
+    if (matchesSuffix && (sDef || CLASSICAL_SUFFIX_CANDIDATES.includes(rest))) {
+      const meaning =
+        sDef?.meaning
+          ? `${sDef.meaning}${classicalLang ? ` (${classicalLang} ${rawB})` : ''}`
+          : formatClassicalMeaning(effectiveBGloss, rawB, classicalLang);
+      return [firstPart, { text: rest, kind: 'suffix', meaning }];
+    }
+  }
+
+  // Case 3: Classical second root + optional English suffix (e.g. `bellum + -ger (from gerō)` -> `belli` + `ger` + `ent`)
+  const bStems = Array.from(
+    new Set([
+      rawBNorm,
+      bNorm,
+      bNorm.replace(/(?:us|um|es|is|os|on|ere|are|ire|or)$/, ''),
+      bNorm.replace(/[aeiou]$/, ''),
+    ])
+  ).filter((s) => s.length >= 2);
+
+  for (const bStem of bStems) {
+    if (rest === bStem) {
+      return [
+        firstPart,
+        { text: rest, kind: 'root', meaning: formatClassicalMeaning(effectiveBGloss, effectiveBForm, classicalLang) },
+      ];
+    }
+    if (rest.startsWith(bStem) && rest.length > bStem.length) {
+      const tail = rest.slice(bStem.length);
+      const sDef = SUFFIXES.find((s) => s.form === tail);
+      if (sDef || CLASSICAL_SUFFIX_CANDIDATES.includes(tail)) {
+        return [
+          firstPart,
+          { text: bStem, kind: 'root', meaning: formatClassicalMeaning(effectiveBGloss, effectiveBForm, classicalLang) },
+          { text: tail, kind: 'suffix', meaning: sDef?.meaning },
+        ];
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Reconcile a base word's morpheme breakdown with a derived word's stem (allowing exact match,
+ * dropped silent-e, or y->i spelling shift on the final segment).
+ */
+function adaptBasePartsToCore(baseParts: MorphemePart[], core: string): MorphemePart[] | null {
+  const joined = baseParts.map((p) => p.text).join('');
+  if (joined === core) return baseParts;
+
+  const last = baseParts[baseParts.length - 1];
+  const prefixText = baseParts
+    .slice(0, -1)
+    .map((p) => p.text)
+    .join('');
+
+  if (!core.startsWith(prefixText)) return null;
+  const newLastText = core.slice(prefixText.length);
+  if (newLastText.length < 1) return null;
+
+  const compatible =
+    (last.text.endsWith('e') && newLastText === last.text.slice(0, -1)) ||
+    (last.text.endsWith('y') && newLastText === `${last.text.slice(0, -1)}i`) ||
+    (newLastText.length === last.text.length + 1 &&
+      newLastText.startsWith(last.text) &&
+      newLastText[newLastText.length - 1] === last.text[last.text.length - 1]);
+
+  if (!compatible) return null;
+  return [...baseParts.slice(0, -1), { ...last, text: newLastText }];
+}
+
+/**
  * Only attach a root hint when the word has a single unambiguous root lineage
  * or an explicit inline gloss in Wiktionary's etymology text.
  */
@@ -656,10 +926,14 @@ function findVerifiedRootHint(dossier: WordDossier, coreText: string): string | 
 
 /**
  * Segment an English word into color-coded morphemes (prefix, root, suffix).
- * Only splits using authoritative hand-verified anatomies or explicit Wiktionary
- * affix/compound formulas — never guesses splits heuristically.
+ * Uses hand-verified anatomies, explicit Wiktionary affix/compound formulas,
+ * classical Latin/Greek compound formulas, and optional base-word chain resolution
+ * (e.g. `satisfying` -> `satisfy` -> `satis` + `fy` + `ing`). Never guesses splits blindly.
  */
-export function analyzeWordMorphemes(dossier: WordDossier): MorphemePart[] | null {
+export function analyzeWordMorphemes(
+  dossier: WordDossier,
+  baseDossier?: WordDossier | null
+): MorphemePart[] | null {
   const w = dossier.word.toLowerCase();
   if (CURATED_ANATOMIES[w]) {
     return CURATED_ANATOMIES[w];
@@ -669,82 +943,105 @@ export function analyzeWordMorphemes(dossier: WordDossier): MorphemePart[] | nul
     return null;
   }
 
-  // Use structured Wiktionary morphemes first, or fall back to explicit prose formulas ("From satisfy + -ing.")
+  // 1. Use structured Wiktionary morphemes first, or fall back to explicit prose formulas ("From satisfy + -ing.")
   const rawMorphemes =
     dossier.morphemes && dossier.morphemes.length >= 2
       ? dossier.morphemes
       : extractProseMorphemesFromEtymology(w, dossier.etymologyText);
 
-  if (!rawMorphemes || rawMorphemes.length < 2) {
-    return null;
-  }
+  if (rawMorphemes && rawMorphemes.length >= 2) {
+    // Clean any legacy Wiktionary template modifiers (e.g. "homo-<t:...>")
+    const cleanedMorphemes = rawMorphemes
+      .map((m) => m.replace(/<.*$/, '').replace(/>.*$/, '').trim().toLowerCase())
+      .filter((m) => /^[a-z-]+$/.test(m) && m.replace(/-/g, '').length >= 1);
 
-  // Clean any legacy Wiktionary template modifiers (e.g. "homo-<t:...>")
-  const cleanedMorphemes = rawMorphemes
-    .map((m) => m.replace(/<.*$/, '').replace(/>.*$/, '').trim().toLowerCase())
-    .filter((m) => /^[a-z-]+$/.test(m) && m.replace(/-/g, '').length >= 1);
+    if (cleanedMorphemes.length >= 2) {
+      let matchedPrefix: { text: string; meaning?: string } | null = null;
+      let matchedSuffix: { text: string; meaning?: string } | null = null;
+      let core = w;
 
-  if (cleanedMorphemes.length < 2) {
-    return null;
-  }
+      const first = cleanedMorphemes[0];
+      const last = cleanedMorphemes[cleanedMorphemes.length - 1];
 
-  let matchedPrefix: { text: string; meaning?: string } | null = null;
-  let matchedSuffix: { text: string; meaning?: string } | null = null;
-  let core = w;
+      if (first.endsWith('-')) {
+        const pClean = first.replace(/-+$/g, '');
+        if (pClean.length >= 2 && core.startsWith(pClean) && core.length - pClean.length >= 3) {
+          const def = PREFIXES.find((p) => p.form === pClean);
+          const inline = extractGlossFromEtymologyText(dossier.etymologyText, pClean);
+          matchedPrefix = { text: pClean, meaning: inline || def?.meaning };
+          core = core.slice(pClean.length);
+        }
+      }
 
-  const first = cleanedMorphemes[0];
-  const last = cleanedMorphemes[cleanedMorphemes.length - 1];
+      if (last.startsWith('-')) {
+        const sClean = last.replace(/^-+/g, '');
+        if (sClean.length >= 1 && core.endsWith(sClean) && core.length - sClean.length >= 3) {
+          const def = SUFFIXES.find((s) => s.form === sClean);
+          const inline = extractGlossFromEtymologyText(dossier.etymologyText, sClean);
+          matchedSuffix = { text: sClean, meaning: inline || def?.meaning };
+          core = core.slice(0, core.length - sClean.length);
+        }
+      }
 
-  if (first.endsWith('-')) {
-    const pClean = first.replace(/-+$/g, '');
-    if (pClean.length >= 2 && core.startsWith(pClean) && core.length - pClean.length >= 3) {
-      const def = PREFIXES.find((p) => p.form === pClean);
-      const inline = extractGlossFromEtymologyText(dossier.etymologyText, pClean);
-      matchedPrefix = { text: pClean, meaning: inline || def?.meaning };
-      core = core.slice(pClean.length);
+      // Handle clean 2-part compounds from Wiktionary (e.g. ["break", "water"])
+      if (!matchedPrefix && !matchedSuffix && cleanedMorphemes.length === 2) {
+        const a = cleanedMorphemes[0].replace(/-/g, '');
+        const b = cleanedMorphemes[1].replace(/-/g, '');
+        if (a + b === w && a.length >= 2 && b.length >= 2) {
+          const pDef = PREFIXES.find((p) => p.form === a);
+          const sDef = SUFFIXES.find((s) => s.form === b);
+          const aGloss = extractGlossFromEtymologyText(dossier.etymologyText, a);
+          const bGloss = extractGlossFromEtymologyText(dossier.etymologyText, b);
+          return [
+            { text: a, kind: pDef ? 'prefix' : 'root', meaning: aGloss || pDef?.meaning },
+            { text: b, kind: sDef ? 'suffix' : 'root', meaning: bGloss || sDef?.meaning },
+          ];
+        }
+      }
+
+      if (matchedPrefix || matchedSuffix) {
+        const parts: MorphemePart[] = [];
+        if (matchedPrefix) {
+          parts.push({ text: matchedPrefix.text, kind: 'prefix', meaning: matchedPrefix.meaning });
+        }
+
+        if (core.length > 0) {
+          // Follow base-word chain if available (e.g. satisfying -> satisfy -> satis + fy + ing)
+          let expandedBase: MorphemePart[] | null = null;
+          if (baseDossier && baseDossier.id !== dossier.id) {
+            const baseParts = analyzeWordMorphemes(baseDossier);
+            if (baseParts && baseParts.length >= 2) {
+              expandedBase = adaptBasePartsToCore(baseParts, core);
+            }
+          }
+
+          if (expandedBase) {
+            parts.push(...expandedBase);
+          } else {
+            const hint =
+              findVerifiedRootHint(dossier, core) ||
+              (baseDossier ? findVerifiedRootHint(baseDossier, core) : undefined);
+            parts.push({ text: core, kind: 'root', meaning: hint });
+          }
+        }
+
+        if (matchedSuffix) {
+          parts.push({ text: matchedSuffix.text, kind: 'suffix', meaning: matchedSuffix.meaning });
+        }
+
+        if (parts.length >= 2 && parts.map((p) => p.text).join('') === w) {
+          return parts;
+        }
+      }
     }
   }
 
-  if (last.startsWith('-')) {
-    const sClean = last.replace(/^-+/g, '');
-    if (sClean.length >= 1 && core.endsWith(sClean) && core.length - sClean.length >= 3) {
-      const def = SUFFIXES.find((s) => s.form === sClean);
-      const inline = extractGlossFromEtymologyText(dossier.etymologyText, sClean);
-      matchedSuffix = { text: sClean, meaning: inline || def?.meaning };
-      core = core.slice(0, core.length - sClean.length);
-    }
+  // 2. Fall back to explicit classical compound / root+suffix formulas inside Wiktionary prose
+  const classical = extractClassicalCompoundFromEtymology(w, dossier.etymologyText);
+  if (classical && classical.length >= 2 && classical.map((p) => p.text).join('') === w) {
+    return classical;
   }
 
-  // Handle clean 2-part compounds from Wiktionary (e.g. ["break", "water"])
-  if (!matchedPrefix && !matchedSuffix && cleanedMorphemes.length === 2) {
-    const a = cleanedMorphemes[0].replace(/-/g, '');
-    const b = cleanedMorphemes[1].replace(/-/g, '');
-    if (a + b === w && a.length >= 2 && b.length >= 2) {
-      const pDef = PREFIXES.find((p) => p.form === a);
-      const sDef = SUFFIXES.find((s) => s.form === b);
-      const aGloss = extractGlossFromEtymologyText(dossier.etymologyText, a);
-      const bGloss = extractGlossFromEtymologyText(dossier.etymologyText, b);
-      return [
-        { text: a, kind: pDef ? 'prefix' : 'root', meaning: aGloss || pDef?.meaning },
-        { text: b, kind: sDef ? 'suffix' : 'root', meaning: bGloss || sDef?.meaning },
-      ];
-    }
-  }
-
-  if (!matchedPrefix && !matchedSuffix) {
-    return null;
-  }
-
-  const parts: MorphemePart[] = [];
-  if (matchedPrefix) {
-    parts.push({ text: matchedPrefix.text, kind: 'prefix', meaning: matchedPrefix.meaning });
-  }
-  if (core.length > 0) {
-    parts.push({ text: core, kind: 'root', meaning: findVerifiedRootHint(dossier, core) });
-  }
-  if (matchedSuffix) {
-    parts.push({ text: matchedSuffix.text, kind: 'suffix', meaning: matchedSuffix.meaning });
-  }
-
-  return parts.length >= 2 ? parts : null;
+  return null;
 }
+

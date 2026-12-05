@@ -296,10 +296,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const handleSpeak = async () => {
     if (!activeDossier || speaking) return;
     setSpeaking(true);
-    const url =
-      ipaAccent === 'uk'
-        ? activeDossier.audio?.uk || activeDossier.audio?.us
-        : activeDossier.audio?.us || activeDossier.audio?.uk;
+    const url = ipaAccent === 'uk' ? activeDossier.audio?.uk : activeDossier.audio?.us;
     await playWordPronunciation(activeDossier.word, url, ipaAccent);
     setSpeaking(false);
   };
@@ -453,7 +450,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             {promptKind === 'meaning' && (
               <>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <ColoredWord dossier={activeDossier} style={{ fontSize: 'clamp(2.4rem, 5.5vw, 3.25rem)' }} />
+                  <ColoredWord dossier={activeDossier} core={core} style={{ fontSize: 'clamp(2.4rem, 5.5vw, 3.25rem)' }} />
                   {revealed && (
                     <button
                       className="bare-icon-btn"
@@ -563,7 +560,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               {promptKind !== 'meaning' && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
-                    <ColoredWord dossier={activeDossier} style={{ fontSize: '2.15rem' }} />
+                    <ColoredWord dossier={activeDossier} core={core} style={{ fontSize: '2.15rem' }} />
                     <button
                       className="bare-icon-btn"
                       onClick={() => onSelectWord(activeDossier.id)}
@@ -605,7 +602,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 />
               )}
 
-              <WordAnatomy dossier={activeDossier} compact />
+              <WordAnatomy dossier={activeDossier} core={core} compact />
 
               {activeDossier.lineage.length > 0 && (
                 <OriginLineage
