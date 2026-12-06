@@ -1,19 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
-  Flame,
+  Eye,
   GraduationCap,
   RefreshCw,
   Volume2,
 } from 'lucide-react';
 import type { WordDossier } from '../types/lexicon';
-import type { DailyActivity, UserWordRecord } from '../types/user';
+import type { UserWordRecord } from '../types/user';
 import { getDailyWordId, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
 import { GAMES_CATALOG, type GameId } from '../lib/gamesCatalog';
+import type { GameStageStatus } from '../lib/gameControls';
 import { playWordPronunciation } from '../lib/ipaData';
-import { todayKey } from '../lib/userDb';
 import { KinshipPuzzleCard } from './KinshipPuzzleCard';
 import { WordForgeGame } from './WordForgeGame';
 import { CognateDetectiveGame } from './CognateDetectiveGame';
@@ -22,17 +22,13 @@ import { IpaSprintGame } from './IpaSprintGame';
 import { CenturySorterGame } from './CenturySorterGame';
 import { ColoredWord, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
-import { StreakBadge } from './StreakBadge';
+import { LoadingSpinner } from './LoadingSpinner';
 
 const HOME_PROMO_GAMES: GameId[] = ['kinship', 'forge', 'cognates', 'doublets', 'century', 'ipa'];
 
 interface TodayViewProps {
   core: LexiconCore;
   userWords: Record<string, UserWordRecord>;
-  activity: Record<string, DailyActivity>;
-  streak: number;
-  dueCount: number;
-  dailyGoal: number;
   recentWords: string[];
   ipaAccent: 'us' | 'uk';
   onSelectWord: (wordId: string) => void;
@@ -46,10 +42,6 @@ interface TodayViewProps {
 export const TodayView: React.FC<TodayViewProps> = ({
   core,
   userWords,
-  activity,
-  streak,
-  dueCount,
-  dailyGoal,
   recentWords,
   ipaAccent,
   onSelectWord,
@@ -68,7 +60,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
     () => HOME_PROMO_GAMES[Math.floor(Math.random() * HOME_PROMO_GAMES.length)]
   );
   const [gameResetSignal, setGameResetSignal] = useState(0);
-  const [gameStreak, setGameStreak] = useState(0);
+  const [gameRevealSignal, setGameRevealSignal] = useState(0);
+  const [gameCanReveal, setGameCanReveal] = useState(false);
   const totalKinship = useMemo(() => Math.max(12, getAvailableKinshipCount(core)), [core]);
   const [kinshipIdx, setKinshipIdx] = useState(() => Math.floor(Math.random() * 500));
 
@@ -84,8 +77,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
   const featuredMeta = GAMES_CATALOG.find((g) => g.id === featuredGame) || GAMES_CATALOG[0];
 
-  const todayStats = activity[todayKey()] || { reviews: 0, wordsDiscovered: 0, puzzlesSolved: 0 };
-  const goalPct = Math.min(100, Math.round((todayStats.reviews / Math.max(1, dailyGoal)) * 100));
   const masteredTotal = Object.values(userWords).filter((w) => w.status === 'mastered').length;
   const learningTotal = Object.values(userWords).filter((w) => w.status === 'learning').length;
 
@@ -106,6 +97,10 @@ export const TodayView: React.FC<TodayViewProps> = ({
     }
   };
 
+  const handleGameStatus = useCallback((status: GameStageStatus) => {
+    setGameCanReveal(status.canReveal);
+  }, []);
+
   return (
     <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '2.35rem' }}>
       {/* Hero Row: Consistent Section Heading Above Each Card */}
@@ -117,28 +112,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
           alignItems: 'stretch',
         }}
       >
-        {/* Practice Section */}
+        {/* Practice Section — relaxed, playful, no daily target or due-count pressure */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', minHeight: '28px' }}>
             <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.28rem' }}>
               Practice
             </h2>
-            {streak > 0 && (
-              <div
-                className="chip"
-                style={{
-                  background: 'var(--accent-amber-soft)',
-                  borderColor: 'transparent',
-                  color: 'var(--accent-amber)',
-                  fontWeight: 700,
-                  padding: '0.16rem 0.56rem',
-                  fontSize: '0.78rem',
-                }}
-              >
-                <Flame size={14} />
-                {streak}d
-              </div>
-            )}
           </div>
 
           <div
@@ -152,30 +131,20 @@ export const TodayView: React.FC<TodayViewProps> = ({
               gap: '1.2rem',
             }}
           >
-            <div>
-              <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.58rem' }}>
-                {dueCount > 0 ? (
-                  <>
-                    <span style={{ color: 'var(--accent)' }}>{dueCount}</span>{' '}
-                    {dueCount === 1 ? 'word' : 'words'} due
-                  </>
-                ) : (
-                  'Ready to practice'
-                )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+              <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.5rem' }}>
+                Play with words anytime
               </h3>
+              <p style={{ margin: 0, fontSize: '0.94rem', color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+                Explore meanings, ancient roots, literary context, and IPA pronunciation at your own pace.
+              </p>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-                <span>Today: <strong>{todayStats.reviews}</strong> / {dailyGoal}</span>
-                <span>
-                  <strong style={{ color: 'var(--accent-sage)' }}>{masteredTotal}</strong> mastered · {learningTotal} learning
-                </span>
+            {(masteredTotal > 0 || learningTotal > 0) && (
+              <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
+                <strong style={{ color: 'var(--accent-sage)' }}>{masteredTotal}</strong> mastered · {learningTotal} learning
               </div>
-              <div className="progress-track">
-                <div className="progress-fill-terra" style={{ width: `${goalPct}%` }} />
-              </div>
-            </div>
+            )}
 
             <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={onStartPractice}>
@@ -266,25 +235,33 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 <WordAnatomy dossier={dailyDossier} core={core} compact />
               </div>
             ) : (
-              <div style={{ color: 'var(--ink-muted)', fontSize: '0.96rem' }}>Loading today’s word…</div>
+              <LoadingSpinner size={28} minHeight="140px" label="Loading word of the day" />
             )}
           </div>
         </div>
       </section>
 
-      {/* Random Featured Game Section (Consistent Heading Above Card) */}
+      {/* Random Featured Game Section (Standardized Top-Right Reveal + Refresh Outside Card) */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-            <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.28rem' }}>
-              {featuredMeta.title}
-            </h2>
-            {gameStreak >= 1 && (
-              <StreakBadge count={gameStreak} />
-            )}
-          </div>
+          <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.28rem' }}>
+            {featuredMeta.title}
+          </h2>
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}>
+            {gameCanReveal && (
+              <button
+                type="button"
+                className="bare-icon-btn"
+                onClick={() => setGameRevealSignal((n) => n + 1)}
+                aria-label="Reveal answer"
+                title="Reveal answer"
+                style={{ padding: '0.34rem 0.5rem', gap: '0.3rem', fontSize: '0.84rem', fontWeight: 500, color: 'var(--ink-muted)' }}
+              >
+                <Eye size={16} />
+                <span>Reveal</span>
+              </button>
+            )}
             <button
               className="bare-icon-btn"
               onClick={handleResetHomeGame}
@@ -292,7 +269,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
               title="New puzzle"
               style={{ padding: '0.36rem', color: 'var(--ink-muted)' }}
             >
-              <RefreshCw size={20} />
+              <RefreshCw size={19} />
             </button>
             <button
               onClick={onOpenGames}
@@ -315,7 +292,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
             puzzle={activeKinship}
             onNextPuzzle={() => setKinshipIdx((n) => n + 1 + Math.floor(Math.random() * 11))}
             onSelectWord={onSelectWord}
-            onStreakChange={setGameStreak}
+            revealSignal={gameRevealSignal}
+            onStatusChange={handleGameStatus}
             hideHeader
           />
         )}
@@ -323,7 +301,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <WordForgeGame
             onSelectWord={onSelectWord}
             resetSignal={gameResetSignal}
-            onStreakChange={setGameStreak}
+            revealSignal={gameRevealSignal}
+            onStatusChange={handleGameStatus}
             hideHeader
           />
         )}
@@ -331,7 +310,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <CognateDetectiveGame
             onSelectWord={onSelectWord}
             resetSignal={gameResetSignal}
-            onStreakChange={setGameStreak}
+            revealSignal={gameRevealSignal}
+            onStatusChange={handleGameStatus}
             hideHeader
           />
         )}
@@ -339,7 +319,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <DoubletMatchmakerGame
             onSelectWord={onSelectWord}
             resetSignal={gameResetSignal}
-            onStreakChange={setGameStreak}
+            revealSignal={gameRevealSignal}
+            onStatusChange={handleGameStatus}
             hideHeader
           />
         )}
@@ -348,7 +329,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
             core={core}
             onSelectWord={onSelectWord}
             resetSignal={gameResetSignal}
-            onStreakChange={setGameStreak}
+            revealSignal={gameRevealSignal}
+            onStatusChange={handleGameStatus}
             hideHeader
           />
         )}
@@ -358,7 +340,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
             ipaAccent={ipaAccent}
             onSelectWord={onSelectWord}
             resetSignal={gameResetSignal}
-            onStreakChange={setGameStreak}
+            onStatusChange={handleGameStatus}
             hideHeader
           />
         )}

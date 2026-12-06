@@ -1,17 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ArrowUpLeft, Search } from 'lucide-react';
 import type { IndexEntry, RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
+import { PieNotationHelper } from './PieNotationHelper';
 import { getOriginVisualStyle, OriginIconCircle } from './OriginBadge';
 
 interface RootTreeExplorerProps {
   root: RootEntry;
   core: LexiconCore;
   userWords: Record<string, UserWordRecord>;
-  filterQuery: string;
   onSelectWord: (wordId: string) => void;
+  onBrowseOrigin: (langCode: string) => void;
 }
 
 interface TreeBranchNode {
@@ -61,7 +62,6 @@ function buildTreeBranches(root: RootEntry, core: LexiconCore, filterQuery: stri
   const matchesFilter = (e: IndexEntry) =>
     !q || foldDiacritics(e.word).includes(q) || foldDiacritics(e.shortGloss).includes(q);
 
-  // 1. Prefer real historical daughter branches from roots.json when >= 2 exist
   const histBranches: TreeBranchNode[] = [];
   const covered = new Set<string>();
 
@@ -82,7 +82,6 @@ function buildTreeBranches(root: RootEntry, core: LexiconCore, filterQuery: stri
   }
 
   if (histBranches.length >= 2) {
-    // Capture any root words not assigned to a named historical branch
     const leftover = root.wordIds
       .filter((id) => !covered.has(id))
       .map((id) => core.indexMap.get(id))
@@ -117,7 +116,6 @@ function buildTreeBranches(root: RootEntry, core: LexiconCore, filterQuery: stri
     return top;
   }
 
-  // 2. Single-branch root: partition by Origin pathway (if >= 2 origins exist)
   const allWords = root.wordIds
     .map((id) => core.indexMap.get(id))
     .filter((e): e is IndexEntry => Boolean(e && matchesFilter(e)));
@@ -145,18 +143,13 @@ function buildTreeBranches(root: RootEntry, core: LexiconCore, filterQuery: stri
       }));
   }
 
-  // 3. Same single origin: partition by morphological prefix clusters
   const byPrefix = new Map<string, { label: string; words: IndexEntry[] }>();
-  const coreStem: IndexEntry[] = [];
-
   for (const w of allWords) {
     const hit = COMMON_PREFIX_BUCKETS.find((b) => b.test.test(w.word));
     if (hit) {
       const cur = byPrefix.get(hit.key) || { label: hit.label, words: [] };
       cur.words.push(w);
       byPrefix.set(hit.key, cur);
-    } else {
-      coreStem.push(w);
     }
   }
 
@@ -165,7 +158,6 @@ function buildTreeBranches(root: RootEntry, core: LexiconCore, filterQuery: stri
     .sort((a, b) => b[1].words.length - a[1].words.length)
     .slice(0, 5);
 
-  // Move singletons back into coreStem
   const assignedIds = new Set(prefixGroups.flatMap(([, g]) => g.words.map((w) => w.id)));
   const remainingCore = allWords.filter((w) => !assignedIds.has(w.id));
 
@@ -194,7 +186,6 @@ function buildTreeBranches(root: RootEntry, core: LexiconCore, filterQuery: stri
     return nodes;
   }
 
-  // 4. Fallback single branch
   return [
     {
       id: 'all-descendants',
@@ -211,13 +202,13 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
   root,
   core,
   userWords,
-  filterQuery,
   onSelectWord,
+  onBrowseOrigin,
 }) => {
+  const [filterQuery, setFilterQuery] = useState('');
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 780 : false
   );
-  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
   const [expandedWordLists, setExpandedWordLists] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
@@ -229,7 +220,7 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
   }, []);
 
   useEffect(() => {
-    setCollapsedIds(new Set());
+    setFilterQuery('');
     setExpandedWordLists(new Set());
   }, [root.id]);
 
@@ -242,14 +233,10 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
   const showMeaning = Boolean(root.meaning && !/\broot$/i.test(root.meaning.trim()));
   const useDesktopFan = isDesktop && branches.length >= 2 && branches.length <= 4;
 
-  const toggleBranchCollapse = (id: string) => {
-    setCollapsedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
+  const mastered = root.wordIds.filter((w) => userWords[w]?.status === 'mastered');
+  const learning = root.wordIds.filter((w) => userWords[w]?.status === 'learning');
+  const pctM = Math.round((mastered.length / Math.max(1, root.wordIds.length)) * 100);
+  const pctL = Math.round((learning.length / Math.max(1, root.wordIds.length)) * 100);
 
   const toggleMoreWords = (id: string) => {
     setExpandedWordLists((prev) => {
@@ -260,21 +247,13 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
     });
   };
 
-  if (branches.length === 0) {
-    return (
-      <div style={{ padding: '1.5rem 1rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.92rem' }}>
-        No matching descendants for “{filterQuery}”.
-      </div>
-    );
-  }
-
   const renderWordPills = (branch: TreeBranchNode, initialLimit: number) => {
     const showAll = expandedWordLists.has(branch.id) || Boolean(filterQuery.trim());
     const shown = showAll ? branch.words : branch.words.slice(0, initialLimit);
     const remaining = branch.words.length - shown.length;
 
     return (
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.38rem', paddingTop: '0.5rem' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.38rem', paddingTop: '0.52rem' }}>
         {shown.map((entry) => {
           const st = userWords[entry.id]?.status || 'undiscovered';
           return (
@@ -284,10 +263,10 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
               className="chip chip-clickable"
               onClick={() => onSelectWord(entry.id)}
               title={`${entry.word} (${entry.pos}) — ${entry.shortGloss}`}
-              style={{ gap: '0.36rem', padding: '0.3rem 0.7rem' }}
+              style={{ gap: '0.36rem', padding: '0.3rem 0.72rem' }}
             >
               <span className={`status-dot ${st}`} />
-              <span className="word-specimen" style={{ fontSize: '0.98rem', fontWeight: 600 }}>
+              <span className="word-specimen" style={{ fontSize: '0.98rem', fontWeight: 500 }}>
                 {entry.word}
               </span>
             </button>
@@ -300,7 +279,7 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
             onClick={() => toggleMoreWords(branch.id)}
             style={{
               fontSize: '0.8rem',
-              fontWeight: 600,
+              fontWeight: 500,
               color: 'var(--accent)',
               padding: '0.3rem 0.65rem',
             }}
@@ -326,130 +305,197 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
     );
   };
 
+  const originAncestorNode = (centered: boolean) => (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: centered ? 'center' : 'flex-start' }}>
+      <button
+        type="button"
+        onClick={() => onBrowseOrigin(root.lang)}
+        className="chip chip-clickable"
+        title={`Browse all ${root.langName} roots`}
+        style={{
+          gap: '0.45rem',
+          padding: '0.32rem 0.8rem 0.32rem 0.42rem',
+          background: rootStyle.bg,
+          borderColor: 'transparent',
+          color: rootStyle.color,
+          fontWeight: 500,
+        }}
+      >
+        <OriginIconCircle lang={root.lang} langName={root.langName} size={22} iconSize={12} />
+        <span>{root.langName}</span>
+        <ArrowUpLeft size={13} style={{ opacity: 0.75 }} />
+      </button>
+      <div
+        aria-hidden="true"
+        style={{
+          width: '2px',
+          height: '16px',
+          background: 'var(--border-strong)',
+          marginLeft: centered ? 0 : '13px',
+        }}
+      />
+    </div>
+  );
+
+  const mainRootNode = (centered: boolean) => (
+    <div
+      className="root-tree-ancestor"
+      style={{
+        background: 'var(--bg-subtle)',
+        borderColor: 'var(--border-strong)',
+        width: centered ? 'fit-content' : '100%',
+        maxWidth: '100%',
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        gap: '0.55rem',
+        padding: '0.85rem 1.05rem',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.55rem 0.9rem' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap', minWidth: 0 }}>
+          <OriginIconCircle lang={root.lang} langName={root.langName} size={32} iconSize={18} />
+          <h1
+            className="word-specimen"
+            style={{
+              margin: 0,
+              fontSize: 'clamp(1.65rem, 3.8vw, 2.15rem)',
+              fontWeight: 500,
+              fontStyle: 'italic',
+              color: rootStyle.color,
+              lineHeight: 1.15,
+            }}
+          >
+            {sanitizeHistoricalForm(root.form)}
+          </h1>
+          <PieNotationHelper form={sanitizeHistoricalForm(root.form)} lang={root.lang} />
+          {showMeaning && (
+            <span style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--ink-primary)' }}>
+              “{root.meaning}”
+            </span>
+          )}
+        </div>
+
+        <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', whiteSpace: 'nowrap' }}>
+          <strong style={{ color: 'var(--accent-sage)', fontWeight: 600 }}>{mastered.length}</strong> mastered ·{' '}
+          <strong style={{ color: 'var(--accent-amber)', fontWeight: 600 }}>{learning.length}</strong> learning ·{' '}
+          <strong style={{ fontWeight: 600 }}>{root.totalWords}</strong> words
+        </div>
+      </div>
+
+      <div className="progress-track" style={{ height: '5px' }}>
+        <div className="progress-fill-sage" style={{ width: `${pctM}%` }} />
+        <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
+      </div>
+
+      {root.wordIds.length > 18 && (
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.4rem',
+            padding: '0.3rem 0.72rem',
+            borderRadius: 'var(--radius-pill)',
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            maxWidth: '240px',
+            marginTop: '0.1rem',
+          }}
+        >
+          <Search size={14} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />
+          <input
+            value={filterQuery}
+            onChange={(e) => setFilterQuery(e.target.value)}
+            placeholder="Filter words…"
+            style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.84rem', width: '100%' }}
+          />
+        </div>
+      )}
+    </div>
+  );
+
   // DESKTOP TOP-DOWN FAN-OUT TREE (2–4 daughter branches)
   if (useDesktopFan) {
     const n = branches.length;
     return (
-      <div className="root-tree-wrap" aria-label={`Etymological tree for ${root.form}`}>
-        {/* Centered Ancestor Root Node */}
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <div
-            className="root-tree-ancestor"
-            style={{
-              background: rootStyle.bg,
-              borderColor: rootStyle.color,
-            }}
-          >
-            <OriginIconCircle lang={root.lang} langName={root.langName} size={30} iconSize={17} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.06rem', minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', flexWrap: 'wrap' }}>
-                <span
-                  className="word-specimen"
-                  style={{ fontSize: '1.28rem', fontWeight: 700, fontStyle: 'italic', color: rootStyle.color, lineHeight: 1.15 }}
-                >
-                  {sanitizeHistoricalForm(root.form)}
-                </span>
-                <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
-                  {root.langName}
-                </span>
-              </div>
-              {showMeaning && (
-                <span style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', lineHeight: 1.3 }}>
-                  “{root.meaning}”
-                </span>
-              )}
-            </div>
+      <div className="card" style={{ padding: '1.35rem 1.45rem' }}>
+        <div className="root-tree-wrap" aria-label={`Etymological tree for ${root.form}`}>
+          {originAncestorNode(true)}
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            {mainRootNode(true)}
           </div>
-        </div>
 
-        {/* Crisp SVG Bezier Canopy Connecting Ancestor -> Daughter Branches */}
-        <svg
-          className="root-tree-canopy"
-          viewBox="0 0 1000 54"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {branches.map((b, i) => {
-            const xEnd = ((i + 0.5) / n) * 1000;
-            const bStyle = getOriginVisualStyle(b.langCode || '', b.langName);
-            return (
-              <path
-                key={b.id}
-                d={`M 500 0 C 500 28, ${xEnd} 22, ${xEnd} 54`}
-                fill="none"
-                stroke={bStyle.color}
-                strokeWidth="2.2"
-                strokeOpacity="0.48"
-                vectorEffect="non-scaling-stroke"
-              />
-            );
-          })}
-        </svg>
-
-        {/* Branch Columns */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`,
-            gap: '0.75rem',
-            alignItems: 'start',
-          }}
-        >
-          {branches.map((b) => {
-            const bStyle = getOriginVisualStyle(b.langCode || '', b.langName);
-            const isCollapsed = collapsedIds.has(b.id);
-            return (
-              <div
-                key={b.id}
-                className="root-tree-branch-card"
-                style={{ borderTop: `3px solid ${bStyle.color}` }}
+          {branches.length === 0 ? (
+            <div style={{ padding: '1.5rem 1rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.92rem' }}>
+              No matching descendants for “{filterQuery}”.
+            </div>
+          ) : (
+            <>
+              <svg
+                className="root-tree-canopy"
+                viewBox="0 0 1000 50"
+                preserveAspectRatio="none"
+                aria-hidden="true"
               >
-                <button
-                  type="button"
-                  onClick={() => toggleBranchCollapse(b.id)}
-                  aria-expanded={!isCollapsed}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '0.45rem',
-                    textAlign: 'left',
-                    padding: 0,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
-                    <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={13} />
-                    <div style={{ minWidth: 0 }}>
-                      <div
-                        className={b.isItalicForm ? 'word-specimen' : 'ui-heading'}
-                        style={{
-                          fontSize: b.isItalicForm ? '1.08rem' : '0.94rem',
-                          fontWeight: 700,
-                          fontStyle: b.isItalicForm ? 'italic' : 'normal',
-                          color: bStyle.color,
-                          lineHeight: 1.2,
-                          overflowWrap: 'anywhere',
-                        }}
-                      >
-                        {b.label}
-                      </div>
-                      <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
-                        {b.langName} · {b.words.length} {b.words.length === 1 ? 'word' : 'words'}
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronDown
-                    size={16}
-                    className={`chevron-rot ${!isCollapsed ? 'open' : ''}`}
-                    style={{ color: 'var(--ink-muted)', flexShrink: 0 }}
-                  />
-                </button>
+                {branches.map((b, i) => {
+                  const xEnd = ((i + 0.5) / n) * 1000;
+                  return (
+                    <path
+                      key={b.id}
+                      d={`M 500 0 C 500 26, ${xEnd} 20, ${xEnd} 50`}
+                      fill="none"
+                      stroke="var(--border-strong)"
+                      strokeWidth="2"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  );
+                })}
+              </svg>
 
-                {!isCollapsed && renderWordPills(b, 10)}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`,
+                  gap: '0.75rem',
+                  alignItems: 'start',
+                }}
+              >
+                {branches.map((b) => {
+                  const bStyle = getOriginVisualStyle(b.langCode || '', b.langName);
+                  return (
+                    <div
+                      key={b.id}
+                      className="root-tree-branch-card"
+                      style={{ borderTop: `3px solid ${bStyle.color}` }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
+                        <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={13} />
+                        <div style={{ minWidth: 0 }}>
+                          <div
+                            className={b.isItalicForm ? 'word-specimen' : 'ui-heading'}
+                            style={{
+                              fontSize: b.isItalicForm ? '1.1rem' : '0.94rem',
+                              fontWeight: 500,
+                              fontStyle: b.isItalicForm ? 'italic' : 'normal',
+                              color: bStyle.color,
+                              lineHeight: 1.2,
+                              overflowWrap: 'anywhere',
+                            }}
+                          >
+                            {b.label}
+                          </div>
+                          <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
+                            {b.langName} · {b.words.length} {b.words.length === 1 ? 'word' : 'words'}
+                          </div>
+                        </div>
+                      </div>
+
+                      {renderWordPills(b, 12)}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
+            </>
+          )}
         </div>
       </div>
     );
@@ -457,104 +503,60 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
 
   // MOBILE-FIRST & MULTI-BRANCH VERTICAL SPINE TREE (Zero Horizontal Overflow at 360px!)
   return (
-    <div className="root-tree-wrap" aria-label={`Etymological tree for ${root.form}`}>
-      {/* Root Trunk Cap */}
-      <div
-        className="root-tree-ancestor"
-        style={{
-          background: rootStyle.bg,
-          borderColor: rootStyle.color,
-          width: 'fit-content',
-          maxWidth: '100%',
-        }}
-      >
-        <OriginIconCircle lang={root.lang} langName={root.langName} size={28} iconSize={16} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.04rem', minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', flexWrap: 'wrap' }}>
-            <span
-              className="word-specimen"
-              style={{ fontSize: '1.2rem', fontWeight: 700, fontStyle: 'italic', color: rootStyle.color, lineHeight: 1.15 }}
-            >
-              {sanitizeHistoricalForm(root.form)}
-            </span>
-            <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
-              {root.langName}
-            </span>
+    <div className="card" style={{ padding: '1.25rem 1.25rem' }}>
+      <div className="root-tree-wrap" aria-label={`Etymological tree for ${root.form}`}>
+        {originAncestorNode(false)}
+        {mainRootNode(false)}
+
+        {branches.length === 0 ? (
+          <div style={{ padding: '1.5rem 1rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.92rem' }}>
+            No matching descendants for “{filterQuery}”.
           </div>
-          {showMeaning && (
-            <span style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)', lineHeight: 1.3 }}>
-              “{root.meaning}”
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Vertical Spine + Curved Elbow Branches */}
-      <div className="root-tree-spine" style={{ ['--tree-trunk' as string]: rootStyle.color }}>
-        {branches.map((b, idx) => {
-          const bStyle = getOriginVisualStyle(b.langCode || '', b.langName);
-          const isCollapsed = collapsedIds.has(b.id);
-          const isLast = idx === branches.length - 1;
-          return (
-            <div key={b.id} className={`root-tree-spine-row ${isLast ? 'is-last' : ''}`}>
-              <span className="root-tree-elbow" style={{ borderColor: bStyle.color }} aria-hidden="true" />
-              <div
-                className="root-tree-branch-card"
-                style={{ flex: 1, minWidth: 0, borderLeft: `3px solid ${bStyle.color}` }}
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleBranchCollapse(b.id)}
-                  aria-expanded={!isCollapsed}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '0.5rem',
-                    textAlign: 'left',
-                    padding: 0,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
-                    <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={13} />
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', flexWrap: 'wrap' }}>
-                        <span
-                          className={b.isItalicForm ? 'word-specimen' : 'ui-heading'}
-                          style={{
-                            fontSize: b.isItalicForm ? '1.08rem' : '0.94rem',
-                            fontWeight: 700,
-                            fontStyle: b.isItalicForm ? 'italic' : 'normal',
-                            color: bStyle.color,
-                            lineHeight: 1.2,
-                          }}
-                        >
-                          {b.label}
-                        </span>
-                        <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-                          {b.langName}
-                        </span>
+        ) : (
+          <div className="root-tree-spine">
+            {branches.map((b, idx) => {
+              const bStyle = getOriginVisualStyle(b.langCode || '', b.langName);
+              const isLast = idx === branches.length - 1;
+              return (
+                <div key={b.id} className={`root-tree-spine-row ${isLast ? 'is-last' : ''}`}>
+                  <span className="root-tree-elbow" aria-hidden="true" />
+                  <div
+                    className="root-tree-branch-card"
+                    style={{ flex: 1, minWidth: 0, borderLeft: `3px solid ${bStyle.color}` }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
+                        <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={13} />
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', flexWrap: 'wrap', minWidth: 0 }}>
+                          <span
+                            className={b.isItalicForm ? 'word-specimen' : 'ui-heading'}
+                            style={{
+                              fontSize: b.isItalicForm ? '1.1rem' : '0.94rem',
+                              fontWeight: 500,
+                              fontStyle: b.isItalicForm ? 'italic' : 'normal',
+                              color: bStyle.color,
+                              lineHeight: 1.2,
+                            }}
+                          >
+                            {b.label}
+                          </span>
+                          <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                            {b.langName}
+                          </span>
+                        </div>
                       </div>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--ink-muted)', flexShrink: 0 }}>
+                        {b.words.length}
+                      </span>
                     </div>
-                  </div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
-                      {b.words.length}
-                    </span>
-                    <ChevronDown
-                      size={17}
-                      className={`chevron-rot ${!isCollapsed ? 'open' : ''}`}
-                      style={{ color: 'var(--ink-muted)' }}
-                    />
-                  </div>
-                </button>
 
-                {!isCollapsed && renderWordPills(b, 8)}
-              </div>
-            </div>
-          );
-        })}
+                    {renderWordPills(b, 10)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

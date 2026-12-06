@@ -199,7 +199,7 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
                     padding: '0.32rem 0.62rem',
                     borderRadius: 'var(--radius-sm)',
                     fontSize: '1.05rem',
-                    fontWeight: active ? 700 : 500,
+                    fontWeight: 500,
                     background: active ? 'var(--ipa-accent)' : 'var(--bg-surface)',
                     color: active ? 'var(--ipa-ink)' : 'var(--ipa-accent)',
                     border: `1px solid ${active ? 'var(--ipa-accent)' : 'var(--border-subtle)'}`,

@@ -1,10 +1,12 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Grid2X2, RefreshCw } from 'lucide-react';
 import type { RootEntry } from '../types/lexicon';
 import type { LexiconCore } from '../lib/lexiconStore';
+import type { GameStageStatus } from '../lib/gameControls';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { getOriginVisualStyle, OriginIconCircle } from './OriginBadge';
 import { useGameAdvance } from '../lib/useSwipe';
+import { LoadingSpinner } from './LoadingSpinner';
 
 interface ConnectionGroup {
   root: RootEntry;
@@ -89,8 +91,10 @@ interface RootConnectionsGameProps {
   onSelectRoot: (rootId: string) => void;
   onOpenGames?: () => void;
   hideHeader?: boolean;
+  stickyFooter?: boolean;
   resetSignal?: number;
-  onStreakChange?: (streak: number) => void;
+  revealSignal?: number;
+  onStatusChange?: (status: GameStageStatus) => void;
 }
 
 export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
@@ -99,28 +103,18 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
   onSelectRoot,
   onOpenGames,
   hideHeader = false,
+  stickyFooter = false,
   resetSignal = 0,
-  onStreakChange,
+  revealSignal = 0,
+  onStatusChange,
 }) => {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 10000));
   const [selected, setSelected] = useState<string[]>([]);
   const [solvedRootIds, setSolvedRootIds] = useState<string[]>([]);
   const [hintText, setHintText] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [streak, setStreak] = useState(0);
-
-  useEffect(() => {
-    if (resetSignal === 0) return;
-    setSeed((s) => s + 1 + Math.floor(Math.random() * 23));
-    setSelected([]);
-    setSolvedRootIds([]);
-    setHintText(null);
-    setRevealed(false);
-  }, [resetSignal]);
-
-  useEffect(() => {
-    onStreakChange?.(streak);
-  }, [streak, onStreakChange]);
+  const lastResetRef = useRef(resetSignal);
+  const lastRevealRef = useRef(revealSignal);
 
   const groups = useMemo(() => pickConnectionsBoard(core, seed), [core, seed]);
 
@@ -175,6 +169,43 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
   const isWrongFull = selected.length === 4;
   const allSolved = groups.length === 4 && solvedRootIds.length === 4;
 
+  const handleNewBoard = useCallback(() => {
+    setSeed((s) => s + 1 + Math.floor(Math.random() * 23));
+    setSelected([]);
+    setSolvedRootIds([]);
+    setHintText(null);
+    setRevealed(false);
+  }, []);
+
+  const handleRevealAll = useCallback(() => {
+    setSolvedRootIds(groups.map((g) => g.root.id));
+    setSelected([]);
+    setHintText(null);
+    setRevealed(true);
+  }, [groups]);
+
+  useEffect(() => {
+    if (resetSignal !== lastResetRef.current) {
+      lastResetRef.current = resetSignal;
+      handleNewBoard();
+    }
+  }, [resetSignal, handleNewBoard]);
+
+  useEffect(() => {
+    if (revealSignal !== lastRevealRef.current) {
+      lastRevealRef.current = revealSignal;
+      if (!allSolved && groups.length === 4) handleRevealAll();
+    }
+  }, [revealSignal, allSolved, groups.length, handleRevealAll]);
+
+  useEffect(() => {
+    onStatusChange?.({
+      canReveal: groups.length === 4 && !allSolved,
+      solved: allSolved,
+      onNext: handleNewBoard,
+    });
+  }, [onStatusChange, groups.length, allSolved, handleNewBoard]);
+
   const handleToggle = (word: string) => {
     setHintText(null);
     setSelected((prev) => {
@@ -188,13 +219,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
           (g) => !solvedRootIds.includes(g.root.id) && next.every((w) => g.words.includes(w))
         );
         if (matched) {
-          setSolvedRootIds((cur) => {
-            const updated = [...cur, matched.root.id];
-            if (updated.length === 4) {
-              setStreak((st) => st + 1);
-            }
-            return updated;
-          });
+          setSolvedRootIds((cur) => [...cur, matched.root.id]);
           return [];
         }
         const oneAway = groups.some(
@@ -206,28 +231,12 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
     });
   };
 
-  const handleNewBoard = () => {
-    setSeed((s) => s + 1 + Math.floor(Math.random() * 23));
-    setSelected([]);
-    setSolvedRootIds([]);
-    setHintText(null);
-    setRevealed(false);
-  };
-
-  const handleRevealAll = () => {
-    setSolvedRootIds(groups.map((g) => g.root.id));
-    setSelected([]);
-    setHintText(null);
-    setRevealed(true);
-    setStreak(0);
-  };
-
   const advanceSwipe = useGameAdvance(allSolved, handleNewBoard);
 
   if (groups.length < 4) {
     return (
-      <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
-        Loading 4×4 root grid…
+      <div className="card" style={{ padding: '1.8rem' }}>
+        <LoadingSpinner size={30} minHeight="200px" label="Loading 4×4 root grid" />
       </div>
     );
   }
@@ -270,7 +279,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
 
       <h3 className="ui-heading game-instruction">Group into 4 shared-root families</h3>
 
-      {/* Solved Root Family Banners — generous breathing room, clean inline typographic words */}
+      {/* Solved Root Family Banners */}
       {solvedRootIds.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
           {solvedRootIds.map((rid) => {
@@ -297,7 +306,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
                       type="button"
                       onClick={() => onSelectRoot(g.root.id)}
                       className="word-specimen"
-                      style={{ fontSize: '1.18rem', fontWeight: 700, fontStyle: 'italic', color: style.color, padding: 0, lineHeight: 1 }}
+                      style={{ fontSize: '1.18rem', fontWeight: 500, fontStyle: 'italic', color: style.color, padding: 0, lineHeight: 1 }}
                     >
                       {sanitizeHistoricalForm(g.root.form)}
                     </button>
@@ -329,7 +338,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
                         className="word-specimen"
                         style={{
                           fontSize: '1.05rem',
-                          fontWeight: 600,
+                          fontWeight: 500,
                           color: 'var(--ink-primary)',
                           padding: '0.06rem 0.12rem',
                           lineHeight: 1.2,
@@ -385,7 +394,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
                   border: `1.5px solid ${border}`,
                   color,
                   fontSize: 'clamp(0.88rem, 2.8vw, 1.06rem)',
-                  fontWeight: 600,
+                  fontWeight: 500,
                   lineHeight: 1,
                   textAlign: 'center',
                   whiteSpace: 'nowrap',
@@ -401,18 +410,13 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
         </div>
       )}
 
-      {/* Footer — no obvious "0 of 4 selected" counter */}
+      {/* Hint text while playing, or completion banner */}
       {!allSolved ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: hintText ? 'space-between' : 'flex-end', flexWrap: 'wrap', gap: '0.5rem', minHeight: '24px' }}>
-          {hintText && (
-            <span style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
-              {hintText}
-            </span>
-          )}
-          <button type="button" onClick={handleRevealAll} style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
-            Reveal all
-          </button>
-        </div>
+        hintText ? (
+          <div style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
+            {hintText}
+          </div>
+        ) : null
       ) : (
         <div
           className={`view-enter card-subtle ${!revealed ? 'win-glow' : ''}`}
@@ -429,9 +433,11 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
           <span style={{ fontSize: '0.94rem', fontWeight: 600, color: !revealed ? 'var(--accent-sage)' : 'var(--ink-primary)' }}>
             {!revealed ? 'All 4 ancient root families connected!' : 'Here are all 4 root families.'}
           </span>
-          <button className="btn btn-primary game-next-btn" onClick={handleNewBoard}>
-            Next
-          </button>
+          {!stickyFooter && (
+            <button className="btn btn-primary game-next-btn" onClick={handleNewBoard}>
+              Next
+            </button>
+          )}
         </div>
       )}
     </div>

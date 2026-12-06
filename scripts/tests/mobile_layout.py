@@ -218,7 +218,7 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         if not svg or svg["width"] < 23:
             failures.append(f"[mobile-360] Header '{label}' icon too small: {svg}")
 
-    # 6. Verify Games top bar has NO back chevron, enlarged Refresh icon (>=21px), and Century Sorter reorder arrows work
+    # 6. Verify Games top bar has NO back chevron, Reveal + enlarged Refresh icon (>=21px), and pre-placed Century Sorter arrows + sticky Next
     page.goto(f"{base_url}#games/century", wait_until="networkidle")
     page.wait_for_timeout(350)
     if page.locator("button[aria-label='Back to all games']").count() > 0:
@@ -226,30 +226,29 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
     refresh_svg = page.locator("button[aria-label='New puzzle'] svg").first.bounding_box()
     if not refresh_svg or refresh_svg["width"] < 21:
         failures.append(f"[mobile-360] Game refresh icon too small: {refresh_svg}")
-    bank_cards = page.locator(".game-stage-center .card div[style*='repeat(2'] > button")
-    if bank_cards.count() >= 2:
-        bank_cards.nth(0).click()
-        bank_cards.nth(1).click()
-        page.wait_for_timeout(120)
-        ups = page.locator("button[aria-label$='earlier']")
-        downs = page.locator("button[aria-label$='later']")
-        if ups.count() != 2 or downs.count() != 2:
-            failures.append(f"[mobile-360] Century Sorter expected 2 up/down pairs after placing 2 words, got {ups.count()}/{downs.count()}")
-        elif not ups.nth(0).is_disabled() or ups.nth(1).is_disabled() or downs.nth(0).is_disabled() or not downs.nth(1).is_disabled():
-            failures.append("[mobile-360] Century Sorter top/bottom reorder chevron disabled states incorrect")
+    if page.locator("button[aria-label='Reveal answer']").count() == 0:
+        failures.append("[mobile-360] Century Sorter missing top-right Reveal button outside card")
+    ups = page.locator("button[aria-label$='earlier']")
+    downs = page.locator("button[aria-label$='later']")
+    if ups.count() != 4 or downs.count() != 4:
+        failures.append(f"[mobile-360] Century Sorter expected 4 pre-placed up/down pairs, got {ups.count()}/{downs.count()}")
+    elif not ups.nth(0).is_disabled() or ups.nth(1).is_disabled() or downs.nth(2).is_disabled() or not downs.nth(3).is_disabled():
+        failures.append("[mobile-360] Century Sorter top/bottom reorder chevron disabled states incorrect")
+    page.locator("button[aria-label='Reveal answer']").click()
+    page.wait_for_timeout(200)
+    if page.locator(".game-stage-center .card", has_text="Tap any word to explore").count() == 0:
+        failures.append("[mobile-360] Century Sorter missing 'Tap any word to explore' prompt when solved")
+    if page.locator(".game-action-bar button", has_text="Next").count() == 0:
+        failures.append("[mobile-360] Century Sorter missing sticky footer Next button when solved")
 
-    # 7. Verify Root Tree Visual Explorer renders cleanly with zero overflow on 360px mobile
+    # 7. Verify Root Tree Visual Explorer renders directly (Tree-only, no List tab) with Origin ancestor & zero overflow
     page.goto(f"{base_url}#root/ine-pro:*dwoh%E2%82%81", wait_until="networkidle")
     page.wait_for_timeout(350)
-    tree_tab = page.locator("button[role='tab']", has_text="Tree").first
-    if not tree_tab.is_visible():
-        failures.append("[mobile-360] Root detail Tree view tab not visible")
-    else:
-        tree_tab.click()
-        page.wait_for_timeout(200)
-        if not page.locator(".root-tree-wrap").first.is_visible():
-            failures.append("[mobile-360] Root Tree Explorer did not render after clicking Tree tab")
-        check_no_overflow(page, "Root Tree (*dwoh1)", "mobile-360", failures)
+    if not page.locator(".root-tree-wrap").first.is_visible():
+        failures.append("[mobile-360] Root Tree Explorer did not render directly on root detail page")
+    if page.locator("button[role='tab']", has_text="List").count() > 0:
+        failures.append("[mobile-360] Root detail List tab should be removed")
+    check_no_overflow(page, "Root Tree (*dwoh1)", "mobile-360", failures)
 
     # 8. Verify Search Modal polish: Bookmarked/Learning filters, substring <mark> highlight, and Recent Searches
     page.locator("button[aria-label='Search words, roots, or IPA']").click()
@@ -273,19 +272,33 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
     page.keyboard.press("Escape")
     page.wait_for_timeout(150)
 
-    # 9. Verify desktop Enter key advances solved game (Word Forge)
+    # 9. Verify Practice custom dropdown + switching category resets revealed state
+    page.goto(f"{base_url}#practice", wait_until="networkidle")
+    page.wait_for_timeout(350)
+    page.locator(".practice-action-bar button.btn-primary").click()
+    page.wait_for_timeout(200)
+    if page.locator(".practice-action-bar button", has_text="Next").count() == 0:
+        failures.append("[mobile-360] Practice reveal did not show Next button")
+    page.locator("button[aria-label='Practice mode']").click()
+    page.wait_for_timeout(150)
+    page.locator("[role='menu'][aria-label='Practice mode'] button", has_text="Word Meaning").click()
+    page.wait_for_timeout(300)
+    if page.locator(".practice-action-bar button", has_text="Next").count() > 0:
+        failures.append("[mobile-360] Switching practice category did not reset revealed answer state")
+
+    # 10. Verify desktop Enter key advances solved game (Word Forge)
     page.set_viewport_size({"width": 1280, "height": 800})
     page.goto(f"{base_url}#games/forge", wait_until="networkidle")
     page.wait_for_timeout(350)
-    page.get_by_role("button", name="Reveal").click()
+    page.locator("button[aria-label='Reveal answer']").click()
     page.wait_for_timeout(200)
-    if page.get_by_role("button", name="Next", exact=True).count() == 0:
-        failures.append("[desktop-1280] Word Forge Next button not visible after Reveal")
+    if page.locator(".game-action-bar button", has_text="Next").count() == 0:
+        failures.append("[desktop-1280] Word Forge sticky footer Next button not visible after Reveal")
     else:
         page.evaluate("document.activeElement?.blur()")
         page.keyboard.press("Enter")
         page.wait_for_timeout(250)
-        if page.get_by_role("button", name="Reveal").count() == 0:
+        if page.locator("button[aria-label='Reveal answer']").count() == 0:
             failures.append("[desktop-1280] Pressing Enter did not advance solved Word Forge puzzle")
 
 

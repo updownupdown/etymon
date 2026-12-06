@@ -514,7 +514,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       <span
                         className="word-specimen"
                         style={{
-                          fontWeight: 700,
+                          fontWeight: 500,
                           fontStyle: 'italic',
                           fontSize: '1.1rem',
                           color: getOriginVisualStyle(r.lang, r.langName).color,

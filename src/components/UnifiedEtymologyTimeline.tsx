@@ -437,7 +437,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                   className="word-specimen"
                   style={{
                     fontSize: '1.16rem',
-                    fontWeight: 700,
+                    fontWeight: 500,
                     fontStyle: 'italic',
                     color: styleMeta.color,
                     lineHeight: 1.25,
@@ -806,7 +806,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                 via{' '}
                 <span
                   className="word-specimen"
-                  style={{ fontStyle: 'italic', fontWeight: 600, color: livingCognates.viaRootColor || 'var(--root-accent)' }}
+                  style={{ fontStyle: 'italic', fontWeight: 500, color: livingCognates.viaRootColor || 'var(--root-accent)' }}
                 >
                   {livingCognates.viaRoot}
                 </span>
@@ -969,7 +969,7 @@ function renderFormattedSentence(paragraph: string): React.ReactNode {
         <span
           key={i}
           className="word-specimen"
-          style={{ fontStyle: 'italic', fontWeight: 600, color: 'var(--root-accent)' }}
+          style={{ fontStyle: 'italic', fontWeight: 500, color: 'var(--root-accent)' }}
         >
           {seg}
         </span>

@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   ArrowUpRight,
   AudioLines,
   BookOpen,
+  Check,
   CheckCircle2,
+  ChevronDown,
   GitBranch,
   Layers,
   Volume2,
@@ -12,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { CuratedTrack, WordDossier } from '../types/lexicon';
 import type { PracticeMode, UserWordRecord } from '../types/user';
-import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import { loadFormulas, loadWordDossier, type LexiconCore, type WordFormulaTuple } from '../lib/lexiconStore';
 import { isRecordDue, Rating, type Grade } from '../lib/userDb';
 import { playWordPronunciation } from '../lib/ipaData';
 import { pickBestQuote } from '../lib/literaryQuotes';
@@ -21,6 +24,7 @@ import { OriginLineage, RootToken } from './LinguisticPrimitives';
 import { getOriginVisualStyle } from './OriginBadge';
 import { useHorizontalSwipe } from '../lib/useSwipe';
 import { KnowledgeRingButton, type KnowledgeLevel } from './KnowledgeBadge';
+import { LoadingSpinner } from './LoadingSpinner';
 
 interface PracticeViewProps {
   core: LexiconCore;
@@ -36,6 +40,14 @@ interface PracticeViewProps {
 }
 
 type PromptKind = 'meaning' | 'root' | 'cloze' | 'ipa';
+
+const PRACTICE_MODE_OPTIONS: { value: PracticeMode; label: string }[] = [
+  { value: 'mixed', label: 'Smart Mix' },
+  { value: 'meaning', label: 'Word Meaning' },
+  { value: 'root', label: 'Root Detective' },
+  { value: 'cloze', label: 'Sentence Context' },
+  { value: 'ipa', label: 'IPA Pronunciation' },
+];
 
 function buildClozeSegments(text: string, targetWord: string): string[] | null {
   const escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -107,16 +119,67 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [revealed, setRevealed] = useState(false);
   const [selectedGrade, setSelectedGrade] = useState<Grade>(Rating.Good);
   const [activeDossier, setActiveDossier] = useState<WordDossier | null>(null);
+  const [formulasMap, setFormulasMap] = useState<Record<string, WordFormulaTuple>>({});
   const [loadingCard, setLoadingCard] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [sessionReviewed, setSessionReviewed] = useState(0);
   const [speaking, setSpeaking] = useState(false);
+  const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const [modeMenuCoords, setModeMenuCoords] = useState<{ top: number; left: number; width: number } | null>(null);
 
+  const modeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const modeMenuRef = useRef<HTMLDivElement | null>(null);
   const cardShownAtRef = useRef<number>(Date.now());
   const seenInSessionRef = useRef<Set<string>>(new Set());
   const userWordsRef = useRef(userWords);
   userWordsRef.current = userWords;
+
+  useEffect(() => {
+    let cancelled = false;
+    loadFormulas()
+      .then((m) => {
+        if (!cancelled) setFormulasMap(m);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!modeMenuOpen) return;
+    const update = () => {
+      const btn = modeBtnRef.current;
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const width = Math.min(230, vw - 24);
+      const left = Math.max(12, Math.min(rect.left, vw - width - 12));
+      const top = rect.bottom + 6;
+      setModeMenuCoords({ top, left, width });
+    };
+    update();
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      const t = e.target as Node | null;
+      if (!t) return;
+      if (modeBtnRef.current?.contains(t) || modeMenuRef.current?.contains(t)) return;
+      setModeMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModeMenuOpen(false);
+    };
+    window.addEventListener('resize', update);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('resize', update);
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [modeMenuOpen]);
 
   const curatedPool = useMemo(() => {
     const set = new Set<string>();
@@ -194,8 +257,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setCursor(0);
     setSessionReviewed(0);
     setRevealed(false);
+    setActiveDossier(null);
     setLoadError(null);
-  }, [collectionTrack, buildNextBatch]);
+  }, [collectionTrack, practiceMode, buildNextBatch]);
 
   const currentWordId = sessionQueue[cursor] || null;
 
@@ -413,23 +477,107 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       ? buildClozeSegments(quote.text, activeDossier.word)
       : null;
 
+  const activeModeMeta =
+    PRACTICE_MODE_OPTIONS.find((m) => m.value === practiceMode) || PRACTICE_MODE_OPTIONS[0];
+  const activeFormula: WordFormulaTuple | null =
+    cardReady && activeDossier
+      ? formulasMap[activeDossier.id] || formulasMap[activeDossier.word.toLowerCase()] || null
+      : null;
+
   return (
     <div className="practice-stage">
-      {/* Persistent Top Bar: Mode Select + Collection Pill + Animated Progress Bar */}
+      {/* Persistent Top Bar: Custom Mode Dropdown + Collection Pill + Borderless Progress Pill */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', flexWrap: 'wrap', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <select
-            className="ui-select"
-            value={practiceMode}
-            onChange={(e) => onModeChange(e.target.value as PracticeMode)}
+          <button
+            ref={modeBtnRef}
+            type="button"
+            onClick={() => setModeMenuOpen((v) => !v)}
+            aria-haspopup="menu"
+            aria-expanded={modeMenuOpen}
             aria-label="Practice mode"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              padding: '0.44rem 0.78rem',
+              borderRadius: 'var(--radius-md)',
+              background: modeMenuOpen ? 'var(--bg-subtle)' : 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              color: 'var(--ink-primary)',
+              fontSize: '0.9rem',
+              fontWeight: 500,
+              boxShadow: 'var(--shadow-sm)',
+              transition: 'background 140ms ease, border-color 140ms ease',
+            }}
           >
-            <option value="mixed">Smart Mix</option>
-            <option value="meaning">Word Meaning</option>
-            <option value="root">Root Detective</option>
-            <option value="cloze">Sentence Context</option>
-            <option value="ipa">IPA Pronunciation</option>
-          </select>
+            <span>{activeModeMeta.label}</span>
+            <ChevronDown
+              size={16}
+              className={`chevron-rot ${modeMenuOpen ? 'open' : ''}`}
+              style={{ color: modeMenuOpen ? 'var(--accent)' : 'var(--ink-muted)', flexShrink: 0 }}
+            />
+          </button>
+
+          {modeMenuOpen && modeMenuCoords &&
+            createPortal(
+              <div
+                ref={modeMenuRef}
+                role="menu"
+                aria-label="Practice mode"
+                style={{
+                  position: 'fixed',
+                  top: `${modeMenuCoords.top}px`,
+                  left: `${modeMenuCoords.left}px`,
+                  width: `${modeMenuCoords.width}px`,
+                  zIndex: 95,
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: 'var(--radius-lg)',
+                  boxShadow: 'var(--shadow-lg)',
+                  padding: '0.4rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.16rem',
+                }}
+              >
+                {PRACTICE_MODE_OPTIONS.map((opt) => {
+                  const active = opt.value === practiceMode;
+                  return (
+                    <button
+                      key={opt.value}
+                      role="menuitemradio"
+                      aria-checked={active}
+                      type="button"
+                      onClick={() => {
+                        setModeMenuOpen(false);
+                        if (opt.value !== practiceMode) {
+                          setRevealed(false);
+                          onModeChange(opt.value);
+                        }
+                      }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                        padding: '0.54rem 0.7rem',
+                        borderRadius: 'var(--radius-sm)',
+                        background: active ? 'var(--accent-soft)' : 'transparent',
+                        color: active ? 'var(--accent)' : 'var(--ink-primary)',
+                        fontSize: '0.92rem',
+                        fontWeight: 500,
+                        textAlign: 'left',
+                      }}
+                    >
+                      <span>{opt.label}</span>
+                      {active && <Check size={15} style={{ flexShrink: 0 }} />}
+                    </button>
+                  );
+                })}
+              </div>,
+              document.body
+            )}
 
           {collectionTrack && onClearCollection && (
             <button
@@ -444,7 +592,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           )}
         </div>
 
-        {/* Smoothly Animated Progress Pill */}
+        {/* Smoothly Animated Borderless Progress Pill */}
         <div
           className="practice-progress-pill"
           role="progressbar"
@@ -476,8 +624,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             </div>
           </div>
         ) : !cardReady || !activeDossier ? (
-          <div className="card" style={{ padding: '3rem 1.8rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.96rem', width: '100%' }}>
-            Loading card…
+          <div className="card" style={{ padding: '2rem 1.8rem', width: '100%' }}>
+            <LoadingSpinner size={30} minHeight="180px" label="Loading practice card" />
           </div>
         ) : (
         <div
@@ -537,7 +685,16 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
             {promptKind === 'root' && (
               <>
-                <div style={{ fontSize: '1.32rem', fontWeight: 500, maxWidth: '540px', lineHeight: 1.4, color: 'var(--ink-primary)' }}>
+                <div
+                  style={{
+                    fontSize: revealed ? '0.96rem' : '1.32rem',
+                    fontWeight: 500,
+                    maxWidth: '540px',
+                    lineHeight: 1.44,
+                    color: revealed ? 'var(--ink-secondary)' : 'var(--ink-primary)',
+                    transition: 'font-size 180ms ease, color 180ms ease',
+                  }}
+                >
                   {activeDossier.senses[0]?.gloss}
                 </div>
 
@@ -560,7 +717,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   </div>
                 )}
 
-                {siblings.length > 0 && !revealed && (
+                {siblings.length > 0 && (
                   <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
                     Related: {siblings.slice(0, 3).join(', ')}
                   </div>
@@ -637,7 +794,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                           fontWeight: 500,
                         }}
                       >
-                        root <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 600 }}>{activeDossier.lineage[0].form}</span>
+                        root <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 500 }}>{activeDossier.lineage[0].form}</span>
                         {activeDossier.lineage[0].meaning ? ` “${activeDossier.lineage[0].meaning}”` : ''}
                       </span>
                     </>
@@ -697,7 +854,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       <ArrowUpRight size={19} />
                     </button>
                   </div>
-                  {activeIpa && (
+                  {activeIpa && promptKind !== 'ipa' && (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
                       <span className="mono-ipa" style={{ fontSize: '1.08rem', color: 'var(--ipa-accent)' }}>
                         {activeIpa}
@@ -716,7 +873,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               )}
 
               {promptKind !== 'root' && (
-                <div style={{ fontSize: '1.05rem', lineHeight: 1.56, color: 'var(--ink-primary)' }}>
+                <div
+                  style={{
+                    fontSize: promptKind === 'meaning' ? '1.24rem' : '1.05rem',
+                    fontWeight: promptKind === 'meaning' ? 500 : 400,
+                    lineHeight: promptKind === 'meaning' ? 1.48 : 1.56,
+                    color: 'var(--ink-primary)',
+                  }}
+                >
                   {activeDossier.senses[0]?.gloss}
                 </div>
               )}
@@ -731,7 +895,31 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
               <WordAnatomy dossier={activeDossier} core={core} compact />
 
-              {activeDossier.lineage.length > 0 && (
+              {promptKind === 'meaning' && activeFormula && (
+                <div style={{ fontSize: '0.92rem', lineHeight: 1.5, color: 'var(--ink-secondary)' }}>
+                  <span
+                    style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      letterSpacing: '0.08em',
+                      color: 'var(--accent)',
+                      marginRight: '0.42rem',
+                      verticalAlign: '1px',
+                    }}
+                  >
+                    LIT.
+                  </span>
+                  <span className="word-specimen" style={{ fontStyle: 'italic', fontSize: '1.02rem', color: 'var(--ink-primary)' }}>
+                    “{activeFormula[0]}”
+                  </span>
+                  <span style={{ margin: '0 0.42rem', color: 'var(--ink-muted)' }}>→</span>
+                  <span style={{ color: 'var(--ink-primary)', fontWeight: 500 }}>
+                    {activeFormula[1]}
+                  </span>
+                </div>
+              )}
+
+              {promptKind !== 'meaning' && activeDossier.lineage.length > 0 && (
                 <OriginLineage
                   lineage={activeDossier.lineage}
                   roots={core.roots}

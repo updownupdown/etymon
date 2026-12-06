@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, ChevronDown, Dices, RefreshCw } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, Dices, Eye, RefreshCw } from 'lucide-react';
 import type { LexiconCore } from '../lib/lexiconStore';
 import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
 import { GAMES_CATALOG, type GameId, type GameMeta } from '../lib/gamesCatalog';
+import type { GameStageStatus } from '../lib/gameControls';
 import { KinshipPuzzleCard } from './KinshipPuzzleCard';
 import { WordForgeGame } from './WordForgeGame';
 import { IpaSprintGame } from './IpaSprintGame';
@@ -11,7 +12,7 @@ import { CognateDetectiveGame } from './CognateDetectiveGame';
 import { CenturySorterGame } from './CenturySorterGame';
 import { RootConnectionsGame } from './RootConnectionsGame';
 import { DoubletMatchmakerGame } from './DoubletMatchmakerGame';
-import { StreakBadge } from './StreakBadge';
+import { LoadingSpinner } from './LoadingSpinner';
 
 export { GAMES_CATALOG, type GameId, type GameMeta };
 
@@ -35,16 +36,36 @@ export const GamesView: React.FC<GamesViewProps> = ({
   const totalKinship = useMemo(() => Math.max(12, getAvailableKinshipCount(core)), [core]);
   const [kinshipIdx, setKinshipIdx] = useState(() => Math.floor(Math.random() * 10000));
   const [resetSignal, setResetSignal] = useState(0);
-  const [activeStreak, setActiveStreak] = useState(0);
+  const [revealSignal, setRevealSignal] = useState(0);
+  const [canReveal, setCanReveal] = useState(false);
+  const [showNext, setShowNext] = useState(false);
+  const [secondaryLabel, setSecondaryLabel] = useState<string | null>(null);
+  const nextHandlerRef = useRef<(() => void) | null>(null);
+  const secondaryHandlerRef = useRef<(() => void) | null>(null);
+
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerBtnRef = useRef<HTMLButtonElement | null>(null);
   const pickerMenuRef = useRef<HTMLDivElement | null>(null);
   const [pickerCoords, setPickerCoords] = useState<{ top: number; left: number; width: number } | null>(null);
 
   useEffect(() => {
-    setActiveStreak(0);
     setPickerOpen(false);
+    if (!activeGameId) {
+      setCanReveal(false);
+      setShowNext(false);
+      setSecondaryLabel(null);
+      nextHandlerRef.current = null;
+      secondaryHandlerRef.current = null;
+    }
   }, [activeGameId]);
+
+  const handleGameStatus = useCallback((status: GameStageStatus) => {
+    setCanReveal(status.canReveal);
+    setShowNext(Boolean(status.solved && status.onNext));
+    setSecondaryLabel(status.secondaryAction?.label ?? null);
+    nextHandlerRef.current = status.onNext ?? null;
+    secondaryHandlerRef.current = status.secondaryAction?.onClick ?? null;
+  }, []);
 
   useEffect(() => {
     if (!pickerOpen) return;
@@ -85,14 +106,14 @@ export const GamesView: React.FC<GamesViewProps> = ({
     [core, kinshipIdx, totalKinship]
   );
 
-  const nextRandomKinship = () => {
+  const nextRandomKinship = useCallback(() => {
     setKinshipIdx((cur) => {
       if (totalKinship <= 1) return 0;
       let next = Math.floor(Math.random() * totalKinship);
       if (next === cur % totalKinship) next = (cur + 1) % totalKinship;
       return next;
     });
-  };
+  }, [totalKinship]);
 
   const handleResetActive = () => {
     if (activeGameId === 'kinship') {
@@ -113,8 +134,8 @@ export const GamesView: React.FC<GamesViewProps> = ({
     const CurrentIcon = currentMeta.icon;
 
     return (
-      <div className="view-enter game-stage">
-        {/* Clean Single-Row Game Stage Bar: Current Game Dropdown (Left) | Streak + Reset (Right) */}
+      <div className={`game-stage ${showNext ? 'has-footer' : ''}`}>
+        {/* Clean Single-Row Game Stage Bar: Current Game Dropdown (Left) | Reveal + Refresh (Right) */}
         <div
           style={{
             display: 'flex',
@@ -150,7 +171,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
                 className="ui-heading"
                 style={{
                   fontSize: '1.18rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: 'var(--ink-primary)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -167,9 +188,19 @@ export const GamesView: React.FC<GamesViewProps> = ({
             </button>
           </div>
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }}>
-            {activeStreak >= 1 && (
-              <StreakBadge count={activeStreak} />
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+            {canReveal && (
+              <button
+                type="button"
+                className="bare-icon-btn"
+                onClick={() => setRevealSignal((n) => n + 1)}
+                aria-label="Reveal answer"
+                title="Reveal answer"
+                style={{ padding: '0.38rem 0.56rem', gap: '0.32rem', fontSize: '0.86rem', fontWeight: 500, color: 'var(--ink-muted)' }}
+              >
+                <Eye size={17} />
+                <span>Reveal</span>
+              </button>
             )}
             <button
               type="button"
@@ -184,7 +215,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
           </div>
         </div>
 
-        {/* Custom Game Switcher Dropdown */}
+        {/* Custom Game Switcher Dropdown — constant font-weight 500 to prevent 1px shift */}
         {pickerOpen && pickerCoords &&
           createPortal(
             <div
@@ -228,7 +259,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
                       background: active ? g.soft : 'transparent',
                       color: active ? g.accent : 'var(--ink-primary)',
                       fontSize: '0.94rem',
-                      fontWeight: active ? 700 : 500,
+                      fontWeight: 500,
                       textAlign: 'left',
                     }}
                   >
@@ -244,19 +275,21 @@ export const GamesView: React.FC<GamesViewProps> = ({
           )}
 
         {/* Vertically Centered Game Board */}
-        <div className="game-stage-center">
+        <div className="game-stage-center view-enter">
           {activeGameId === 'kinship' &&
             (kinshipPuzzle ? (
               <KinshipPuzzleCard
                 puzzle={kinshipPuzzle}
                 onNextPuzzle={nextRandomKinship}
                 onSelectWord={onSelectWord}
-                onStreakChange={setActiveStreak}
+                revealSignal={revealSignal}
+                onStatusChange={handleGameStatus}
                 hideHeader
+                stickyFooter
               />
             ) : (
-              <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
-                Loading root puzzle…
+              <div className="card" style={{ padding: '2rem' }}>
+                <LoadingSpinner size={30} minHeight="180px" label="Loading root puzzle" />
               </div>
             ))}
 
@@ -264,8 +297,10 @@ export const GamesView: React.FC<GamesViewProps> = ({
             <WordForgeGame
               onSelectWord={onSelectWord}
               resetSignal={resetSignal}
-              onStreakChange={setActiveStreak}
+              revealSignal={revealSignal}
+              onStatusChange={handleGameStatus}
               hideHeader
+              stickyFooter
             />
           )}
 
@@ -275,8 +310,10 @@ export const GamesView: React.FC<GamesViewProps> = ({
               onSelectWord={onSelectWord}
               onSelectRoot={onSelectRoot}
               resetSignal={resetSignal}
-              onStreakChange={setActiveStreak}
+              revealSignal={revealSignal}
+              onStatusChange={handleGameStatus}
               hideHeader
+              stickyFooter
             />
           )}
 
@@ -284,8 +321,10 @@ export const GamesView: React.FC<GamesViewProps> = ({
             <CognateDetectiveGame
               onSelectWord={onSelectWord}
               resetSignal={resetSignal}
-              onStreakChange={setActiveStreak}
+              revealSignal={revealSignal}
+              onStatusChange={handleGameStatus}
               hideHeader
+              stickyFooter
             />
           )}
 
@@ -294,8 +333,10 @@ export const GamesView: React.FC<GamesViewProps> = ({
               core={core}
               onSelectWord={onSelectWord}
               resetSignal={resetSignal}
-              onStreakChange={setActiveStreak}
+              revealSignal={revealSignal}
+              onStatusChange={handleGameStatus}
               hideHeader
+              stickyFooter
             />
           )}
 
@@ -303,8 +344,10 @@ export const GamesView: React.FC<GamesViewProps> = ({
             <DoubletMatchmakerGame
               onSelectWord={onSelectWord}
               resetSignal={resetSignal}
-              onStreakChange={setActiveStreak}
+              revealSignal={revealSignal}
+              onStatusChange={handleGameStatus}
               hideHeader
+              stickyFooter
             />
           )}
 
@@ -314,11 +357,34 @@ export const GamesView: React.FC<GamesViewProps> = ({
               ipaAccent={ipaAccent}
               onSelectWord={onSelectWord}
               resetSignal={resetSignal}
-              onStreakChange={setActiveStreak}
+              onStatusChange={handleGameStatus}
               hideHeader
             />
           )}
         </div>
+
+        {/* Sticky Footer Bar for Next (and Open Word in Word Forge) */}
+        {showNext && (
+          <div className={`game-action-bar ${secondaryLabel ? 'has-secondary' : ''}`}>
+            {secondaryLabel && (
+              <button
+                type="button"
+                className="btn btn-secondary game-next-btn"
+                onClick={() => secondaryHandlerRef.current?.()}
+              >
+                <ArrowUpRight size={17} /> {secondaryLabel}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-primary game-next-btn"
+              onClick={() => nextHandlerRef.current?.()}
+              style={secondaryLabel ? undefined : { width: '100%' }}
+            >
+              Next <ArrowRight size={17} />
+            </button>
+          </div>
+        )}
       </div>
     );
   }

@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, AudioLines, RefreshCw, Volume2 } from 'lucide-react';
 import type { IndexEntry } from '../types/lexicon';
 import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import type { GameStageStatus } from '../lib/gameControls';
 import { playWordPronunciation } from '../lib/ipaData';
-import { StreakBadge } from './StreakBadge';
 
 interface IpaSprintGameProps {
   core: LexiconCore;
@@ -12,7 +12,7 @@ interface IpaSprintGameProps {
   onOpenGames?: () => void;
   hideHeader?: boolean;
   resetSignal?: number;
-  onStreakChange?: (streak: number) => void;
+  onStatusChange?: (status: GameStageStatus) => void;
 }
 
 function stripIpaChrome(ipa: string): string {
@@ -32,14 +32,14 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
   onOpenGames,
   hideHeader = false,
   resetSignal = 0,
-  onStreakChange,
+  onStatusChange,
 }) => {
   const [quizSeed, setQuizSeed] = useState(() => Math.floor(Math.random() * 5000));
   const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
   const [advanceDelayMs, setAdvanceDelayMs] = useState<number>(950);
-  const [streak, setStreak] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const lastResetRef = useRef(resetSignal);
 
   useEffect(() => {
     return () => {
@@ -48,18 +48,23 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
   }, []);
 
   useEffect(() => {
-    if (resetSignal === 0) return;
-    if (timerRef.current) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
+    if (resetSignal !== lastResetRef.current) {
+      lastResetRef.current = resetSignal;
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      setQuizSeed((s) => s + 1 + Math.floor(Math.random() * 17));
+      setQuizAnswer(null);
     }
-    setQuizSeed((s) => s + 1 + Math.floor(Math.random() * 17));
-    setQuizAnswer(null);
   }, [resetSignal]);
 
   useEffect(() => {
-    onStreakChange?.(streak);
-  }, [streak, onStreakChange]);
+    onStatusChange?.({
+      canReveal: false,
+      solved: false,
+    });
+  }, [onStatusChange]);
 
   const ipaQuiz = useMemo(() => {
     const dailySet = new Set(core.collections.dailyPool);
@@ -184,7 +189,6 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
     const delayMs = isCorrect ? 950 : 2000;
     setAdvanceDelayMs(delayMs);
     setQuizAnswer(pickedId);
-    setStreak((s) => (isCorrect ? s + 1 : 0));
 
     timerRef.current = window.setTimeout(() => {
       setQuizSeed((s) => s + 1);
@@ -202,9 +206,6 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
             <AudioLines size={15} style={{ color: 'var(--ipa-accent)' }} />
             <span className="eyebrow" style={{ color: 'var(--ipa-accent)' }}>IPA Sound Sprint</span>
-            {streak >= 1 && (
-              <StreakBadge count={streak} />
-            )}
           </div>
 
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>

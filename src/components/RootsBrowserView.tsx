@@ -1,10 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Dices, GitFork, GraduationCap, LayoutGrid, Search, Sparkles } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Dices, GraduationCap, Search, Sparkles } from 'lucide-react';
 import type { RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
-import { PieNotationHelper } from './PieNotationHelper';
 import { OriginIconCircle, getOriginVisualStyle } from './OriginBadge';
 import { RootTreeExplorer } from './RootTreeExplorer';
 
@@ -45,17 +44,6 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
   const [sortBy, setSortBy] = useState<'size' | 'progress' | 'alpha'>('size');
   const [visibleCount, setVisibleCount] = useState(36);
 
-  const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
-  const [wordLimit, setWordLimit] = useState<number>(24);
-  const [rootWordFilter, setRootWordFilter] = useState('');
-  const [detailViewMode, setDetailViewMode] = useState<'list' | 'tree'>('list');
-
-  useEffect(() => {
-    setSelectedBranchId('all');
-    setWordLimit(24);
-    setRootWordFilter('');
-  }, [selectedRootId]);
-
   const activeRoot: RootEntry | null = selectedRootId ? core.rootMap.get(selectedRootId) || null : null;
 
   const filteredRoots = useMemo(() => {
@@ -85,240 +73,30 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
     return list;
   }, [core.roots, query, langFilter, sortBy, userWords]);
 
+  const handleBrowseOrigin = (langCode: string) => {
+    const hasFilter = LANG_FILTERS.some((lf) => lf.code === langCode);
+    setLangFilter(hasFilter ? langCode : 'all');
+    setQuery('');
+    setVisibleCount(36);
+    onSelectRoot(null);
+  };
+
   if (activeRoot) {
-    const mastered = activeRoot.wordIds.filter((w) => userWords[w]?.status === 'mastered');
-    const learning = activeRoot.wordIds.filter((w) => userWords[w]?.status === 'learning');
-    const pctM = Math.round((mastered.length / Math.max(1, activeRoot.wordIds.length)) * 100);
-    const pctL = Math.round((learning.length / Math.max(1, activeRoot.wordIds.length)) * 100);
-
-    const validBranches = activeRoot.branches
-      .map((b) => ({
-        ...b,
-        validWords: b.wordIds.filter((id) => core.indexMap.has(id)),
-      }))
-      .filter((b) => b.validWords.length > 0);
-
-    const activeBranch =
-      selectedBranchId === 'all'
-        ? null
-        : validBranches.find((b) => b.id === selectedBranchId) || null;
-
-    const baseWordIds = activeBranch
-      ? activeBranch.validWords
-      : activeRoot.wordIds.filter((id) => core.indexMap.has(id));
-
-    const q = foldDiacritics(rootWordFilter.trim());
-    const displayedWordIds = q
-      ? baseWordIds.filter((wid) => {
-          const idx = core.indexMap.get(wid);
-          return idx && (foldDiacritics(idx.word).includes(q) || foldDiacritics(idx.shortGloss).includes(q));
-        })
-      : baseWordIds;
-
     return (
-      <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.6rem' }}>
-          <div className="segmented-bar" role="tablist" aria-label="Root view mode">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={detailViewMode === 'list'}
-              className={`segmented-btn ${detailViewMode === 'list' ? 'active' : ''}`}
-              onClick={() => setDetailViewMode('list')}
-            >
-              <LayoutGrid size={14} /> List
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={detailViewMode === 'tree'}
-              className={`segmented-btn ${detailViewMode === 'tree' ? 'active' : ''}`}
-              onClick={() => setDetailViewMode('tree')}
-            >
-              <GitFork size={14} /> Tree
-            </button>
-          </div>
-
+      <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.6rem' }}>
           <button className="btn btn-primary btn-sm" onClick={() => onPracticeRoot(activeRoot)}>
             <GraduationCap size={15} /> Practice this root
           </button>
         </div>
 
-        {/* Unified Compact Root Header + Branch Filter + Scannable Word Grid / Visual Tree */}
-        <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-              <OriginIconCircle lang={activeRoot.lang} langName={activeRoot.langName} size={38} iconSize={22} />
-              <h1
-                className="word-specimen"
-                style={{
-                  margin: 0,
-                  fontSize: 'clamp(1.9rem, 4vw, 2.5rem)',
-                  fontWeight: 700,
-                  fontStyle: 'italic',
-                  color: getOriginVisualStyle(activeRoot.lang, activeRoot.langName).color,
-                  lineHeight: 1.2,
-                }}
-              >
-                {sanitizeHistoricalForm(activeRoot.form)}
-              </h1>
-              <PieNotationHelper form={sanitizeHistoricalForm(activeRoot.form)} lang={activeRoot.lang} />
-              {activeRoot.meaning && !/\broot$/i.test(activeRoot.meaning.trim()) && (
-                <span style={{ fontSize: '1.14rem', fontWeight: 500, color: 'var(--ink-primary)' }}>
-                  “{activeRoot.meaning}”
-                </span>
-              )}
-              <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', fontWeight: 500 }}>
-                {activeRoot.langName}
-              </span>
-            </div>
-
-            <div style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
-              <strong style={{ color: 'var(--accent-sage)' }}>{mastered.length}</strong> mastered ·{' '}
-              <strong style={{ color: 'var(--accent-amber)' }}>{learning.length}</strong> learning ·{' '}
-              <strong>{activeRoot.totalWords}</strong> words
-            </div>
-          </div>
-
-          <div className="progress-track" style={{ height: '6px' }}>
-            <div className="progress-fill-sage" style={{ width: `${pctM}%` }} />
-            <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
-          </div>
-
-          {((detailViewMode === 'list' && validBranches.length > 1) || activeRoot.wordIds.length > 18) && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.6rem', paddingTop: '0.15rem' }}>
-              {detailViewMode === 'list' && validBranches.length > 1 ? (
-                <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                  <button
-                    className={`chip ${selectedBranchId === 'all' ? 'chip-active' : 'chip-clickable'}`}
-                    onClick={() => {
-                      setSelectedBranchId('all');
-                      setWordLimit(24);
-                    }}
-                  >
-                    All ({activeRoot.wordIds.length})
-                  </button>
-                  {validBranches.slice(0, 8).map((b) => (
-                    <button
-                      key={b.id}
-                      className={`chip ${selectedBranchId === b.id ? 'chip-active' : 'chip-clickable'}`}
-                      onClick={() => {
-                        setSelectedBranchId(b.id);
-                        setWordLimit(24);
-                      }}
-                    >
-                      <span>{sanitizeHistoricalForm(b.form)}</span>
-                      <span style={{ fontSize: '0.76rem', opacity: 0.78 }}>{b.validWords.length}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                  Tap any branch to expand or collapse · tap a word to open
-                </span>
-              )}
-
-              {activeRoot.wordIds.length > 18 && (
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.4rem',
-                    padding: '0.34rem 0.75rem',
-                    borderRadius: 'var(--radius-pill)',
-                    background: 'var(--bg-canvas)',
-                    border: '1px solid var(--border-strong)',
-                    minWidth: '150px',
-                    flex: '1 1 160px',
-                    maxWidth: '240px',
-                  }}
-                >
-                  <Search size={14} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />
-                  <input
-                    value={rootWordFilter}
-                    onChange={(e) => setRootWordFilter(e.target.value)}
-                    placeholder="Filter words…"
-                    style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.84rem', width: '100%' }}
-                  />
-                </div>
-              )}
-            </div>
-          )}
-
-          {detailViewMode === 'tree' ? (
-            <RootTreeExplorer
-              root={activeRoot}
-              core={core}
-              userWords={userWords}
-              filterQuery={rootWordFilter}
-              onSelectWord={onSelectWord}
-            />
-          ) : (
-            <>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(215px, 1fr))',
-                  gap: '0.58rem',
-                }}
-              >
-                {displayedWordIds.slice(0, wordLimit).map((wid) => {
-                  const idx = core.indexMap.get(wid);
-                  if (!idx) return null;
-                  const st = userWords[wid]?.status || 'undiscovered';
-                  return (
-                    <button
-                      key={wid}
-                      className="card-interactive"
-                      onClick={() => onSelectWord(wid)}
-                      style={{
-                        textAlign: 'left',
-                        padding: '0.68rem 0.85rem',
-                        borderRadius: 'var(--radius-md)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '0.18rem',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.38rem', minWidth: 0 }}>
-                          <span className={`status-dot ${st}`} />
-                          <span className="word-specimen" style={{ fontWeight: 600, fontSize: '1.12rem' }}>{idx.word}</span>
-                        </span>
-                        <span style={{ fontSize: '0.76rem', fontStyle: 'italic', color: 'var(--ink-muted)', flexShrink: 0 }}>
-                          {idx.pos}
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.84rem',
-                          color: 'var(--ink-secondary)',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {idx.shortGloss}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {wordLimit < displayedWordIds.length && (
-                <div style={{ textAlign: 'center', paddingTop: '0.2rem' }}>
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setWordLimit((n) => n + 24)}
-                  >
-                    <ChevronDown size={15} />
-                    Show more ({displayedWordIds.length - wordLimit} remaining)
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </div>
+        <RootTreeExplorer
+          root={activeRoot}
+          core={core}
+          userWords={userWords}
+          onSelectWord={onSelectWord}
+          onBrowseOrigin={handleBrowseOrigin}
+        />
 
         <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '0.25rem' }}>
           <button
@@ -501,7 +279,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                       className="word-specimen"
                       style={{
                         fontSize: '1.46rem',
-                        fontWeight: 700,
+                        fontWeight: 500,
                         fontStyle: 'italic',
                         color: getOriginVisualStyle(r.lang, r.langName).color,
                         lineHeight: 1.25,

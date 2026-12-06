@@ -4,7 +4,7 @@ import {
   ChevronRight,
   Grid3X3,
   List,
-  MapPin,
+  Speech,
   Volume2,
 } from 'lucide-react';
 import type { IndexEntry } from '../types/lexicon';
@@ -36,56 +36,6 @@ const CONSONANT_MATRIX: { manner: string; cells: string[][] }[] = [
   { manner: 'Nasals & Glides', cells: [['m', 'w'], ['n', 'l', 'ɹ'], ['j'], ['ŋ']] },
 ];
 
-const GRAPHEME_PATTERNS: Record<string, RegExp> = {
-  'θ': /th/i,
-  'ð': /th/i,
-  'ʃ': /sh|ti(?=[aeiou])|ci(?=[aeiou])|si(?=[aeiou])|ss(?=[iu])|ch/i,
-  'ʒ': /su(?=[re])|si(?=o)|ge|z/i,
-  'tʃ': /tch|ch|tu(?=[r])/i,
-  'dʒ': /dge|dg|j|g(?=[eiy])/i,
-  'ŋ': /ng|n(?=[kgc])/i,
-  'f': /ph|ff|gh|f/i,
-  'v': /v/i,
-  'p': /pp|p/i,
-  'b': /bb|b/i,
-  't': /tt|t/i,
-  'd': /dd|d/i,
-  'ɾ': /tt|dd|t|d/i,
-  'k': /ck|qu|ch|k|c/i,
-  'ɡ': /gg|gu|g/i,
-  's': /ss|sc|ce|ci|cy|s/i,
-  'z': /zz|z|s/i,
-  'h': /wh|h/i,
-  'm': /mm|m/i,
-  'n': /nn|kn|n/i,
-  'l': /ll|l/i,
-  'ɹ': /rr|wr|r/i,
-  'w': /wh|qu|w/i,
-  'j': /y|eu|u/i,
-  'iː': /ee|ea|ie|ei|ae|e|i/i,
-  'ɪ': /i|y|e/i,
-  'ɛ': /ea|e/i,
-  'æ': /a/i,
-  'ə': /[aeiou]/i,
-  'ɜː': /ear|er|ir|ur|or/i,
-  'ɝ': /ear|er|ir|ur|or/i,
-  'ɚ': /er|or|ar|ur/i,
-  'ʌ': /ou|u|o/i,
-  'ɑː': /ar|al|a/i,
-  'ɑ': /a|o/i,
-  'ɒ': /o|a/i,
-  'ɔː': /au|aw|al|or|ough|o/i,
-  'ʊ': /oo|ou|u/i,
-  'uː': /oo|ou|ew|ue|ui|u/i,
-  'eɪ': /ai|ay|ei|ey|a/i,
-  'aɪ': /igh|ie|y|i/i,
-  'ɔɪ': /oi|oy/i,
-  'oʊ': /oa|ow|ou|o/i,
-  'əʊ': /oa|ow|ou|o/i,
-  'aʊ': /ou|ow/i,
-  'juː': /eu|ew|ue|u/i,
-};
-
 function splitAroundPhoneme(ipa: string, symbol: string): { before: string; match: string; after: string } | null {
   const clean = ipa.trim().replace(/^[/[]|[/\]]$/g, '');
   let idx = clean.indexOf(symbol);
@@ -104,32 +54,6 @@ function splitAroundPhoneme(ipa: string, symbol: string): { before: string; matc
     before: clean.slice(0, idx),
     match: matched,
     after: clean.slice(idx + matched.length),
-  };
-}
-
-function splitWordByPhoneme(word: string, symbol: string, relativePos: number): { before: string; match: string; after: string } {
-  const rx = GRAPHEME_PATTERNS[symbol];
-  if (!rx) return { before: '', match: '', after: word };
-  const globalRx = new RegExp(rx.source, 'gi');
-  const matches = Array.from(word.matchAll(globalRx));
-  if (!matches.length) return { before: '', match: '', after: word };
-
-  let best = matches[0];
-  let bestDist = Infinity;
-  for (const m of matches) {
-    const pos = (m.index ?? 0) / Math.max(1, word.length);
-    const dist = Math.abs(pos - relativePos);
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = m;
-    }
-  }
-  const start = best.index ?? 0;
-  const text = best[0];
-  return {
-    before: word.slice(0, start),
-    match: text,
-    after: word.slice(start + text.length),
   };
 }
 
@@ -210,9 +134,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
       ipaBefore: string;
       ipaMatch: string;
       ipaAfter: string;
-      wordBefore: string;
-      wordMatch: string;
-      wordAfter: string;
     }[] = [];
 
     for (const entry of core.index) {
@@ -220,9 +141,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
       if (entry.word.length < 3 || entry.word.length > 13) continue;
       const ipaSplit = splitAroundPhoneme(entry.ipa, sym);
       if (!ipaSplit) continue;
-      const totalIpaLen = Math.max(1, ipaSplit.before.length + ipaSplit.match.length + ipaSplit.after.length);
-      const relPos = ipaSplit.before.length / totalIpaLen;
-      const wordSplit = splitWordByPhoneme(entry.word, sym, relPos);
 
       let score = 0;
       if (dailySet.has(entry.id)) score += 30;
@@ -231,7 +149,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
       if (entry.word.length >= 4 && entry.word.length <= 8) score += 12;
       else if (entry.word.length <= 10) score += 6;
       if (entry.rootIds.length > 0) score += 6;
-      if (wordSplit.match) score += 5;
       // Spread across the alphabet rather than clustering all 'a...' words
       score += ((entry.id.charCodeAt(0) * 17 + entry.id.length * 7) % 11) * 0.25;
 
@@ -241,9 +158,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
         ipaBefore: ipaSplit.before,
         ipaMatch: ipaSplit.match,
         ipaAfter: ipaSplit.after,
-        wordBefore: wordSplit.before,
-        wordMatch: wordSplit.match,
-        wordAfter: wordSplit.after,
       });
     }
 
@@ -306,7 +220,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
           padding: '0.52rem 0.72rem',
           borderRadius: 'var(--radius-sm)',
           fontSize: '1.14rem',
-          fontWeight: active ? 700 : 500,
+          fontWeight: 500,
           background: active ? 'var(--ipa-accent)' : 'var(--bg-subtle)',
           color: active ? 'var(--ipa-ink)' : 'var(--ink-primary)',
           border: '1px solid transparent',
@@ -375,7 +289,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
           <div className="eyebrow" style={{ marginBottom: '0.3rem', color: 'var(--ipa-accent)' }}>
             Words with this sound
           </div>
-          {alignedWords.map(({ entry, ipaBefore, ipaMatch, ipaAfter, wordBefore, wordMatch, wordAfter }) => (
+          {alignedWords.map(({ entry, ipaBefore, ipaMatch, ipaAfter }) => (
             <div
               key={entry.id}
               style={{
@@ -394,27 +308,19 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                 }}
                 className="word-specimen"
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: wordMatch ? '1fr auto 1fr' : '1fr',
-                  alignItems: 'baseline',
+                  display: 'block',
                   fontSize: '1.12rem',
                   fontWeight: 500,
                   color: 'var(--ink-primary)',
                   textAlign: 'left',
                   minWidth: 0,
+                  whiteSpace: 'nowrap',
                   overflow: 'hidden',
+                  textOverflow: 'ellipsis',
                 }}
                 title={`Open ${entry.word}`}
               >
-                {wordMatch ? (
-                  <>
-                    <span style={{ textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden' }}>{wordBefore}</span>
-                    <span style={{ color: 'var(--ipa-accent)', fontWeight: 700 }}>{wordMatch}</span>
-                    <span style={{ textAlign: 'left', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{wordAfter}</span>
-                  </>
-                ) : (
-                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{entry.word}</span>
-                )}
+                {entry.word}
               </button>
 
               <div
@@ -594,14 +500,8 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
       className="view-enter"
       style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}
     >
-      {/* Simplified Header Row: Title + Chart Layout Toggle */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <div>
-          <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.65rem' }}>
-            IPA Sound Guide
-          </h1>
-        </div>
-
+      {/* Clean Chart Layout Toggle (header already identifies IPA) */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div className="segmented-bar" role="tablist" aria-label="IPA chart layout">
           <button
             role="tab"
@@ -617,7 +517,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
             className={`segmented-btn ${chartMode === 'mouth' ? 'active' : ''}`}
             onClick={() => setChartMode('mouth')}
           >
-            <MapPin size={15} /> Mouth
+            <Speech size={15} /> Articulation
           </button>
           <button
             role="tab"

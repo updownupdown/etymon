@@ -1,6 +1,6 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Link2, RefreshCw } from 'lucide-react';
-import { StreakBadge } from './StreakBadge';
+import type { GameStageStatus } from '../lib/gameControls';
 import { useGameAdvance } from '../lib/useSwipe';
 
 interface DoubletPair {
@@ -60,42 +60,35 @@ interface DoubletMatchmakerGameProps {
   onSelectWord: (wordId: string) => void;
   onOpenGames?: () => void;
   hideHeader?: boolean;
+  stickyFooter?: boolean;
   resetSignal?: number;
-  onStreakChange?: (streak: number) => void;
+  revealSignal?: number;
+  onStatusChange?: (status: GameStageStatus) => void;
 }
 
 export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   onSelectWord,
   onOpenGames,
   hideHeader = false,
+  stickyFooter = false,
   resetSignal = 0,
-  onStreakChange,
+  revealSignal = 0,
+  onStatusChange,
 }) => {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 5000));
   const [pickedLeft, setPickedLeft] = useState<string | null>(null);
   const [pickedRight, setPickedRight] = useState<string | null>(null);
   const [matchedLefts, setMatchedLefts] = useState<string[]>([]);
   const [wrongPair, setWrongPair] = useState<[string, string] | null>(null);
-  const [streak, setStreak] = useState(0);
+  const [revealed, setRevealed] = useState(false);
   const [lines, setLines] = useState<LineCoords[]>([]);
   const [boardSize, setBoardSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
 
   const boardRef = useRef<HTMLDivElement | null>(null);
   const leftRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const rightRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-
-  useEffect(() => {
-    if (resetSignal === 0) return;
-    setSeed((s) => s + 1 + Math.floor(Math.random() * 19));
-    setPickedLeft(null);
-    setPickedRight(null);
-    setMatchedLefts([]);
-    setWrongPair(null);
-  }, [resetSignal]);
-
-  useEffect(() => {
-    onStreakChange?.(streak);
-  }, [streak, onStreakChange]);
+  const lastResetRef = useRef(resetSignal);
+  const lastRevealRef = useRef(revealSignal);
 
   const pairs = useMemo(() => pickRoundPairs(seed), [seed]);
   const rightOrder = useMemo(() => {
@@ -148,22 +141,56 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
     return () => obs.disconnect();
   }, [matchedLefts, pairs, rightOrder]);
 
+  const allMatched = matchedLefts.length === pairs.length;
+
+  const handleNext = useCallback(() => {
+    setSeed((s) => s + 1 + Math.floor(Math.random() * 19));
+    setPickedLeft(null);
+    setPickedRight(null);
+    setMatchedLefts([]);
+    setWrongPair(null);
+    setRevealed(false);
+  }, []);
+
+  const handleReveal = useCallback(() => {
+    setMatchedLefts(pairs.map((p) => p.left));
+    setPickedLeft(null);
+    setPickedRight(null);
+    setWrongPair(null);
+    setRevealed(true);
+  }, [pairs]);
+
+  useEffect(() => {
+    if (resetSignal !== lastResetRef.current) {
+      lastResetRef.current = resetSignal;
+      handleNext();
+    }
+  }, [resetSignal, handleNext]);
+
+  useEffect(() => {
+    if (revealSignal !== lastRevealRef.current) {
+      lastRevealRef.current = revealSignal;
+      if (!allMatched) handleReveal();
+    }
+  }, [revealSignal, allMatched, handleReveal]);
+
+  useEffect(() => {
+    onStatusChange?.({
+      canReveal: !allMatched,
+      solved: allMatched,
+      onNext: handleNext,
+    });
+  }, [onStatusChange, allMatched, handleNext]);
+
   const evaluatePair = (l: string, r: string) => {
     const match = pairs.find((p) => p.left === l && p.right === r);
     if (match) {
-      setMatchedLefts((prev) => {
-        const next = [...prev, l];
-        if (next.length === pairs.length) {
-          setStreak((st) => st + 1);
-        }
-        return next;
-      });
+      setMatchedLefts((prev) => [...prev, l]);
       setPickedLeft(null);
       setPickedRight(null);
       setWrongPair(null);
     } else {
       setWrongPair([l, r]);
-      setStreak(0);
     }
   };
 
@@ -206,16 +233,6 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
     if (pickedLeft) evaluatePair(pickedLeft, w);
   };
 
-  const handleNext = () => {
-    setSeed((s) => s + 1 + Math.floor(Math.random() * 19));
-    setPickedLeft(null);
-    setPickedRight(null);
-    setMatchedLefts([]);
-    setWrongPair(null);
-  };
-
-  const allMatched = matchedLefts.length === pairs.length;
-
   const advanceSwipe = useGameAdvance(allMatched, handleNext);
   const lastMatchedPair = matchedLefts.length > 0 ? pairs.find((p) => p.left === matchedLefts[matchedLefts.length - 1]) : null;
 
@@ -237,9 +254,6 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
             <Link2 size={15} style={{ color: 'var(--accent)' }} />
             <span className="eyebrow" style={{ color: 'var(--accent)' }}>Doublet Matchmaker</span>
-            {streak >= 1 && (
-              <StreakBadge count={streak} />
-            )}
           </div>
 
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
@@ -433,20 +447,20 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
 
       {lastMatchedPair && (
         <div
-          className={`view-enter card-subtle ${allMatched ? 'win-glow' : ''}`}
+          className={`view-enter card-subtle ${allMatched && !revealed ? 'win-glow' : ''}`}
           style={{
             padding: '0.95rem 1.15rem',
             display: 'flex',
             flexDirection: 'column',
             gap: '0.45rem',
-            border: allMatched ? '1.5px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
+            border: allMatched && !revealed ? '1.5px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
           }}
         >
-          <div style={{ fontSize: '0.94rem', fontWeight: 700, color: 'var(--accent-sage)' }}>
+          <div style={{ fontSize: '0.94rem', fontWeight: 600, color: 'var(--accent-sage)' }}>
             <span className="word-specimen">{lastMatchedPair.left}</span> +{' '}
             <span className="word-specimen">{lastMatchedPair.right}</span> ←{' '}
             <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>{lastMatchedPair.sourceLang}</span>{' '}
-            <span className="word-specimen" style={{ fontStyle: 'italic' }}>{lastMatchedPair.source}</span>
+            <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 500 }}>{lastMatchedPair.source}</span>
           </div>
           <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
             {lastMatchedPair.note}
@@ -456,9 +470,11 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
               <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
                 Tap any word above to open its dossier
               </span>
-              <button className="btn btn-primary game-next-btn" onClick={handleNext}>
-                Next
-              </button>
+              {!stickyFooter && (
+                <button className="btn btn-primary game-next-btn" onClick={handleNext}>
+                  Next
+                </button>
+              )}
             </div>
           )}
         </div>

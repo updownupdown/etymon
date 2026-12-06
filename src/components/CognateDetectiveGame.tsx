@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check, Earth, RefreshCw } from 'lucide-react';
+import type { GameStageStatus } from '../lib/gameControls';
 import { CountryFlag } from './CountryFlag';
-import { StreakBadge } from './StreakBadge';
 import { useGameAdvance } from '../lib/useSwipe';
 
 interface CognateOption {
@@ -254,24 +254,29 @@ interface CognateDetectiveGameProps {
   onSelectWord: (wordId: string) => void;
   onOpenGames?: () => void;
   hideHeader?: boolean;
+  stickyFooter?: boolean;
   resetSignal?: number;
-  onStreakChange?: (streak: number) => void;
+  revealSignal?: number;
+  onStatusChange?: (status: GameStageStatus) => void;
 }
 
 export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
   onSelectWord,
   onOpenGames,
   hideHeader = false,
+  stickyFooter = false,
   resetSignal = 0,
-  onStreakChange,
+  revealSignal = 0,
+  onStatusChange,
 }) => {
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * CHALLENGES.length));
   const [wrongClicks, setWrongClicks] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
-  const [streak, setStreak] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const lastResetRef = React.useRef(resetSignal);
+  const lastRevealRef = React.useRef(revealSignal);
 
-  React.useEffect(() => {
-    if (resetSignal === 0) return;
+  const handleNext = React.useCallback(() => {
     setIdx((cur) => {
       let next = Math.floor(Math.random() * CHALLENGES.length);
       if (next === cur) next = (cur + 1) % CHALLENGES.length;
@@ -279,11 +284,35 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
     });
     setWrongClicks([]);
     setSolved(false);
-  }, [resetSignal]);
+    setRevealed(false);
+  }, []);
+
+  const handleReveal = React.useCallback(() => {
+    setSolved(true);
+    setRevealed(true);
+  }, []);
 
   React.useEffect(() => {
-    onStreakChange?.(streak);
-  }, [streak, onStreakChange]);
+    if (resetSignal !== lastResetRef.current) {
+      lastResetRef.current = resetSignal;
+      handleNext();
+    }
+  }, [resetSignal, handleNext]);
+
+  React.useEffect(() => {
+    if (revealSignal !== lastRevealRef.current) {
+      lastRevealRef.current = revealSignal;
+      if (!solved) handleReveal();
+    }
+  }, [revealSignal, solved, handleReveal]);
+
+  React.useEffect(() => {
+    onStatusChange?.({
+      canReveal: !solved,
+      solved,
+      onNext: handleNext,
+    });
+  }, [onStatusChange, solved, handleNext]);
 
   const challenge = CHALLENGES[idx % CHALLENGES.length];
   const options = useMemo(() => seededShuffle(challenge.options, idx * 31 + 17), [challenge, idx]);
@@ -292,21 +321,9 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
     if (solved) return;
     if (opt.isFalseFriend) {
       setSolved(true);
-      setStreak((s) => (wrongClicks.length === 0 ? s + 1 : 1));
     } else if (!wrongClicks.includes(opt.code + opt.word)) {
       setWrongClicks((prev) => [...prev, opt.code + opt.word]);
-      setStreak(0);
     }
-  };
-
-  const handleNext = () => {
-    setIdx((cur) => {
-      let next = Math.floor(Math.random() * CHALLENGES.length);
-      if (next === cur) next = (cur + 1) % CHALLENGES.length;
-      return next;
-    });
-    setWrongClicks([]);
-    setSolved(false);
   };
 
   const advanceSwipe = useGameAdvance(solved, handleNext);
@@ -329,9 +346,6 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
             <Earth size={15} style={{ color: 'var(--origin-greek)' }} />
             <span className="eyebrow" style={{ color: 'var(--origin-greek)' }}>Cognate Detective</span>
-            {streak >= 1 && (
-              <StreakBadge count={streak} />
-            )}
           </div>
 
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
@@ -367,7 +381,7 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
             type="button"
             onClick={() => onSelectWord(challenge.english === 'embarrassed' ? 'embarrass' : challenge.english)}
             className="word-specimen"
-            style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--ink-primary)', padding: 0, lineHeight: 1.2 }}
+            style={{ fontSize: '1.55rem', fontWeight: 500, color: 'var(--ink-primary)', padding: 0, lineHeight: 1.2 }}
           >
             {challenge.english}
           </button>
@@ -417,7 +431,7 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '0.6rem' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', minWidth: 0 }}>
-                  <span className="word-specimen" style={{ fontSize: '1.25rem', fontWeight: 600, color, lineHeight: 1.25, overflowWrap: 'anywhere' }}>
+                  <span className="word-specimen" style={{ fontSize: '1.25rem', fontWeight: 500, color, lineHeight: 1.25, overflowWrap: 'anywhere' }}>
                     {opt.word}
                   </span>
                   {isWinner && <Check size={17} style={{ color: 'var(--accent-sage)', flexShrink: 0 }} />}
@@ -439,26 +453,28 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
 
       {solved && (
         <div
-          className="view-enter card-subtle win-glow"
+          className={`view-enter card-subtle ${!revealed ? 'win-glow' : ''}`}
           style={{
             padding: '1rem 1.15rem',
             display: 'flex',
             flexDirection: 'column',
             gap: '0.55rem',
-            border: '1.5px solid var(--accent-sage)',
+            border: !revealed ? '1.5px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
           }}
         >
-          <div style={{ fontSize: '0.96rem', fontWeight: 700, color: 'var(--accent-sage)' }}>
-            Caught the false friend!
+          <div style={{ fontSize: '0.96rem', fontWeight: 600, color: !revealed ? 'var(--accent-sage)' : 'var(--ink-primary)' }}>
+            {!revealed ? 'Caught the false friend!' : 'Here’s the false friend:'}
           </div>
           <p style={{ margin: 0, fontSize: '0.93rem', color: 'var(--ink-secondary)', lineHeight: 1.56 }}>
             {challenge.explanation}
           </p>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.15rem' }}>
-            <button className="btn btn-primary game-next-btn" onClick={handleNext}>
-              Next
-            </button>
-          </div>
+          {!stickyFooter && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.15rem' }}>
+              <button className="btn btn-primary game-next-btn" onClick={handleNext}>
+                Next
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

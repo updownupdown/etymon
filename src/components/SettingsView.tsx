@@ -178,41 +178,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           />
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', paddingTop: '0.95rem', borderTop: '1px solid var(--border-subtle)' }}>
-          <div>
-            <div style={{ fontWeight: 600, fontSize: '0.98rem' }}>Daily Practice Goal</div>
-            <div style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>Target spaced-repetition reviews per day</div>
-          </div>
-          <RadioGroupRow
-            name="Daily Practice Goal"
-            value={preferences.dailyGoal}
-            options={[
-              { value: 8, label: '8' },
-              { value: 12, label: '12' },
-              { value: 20, label: '20' },
-              { value: 30, label: '30' },
-            ]}
-            onChange={(val) => onUpdatePreferences({ dailyGoal: val })}
-          />
-        </div>
       </div>
 
-      {/* Install as App (PWA) */}
-      <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+      {/* Install as App (PWA) — clean, concise */}
+      <div className="card" style={{ padding: '1.25rem 1.45rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
         <div style={{ maxWidth: '500px' }}>
-          <div className="eyebrow" style={{ color: 'var(--accent)' }}>Install App</div>
-          <div style={{ fontWeight: 600, fontSize: '1.02rem', marginTop: '0.2rem' }}>
-            Install Etymon on your device
-          </div>
-          <p style={{ margin: '0.22rem 0 0', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
+          <div style={{ fontWeight: 600, fontSize: '0.98rem' }}>Add to Home Screen</div>
+          <p style={{ margin: '0.2rem 0 0', fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
             {canInstallPwa
-              ? 'Launch Etymon full-screen from your home screen or desktop dock with offline support.'
-              : 'Use your browser’s “Install App” or “Add to Home Screen” menu to install Etymon as a standalone PWA.'}
+              ? 'Launch full-screen with offline access.'
+              : 'Use your browser’s “Add to Home Screen” or “Install App” menu for offline access.'}
           </p>
         </div>
         {canInstallPwa && (
           <button className="btn btn-primary btn-sm" onClick={onInstallPwa}>
-            <Smartphone size={15} /> Install Etymon
+            <Smartphone size={15} /> Install
           </button>
         )}
       </div>

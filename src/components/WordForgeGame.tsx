@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Hammer, RefreshCw, RotateCcw } from 'lucide-react';
-import { StreakBadge } from './StreakBadge';
+import type { GameStageStatus } from '../lib/gameControls';
 import { useGameAdvance } from '../lib/useSwipe';
 
 type ForgeRole = 'prefix' | 'root' | 'suffix';
@@ -477,25 +477,32 @@ interface WordForgeGameProps {
   onSelectWord: (wordId: string) => void;
   onOpenGames?: () => void;
   hideHeader?: boolean;
+  stickyFooter?: boolean;
   resetSignal?: number;
-  onStreakChange?: (streak: number) => void;
+  revealSignal?: number;
+  onStatusChange?: (status: GameStageStatus) => void;
 }
 
 export const WordForgeGame: React.FC<WordForgeGameProps> = ({
   onSelectWord,
   onOpenGames,
   hideHeader = false,
+  stickyFooter = false,
   resetSignal = 0,
-  onStreakChange,
+  revealSignal = 0,
+  onStatusChange,
 }) => {
   const [index, setIndex] = useState(() => Math.floor(Math.random() * FORGE_CHALLENGES.length));
   const [slots, setSlots] = useState<Partial<Record<ForgeRole, ForgePiece>>>({});
   const [solved, setSolved] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  const [streak, setStreak] = useState(0);
+  const lastResetRef = React.useRef(resetSignal);
+  const lastRevealRef = React.useRef(revealSignal);
 
-  React.useEffect(() => {
-    if (resetSignal === 0) return;
+  const challenge = FORGE_CHALLENGES[index % FORGE_CHALLENGES.length];
+  const columns = useMemo<ForgeRole[]>(() => challenge.solution.map((s) => s.kind), [challenge]);
+
+  const handleNext = React.useCallback(() => {
     setIndex((cur) => {
       if (FORGE_CHALLENGES.length <= 1) return 0;
       let next = Math.floor(Math.random() * FORGE_CHALLENGES.length);
@@ -505,22 +512,51 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
     setSlots({});
     setSolved(false);
     setRevealed(false);
-  }, [resetSignal]);
+  }, []);
+
+  const handleReveal = React.useCallback(() => {
+    const solvedSlots: Partial<Record<ForgeRole, ForgePiece>> = {};
+    for (const p of challenge.solution) solvedSlots[p.kind] = p;
+    setSlots(solvedSlots);
+    setSolved(true);
+    setRevealed(true);
+  }, [challenge]);
 
   React.useEffect(() => {
-    onStreakChange?.(streak);
-  }, [streak, onStreakChange]);
+    if (resetSignal !== lastResetRef.current) {
+      lastResetRef.current = resetSignal;
+      handleNext();
+    }
+  }, [resetSignal, handleNext]);
 
-  const challenge = FORGE_CHALLENGES[index % FORGE_CHALLENGES.length];
-  const columns = useMemo<ForgeRole[]>(() => challenge.solution.map((s) => s.kind), [challenge]);
+  React.useEffect(() => {
+    if (revealSignal !== lastRevealRef.current) {
+      lastRevealRef.current = revealSignal;
+      if (!solved) handleReveal();
+    }
+  }, [revealSignal, solved, handleReveal]);
+
+  React.useEffect(() => {
+    onStatusChange?.({
+      canReveal: !solved,
+      solved,
+      onNext: handleNext,
+      secondaryAction: solved
+        ? {
+            label: 'Open Word',
+            onClick: () => onSelectWord(challenge.word),
+          }
+        : undefined,
+    });
+  }, [onStatusChange, solved, handleNext, onSelectWord, challenge.word]);
 
   const columnTiles = useMemo(() => {
     const map: Record<ForgeRole, ForgePiece[]> = { prefix: [], root: [], suffix: [] };
     for (const p of [...challenge.solution, ...challenge.decoys]) {
       map[p.kind].push(p);
     }
-    // Give 4 options per column (3-5 range) by adding distinct role-matched decoys
-    const targetPerColumn = columns.length === 2 ? 4 : 4;
+    // Give 4 options per column by adding distinct role-matched decoys
+    const targetPerColumn = 4;
     for (const role of columns) {
       const existingTexts = new Set(map[role].map((p) => p.text.toLowerCase()));
       const existingMeanings = new Set(map[role].map((p) => p.meaning.toLowerCase()));
@@ -556,7 +592,6 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
         const candidate = columns.map((r) => next[r]!.text).join('');
         if (candidate === challenge.word) {
           setSolved(true);
-          setStreak((s) => s + 1);
         }
       }
       return next;
@@ -570,27 +605,6 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
       delete next[role];
       return next;
     });
-  };
-
-  const handleNext = () => {
-    setIndex((cur) => {
-      if (FORGE_CHALLENGES.length <= 1) return 0;
-      let next = Math.floor(Math.random() * FORGE_CHALLENGES.length);
-      if (next === cur) next = (cur + 1) % FORGE_CHALLENGES.length;
-      return next;
-    });
-    setSlots({});
-    setSolved(false);
-    setRevealed(false);
-  };
-
-  const handleReveal = () => {
-    const solvedSlots: Partial<Record<ForgeRole, ForgePiece>> = {};
-    for (const p of challenge.solution) solvedSlots[p.kind] = p;
-    setSlots(solvedSlots);
-    setSolved(true);
-    setRevealed(true);
-    setStreak(0);
   };
 
   const advanceSwipe = useGameAdvance(solved, handleNext);
@@ -615,9 +629,6 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
             <span className="eyebrow" style={{ color: 'var(--accent)' }}>
               Word Forge
             </span>
-            {streak > 0 && (
-              <StreakBadge count={streak} />
-            )}
           </div>
 
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
@@ -649,7 +660,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
         </div>
       )}
 
-      {/* Larger Definition & LIT. Clue Banner (no redundant prompt heading) */}
+      {/* Definition & Progressive 5s Unblurring LIT. Clue Banner */}
       <div
         style={{
           padding: '0.72rem 0.95rem',
@@ -667,7 +678,11 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
           <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', marginRight: '0.4rem' }}>
             LIT.
           </span>
-          <span className="word-specimen" style={{ fontStyle: 'italic' }}>
+          <span
+            key={`${index}-${challenge.word}`}
+            className={`word-specimen ${solved ? '' : 'lit-unblur'}`}
+            style={{ fontStyle: 'italic' }}
+          >
             “{challenge.literal}”
           </span>
         </div>
@@ -746,7 +761,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
                     color: isWrongFull ? 'var(--accent-amber)' : slotted ? tone.color : 'var(--ink-muted)',
                     fontFamily: slotted ? 'var(--font-serif)' : 'var(--font-sans)',
                     fontSize: slotted ? '1.14rem' : '0.82rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: slotted ? 'pointer' : 'default',
                     transition: 'all 140ms ease',
                   }}
@@ -761,7 +776,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
                     : '—'}
                 </button>
 
-                {/* Column Fragment Cards (no redundant PREFIX/ROOT/SUFFIX micro-label inside cards) */}
+                {/* Column Fragment Cards */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.38rem' }}>
                   {tiles.map((tile) => {
                     const isPicked = slotted?.id === tile.id;
@@ -787,7 +802,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
                           transition: 'opacity 140ms ease, border-color 140ms ease',
                         }}
                       >
-                        <span className="word-specimen" style={{ fontSize: '1.08rem', fontWeight: 700, color: tone.color, lineHeight: 1.15 }}>
+                        <span className="word-specimen" style={{ fontSize: '1.08rem', fontWeight: 600, color: tone.color, lineHeight: 1.15 }}>
                           {role === 'prefix' ? `${tile.text}-` : role === 'suffix' ? `-${tile.text}` : tile.text}
                         </span>
                         <span style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)', lineHeight: 1.24 }}>
@@ -803,36 +818,29 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
         </div>
       )}
 
-      {/* Footer Actions */}
+      {/* Subtle status / clear line while playing, or inline Next on Home */}
       {!solved ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', minHeight: '24px' }}>
-          {isWrongFull ? (
-            <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
-              “{forgedWord}” isn’t quite right — swap any piece above
-            </span>
-          ) : (
-            <span />
-          )}
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem' }}>
+        (isWrongFull || filledCount > 0) && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', minHeight: '24px' }}>
+            {isWrongFull ? (
+              <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
+                “{forgedWord}” isn’t quite right — swap any piece above
+              </span>
+            ) : (
+              <span />
+            )}
             {filledCount > 0 && (
               <button
                 type="button"
                 onClick={() => setSlots({})}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--ink-secondary)' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem', fontSize: '0.84rem', fontWeight: 500, color: 'var(--ink-secondary)' }}
               >
                 <RotateCcw size={13} /> Clear
               </button>
             )}
-            <button
-              type="button"
-              onClick={handleReveal}
-              style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--ink-muted)' }}
-            >
-              Reveal
-            </button>
           </div>
-        </div>
-      ) : (
+        )
+      ) : !stickyFooter ? (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.65rem' }}>
           <button className="btn btn-secondary game-next-btn" onClick={() => onSelectWord(challenge.word)}>
             <ArrowUpRight size={18} /> Open Word
@@ -841,7 +849,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
             Next
           </button>
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

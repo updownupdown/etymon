@@ -69,7 +69,7 @@ export const RootToken: React.FC<RootTokenProps> = ({
         className="word-specimen"
         style={{
           fontSize: formSize,
-          fontWeight: 600,
+          fontWeight: 500,
           fontStyle: 'italic',
           color: originColor,
           textDecoration: onClick ? 'underline' : 'none',

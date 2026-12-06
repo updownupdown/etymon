@@ -246,7 +246,7 @@ export const KnowledgeBadge: React.FC<KnowledgeBadgeProps> = ({
                   borderRadius: 'var(--radius-sm)',
                   background: active ? 'var(--bg-subtle)' : 'transparent',
                   fontSize: '0.88rem',
-                  fontWeight: active ? 600 : 500,
+                  fontWeight: 500,
                   color: 'var(--ink-primary)',
                 }}
               >

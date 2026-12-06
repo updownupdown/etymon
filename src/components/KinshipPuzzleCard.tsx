@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Compass, RefreshCw, Sparkles } from 'lucide-react';
 import type { KinshipPuzzle } from '../types/lexicon';
+import type { GameStageStatus } from '../lib/gameControls';
 import { getOriginVisualStyle } from './OriginBadge';
 import { useGameAdvance } from '../lib/useSwipe';
 
@@ -10,7 +11,9 @@ interface KinshipPuzzleCardProps {
   onSelectWord: (wordId: string) => void;
   onOpenGames?: () => void;
   hideHeader?: boolean;
-  onStreakChange?: (streak: number) => void;
+  stickyFooter?: boolean;
+  revealSignal?: number;
+  onStatusChange?: (status: GameStageStatus) => void;
 }
 
 function deterministicShuffle(items: string[], seed: string): string[] {
@@ -34,12 +37,14 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
   onSelectWord,
   onOpenGames,
   hideHeader = false,
-  onStreakChange,
+  stickyFooter = false,
+  revealSignal = 0,
+  onStatusChange,
 }) => {
   const [picked, setPicked] = useState<string[]>([]);
   const [completed, setCompleted] = useState(false);
   const [gaveUp, setGaveUp] = useState(false);
-  const [streak, setStreak] = useState(0);
+  const lastRevealRef = useRef(revealSignal);
 
   const candidates = useMemo(
     () => deterministicShuffle([...puzzle.kinWords, ...puzzle.decoys], puzzle.id),
@@ -52,9 +57,25 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
     setGaveUp(false);
   }, [puzzle.id]);
 
+  const handleRevealAnswer = useCallback(() => {
+    setGaveUp(true);
+    setCompleted(true);
+  }, []);
+
   useEffect(() => {
-    onStreakChange?.(streak);
-  }, [streak, onStreakChange]);
+    if (revealSignal !== lastRevealRef.current) {
+      lastRevealRef.current = revealSignal;
+      if (!completed) handleRevealAnswer();
+    }
+  }, [revealSignal, completed, handleRevealAnswer]);
+
+  useEffect(() => {
+    onStatusChange?.({
+      canReveal: !completed,
+      solved: completed,
+      onNext: onNextPuzzle,
+    });
+  }, [onStatusChange, completed, onNextPuzzle]);
 
   const kinSet = useMemo(() => new Set(puzzle.kinWords), [puzzle.kinWords]);
   const originStyle = getOriginVisualStyle('', puzzle.rootLang);
@@ -72,7 +93,6 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
       const next = [...prev, w];
       if (next.length === 3 && next.every((item) => kinSet.has(item))) {
         setCompleted(true);
-        setStreak((s) => s + 1);
       }
       return next;
     });
@@ -80,12 +100,6 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
 
   const isWrongSelection = !completed && picked.length === 3 && !picked.every((w) => kinSet.has(w));
   const isPerfect = completed && !gaveUp;
-
-  const handleRevealAnswer = () => {
-    setGaveUp(true);
-    setCompleted(true);
-    setStreak(0);
-  };
 
   const advanceSwipe = useGameAdvance(completed, onNextPuzzle);
 
@@ -158,7 +172,7 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.6rem', flexWrap: 'wrap' }}>
             <span
               className="word-specimen"
-              style={{ color: originStyle.color, fontSize: '1.68rem', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.15 }}
+              style={{ color: originStyle.color, fontSize: '1.68rem', fontWeight: 500, fontStyle: 'italic', lineHeight: 1.15 }}
             >
               {puzzle.rootForm}
             </span>
@@ -222,7 +236,7 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
                 color,
                 fontFamily: 'var(--font-serif)',
                 fontSize: '1.16rem',
-                fontWeight: 600,
+                fontWeight: 500,
                 lineHeight: 1,
                 transition: 'background 150ms ease, border-color 150ms ease, color 150ms ease',
               }}
@@ -237,17 +251,8 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
 
       {!completed ? (
         isWrongSelection ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
-              Not quite — tap a highlighted word to swap it
-            </span>
-            <button
-              type="button"
-              onClick={handleRevealAnswer}
-              style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--ink-muted)' }}
-            >
-              Reveal answer
-            </button>
+          <div style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
+            Not quite — tap a highlighted word to swap it
           </div>
         ) : null
       ) : (
@@ -261,7 +266,7 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
             border: isPerfect ? '1.5px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
           }}
         >
-          <div style={{ fontSize: '0.98rem', fontWeight: 700, color: isPerfect ? 'var(--accent-sage)' : 'var(--ink-primary)' }}>
+          <div style={{ fontSize: '0.98rem', fontWeight: 600, color: isPerfect ? 'var(--accent-sage)' : 'var(--ink-primary)' }}>
             {isPerfect
               ? 'Spot on — all 3 cousins share this ancient root!'
               : 'Here are the 3 words from this root:'}
@@ -274,9 +279,11 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
               <Compass size={13} style={{ verticalAlign: '-2px', marginRight: '0.3rem' }} />
               Tap any word above to explore its full dossier
             </span>
-            <button className="btn btn-primary game-next-btn" onClick={onNextPuzzle}>
-              Next
-            </button>
+            {!stickyFooter && (
+              <button className="btn btn-primary game-next-btn" onClick={onNextPuzzle}>
+                Next
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -12,7 +12,6 @@ import {
 import type { CuratedTrack, RootEntry } from './types/lexicon';
 import type {
   CustomSet,
-  DailyActivity,
   PracticeMode,
   UserPreferences,
   UserWordRecord,
@@ -26,11 +25,9 @@ import {
 } from './lib/lexiconStore';
 import {
   applyFsrsReview,
-  computeStreak,
   createLearningRecord,
   DEFAULT_PREFS,
   deleteWordRecord,
-  isRecordDue,
   loadAllUserState,
   recordActivityDelta,
   saveMeta,
@@ -115,10 +112,10 @@ function customSetToTrack(s: CustomSet): CuratedTrack {
 
 const VALID_GAME_IDS = new Set<string>(GAMES_CATALOG.map((g) => g.id));
 
+import { LoadingSpinner } from './components/LoadingSpinner';
+
 const ViewFallback: React.FC = () => (
-  <div className="card" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.96rem' }}>
-    Loading…
-  </div>
+  <LoadingSpinner minHeight="42vh" label="Loading view" />
 );
 
 export function App() {
@@ -139,7 +136,6 @@ export function App() {
   const [pageHistory, setPageHistory] = useState<StoredHistoryEntry[]>([]);
 
   const [userWords, setUserWords] = useState<Record<string, UserWordRecord>>({});
-  const [activity, setActivity] = useState<Record<string, DailyActivity>>({});
   const [recentWords, setRecentWords] = useState<string[]>([]);
   const [customSets, setCustomSets] = useState<CustomSet[]>([]);
   const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFS);
@@ -160,7 +156,6 @@ export function App() {
   const hydrateUser = useCallback(async () => {
     const state = await loadAllUserState();
     setUserWords(state.words);
-    setActivity(state.activity);
     setRecentWords(state.recentWords);
     setCustomSets(state.customSets);
     setPreferences(state.preferences);
@@ -540,8 +535,7 @@ export function App() {
       await saveWordRecord(updated);
 
       if (!existing || existing.status === 'undiscovered') {
-        const act = await recordActivityDelta({ wordsDiscovered: 1 });
-        setActivity((prev) => ({ ...prev, [act.date]: act }));
+        await recordActivityDelta({ wordsDiscovered: 1 });
       }
     },
     [userWords]
@@ -622,8 +616,7 @@ export function App() {
       const updated = applyFsrsReview(existing, grade);
       setUserWords((prev) => ({ ...prev, [wordId]: updated }));
       await saveWordRecord(updated);
-      const act = await recordActivityDelta({ reviews: 1 });
-      setActivity((prev) => ({ ...prev, [act.date]: act }));
+      await recordActivityDelta({ reviews: 1 });
     },
     [userWords]
   );
@@ -637,13 +630,6 @@ export function App() {
     },
     [recordPush]
   );
-
-  const dueCount = useMemo(() => {
-    const now = Date.now();
-    return Object.values(userWords).filter((r) => isRecordDue(r, now)).length;
-  }, [userWords]);
-
-  const streak = useMemo(() => computeStreak(activity), [activity]);
 
   const activeCollection: CuratedTrack | null = useMemo(() => {
     if (!core || !selectedCollectionId) return null;
@@ -823,19 +809,19 @@ export function App() {
     return (
       <div
         style={{
-          minHeight: '100vh',
+          minHeight: '100dvh',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '0.85rem',
+          gap: '1rem',
         }}
       >
-        <img src={`${BASE}favicon.svg`} alt="Etymon" style={{ width: 50, height: 50, borderRadius: 12 }} />
-        <div className="ui-heading" style={{ fontSize: '1.55rem' }}>Etymon</div>
-        <div style={{ fontSize: '0.94rem', color: 'var(--ink-muted)' }}>
-          Loading lexicon…
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}>
+          <img src={`${BASE}favicon.svg`} alt="etymon" style={{ width: 42, height: 42, borderRadius: 10 }} />
+          <div className="brand-name" style={{ fontSize: '1.65rem' }}>etymon</div>
         </div>
+        <LoadingSpinner size={30} minHeight="44px" label="Loading lexicon" />
       </div>
     );
   }
@@ -847,7 +833,7 @@ export function App() {
 
   const headerSectionTitle: string =
     tab === 'home'
-      ? 'Etymon'
+      ? 'etymon'
       : tab === 'roots'
         ? selectedRootId
           ? 'Root'
@@ -942,10 +928,6 @@ export function App() {
           <TodayView
             core={core}
             userWords={userWords}
-            activity={activity}
-            streak={streak}
-            dueCount={dueCount}
-            dailyGoal={preferences.dailyGoal}
             recentWords={recentWords}
             ipaAccent={preferences.ipaAccent}
             onSelectWord={openWord}
