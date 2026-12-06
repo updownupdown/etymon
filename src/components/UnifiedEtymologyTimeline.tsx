@@ -71,7 +71,7 @@ function foldNorm(s: string): string {
   return sanitizeHistoricalForm(s)
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]/gi, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
     .toLowerCase();
 }
 
@@ -173,14 +173,16 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
       const fromAttached = attachedRoots.find(
         (r) =>
           r.lang === step.lang &&
-          (sanitizeHistoricalForm(r.form).toLowerCase() === cleanForm || foldNorm(r.form) === normForm)
+          (sanitizeHistoricalForm(r.form).toLowerCase() === cleanForm ||
+            (normForm.length > 0 && foldNorm(r.form) === normForm))
       );
       if (fromAttached) return fromAttached;
       // 2. Match any root in core.roots
       return core.roots.find(
         (r) =>
           r.lang === step.lang &&
-          (sanitizeHistoricalForm(r.form).toLowerCase() === cleanForm || foldNorm(r.form) === normForm)
+          (sanitizeHistoricalForm(r.form).toLowerCase() === cleanForm ||
+            (normForm.length > 0 && foldNorm(r.form) === normForm))
       );
     };
 
@@ -608,11 +610,21 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                 gap: '0.5rem',
               }}
             >
-              <span className="word-specimen" style={{ fontSize: '1.22rem', fontWeight: 700, color: 'var(--ink-primary)', lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+              <span
+                className="word-specimen"
+                style={{
+                  fontSize: '1.22rem',
+                  fontWeight: 700,
+                  color: 'var(--ink-primary)',
+                  lineHeight: 1,
+                  paddingTop: '0.16em',
+                  overflowWrap: 'anywhere',
+                }}
+              >
                 {dossier.word}
               </span>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem', flexShrink: 0, marginRight: '-0.35rem' }}>
-                <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--accent)', whiteSpace: 'nowrap', lineHeight: 1.2 }}>
+                <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--accent)', whiteSpace: 'nowrap', lineHeight: 1 }}>
                   Modern English
                 </span>
                 <span style={{ width: '36px', height: '32px', flexShrink: 0 }} aria-hidden="true" />

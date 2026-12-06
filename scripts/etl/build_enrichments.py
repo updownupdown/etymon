@@ -913,6 +913,28 @@ def main() -> int:
                     cleaned_quotes += 1
                     shard_dirty = True
 
+            # 4. Re-bucket mislabeled UK (e.g. Lingua Libre Vealhurl) / AU Wikimedia recordings cleanly
+            audio = dossier.get("audio")
+            if isinstance(audio, dict) and audio:
+                us_url = audio.get("us")
+                uk_url = audio.get("uk")
+                if us_url:
+                    fn = us_url.split("/")[-1]
+                    is_uk_speaker = (
+                        fn.startswith("En-uk-")
+                        or fn.startswith("En-gb-")
+                        or "Vealhurl" in fn
+                        or "Tesco250" in fn
+                        or "I_learned_some_phrases" in fn
+                        or "Back_ache" in fn
+                        or "Pvanp7" in fn
+                    )
+                    if is_uk_speaker:
+                        if not uk_url:
+                            audio["uk"] = us_url
+                        del audio["us"]
+                        shard_dirty = True
+
             att = extract_attestation(wid, dossier)
             if att:
                 attestations[wid] = att

@@ -65,23 +65,23 @@
   --morph-suffix-bg: #FEF6E8;
   --morph-suffix-ink: #B4690E;
 
-  /* Origin family hues — cohesive green / teal / cyan / slate-blue / cobalt shades
+  /* Origin family hues — clearly distinct green / teal / cerulean / navy / cobalt / slate shades
      (Mulberry stays strictly for IPA; Warm Amber stays strictly for Sets) */
-  --origin-pie: #0F766E;
-  --origin-pie-soft: #E6F5F3;
-  --origin-greek: #0E7490;
-  --origin-greek-soft: #E6F5F9;
-  --origin-latin: #3D4DB7;
-  --origin-latin-soft: #EEF0FC;
-  --origin-french: #33658A;
-  --origin-french-soft: #EAF2F8;
-  --origin-germanic: #1E7F5C;
-  --origin-germanic-soft: #E8F6F0;
-  --origin-global: #2A6F73;
-  --origin-global-soft: #E8F4F4;
-  --origin-norse: #2B6CB0;
-  --origin-arabic: #2A6F73;
-  --origin-sanskrit: #0E7490;
+  --origin-pie: #0D766E;
+  --origin-pie-soft: #E5F5F3;
+  --origin-greek: #0284C7;
+  --origin-greek-soft: #E6F4FC;
+  --origin-latin: #4349C4;
+  --origin-latin-soft: #EEF0FD;
+  --origin-french: #1E4D8C;
+  --origin-french-soft: #E8F0FA;
+  --origin-germanic: #2A7E3B;
+  --origin-germanic-soft: #E8F6EB;
+  --origin-global: #476878;
+  --origin-global-soft: #ECF2F5;
+  --origin-norse: #2563A6;
+  --origin-arabic: #476878;
+  --origin-sanskrit: #0284C7;
   --origin-other: #5B6B7F;
 
   /* Elevation & Radii */
@@ -159,26 +159,26 @@
   --morph-suffix-bg: rgba(245, 190, 91, 0.13);
   --morph-suffix-ink: #F5BE5B;
 
-  --origin-pie: #4FD1C5;
-  --origin-pie-soft: rgba(79, 209, 197, 0.15);
-  --origin-pie-fill: #0F766E;
+  --origin-pie: #3AD2C2;
+  --origin-pie-soft: rgba(58, 210, 194, 0.15);
+  --origin-pie-fill: #0D766E;
   --origin-greek: #38BDF8;
   --origin-greek-soft: rgba(56, 189, 248, 0.15);
-  --origin-greek-fill: #0E7490;
+  --origin-greek-fill: #0284C7;
   --origin-latin: #8F9BFF;
   --origin-latin-soft: rgba(143, 155, 255, 0.16);
-  --origin-latin-fill: #3D4DB7;
-  --origin-french: #7CB8E8;
-  --origin-french-soft: rgba(124, 184, 232, 0.16);
-  --origin-french-fill: #33658A;
-  --origin-germanic: #5CCF96;
-  --origin-germanic-soft: rgba(92, 207, 150, 0.15);
-  --origin-germanic-fill: #1E7F5C;
-  --origin-global: #5EEAD4;
-  --origin-global-soft: rgba(94, 234, 212, 0.15);
-  --origin-global-fill: #2A6F73;
-  --origin-norse: #77B4EB;
-  --origin-arabic: #5EEAD4;
+  --origin-latin-fill: #4349C4;
+  --origin-french: #6EA8E8;
+  --origin-french-soft: rgba(110, 168, 232, 0.16);
+  --origin-french-fill: #1E4D8C;
+  --origin-germanic: #5DD479;
+  --origin-germanic-soft: rgba(93, 212, 121, 0.15);
+  --origin-germanic-fill: #2A7E3B;
+  --origin-global: #8BB2C4;
+  --origin-global-soft: rgba(139, 178, 196, 0.15);
+  --origin-global-fill: #476878;
+  --origin-norse: #67A8E8;
+  --origin-arabic: #8BB2C4;
   --origin-sanskrit: #38BDF8;
   --origin-other: #8A919E;
 

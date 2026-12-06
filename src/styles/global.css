@@ -655,14 +655,42 @@ a:hover {
   animation: fadeSlideUp 220ms var(--ease-spring) both;
 }
 
-@keyframes popCelebrate {
-  0% { transform: scale(0.96); }
-  50% { transform: scale(1.02); }
-  100% { transform: scale(1); }
+@keyframes winGlow {
+  0% {
+    border-color: var(--border-subtle);
+    box-shadow: 0 0 0 0 rgba(35, 132, 90, 0), var(--shadow-sm);
+  }
+  45% {
+    border-color: var(--accent-sage);
+    box-shadow: 0 0 0 4px rgba(35, 132, 90, 0.24), 0 8px 26px rgba(35, 132, 90, 0.14);
+  }
+  100% {
+    border-color: var(--accent-sage);
+    box-shadow: 0 0 0 2px rgba(35, 132, 90, 0.14), var(--shadow-sm);
+  }
 }
 
-.celebrate {
-  animation: popCelebrate 320ms var(--ease-spring);
+.celebrate,
+.win-glow {
+  border-color: var(--accent-sage) !important;
+  animation: winGlow 650ms var(--ease-smooth) forwards;
+}
+
+.game-stage {
+  min-height: calc(100dvh - 64px - 5.35rem);
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.game-stage-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.75rem 0 1.25rem;
 }
 
 /* Explore Split Layout */
@@ -1127,7 +1155,8 @@ a:hover {
   .app-main-practice {
     padding: 0.85rem 0.95rem calc(64px + 68px + 0.85rem + env(safe-area-inset-bottom, 0px));
   }
-  .ipa-drill-stage {
+  .ipa-drill-stage,
+  .game-stage {
     min-height: calc(100dvh - 54px - 64px - 2.15rem - env(safe-area-inset-bottom, 0px));
   }
   .practice-stage {

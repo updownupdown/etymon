@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, Dices } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowRight, ChevronDown, ChevronLeft, Dices, Flame, RefreshCw } from 'lucide-react';
 import type { LexiconCore } from '../lib/lexiconStore';
 import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
 import { GAMES_CATALOG, type GameId, type GameMeta } from '../lib/gamesCatalog';
@@ -31,20 +32,73 @@ export const GamesView: React.FC<GamesViewProps> = ({
   onSelectRoot,
 }) => {
   const totalKinship = useMemo(() => Math.max(12, getAvailableKinshipCount(core)), [core]);
-  // Always pick a fresh random Kinship puzzle when landing on the game!
-  const [kinshipIndex, setKinshipIndex] = useState(() => Math.floor(Math.random() * 500));
+  const [kinshipIdx, setKinshipIdx] = useState(() => Math.floor(Math.random() * 10000));
+  const [resetSignal, setResetSignal] = useState(0);
+  const [activeStreak, setActiveStreak] = useState(0);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerBtnRef = useRef<HTMLButtonElement | null>(null);
+  const pickerMenuRef = useRef<HTMLDivElement | null>(null);
+  const [pickerCoords, setPickerCoords] = useState<{ top: number; left: number; width: number } | null>(null);
+
+  useEffect(() => {
+    setActiveStreak(0);
+    setPickerOpen(false);
+  }, [activeGameId]);
+
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const update = () => {
+      const btn = pickerBtnRef.current;
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const width = Math.min(280, vw - 24);
+      const left = Math.max(12, Math.min(rect.left, vw - width - 12));
+      const top = rect.bottom + 8;
+      setPickerCoords({ top, left, width });
+    };
+    update();
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      const t = e.target as Node | null;
+      if (!t) return;
+      if (pickerBtnRef.current?.contains(t) || pickerMenuRef.current?.contains(t)) return;
+      setPickerOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPickerOpen(false);
+    };
+    window.addEventListener('resize', update);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('resize', update);
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [pickerOpen]);
 
   const kinshipPuzzle = useMemo(
-    () => getKinshipPuzzle(core, kinshipIndex % totalKinship),
-    [core, kinshipIndex, totalKinship]
+    () => getKinshipPuzzle(core, kinshipIdx % totalKinship),
+    [core, kinshipIdx, totalKinship]
   );
 
   const nextRandomKinship = () => {
-    setKinshipIndex((cur) => {
+    setKinshipIdx((cur) => {
+      if (totalKinship <= 1) return 0;
       let next = Math.floor(Math.random() * totalKinship);
-      if (next === cur) next = (cur + 1) % totalKinship;
+      if (next === cur % totalKinship) next = (cur + 1) % totalKinship;
       return next;
     });
+  };
+
+  const handleResetActive = () => {
+    if (activeGameId === 'kinship') {
+      nextRandomKinship();
+    } else {
+      setResetSignal((n) => n + 1);
+    }
   };
 
   const openRandomGame = () => {
@@ -54,92 +108,253 @@ export const GamesView: React.FC<GamesViewProps> = ({
 
   // Dedicated Active Game Stage (#games/<gameId>)
   if (activeGameId) {
+    const currentMeta = GAMES_CATALOG.find((g) => g.id === activeGameId) || GAMES_CATALOG[0];
+    const CurrentIcon = currentMeta.icon;
+
     return (
-      <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '760px', margin: '0 auto', width: '100%' }}>
-        {/* Clean wrapping quick-switch rail for jumping between all 7 games */}
+      <div className="view-enter game-stage">
+        {/* Clean Single-Row Game Stage Bar: Back Chevron + Current Game Dropdown (Left) | Streak + Reset (Right) */}
         <div
-          role="tablist"
-          aria-label="Switch game"
           style={{
             display: 'flex',
-            flexWrap: 'wrap',
-            gap: '0.4rem',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            paddingBottom: '0.35rem',
           }}
         >
-          {GAMES_CATALOG.map((g) => {
-            const Icon = g.icon;
-            const active = g.id === activeGameId;
-            return (
-              <button
-                key={g.id}
-                role="tab"
-                aria-selected={active}
-                className="chip chip-clickable"
-                onClick={() => onSelectGame(g.id)}
-                style={
-                  active
-                    ? {
-                        background: g.soft,
-                        color: g.accent,
-                        borderColor: g.accent,
-                      }
-                    : undefined
-                }
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', minWidth: 0 }}>
+            <button
+              type="button"
+              className="bare-icon-btn"
+              onClick={() => onSelectGame(null)}
+              aria-label="Back to all games"
+              title="All games"
+              style={{ padding: '0.36rem', marginLeft: '-0.36rem', color: 'var(--ink-secondary)' }}
+            >
+              <ChevronLeft size={21} />
+            </button>
+
+            <button
+              ref={pickerBtnRef}
+              type="button"
+              onClick={() => setPickerOpen((v) => !v)}
+              aria-expanded={pickerOpen}
+              aria-label="Switch game"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                padding: '0.34rem 0.58rem',
+                borderRadius: 'var(--radius-sm)',
+                background: pickerOpen ? 'var(--bg-subtle)' : 'transparent',
+                transition: 'background 140ms ease',
+                minWidth: 0,
+              }}
+            >
+              <span style={{ color: currentMeta.accent, display: 'inline-flex', flexShrink: 0 }}>
+                <CurrentIcon size={18} />
+              </span>
+              <span
+                className="ui-heading"
+                style={{
+                  fontSize: '1.18rem',
+                  fontWeight: 700,
+                  color: 'var(--ink-primary)',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
               >
-                <Icon size={14} />
-                <span>{g.title}</span>
-              </button>
-            );
-          })}
+                {currentMeta.title}
+              </span>
+              <ChevronDown
+                size={18}
+                className={`chevron-rot ${pickerOpen ? 'open' : ''}`}
+                style={{ color: pickerOpen ? 'var(--accent)' : 'var(--ink-muted)', flexShrink: 0 }}
+              />
+            </button>
+          </div>
+
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+            {activeStreak >= 1 && (
+              <span
+                className="chip"
+                style={{
+                  background: 'var(--accent-amber-soft)',
+                  color: 'var(--accent-amber)',
+                  borderColor: 'transparent',
+                  padding: '0.18rem 0.58rem',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                }}
+              >
+                <Flame size={13} /> {activeStreak}
+              </span>
+            )}
+            <button
+              type="button"
+              className="bare-icon-btn"
+              onClick={handleResetActive}
+              aria-label="New puzzle"
+              title="New random puzzle"
+              style={{ padding: '0.38rem', color: 'var(--ink-secondary)' }}
+            >
+              <RefreshCw size={18} />
+            </button>
+          </div>
         </div>
 
-        {activeGameId === 'kinship' &&
-          (kinshipPuzzle ? (
-            <KinshipPuzzleCard
-              puzzle={kinshipPuzzle}
-              onNextPuzzle={nextRandomKinship}
+        {/* Custom Game Switcher Dropdown */}
+        {pickerOpen && pickerCoords &&
+          createPortal(
+            <div
+              ref={pickerMenuRef}
+              role="menu"
+              aria-label="Choose a game"
+              style={{
+                position: 'fixed',
+                top: `${pickerCoords.top}px`,
+                left: `${pickerCoords.left}px`,
+                width: `${pickerCoords.width}px`,
+                zIndex: 95,
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-strong)',
+                borderRadius: 'var(--radius-lg)',
+                boxShadow: 'var(--shadow-lg)',
+                padding: '0.45rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.18rem',
+              }}
+            >
+              {GAMES_CATALOG.map((g) => {
+                const Icon = g.icon;
+                const active = g.id === activeGameId;
+                return (
+                  <button
+                    key={g.id}
+                    role="menuitem"
+                    type="button"
+                    onClick={() => {
+                      setPickerOpen(false);
+                      onSelectGame(g.id);
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.62rem',
+                      padding: '0.56rem 0.68rem',
+                      borderRadius: 'var(--radius-sm)',
+                      background: active ? g.soft : 'transparent',
+                      color: active ? g.accent : 'var(--ink-primary)',
+                      fontSize: '0.94rem',
+                      fontWeight: active ? 700 : 500,
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span style={{ color: g.accent, display: 'inline-flex', flexShrink: 0 }}>
+                      <Icon size={16} />
+                    </span>
+                    <span>{g.title}</span>
+                  </button>
+                );
+              })}
+            </div>,
+            document.body
+          )}
+
+        {/* Vertically Centered Game Board */}
+        <div className="game-stage-center">
+          {activeGameId === 'kinship' &&
+            (kinshipPuzzle ? (
+              <KinshipPuzzleCard
+                puzzle={kinshipPuzzle}
+                onNextPuzzle={nextRandomKinship}
+                onSelectWord={onSelectWord}
+                onStreakChange={setActiveStreak}
+                hideHeader
+              />
+            ) : (
+              <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
+                Loading root puzzle…
+              </div>
+            ))}
+
+          {activeGameId === 'forge' && (
+            <WordForgeGame
               onSelectWord={onSelectWord}
+              resetSignal={resetSignal}
+              onStreakChange={setActiveStreak}
+              hideHeader
             />
-          ) : (
-            <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
-              Loading root puzzle…
-            </div>
-          ))}
+          )}
 
-        {activeGameId === 'forge' && <WordForgeGame onSelectWord={onSelectWord} />}
+          {activeGameId === 'connections' && (
+            <RootConnectionsGame
+              core={core}
+              onSelectWord={onSelectWord}
+              onSelectRoot={onSelectRoot}
+              resetSignal={resetSignal}
+              onStreakChange={setActiveStreak}
+              hideHeader
+            />
+          )}
 
-        {activeGameId === 'connections' && (
-          <RootConnectionsGame
-            core={core}
-            onSelectWord={onSelectWord}
-            onSelectRoot={onSelectRoot}
-          />
-        )}
+          {activeGameId === 'cognates' && (
+            <CognateDetectiveGame
+              onSelectWord={onSelectWord}
+              resetSignal={resetSignal}
+              onStreakChange={setActiveStreak}
+              hideHeader
+            />
+          )}
 
-        {activeGameId === 'cognates' && <CognateDetectiveGame onSelectWord={onSelectWord} />}
+          {activeGameId === 'century' && (
+            <CenturySorterGame
+              core={core}
+              onSelectWord={onSelectWord}
+              resetSignal={resetSignal}
+              onStreakChange={setActiveStreak}
+              hideHeader
+            />
+          )}
 
-        {activeGameId === 'century' && <CenturySorterGame core={core} onSelectWord={onSelectWord} />}
+          {activeGameId === 'doublets' && (
+            <DoubletMatchmakerGame
+              onSelectWord={onSelectWord}
+              resetSignal={resetSignal}
+              onStreakChange={setActiveStreak}
+              hideHeader
+            />
+          )}
 
-        {activeGameId === 'doublets' && <DoubletMatchmakerGame onSelectWord={onSelectWord} />}
-
-        {activeGameId === 'ipa' && (
-          <IpaSprintGame core={core} ipaAccent={ipaAccent} onSelectWord={onSelectWord} />
-        )}
+          {activeGameId === 'ipa' && (
+            <IpaSprintGame
+              core={core}
+              ipaAccent={ipaAccent}
+              onSelectWord={onSelectWord}
+              resetSignal={resetSignal}
+              onStreakChange={setActiveStreak}
+              hideHeader
+            />
+          )}
+        </div>
       </div>
     );
   }
 
-  // Games Lobby Grid (#games)
+  // Games Hub Lobby (#games)
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '0.85rem' }}>
         <div>
-          <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.75rem' }}>
+          <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.9rem' }}>
             Word Games
           </h1>
-          <p style={{ margin: '0.22rem 0 0', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+          <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', marginTop: '0.28rem' }}>
             Seven quick etymology &amp; phonetics puzzles powered by Etyma’s lexicon.
-          </p>
+          </div>
         </div>
 
         <button
@@ -148,11 +363,11 @@ export const GamesView: React.FC<GamesViewProps> = ({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '0.4rem',
-            padding: '0.35rem 0.4rem',
-            fontSize: '0.88rem',
+            gap: '0.42rem',
+            fontSize: '0.9rem',
             fontWeight: 500,
             color: 'var(--ink-muted)',
+            padding: '0.35rem 0.2rem',
           }}
         >
           <Dices size={16} />
@@ -163,8 +378,8 @@ export const GamesView: React.FC<GamesViewProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 290px), 1fr))',
-          gap: '0.95rem',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
+          gap: '1rem',
         }}
       >
         {GAMES_CATALOG.map((g) => {
@@ -176,21 +391,22 @@ export const GamesView: React.FC<GamesViewProps> = ({
               className="card-interactive"
               onClick={() => onSelectGame(g.id)}
               style={{
-                padding: '1.25rem 1.35rem',
+                padding: '1.35rem 1.45rem',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                gap: '0.85rem',
+                gap: '0.95rem',
                 textAlign: 'left',
+                cursor: 'pointer',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                   <span
                     style={{
-                      width: '34px',
-                      height: '34px',
-                      borderRadius: '10px',
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: 'var(--radius-sm)',
                       background: g.soft,
                       color: g.accent,
                       display: 'inline-flex',
@@ -199,20 +415,29 @@ export const GamesView: React.FC<GamesViewProps> = ({
                       flexShrink: 0,
                     }}
                   >
-                    <Icon size={18} />
+                    <Icon size={19} />
                   </span>
-                  <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.14rem', color: 'var(--ink-primary)' }}>
+                  <span className="ui-heading" style={{ fontSize: '1.16rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
                     {g.title}
-                  </h2>
+                  </span>
                 </div>
-                <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+                <div style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.52 }}>
                   {g.tagline}
-                </p>
+                </div>
               </div>
 
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.86rem', fontWeight: 600, color: g.accent }}>
-                Play <ArrowRight size={14} />
-              </div>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  fontSize: '0.88rem',
+                  fontWeight: 600,
+                  color: g.accent,
+                }}
+              >
+                Play <ArrowRight size={15} />
+              </span>
             </button>
           );
         })}

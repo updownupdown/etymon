@@ -30,12 +30,18 @@ interface CenturySorterGameProps {
   core: LexiconCore;
   onSelectWord: (wordId: string) => void;
   onOpenGames?: () => void;
+  hideHeader?: boolean;
+  resetSignal?: number;
+  onStreakChange?: (streak: number) => void;
 }
 
 export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
   core,
   onSelectWord,
   onOpenGames,
+  hideHeader = false,
+  resetSignal = 0,
+  onStreakChange,
 }) => {
   const [attestations, setAttestations] = useState<Record<string, string> | null>(null);
   const [roundNonce, setRoundNonce] = useState(() => Math.floor(Math.random() * 10000));
@@ -43,6 +49,18 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
   const [solved, setSolved] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [streak, setStreak] = useState(0);
+
+  useEffect(() => {
+    if (resetSignal === 0) return;
+    setRoundNonce((n) => n + 1 + Math.floor(Math.random() * 17));
+    setOrdered([]);
+    setSolved(false);
+    setRevealed(false);
+  }, [resetSignal]);
+
+  useEffect(() => {
+    onStreakChange?.(streak);
+  }, [streak, onStreakChange]);
 
   useEffect(() => {
     let cancelled = false;
@@ -155,44 +173,46 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
 
   return (
     <div
-      className={`card ${solved && !revealed ? 'celebrate' : ''}`}
-      style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}
+      className="card"
+      style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-          <Clock size={15} style={{ color: 'var(--set-accent)' }} />
-          <span className="eyebrow" style={{ color: 'var(--set-accent)' }}>Century Sorter</span>
-          {streak >= 1 && (
-            <span
-              className="chip"
-              style={{
-                background: 'var(--accent-amber-soft)',
-                color: 'var(--accent-amber)',
-                borderColor: 'transparent',
-                padding: '0.1rem 0.5rem',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-              }}
-            >
-              <Flame size={12} /> {streak}
-            </span>
-          )}
-        </div>
+      {!hideHeader && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+            <Clock size={15} style={{ color: 'var(--set-accent)' }} />
+            <span className="eyebrow" style={{ color: 'var(--set-accent)' }}>Century Sorter</span>
+            {streak >= 1 && (
+              <span
+                className="chip"
+                style={{
+                  background: 'var(--accent-amber-soft)',
+                  color: 'var(--accent-amber)',
+                  borderColor: 'transparent',
+                  padding: '0.1rem 0.5rem',
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                }}
+              >
+                <Flame size={12} /> {streak}
+              </span>
+            )}
+          </div>
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-          {onOpenGames && (
-            <button
-              onClick={onOpenGames}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--accent)' }}
-            >
-              All games <ArrowRight size={14} />
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+            {onOpenGames && (
+              <button
+                onClick={onOpenGames}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--accent)' }}
+              >
+                All games <ArrowRight size={14} />
+              </button>
+            )}
+            <button className="bare-icon-btn" onClick={handleNext} aria-label="New timeline" title="New random set">
+              <RefreshCw size={17} />
             </button>
-          )}
-          <button className="bare-icon-btn" onClick={handleNext} aria-label="New timeline" title="New random set">
-            <RefreshCw size={17} />
-          </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.12rem', fontWeight: 600 }}>
         Order from earliest to newest entry into English
@@ -315,14 +335,10 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
 
       {/* Footer */}
       {!solved ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', minHeight: '24px' }}>
-          {isWrongFull ? (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: isWrongFull ? 'space-between' : 'flex-end', flexWrap: 'wrap', gap: '0.5rem', minHeight: '24px' }}>
+          {isWrongFull && (
             <span style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
               Amber slots are out of order — tap any slot above to rearrange
-            </span>
-          ) : (
-            <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
-              {ordered.length} of 4 placed
             </span>
           )}
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -341,9 +357,20 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
           </div>
         </div>
       ) : (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.6rem' }}>
-          <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-            Tap any word above to explore its full dossier
+        <div
+          className={`view-enter card-subtle ${!revealed ? 'win-glow' : ''}`}
+          style={{
+            padding: '0.9rem 1.1rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.6rem',
+            border: !revealed ? '1.5px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
+          }}
+        >
+          <span style={{ fontSize: '0.9rem', fontWeight: 600, color: !revealed ? 'var(--accent-sage)' : 'var(--ink-secondary)' }}>
+            {!revealed ? 'Timeline locked in! Tap any word to explore.' : 'Tap any word above to explore its full dossier.'}
           </span>
           <button className="btn btn-primary btn-sm" onClick={handleNext}>
             Next Timeline →

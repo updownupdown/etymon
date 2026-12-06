@@ -325,7 +325,8 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               <ol
                 style={{
                   margin: 0,
-                  paddingLeft: '1.35rem',
+                  paddingLeft: 0,
+                  listStyle: 'none',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '0.95rem',
@@ -340,50 +341,73 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                   if (s.tags && s.tags.length > 0) {
                     for (const t of s.tags) metaParts.push(t.toLowerCase());
                   }
+                  const hasMeta = metaParts.length > 0;
 
                   return (
-                    <li key={idx} style={{ paddingLeft: '0.2rem' }}>
-                      {metaParts.length > 0 && (
-                        <div
-                          style={{
-                            fontSize: '0.8rem',
-                            fontWeight: 500,
-                            fontStyle: 'italic',
-                            color: 'var(--ink-muted)',
-                            lineHeight: 1.3,
-                            marginBottom: '0.16rem',
-                          }}
-                        >
-                          {metaParts.join(' · ')}
+                    <li
+                      key={idx}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1.45rem minmax(0, 1fr)',
+                        alignItems: 'start',
+                        columnGap: '0.2rem',
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: '0.95rem',
+                          fontWeight: 500,
+                          color: 'var(--ink-secondary)',
+                          lineHeight: 1.25,
+                          paddingTop: hasMeta ? '0.18rem' : '0.22rem',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {idx + 1}.
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        {hasMeta && (
+                          <div
+                            style={{
+                              fontSize: '0.8rem',
+                              fontWeight: 500,
+                              fontStyle: 'italic',
+                              color: 'var(--ink-muted)',
+                              lineHeight: 1.35,
+                              marginBottom: '0.16rem',
+                            }}
+                          >
+                            {metaParts.join(' · ')}
+                          </div>
+                        )}
+                        <div style={{ lineHeight: 1.58 }}>
+                          {s.gloss}
                         </div>
-                      )}
-                      <div style={{ lineHeight: 1.58 }}>
-                        {s.gloss}
+
+                        {s.examples && s.examples.length > 0 && !(idx === 0 && curatedQuote) && (
+                          <div style={{ marginTop: '0.45rem' }}>
+                            <HighlightedQuote text={s.examples[0]} targetWord={dossier.word} />
+                          </div>
+                        )}
+
+                        {s.synonyms && s.synonyms.some((syn) => core.indexMap.has(syn)) && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.45rem' }}>
+                            <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>Synonyms:</span>
+                            {s.synonyms
+                              .filter((syn) => core.indexMap.has(syn))
+                              .map((syn) => (
+                                <button
+                                  key={syn}
+                                  className="chip chip-clickable word-specimen"
+                                  style={{ padding: '0.16rem 0.65rem', fontSize: '0.96rem' }}
+                                  onClick={() => onSelectWord(syn)}
+                                >
+                                  {syn}
+                                </button>
+                              ))}
+                          </div>
+                        )}
                       </div>
-
-                      {s.examples && s.examples.length > 0 && !(idx === 0 && curatedQuote) && (
-                        <div style={{ marginTop: '0.45rem' }}>
-                          <HighlightedQuote text={s.examples[0]} targetWord={dossier.word} />
-                        </div>
-                      )}
-
-                      {s.synonyms && s.synonyms.some((syn) => core.indexMap.has(syn)) && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.45rem' }}>
-                          <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>Synonyms:</span>
-                          {s.synonyms
-                            .filter((syn) => core.indexMap.has(syn))
-                            .map((syn) => (
-                              <button
-                                key={syn}
-                                className="chip chip-clickable word-specimen"
-                                style={{ padding: '0.16rem 0.65rem', fontSize: '0.96rem' }}
-                                onClick={() => onSelectWord(syn)}
-                              >
-                                {syn}
-                              </button>
-                            ))}
-                        </div>
-                      )}
                     </li>
                   );
                 })}

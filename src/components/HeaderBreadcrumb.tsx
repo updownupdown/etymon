@@ -267,7 +267,7 @@ export const HeaderBreadcrumb: React.FC<HeaderBreadcrumbProps> = ({
                 >
                   <Clock size={11} /> Recent Pages
                 </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.18rem', maxHeight: '260px', overflowY: 'auto' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.16rem' }}>
                   {history.slice(0, 10).map((item, idx) => (
                     <button
                       key={`${item.id}-${idx}`}

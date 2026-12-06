@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Grid2X2, RefreshCw } from 'lucide-react';
 import type { RootEntry } from '../types/lexicon';
 import type { LexiconCore } from '../lib/lexiconStore';
@@ -23,7 +23,6 @@ function pickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGroup[
     return s;
   };
 
-  // Shuffle eligible roots
   const shuffledRoots = [...eligible];
   for (let i = shuffledRoots.length - 1; i > 0; i--) {
     const j = rand() % (i + 1);
@@ -38,7 +37,6 @@ function pickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGroup[
     if (chosenGroups.length >= 4) break;
     if (usedRootIds.has(r.id)) continue;
 
-    // Gather clean recognizable words belonging exclusively to this root among our 4 chosen groups
     const cands = r.wordIds
       .map((wid) => core.indexMap.get(wid))
       .filter((e): e is NonNullable<typeof e> =>
@@ -53,7 +51,6 @@ function pickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGroup[
         )
       );
 
-    // Shuffle candidates and pick 4 with distinct opening 3-letter stems so it's a real puzzle
     for (let i = cands.length - 1; i > 0; i--) {
       const j = rand() % (i + 1);
       [cands[i], cands[j]] = [cands[j], cands[i]];
@@ -70,7 +67,6 @@ function pickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGroup[
     }
 
     if (picked.length === 4) {
-      // Ensure no previously selected word also belongs to this root
       const overlap = Array.from(usedWords).some((w) => {
         const entry = core.indexMap.get(w);
         return entry?.rootIds.includes(r.id);
@@ -91,6 +87,9 @@ interface RootConnectionsGameProps {
   onSelectWord: (wordId: string) => void;
   onSelectRoot: (rootId: string) => void;
   onOpenGames?: () => void;
+  hideHeader?: boolean;
+  resetSignal?: number;
+  onStreakChange?: (streak: number) => void;
 }
 
 export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
@@ -98,11 +97,29 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
   onSelectWord,
   onSelectRoot,
   onOpenGames,
+  hideHeader = false,
+  resetSignal = 0,
+  onStreakChange,
 }) => {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 10000));
   const [selected, setSelected] = useState<string[]>([]);
   const [solvedRootIds, setSolvedRootIds] = useState<string[]>([]);
   const [hintText, setHintText] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [streak, setStreak] = useState(0);
+
+  useEffect(() => {
+    if (resetSignal === 0) return;
+    setSeed((s) => s + 1 + Math.floor(Math.random() * 23));
+    setSelected([]);
+    setSolvedRootIds([]);
+    setHintText(null);
+    setRevealed(false);
+  }, [resetSignal]);
+
+  useEffect(() => {
+    onStreakChange?.(streak);
+  }, [streak, onStreakChange]);
 
   const groups = useMemo(() => pickConnectionsBoard(core, seed), [core, seed]);
 
@@ -133,15 +150,19 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
       if (prev.length >= 4) return prev;
       const next = [...prev, word];
       if (next.length === 4) {
-        // Auto-check against unsolved groups
         const matched = groups.find(
           (g) => !solvedRootIds.includes(g.root.id) && next.every((w) => g.words.includes(w))
         );
         if (matched) {
-          setSolvedRootIds((cur) => [...cur, matched.root.id]);
+          setSolvedRootIds((cur) => {
+            const updated = [...cur, matched.root.id];
+            if (updated.length === 4) {
+              setStreak((st) => st + 1);
+            }
+            return updated;
+          });
           return [];
         }
-        // Check if 3 of 4 belong to one group ("One away!")
         const oneAway = groups.some(
           (g) => !solvedRootIds.includes(g.root.id) && next.filter((w) => g.words.includes(w)).length === 3
         );
@@ -156,12 +177,15 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
     setSelected([]);
     setSolvedRootIds([]);
     setHintText(null);
+    setRevealed(false);
   };
 
   const handleRevealAll = () => {
     setSolvedRootIds(groups.map((g) => g.root.id));
     setSelected([]);
     setHintText(null);
+    setRevealed(true);
+    setStreak(0);
   };
 
   if (groups.length < 4) {
@@ -174,37 +198,39 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
 
   return (
     <div
-      className={`card ${allSolved ? 'celebrate' : ''}`}
-      style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}
+      className="card"
+      style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-          <Grid2X2 size={15} style={{ color: 'var(--root-accent)' }} />
-          <span className="eyebrow" style={{ color: 'var(--root-accent)' }}>Root Connections</span>
-        </div>
+      {!hideHeader && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <Grid2X2 size={15} style={{ color: 'var(--root-accent)' }} />
+            <span className="eyebrow" style={{ color: 'var(--root-accent)' }}>Root Connections</span>
+          </div>
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-          {onOpenGames && (
-            <button
-              onClick={onOpenGames}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--accent)' }}
-            >
-              All games <ArrowRight size={14} />
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+            {onOpenGames && (
+              <button
+                onClick={onOpenGames}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--accent)' }}
+              >
+                All games <ArrowRight size={14} />
+              </button>
+            )}
+            <button className="bare-icon-btn" onClick={handleNewBoard} aria-label="New 4x4 board" title="New random board">
+              <RefreshCw size={17} />
             </button>
-          )}
-          <button className="bare-icon-btn" onClick={handleNewBoard} aria-label="New 4x4 board" title="New random board">
-            <RefreshCw size={17} />
-          </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <div style={{ fontSize: '0.96rem', color: 'var(--ink-secondary)' }}>
         Group the 16 words into 4 families of 4 that each share an ancient root.
       </div>
 
-      {/* Solved Root Family Banners */}
+      {/* Solved Root Family Banners — generous breathing room, clean inline typographic words */}
       {solvedRootIds.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
           {solvedRootIds.map((rid) => {
             const g = groups.find((x) => x.root.id === rid);
             if (!g) return null;
@@ -214,47 +240,62 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
                 key={rid}
                 className="view-enter"
                 style={{
-                  padding: '0.72rem 0.95rem',
+                  padding: '0.85rem 1.05rem',
                   borderRadius: 'var(--radius-md)',
                   background: style.bg,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '0.32rem',
+                  gap: '0.55rem',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.52rem', flexWrap: 'wrap' }}>
                     <OriginIconCircle lang={g.root.lang} langName={g.root.langName} size={24} iconSize={13} />
                     <button
                       type="button"
                       onClick={() => onSelectRoot(g.root.id)}
                       className="word-specimen"
-                      style={{ fontSize: '1.14rem', fontWeight: 700, fontStyle: 'italic', color: style.color, padding: 0 }}
+                      style={{ fontSize: '1.18rem', fontWeight: 700, fontStyle: 'italic', color: style.color, padding: 0, lineHeight: 1 }}
                     >
                       {sanitizeHistoricalForm(g.root.form)}
                     </button>
-                    <span style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>“{g.root.meaning}”</span>
+                    <span style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>“{g.root.meaning}”</span>
                   </div>
-                  <Check size={16} style={{ color: style.color }} />
+                  <Check size={16} style={{ color: style.color, flexShrink: 0 }} />
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-                  {g.words.map((w) => (
-                    <button
-                      key={w}
-                      type="button"
-                      onClick={() => onSelectWord(w)}
-                      className="word-specimen"
-                      style={{
-                        fontSize: '0.96rem',
-                        fontWeight: 600,
-                        color: 'var(--ink-primary)',
-                        padding: '0.12rem 0.5rem',
-                        borderRadius: 'var(--radius-pill)',
-                        background: 'var(--bg-surface)',
-                      }}
-                    >
-                      {w}
-                    </button>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'baseline',
+                    gap: '0.35rem 0.55rem',
+                    paddingTop: '0.45rem',
+                    borderTop: '1px solid rgba(15, 23, 42, 0.08)',
+                  }}
+                >
+                  {g.words.map((w, idx) => (
+                    <React.Fragment key={w}>
+                      {idx > 0 && (
+                        <span style={{ color: 'var(--ink-muted)', fontSize: '0.85rem', userSelect: 'none' }} aria-hidden="true">
+                          ·
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onSelectWord(w)}
+                        className="word-specimen"
+                        style={{
+                          fontSize: '1.05rem',
+                          fontWeight: 600,
+                          color: 'var(--ink-primary)',
+                          padding: '0.06rem 0.12rem',
+                          lineHeight: 1.2,
+                        }}
+                      >
+                        {w}
+                      </button>
+                    </React.Fragment>
                   ))}
                 </div>
               </div>
@@ -295,16 +336,17 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
                 onClick={() => handleToggle(w)}
                 className="word-specimen"
                 style={{
-                  padding: '0.72rem 0.25rem',
+                  padding: '0.78rem 0.25rem 0.68rem',
                   borderRadius: 'var(--radius-md)',
                   background: bg,
                   border: `1.5px solid ${border}`,
                   color,
                   fontSize: 'clamp(0.88rem, 2.8vw, 1.06rem)',
                   fontWeight: 600,
+                  lineHeight: 1,
                   textAlign: 'center',
                   overflowWrap: 'anywhere',
-                  transition: 'all 140ms ease',
+                  transition: 'background 140ms ease, border-color 140ms ease, color 140ms ease',
                 }}
               >
                 {w}
@@ -314,16 +356,12 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
         </div>
       )}
 
-      {/* Footer */}
+      {/* Footer — no obvious "0 of 4 selected" counter */}
       {!allSolved ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', minHeight: '24px' }}>
-          {hintText ? (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: hintText ? 'space-between' : 'flex-end', flexWrap: 'wrap', gap: '0.5rem', minHeight: '24px' }}>
+          {hintText && (
             <span style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
               {hintText}
-            </span>
-          ) : (
-            <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
-              {selected.length} of 4 selected · {solvedRootIds.length}/4 families found
             </span>
           )}
           <button type="button" onClick={handleRevealAll} style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
@@ -331,9 +369,20 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.6rem' }}>
-          <span style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--accent-sage)' }}>
-            All 4 ancient root families connected!
+        <div
+          className={`view-enter card-subtle ${!revealed ? 'win-glow' : ''}`}
+          style={{
+            padding: '0.9rem 1.1rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.6rem',
+            border: !revealed ? '1.5px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
+          }}
+        >
+          <span style={{ fontSize: '0.94rem', fontWeight: 600, color: !revealed ? 'var(--accent-sage)' : 'var(--ink-primary)' }}>
+            {!revealed ? 'All 4 ancient root families connected!' : 'Here are all 4 root families.'}
           </span>
           <button className="btn btn-primary btn-sm" onClick={handleNewBoard}>
             New Board →

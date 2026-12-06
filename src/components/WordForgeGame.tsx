@@ -403,6 +403,59 @@ const ROLE_TONE: Record<ForgeRole, { bg: string; color: string; label: string }>
   suffix: { bg: 'var(--morph-suffix-bg)', color: 'var(--morph-suffix-ink)', label: 'SUFFIX' },
 };
 
+const EXTRA_DECOY_POOL: Record<ForgeRole, ForgePiece[]> = {
+  prefix: [
+    { id: 'xp-anti', text: 'anti', meaning: 'against, opposite', kind: 'prefix' },
+    { id: 'xp-circum', text: 'circum', meaning: 'around', kind: 'prefix' },
+    { id: 'xp-contra', text: 'contra', meaning: 'against, counter', kind: 'prefix' },
+    { id: 'xp-epi', text: 'epi', meaning: 'upon, over', kind: 'prefix' },
+    { id: 'xp-hyper', text: 'hyper', meaning: 'over, beyond', kind: 'prefix' },
+    { id: 'xp-hypo', text: 'hypo', meaning: 'under, beneath', kind: 'prefix' },
+    { id: 'xp-inter', text: 'inter', meaning: 'between, among', kind: 'prefix' },
+    { id: 'xp-peri', text: 'peri', meaning: 'around, near', kind: 'prefix' },
+    { id: 'xp-proto', text: 'proto', meaning: 'first, original', kind: 'prefix' },
+    { id: 'xp-retro', text: 'retro', meaning: 'backward', kind: 'prefix' },
+    { id: 'xp-sub', text: 'sub', meaning: 'under, below', kind: 'prefix' },
+    { id: 'xp-trans', text: 'trans', meaning: 'across, beyond', kind: 'prefix' },
+    { id: 'xp-ambi', text: 'ambi', meaning: 'both, around', kind: 'prefix' },
+    { id: 'xp-omni', text: 'omni', meaning: 'all, every', kind: 'prefix' },
+    { id: 'xp-tele', text: 'tele', meaning: 'far, distant', kind: 'prefix' },
+  ],
+  root: [
+    { id: 'xr-morph', text: 'morph', meaning: 'form, shape', kind: 'root' },
+    { id: 'xr-graph', text: 'graph', meaning: 'to write, draw', kind: 'root' },
+    { id: 'xr-phon', text: 'phon', meaning: 'sound, voice', kind: 'root' },
+    { id: 'xr-lum', text: 'lum', meaning: 'light', kind: 'root' },
+    { id: 'xr-cred', text: 'cred', meaning: 'to believe, trust', kind: 'root' },
+    { id: 'xr-duc', text: 'duc', meaning: 'to lead, draw', kind: 'root' },
+    { id: 'xr-fer', text: 'fer', meaning: 'to bear, carry', kind: 'root' },
+    { id: 'xr-grad', text: 'grad', meaning: 'step, degree', kind: 'root' },
+    { id: 'xr-man', text: 'man', meaning: 'hand', kind: 'root' },
+    { id: 'xr-mit', text: 'mit', meaning: 'to send', kind: 'root' },
+    { id: 'xr-port', text: 'port', meaning: 'to carry', kind: 'root' },
+    { id: 'xr-scrib', text: 'scrib', meaning: 'to write', kind: 'root' },
+    { id: 'xr-sent', text: 'sent', meaning: 'to feel, sense', kind: 'root' },
+    { id: 'xr-vid', text: 'vid', meaning: 'to see', kind: 'root' },
+    { id: 'xr-voc', text: 'voc', meaning: 'voice, call', kind: 'root' },
+    { id: 'xr-log', text: 'log', meaning: 'word, reason', kind: 'root' },
+  ],
+  suffix: [
+    { id: 'xs-able', text: 'able', meaning: 'capable of', kind: 'suffix' },
+    { id: 'xs-ance', text: 'ance', meaning: 'state or quality', kind: 'suffix' },
+    { id: 'xs-ary', text: 'ary', meaning: 'relating to', kind: 'suffix' },
+    { id: 'xs-ate', text: 'ate', meaning: 'to make or act', kind: 'suffix' },
+    { id: 'xs-fy', text: 'fy', meaning: 'to make, cause', kind: 'suffix' },
+    { id: 'xs-ic', text: 'ic', meaning: 'pertaining to', kind: 'suffix' },
+    { id: 'xs-ish', text: 'ish', meaning: 'somewhat like', kind: 'suffix' },
+    { id: 'xs-ist', text: 'ist', meaning: 'practitioner of', kind: 'suffix' },
+    { id: 'xs-ity', text: 'ity', meaning: 'quality or state', kind: 'suffix' },
+    { id: 'xs-ive', text: 'ive', meaning: 'tending to', kind: 'suffix' },
+    { id: 'xs-ment', text: 'ment', meaning: 'result of action', kind: 'suffix' },
+    { id: 'xs-ory', text: 'ory', meaning: 'place or function', kind: 'suffix' },
+    { id: 'xs-ous', text: 'ous', meaning: 'full of', kind: 'suffix' },
+  ],
+};
+
 function seededShuffle<T>(items: T[], seed: string): T[] {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) {
@@ -421,14 +474,40 @@ function seededShuffle<T>(items: T[], seed: string): T[] {
 interface WordForgeGameProps {
   onSelectWord: (wordId: string) => void;
   onOpenGames?: () => void;
+  hideHeader?: boolean;
+  resetSignal?: number;
+  onStreakChange?: (streak: number) => void;
 }
 
-export const WordForgeGame: React.FC<WordForgeGameProps> = ({ onSelectWord, onOpenGames }) => {
+export const WordForgeGame: React.FC<WordForgeGameProps> = ({
+  onSelectWord,
+  onOpenGames,
+  hideHeader = false,
+  resetSignal = 0,
+  onStreakChange,
+}) => {
   const [index, setIndex] = useState(() => Math.floor(Math.random() * FORGE_CHALLENGES.length));
   const [slots, setSlots] = useState<Partial<Record<ForgeRole, ForgePiece>>>({});
   const [solved, setSolved] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [streak, setStreak] = useState(0);
+
+  React.useEffect(() => {
+    if (resetSignal === 0) return;
+    setIndex((cur) => {
+      if (FORGE_CHALLENGES.length <= 1) return 0;
+      let next = Math.floor(Math.random() * FORGE_CHALLENGES.length);
+      if (next === cur) next = (cur + 1) % FORGE_CHALLENGES.length;
+      return next;
+    });
+    setSlots({});
+    setSolved(false);
+    setRevealed(false);
+  }, [resetSignal]);
+
+  React.useEffect(() => {
+    onStreakChange?.(streak);
+  }, [streak, onStreakChange]);
 
   const challenge = FORGE_CHALLENGES[index % FORGE_CHALLENGES.length];
   const columns = useMemo<ForgeRole[]>(() => challenge.solution.map((s) => s.kind), [challenge]);
@@ -438,7 +517,19 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({ onSelectWord, onOp
     for (const p of [...challenge.solution, ...challenge.decoys]) {
       map[p.kind].push(p);
     }
+    // Give 4 options per column (3-5 range) by adding distinct role-matched decoys
+    const targetPerColumn = columns.length === 2 ? 4 : 4;
     for (const role of columns) {
+      const existingTexts = new Set(map[role].map((p) => p.text.toLowerCase()));
+      const existingMeanings = new Set(map[role].map((p) => p.meaning.toLowerCase()));
+      const extraCandidates = seededShuffle(EXTRA_DECOY_POOL[role], `pool:${challenge.word}:${role}:${index}`);
+      for (const cand of extraCandidates) {
+        if (map[role].length >= targetPerColumn) break;
+        if (existingTexts.has(cand.text.toLowerCase()) || existingMeanings.has(cand.meaning.toLowerCase())) continue;
+        map[role].push(cand);
+        existingTexts.add(cand.text.toLowerCase());
+        existingMeanings.add(cand.meaning.toLowerCase());
+      }
       map[role] = seededShuffle(map[role], `${challenge.word}:${role}:${index}`);
     }
     return map;
@@ -502,65 +593,66 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({ onSelectWord, onOp
 
   return (
     <div
-      className={`card ${solved && !revealed ? 'celebrate' : ''}`}
+      className="card"
       style={{
-        padding: '1.35rem 1.45rem',
+        padding: '1.45rem 1.55rem',
         display: 'flex',
         flexDirection: 'column',
         gap: '1.05rem',
       }}
     >
-      {/* Top Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-          <Hammer size={15} style={{ color: 'var(--accent)' }} />
-          <span className="eyebrow" style={{ color: 'var(--accent)' }}>
-            Word Forge
-          </span>
-          {streak > 0 && (
-            <span
-              className="chip"
-              style={{
-                background: 'var(--accent-amber-soft)',
-                color: 'var(--accent-amber)',
-                borderColor: 'transparent',
-                padding: '0.1rem 0.52rem',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-              }}
-            >
-              <Flame size={12} /> {streak}
+      {!hideHeader && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+            <Hammer size={15} style={{ color: 'var(--accent)' }} />
+            <span className="eyebrow" style={{ color: 'var(--accent)' }}>
+              Word Forge
             </span>
-          )}
-        </div>
+            {streak > 0 && (
+              <span
+                className="chip"
+                style={{
+                  background: 'var(--accent-amber-soft)',
+                  color: 'var(--accent-amber)',
+                  borderColor: 'transparent',
+                  padding: '0.1rem 0.52rem',
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                }}
+              >
+                <Flame size={12} /> {streak}
+              </span>
+            )}
+          </div>
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-          {onOpenGames && (
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+            {onOpenGames && (
+              <button
+                onClick={onOpenGames}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.25rem',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  color: 'var(--accent)',
+                }}
+              >
+                All games <ArrowRight size={14} />
+              </button>
+            )}
             <button
-              onClick={onOpenGames}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                color: 'var(--accent)',
-              }}
+              className="bare-icon-btn"
+              onClick={handleNext}
+              aria-label="New word forge"
+              title="New random word"
+              style={{ padding: '0.32rem' }}
             >
-              All games <ArrowRight size={14} />
+              <RefreshCw size={17} />
             </button>
-          )}
-          <button
-            className="bare-icon-btn"
-            onClick={handleNext}
-            aria-label="New word forge"
-            title="New random word"
-            style={{ padding: '0.32rem' }}
-          >
-            <RefreshCw size={17} />
-          </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Larger Definition & LIT. Clue Banner (no redundant prompt heading) */}
       <div
@@ -589,12 +681,13 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({ onSelectWord, onOp
       {/* Solved Banner OR Column-Aligned Anvil Slots + Role Columns */}
       {solved ? (
         <div
+          className={!revealed ? 'win-glow' : undefined}
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             gap: '0.55rem',
-            padding: '0.9rem 1rem',
+            padding: '0.95rem 1.1rem',
             borderRadius: 'var(--radius-md)',
             border: '1.5px solid var(--accent-sage)',
             background: 'var(--accent-sage-soft)',

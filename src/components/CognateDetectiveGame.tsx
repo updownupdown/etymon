@@ -251,16 +251,37 @@ function seededShuffle<T>(items: T[], seed: number): T[] {
 interface CognateDetectiveGameProps {
   onSelectWord: (wordId: string) => void;
   onOpenGames?: () => void;
+  hideHeader?: boolean;
+  resetSignal?: number;
+  onStreakChange?: (streak: number) => void;
 }
 
 export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
   onSelectWord,
   onOpenGames,
+  hideHeader = false,
+  resetSignal = 0,
+  onStreakChange,
 }) => {
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * CHALLENGES.length));
   const [wrongClicks, setWrongClicks] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
   const [streak, setStreak] = useState(0);
+
+  React.useEffect(() => {
+    if (resetSignal === 0) return;
+    setIdx((cur) => {
+      let next = Math.floor(Math.random() * CHALLENGES.length);
+      if (next === cur) next = (cur + 1) % CHALLENGES.length;
+      return next;
+    });
+    setWrongClicks([]);
+    setSolved(false);
+  }, [resetSignal]);
+
+  React.useEffect(() => {
+    onStreakChange?.(streak);
+  }, [streak, onStreakChange]);
 
   const challenge = CHALLENGES[idx % CHALLENGES.length];
   const options = useMemo(() => seededShuffle(challenge.options, idx * 31 + 17), [challenge, idx]);
@@ -288,44 +309,46 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
 
   return (
     <div
-      className={`card ${solved ? 'celebrate' : ''}`}
-      style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}
+      className="card"
+      style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-          <Earth size={15} style={{ color: 'var(--origin-greek)' }} />
-          <span className="eyebrow" style={{ color: 'var(--origin-greek)' }}>Cognate Detective</span>
-          {streak >= 1 && (
-            <span
-              className="chip"
-              style={{
-                background: 'var(--accent-amber-soft)',
-                color: 'var(--accent-amber)',
-                borderColor: 'transparent',
-                padding: '0.1rem 0.5rem',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-              }}
-            >
-              <Flame size={12} /> {streak}
-            </span>
-          )}
-        </div>
+      {!hideHeader && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+            <Earth size={15} style={{ color: 'var(--origin-greek)' }} />
+            <span className="eyebrow" style={{ color: 'var(--origin-greek)' }}>Cognate Detective</span>
+            {streak >= 1 && (
+              <span
+                className="chip"
+                style={{
+                  background: 'var(--accent-amber-soft)',
+                  color: 'var(--accent-amber)',
+                  borderColor: 'transparent',
+                  padding: '0.1rem 0.5rem',
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                }}
+              >
+                <Flame size={12} /> {streak}
+              </span>
+            )}
+          </div>
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-          {onOpenGames && (
-            <button
-              onClick={onOpenGames}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--accent)' }}
-            >
-              All games <ArrowRight size={14} />
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+            {onOpenGames && (
+              <button
+                onClick={onOpenGames}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--accent)' }}
+              >
+                All games <ArrowRight size={14} />
+              </button>
+            )}
+            <button className="bare-icon-btn" onClick={handleNext} aria-label="Next cognate puzzle" title="New puzzle">
+              <RefreshCw size={17} />
             </button>
-          )}
-          <button className="bare-icon-btn" onClick={handleNext} aria-label="Next cognate puzzle" title="New puzzle">
-            <RefreshCw size={17} />
-          </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
         <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>
@@ -415,15 +438,24 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
       </div>
 
       {solved && (
-        <div className="view-enter card-subtle" style={{ padding: '0.95rem 1.1rem', display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-          <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--accent-sage)' }}>
+        <div
+          className="view-enter card-subtle win-glow"
+          style={{
+            padding: '1rem 1.15rem',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.55rem',
+            border: '1.5px solid var(--accent-sage)',
+          }}
+        >
+          <div style={{ fontSize: '0.96rem', fontWeight: 700, color: 'var(--accent-sage)' }}>
             Caught the false friend!
           </div>
           <p style={{ margin: 0, fontSize: '0.93rem', color: 'var(--ink-secondary)', lineHeight: 1.56 }}>
             {challenge.explanation}
           </p>
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <button className="btn btn-secondary btn-sm" onClick={handleNext}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.15rem' }}>
+            <button className="btn btn-primary btn-sm" onClick={handleNext}>
               Next Round →
             </button>
           </div>

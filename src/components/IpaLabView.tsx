@@ -8,7 +8,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import type { IndexEntry } from '../types/lexicon';
-import type { LexiconCore } from '../lib/lexiconStore';
+import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { IPA_PHONEMES, lookupPhoneme, playWordPronunciation, type PhonemeInfo } from '../lib/ipaData';
 import { AppModal } from './AppModal';
 
@@ -186,11 +186,26 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
 
   const activeInspectorPhoneme = inspectPhoneme || (isDesktop ? lookupPhoneme('θ') || IPA_PHONEMES[0] : null);
 
+  const handleSpeakExample = async (entry: IndexEntry) => {
+    try {
+      const dossier = await loadWordDossier(core, entry.id);
+      const primaryUrl = ipaAccent === 'uk' ? dossier?.audio?.uk : dossier?.audio?.us;
+      const fallbackRealUrl = ipaAccent === 'uk' ? dossier?.audio?.us : dossier?.audio?.uk;
+      await playWordPronunciation(entry.word, primaryUrl || fallbackRealUrl, ipaAccent);
+    } catch {
+      await playWordPronunciation(entry.word, undefined, ipaAccent);
+    }
+  };
+
   const alignedWords = useMemo(() => {
     if (!activeInspectorPhoneme) return [];
     const sym = activeInspectorPhoneme.symbol;
-    const rows: {
+    const dailySet = new Set(core.collections.dailyPool);
+
+    // Score matching words so familiar everyday words always appear instead of obscure alphabetical A-words
+    const scored: {
       entry: IndexEntry;
+      score: number;
       ipaBefore: string;
       ipaMatch: string;
       ipaAfter: string;
@@ -199,28 +214,29 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
       wordAfter: string;
     }[] = [];
 
-    const seen = new Set<string>();
-    const scanOrder: IndexEntry[] = [];
-    for (const id of core.collections.dailyPool) {
-      const e = core.indexMap.get(id);
-      if (e) {
-        scanOrder.push(e);
-        seen.add(e.id);
-      }
-    }
-    for (const e of core.index) {
-      if (!seen.has(e.id)) scanOrder.push(e);
-    }
-
-    for (const entry of scanOrder) {
-      if (!entry.ipa) continue;
+    for (const entry of core.index) {
+      if (!entry.ipa || !/^[a-z]+$/.test(entry.word)) continue;
+      if (entry.word.length < 3 || entry.word.length > 13) continue;
       const ipaSplit = splitAroundPhoneme(entry.ipa, sym);
       if (!ipaSplit) continue;
       const totalIpaLen = Math.max(1, ipaSplit.before.length + ipaSplit.match.length + ipaSplit.after.length);
       const relPos = ipaSplit.before.length / totalIpaLen;
       const wordSplit = splitWordByPhoneme(entry.word, sym, relPos);
-      rows.push({
+
+      let score = 0;
+      if (dailySet.has(entry.id)) score += 30;
+      if (entry.tier === 1) score += 24;
+      else if (entry.tier === 2) score += 10;
+      if (entry.word.length >= 4 && entry.word.length <= 8) score += 12;
+      else if (entry.word.length <= 10) score += 6;
+      if (entry.rootIds.length > 0) score += 6;
+      if (wordSplit.match) score += 5;
+      // Spread across the alphabet rather than clustering all 'a...' words
+      score += ((entry.id.charCodeAt(0) * 17 + entry.id.length * 7) % 11) * 0.25;
+
+      scored.push({
         entry,
+        score,
         ipaBefore: ipaSplit.before,
         ipaMatch: ipaSplit.match,
         ipaAfter: ipaSplit.after,
@@ -228,7 +244,19 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
         wordMatch: wordSplit.match,
         wordAfter: wordSplit.after,
       });
-      if (rows.length >= 12) break;
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+    // Pick up to 10 diverse familiar words (at most 2 starting with the same letter)
+    const rows: typeof scored = [];
+    const letterCounts = new Map<string, number>();
+    for (const item of scored) {
+      const ch = item.entry.word[0];
+      const cnt = letterCounts.get(ch) || 0;
+      if (cnt >= 2 && scored.length > 15) continue;
+      letterCounts.set(ch, cnt + 1);
+      rows.push(item);
+      if (rows.length >= 10) break;
     }
     return rows;
   }, [core, activeInspectorPhoneme]);
@@ -390,7 +418,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
 
               <button
                 className="bare-icon-btn"
-                onClick={() => playWordPronunciation(entry.word, undefined, ipaAccent)}
+                onClick={() => handleSpeakExample(entry)}
                 aria-label={`Pronounce ${entry.word}`}
               >
                 <Volume2 size={17} />
