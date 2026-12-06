@@ -20,7 +20,7 @@ import { isRecordDue, Rating, type Grade } from '../lib/userDb';
 import { playWordPronunciation } from '../lib/ipaData';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
-import { OriginLineage, RootToken } from './LinguisticPrimitives';
+import { OriginLineage, RootToken, sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { getOriginVisualStyle } from './OriginBadge';
 import { useHorizontalSwipe } from '../lib/useSwipe';
 import { KnowledgeRingButton, type KnowledgeLevel } from './KnowledgeBadge';
@@ -194,6 +194,17 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     return Array.from(set);
   }, [core]);
 
+  const matchesMode = useCallback(
+    (id: string): boolean => {
+      const entry = core.indexMap.get(id);
+      if (!entry) return false;
+      if (practiceMode === 'root') return entry.rootIds.length > 0;
+      if (practiceMode === 'ipa') return Boolean(entry.ipa);
+      return true;
+    },
+    [core, practiceMode]
+  );
+
   const buildNextBatch = useCallback(
     (track: CuratedTrack | null): string[] => {
       const wordsMap = userWordsRef.current;
@@ -201,7 +212,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       const now = Date.now();
 
       if (track) {
-        const valid = track.wordIds.filter((id) => core.indexMap.has(id));
+        const allValid = track.wordIds.filter((id) => core.indexMap.has(id));
+        const modeValid = allValid.filter(matchesMode);
+        const valid = modeValid.length > 0 ? modeValid : allValid;
         const unseen = valid.filter((id) => !seen.has(id));
         const source = unseen.length > 0 ? unseen : valid;
         if (unseen.length === 0) {
@@ -218,14 +231,17 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         );
       }
 
+      const eligiblePool = curatedPool.filter(matchesMode);
+      const pool = eligiblePool.length > 0 ? eligiblePool : curatedPool;
+
       const dueIds = shuffleArray(
         Object.values(wordsMap)
-          .filter((r) => isRecordDue(r, now) && !seen.has(r.wordId) && core.indexMap.has(r.wordId))
+          .filter((r) => isRecordDue(r, now) && !seen.has(r.wordId) && matchesMode(r.wordId))
           .map((r) => r.wordId)
       ).slice(0, 8);
 
       const picked = new Set<string>(dueIds);
-      const freshUnseen = curatedPool.filter(
+      const freshUnseen = pool.filter(
         (id) => !picked.has(id) && !seen.has(id) && wordsMap[id]?.status !== 'mastered'
       );
       for (const id of shuffleArray(freshUnseen)) {
@@ -235,7 +251,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
       if (picked.size < BATCH_SIZE) {
         seen.clear();
-        const fallback = shuffleArray(curatedPool.filter((id) => !picked.has(id)));
+        const fallback = shuffleArray(pool.filter((id) => !picked.has(id)));
         for (const id of fallback) {
           if (picked.size >= BATCH_SIZE) break;
           picked.add(id);
@@ -244,7 +260,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
       return Array.from(picked);
     },
-    [core, curatedPool]
+    [core, curatedPool, matchesMode]
   );
 
   useEffect(() => {
@@ -383,8 +399,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const handleSpeak = async () => {
     if (!activeDossier || speaking) return;
     setSpeaking(true);
-    const url = ipaAccent === 'uk' ? activeDossier.audio?.uk : activeDossier.audio?.us;
-    await playWordPronunciation(activeDossier.word, url, ipaAccent);
+    const primaryUrl = ipaAccent === 'uk' ? activeDossier.audio?.uk : activeDossier.audio?.us;
+    const fallbackUrl = ipaAccent === 'uk' ? activeDossier.audio?.us : activeDossier.audio?.uk;
+    await playWordPronunciation(activeDossier.word, primaryUrl || fallbackUrl, ipaAccent);
     setSpeaking(false);
   };
 
@@ -706,7 +723,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     <RootToken
                       form={activeDossier.lineage[0].form}
                       lang={activeDossier.lineage[0].lang}
-                      meaning={activeDossier.lineage[0].meaning}
+                      meaning={
+                        activeDossier.lineage[0].meaning ||
+                        (primaryRoot?.meaning && !/\broot$/i.test(primaryRoot.meaning) ? primaryRoot.meaning : undefined)
+                      }
                       langName={activeDossier.lineage[0].langName}
                       size="lg"
                     />
@@ -780,21 +800,27 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   <span style={{ fontSize: '0.86rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
                     {activeDossier.primaryPos}
                   </span>
-                  {activeDossier.lineage[0] && (
-                    <>
-                      <span style={{ color: 'var(--border-strong)' }}>·</span>
-                      <span
-                        style={{
-                          fontSize: '0.86rem',
-                          color: getOriginVisualStyle(activeDossier.lineage[0].lang, activeDossier.lineage[0].langName).color,
-                          fontWeight: 500,
-                        }}
-                      >
-                        root <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 500 }}>{activeDossier.lineage[0].form}</span>
-                        {activeDossier.lineage[0].meaning ? ` “${activeDossier.lineage[0].meaning}”` : ''}
-                      </span>
-                    </>
-                  )}
+                  {activeDossier.lineage[0] && (() => {
+                    const rawMeaning =
+                      activeDossier.lineage[0].meaning ||
+                      (primaryRoot?.meaning && !/\broot$/i.test(primaryRoot.meaning) ? primaryRoot.meaning : '');
+                    const cleanMeaning = rawMeaning && !/\broot$/i.test(rawMeaning) ? rawMeaning : '';
+                    return (
+                      <>
+                        <span style={{ color: 'var(--border-strong)' }}>·</span>
+                        <span
+                          style={{
+                            fontSize: '0.86rem',
+                            color: getOriginVisualStyle(activeDossier.lineage[0].lang, activeDossier.lineage[0].langName).color,
+                            fontWeight: 500,
+                          }}
+                        >
+                          root <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 500 }}>{sanitizeHistoricalForm(activeDossier.lineage[0].form)}</span>
+                          {cleanMeaning ? ` “${cleanMeaning}”` : ''}
+                        </span>
+                      </>
+                    );
+                  })()}
                 </div>
               </>
             )}

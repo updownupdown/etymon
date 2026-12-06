@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, AudioLines, RefreshCw, Volume2 } from 'lucide-react';
 import type { IndexEntry } from '../types/lexicon';
 import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
-import type { GameStageStatus } from '../lib/gameControls';
+import { isCleanGameWord, type GameStageStatus } from '../lib/gameControls';
 import { playWordPronunciation } from '../lib/ipaData';
 
 interface IpaSprintGameProps {
@@ -71,7 +71,14 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
     const pool = core.collections.dailyPool
       .map((id) => core.indexMap.get(id))
       .filter((e): e is IndexEntry =>
-        Boolean(e && e.ipa && /^[a-z]+$/.test(e.word) && e.word.length >= 4 && e.word.length <= 12)
+        Boolean(
+          e &&
+            e.ipa &&
+            /^[a-z]+$/.test(e.word) &&
+            e.word.length >= 4 &&
+            e.word.length <= 12 &&
+            isCleanGameWord(e.word, e.shortGloss)
+        )
       );
     if (pool.length < 4) return null;
 
@@ -92,6 +99,7 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
       if (cand.id === target.id || !cand.ipa) continue;
       if (!/^[a-z]+$/.test(cand.word)) continue;
       if (cand.tier > 2) continue;
+      if (!isCleanGameWord(cand.word, cand.shortGloss)) continue;
       if (Math.abs(cand.word.length - target.word.length) > 2) continue;
       // Avoid trivial inflectional variants of the exact same word
       if (cand.id.startsWith(target.id) || target.id.startsWith(cand.id)) continue;

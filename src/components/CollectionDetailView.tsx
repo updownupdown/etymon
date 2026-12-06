@@ -2,7 +2,7 @@ import React from 'react';
 import { GraduationCap, Volume2, X } from 'lucide-react';
 import type { CuratedTrack } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
-import type { LexiconCore } from '../lib/lexiconStore';
+import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { playWordPronunciation } from '../lib/ipaData';
 
 interface CollectionDetailViewProps {
@@ -108,9 +108,17 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.1rem' }}>
                     <button
                       className="bare-icon-btn touch-icon-btn"
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation();
-                        playWordPronunciation(entry ? entry.word : wid, undefined, ipaAccent);
+                        const wordText = entry ? entry.word : wid;
+                        try {
+                          const d = await loadWordDossier(core, wid);
+                          const primaryUrl = ipaAccent === 'uk' ? d?.audio?.uk : d?.audio?.us;
+                          const fallbackUrl = ipaAccent === 'uk' ? d?.audio?.us : d?.audio?.uk;
+                          await playWordPronunciation(wordText, primaryUrl || fallbackUrl, ipaAccent);
+                        } catch {
+                          await playWordPronunciation(wordText, undefined, ipaAccent);
+                        }
                       }}
                       aria-label={`Pronounce ${entry ? entry.word : wid}`}
                     >

@@ -40,8 +40,8 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     name: 'Long Close Front',
     category: 'vowel',
     articulation: 'Tongue high and forward, lips spread',
-    cue: 'Like "ee" in fleece, machine, or specious.',
-    examples: ['specious', 'ethereal', 'aesthetic'],
+    cue: 'Like "ee" in fleece, panacea, or specious.',
+    examples: ['specious', 'panacea', 'elitist'],
   },
   {
     symbol: 'ɪ',
@@ -64,8 +64,8 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     name: 'Near-Open Front',
     category: 'vowel',
     articulation: 'Jaw dropped, tongue flat and forward',
-    cue: 'Flat "a" as in trap, candid, or paradigm.',
-    examples: ['candid', 'paradigm', 'catalyst'],
+    cue: 'Flat "a" as in trap, candid, or catalyst.',
+    examples: ['candid', 'catalyst', 'labyrinth'],
   },
   {
     symbol: 'ə',
@@ -96,55 +96,55 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     name: 'Unstressed R-Colored Schwa',
     category: 'vowel',
     articulation: 'Unstressed schwa with r-coloring',
-    cue: 'General American final "-er" as in specter, cipher, or better.',
-    examples: ['specter', 'cipher', 'metaphor'],
+    cue: 'General American final "-er/-yr" as in specter, cipher, or zephyr.',
+    examples: ['specter', 'cipher', 'zephyr'],
   },
   {
     symbol: 'ʌ',
     name: 'Open-Mid Back Unrounded',
     category: 'vowel',
     articulation: 'Tongue low-mid and relaxed, lips unrounded',
-    cue: 'Short "u" as in strut, cup, or subtle.',
-    examples: ['subtle', 'hubris', 'abundant'],
+    cue: 'Short "u" as in strut, subtle, or umbra.',
+    examples: ['subtle', 'umbra', 'abundant'],
   },
   {
     symbol: 'ɑː',
     name: 'Open Back Unrounded',
     category: 'vowel',
     articulation: 'Jaw open wide, tongue low and back',
-    cue: 'Broad "ah" as in palm, father, or catharsis.',
-    examples: ['catharsis', 'sarcasm', 'facade'],
+    cue: 'Broad "ah" as in palm, father, or sarcasm.',
+    examples: ['sarcasm', 'facade', 'bravado'],
   },
   {
     symbol: 'ɑ',
     name: 'Open Back Unrounded',
     category: 'vowel',
     articulation: 'Jaw open wide, tongue low and back',
-    cue: 'General American "o/a" as in lot, palm, or laconic.',
-    examples: ['laconic', 'soliloquy', 'colloquial'],
+    cue: 'General American "o/a" as in lot, chronic, or laconic.',
+    examples: ['laconic', 'chronic', 'anomaly'],
   },
   {
     symbol: 'ɒ',
     name: 'Open Back Rounded (UK)',
     category: 'vowel',
     articulation: 'Jaw low, tongue back, gentle lip rounding',
-    cue: 'British RP short "o" as in lot, cloth, or laconic.',
-    examples: ['laconic', 'soliloquy', 'axiom'],
+    cue: 'British RP short "o" as in lot, chronic, or laconic.',
+    examples: ['laconic', 'chronic', 'anomaly'],
   },
   {
     symbol: 'ɔː',
     name: 'Open-Mid Back Rounded',
     category: 'vowel',
     articulation: 'Tongue mid-back, lips noticeably rounded',
-    cue: 'Long "aw" as in thought, law, or auspicious.',
-    examples: ['auspicious', 'euphoria', 'cautious'],
+    cue: 'Long "aw" as in thought, caution, or auspicious.',
+    examples: ['auspicious', 'caution', 'august'],
   },
   {
     symbol: 'ʊ',
     name: 'Near-Close Back Rounded',
     category: 'vowel',
     articulation: 'Back of tongue high but lax, lips loosely rounded',
-    cue: 'Short "oo" as in foot, book, or good.',
+    cue: 'Short "oo" as in foot, book, or fulsome.',
     examples: ['book', 'fulsome', 'cushion'],
   },
   {
@@ -152,8 +152,8 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     name: 'Long Close Back Rounded',
     category: 'vowel',
     articulation: 'Back of tongue very high, lips tightly rounded',
-    cue: 'Long "oo" as in goose, luminous, or erudite.',
-    examples: ['luminous', 'erudite', 'pellucid'],
+    cue: 'Long "oo" as in goose, luminous, or prudent.',
+    examples: ['luminous', 'pellucid', 'prudent'],
   },
 
   // Diphthongs
@@ -178,24 +178,24 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     name: 'CHOICE Diphthong',
     category: 'diphthong',
     articulation: 'Glides from rounded back /ɔ/ forward to /ɪ/',
-    cue: '"oy/oi" as in choice, voice, or poise.',
-    examples: ['poison', 'poise', 'adroit'],
+    cue: '"oy/oi" as in choice, poise, or adroit.',
+    examples: ['poise', 'adroit', 'boisterous'],
   },
   {
     symbol: 'oʊ',
     name: 'GOAT Diphthong (US)',
     category: 'diphthong',
     articulation: 'Glides from mid-back rounded /o/ toward /ʊ/',
-    cue: 'General American long "o" as in goat, colloquial, or ethos.',
-    examples: ['colloquial', 'prolix', 'ethos'],
+    cue: 'General American long "o" as in goat, colloquial, or omen.',
+    examples: ['colloquial', 'prolix', 'omen'],
   },
   {
     symbol: 'əʊ',
     name: 'GOAT Diphthong (UK)',
     category: 'diphthong',
     articulation: 'Glides from central schwa /ə/ toward rounded /ʊ/',
-    cue: 'British RP long "o" as in goat, noble, or ethos.',
-    examples: ['noble', 'colloquial', 'ethos'],
+    cue: 'British RP long "o" as in goat, noble, or omen.',
+    examples: ['noble', 'colloquial', 'omen'],
   },
   {
     symbol: 'aʊ',
@@ -252,8 +252,8 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     name: 'Voiceless Affricate',
     category: 'consonant',
     articulation: 'Alveolar stop /t/ releasing directly into fricative /ʃ/',
-    cue: '"ch" as in church, trenchant, or chance.',
-    examples: ['trenchant', 'chance', 'chase'],
+    cue: '"ch" as in church, cherish, or chance.',
+    examples: ['cherish', 'chance', 'chase'],
   },
   {
     symbol: 'dʒ',
@@ -284,8 +284,8 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     name: 'Palatal Approximant',
     category: 'consonant',
     articulation: 'Middle of tongue arches close to hard palate',
-    cue: 'Consonant "y" sound as in yes, euphoria, or erudite (NOT English "j"!).',
-    examples: ['euphoria', 'conspicuous', 'salient'],
+    cue: 'Consonant "y" sound as in yes, yearn, or yeoman (NOT English "j"!).',
+    examples: ['yearn', 'yield', 'yeoman'],
   },
   {
     symbol: 'f',
@@ -412,8 +412,8 @@ export const IPA_PHONEMES: PhonemeInfo[] = [
     name: 'Alveolar Tap (Flap)',
     category: 'consonant',
     articulation: 'Tongue tip makes a single rapid tap against the alveolar ridge',
-    cue: 'Quick "d"-like tap for medial "t/d" in General American water, better, or erudite.',
-    examples: ['water', 'better', 'erudite'],
+    cue: 'Quick "d"-like tap for medial "t/d" in General American better, atom, or phonetic.',
+    examples: ['better', 'atom', 'phonetic'],
   },
 ];
 
@@ -426,6 +426,7 @@ PHONEME_MAP.set('g', PHONEME_MAP.get('ɡ')!);
 PHONEME_MAP.set('r', PHONEME_MAP.get('ɹ')!);
 PHONEME_MAP.set('i', PHONEME_MAP.get('iː')!);
 PHONEME_MAP.set('u', PHONEME_MAP.get('uː')!);
+PHONEME_MAP.set('ju', PHONEME_MAP.get('juː')!);
 PHONEME_MAP.set('ɔ', PHONEME_MAP.get('ɔː')!);
 PHONEME_MAP.set('ɜ', PHONEME_MAP.get('ɜː')!);
 PHONEME_MAP.set('e', PHONEME_MAP.get('ɛ')!);
@@ -436,7 +437,7 @@ PHONEME_MAP.set('t͡ʃ', PHONEME_MAP.get('tʃ')!);
 PHONEME_MAP.set('d͡ʒ', PHONEME_MAP.get('dʒ')!);
 
 const MULTI_CHAR_SYMBOLS = [
-  'juː', 't͡ʃ', 'd͡ʒ', 'tʃ', 'dʒ', 'eɪ', 'aɪ', 'ɔɪ', 'oʊ', 'əʊ', 'aʊ',
+  'juː', 'ju', 't͡ʃ', 'd͡ʒ', 'tʃ', 'dʒ', 'eɪ', 'aɪ', 'ɔɪ', 'oʊ', 'əʊ', 'aʊ',
   'iː', 'uː', 'ɑː', 'ɔː', 'ɜː', 'ɪə', 'eə', 'ʊə',
 ];
 

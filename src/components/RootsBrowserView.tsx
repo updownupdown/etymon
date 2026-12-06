@@ -6,6 +6,7 @@ import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { OriginIconCircle, getOriginVisualStyle } from './OriginBadge';
 import { RootTreeExplorer } from './RootTreeExplorer';
+import { LoadingSpinner } from './LoadingSpinner';
 
 interface RootsBrowserViewProps {
   core: LexiconCore;
@@ -23,6 +24,7 @@ const LANG_FILTERS = [
   { code: 'la', label: 'Latin' },
   { code: 'grc', label: 'Ancient Greek' },
   { code: 'gem-pro', label: 'Proto-Germanic' },
+  { code: 'itc-pro', label: 'Proto-Italic' },
   { code: 'ang', label: 'Old English' },
   { code: 'fro', label: 'Old French' },
   { code: 'non', label: 'Old Norse' },
@@ -80,6 +82,10 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
     setVisibleCount(36);
     onSelectRoot(null);
   };
+
+  if (selectedRootId && !activeRoot && !core.isFullLoaded) {
+    return <LoadingSpinner minHeight="42vh" label="Loading root family" />;
+  }
 
   if (activeRoot) {
     return (

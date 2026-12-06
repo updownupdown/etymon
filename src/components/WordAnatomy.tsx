@@ -99,6 +99,7 @@ export const WordAnatomy: React.FC<WordAnatomyProps> = ({ dossier, core, compact
   const parts = useMemo(() => analyzeWordMorphemes(dossier, baseDossier), [dossier, baseDossier]);
 
   if (!parts || parts.length < 2) return null;
+  if (!parts.every((p) => p.kind === 'connector' || Boolean(p.meaning))) return null;
 
   const weights = parts.map((p) => {
     const meaningLen = p.meaning ? p.meaning.length : 12;

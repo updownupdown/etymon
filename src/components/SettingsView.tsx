@@ -221,10 +221,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             >
               <span style={{ color: 'var(--ink-secondary)', minWidth: 0 }}>{s.action}</span>
               <code
-                className="mono-ipa"
                 style={{
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: '0.78rem',
+                  fontWeight: 500,
                   padding: '0.18rem 0.52rem',
                   borderRadius: '6px',
                   background: 'var(--bg-surface)',

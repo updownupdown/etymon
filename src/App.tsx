@@ -160,6 +160,7 @@ export function App() {
     setRecentWords(state.recentWords);
     setCustomSets(state.customSets);
     setPreferences(state.preferences);
+    return state;
   }, []);
 
   const recordPush = useCallback((hash: string) => {
@@ -209,6 +210,8 @@ export function App() {
         const rid = decodeURIComponent(hash.slice(14));
         const root = c.rootMap.get(rid);
         if (root) {
+          setSelectedRootId(root.id);
+          setPracticeParent('root');
           setPracticeTrack({
             id: `root:${root.id}`,
             title: `${root.form} family`,
@@ -256,22 +259,29 @@ export function App() {
   // Two-stage fast boot: render instantly from compact boot.json, then upgrade silently to full 28k index + 2.5k roots
   useEffect(() => {
     let cancelled = false;
+    const userPromise = hydrateUser();
 
     loadBootCore()
-      .then((bootCore) => {
+      .then(async (bootCore) => {
         if (cancelled) return;
         setCore(bootCore);
         const daily = getDailyWordId(bootCore);
         if (daily && bootCore.indexMap.has(daily)) {
           setActiveWordId(daily);
         }
-        applyLocationHash(bootCore);
+        const userState = await userPromise.catch(() => null);
+        if (cancelled) return;
+        applyLocationHash(bootCore, userState?.customSets);
 
         if (!bootCore.isFullLoaded) {
           loadLexiconCore()
             .then((fullCore) => {
               if (!cancelled) {
                 setCore(fullCore);
+                const h = window.location.hash.replace(/^#/, '');
+                if (h.startsWith('root/') || h.startsWith('practice/root/') || h.startsWith('word/')) {
+                  applyLocationHash(fullCore, userState?.customSets);
+                }
               }
             })
             .catch(() => {});
@@ -280,8 +290,6 @@ export function App() {
       .catch((err) => {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : String(err));
       });
-
-    hydrateUser();
 
     return () => {
       cancelled = true;
@@ -673,7 +681,12 @@ export function App() {
       entry = { id: 'games', label: 'Games', section: 'games', hash: 'games' };
     } else if (tab === 'practice') {
       const pLabel = practiceTrack ? `Practice: ${practiceTrack.title}` : 'Practice';
-      entry = { id: `practice:${practiceTrack?.id || 'mix'}`, label: pLabel, section: 'practice', hash: 'practice' };
+      const pHash = practiceTrack
+        ? practiceTrack.id.startsWith('root:')
+          ? `practice/root/${encodeURIComponent(practiceTrack.id.slice(5))}`
+          : `practice/collection/${encodeURIComponent(practiceTrack.id)}`
+        : 'practice';
+      entry = { id: `practice:${practiceTrack?.id || 'mix'}`, label: pLabel, section: 'practice', hash: pHash };
     } else {
       entry = { id: 'ipa', label: 'IPA Sound Guide', section: 'ipa', hash: 'ipa' };
     }
@@ -1075,7 +1088,12 @@ export function App() {
         <AppModal
           open={activeModal === 'settings'}
           title="Settings"
-          onClose={() => setActiveModal(null)}
+          onClose={() => {
+            setActiveModal(null);
+            if (window.location.hash === '#settings') {
+              recordPush('');
+            }
+          }}
         >
           {activeModal === 'settings' && (
             <SettingsView

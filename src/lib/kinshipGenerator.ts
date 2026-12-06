@@ -1,5 +1,6 @@
 import type { IndexEntry, KinshipPuzzle, RootEntry } from '../types/lexicon';
 import type { LexiconCore } from './lexiconStore';
+import { isCleanGameWord } from './gameControls';
 import { sanitizeHistoricalForm } from '../components/LinguisticPrimitives';
 
 function hashStr(s: string): number {
@@ -33,6 +34,7 @@ function pickDiverseKin(root: RootEntry, core: LexiconCore, seed: number): Index
     if (!entry) continue;
     if (entry.word.length < 4 || entry.word.length > 14) continue;
     if (!/^[a-z]+$/.test(entry.word)) continue;
+    if (!isCleanGameWord(entry.word, entry.shortGloss)) continue;
     valid.push(entry);
   }
   if (valid.length < 3) return null;
@@ -99,6 +101,7 @@ function pickCleverDecoys(
     if (e.tier > 2) continue;
     if (e.word.length < 4 || e.word.length > 13) continue;
     if (!/^[a-z]+$/.test(e.word)) continue;
+    if (!isCleanGameWord(e.word, e.shortGloss)) continue;
     if (kinIds.has(e.id)) continue;
     if (e.rootIds.some((r) => forbiddenRoots.has(r))) continue;
 

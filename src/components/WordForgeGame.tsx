@@ -117,7 +117,7 @@ const FORGE_CHALLENGES: ForgeChallenge[] = [
     clue: 'Fleeting and lasting for a very short time',
     literal: 'lasting a single day',
     solution: [
-      { id: 'eph', text: 'eph', meaning: 'upon, for', kind: 'prefix' },
+      { id: 'ep', text: 'ep', meaning: 'upon, for (epi-)', kind: 'prefix' },
       { id: 'hemer', text: 'hemer', meaning: 'day (Greek hēmera)', kind: 'root' },
       { id: 'al', text: 'al', meaning: 'pertaining to', kind: 'suffix' },
     ],

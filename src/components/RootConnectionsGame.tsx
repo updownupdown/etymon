@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Grid2X2, RefreshCw } from 'lucide-react';
 import type { RootEntry } from '../types/lexicon';
 import type { LexiconCore } from '../lib/lexiconStore';
-import type { GameStageStatus } from '../lib/gameControls';
+import { isCleanGameWord, type GameStageStatus } from '../lib/gameControls';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { getOriginVisualStyle, OriginIconCircle } from './OriginBadge';
 import { useGameAdvance } from '../lib/useSwipe';
@@ -35,10 +35,12 @@ function tryPickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGro
   const chosenGroups: ConnectionGroup[] = [];
   const usedWords = new Set<string>();
   const usedRootIds = new Set<string>();
+  const boardRootCounts = new Map<string, number>();
 
   for (const r of shuffledRoots) {
     if (chosenGroups.length >= 4) break;
     if (usedRootIds.has(r.id)) continue;
+    if ((boardRootCounts.get(r.id) || 0) > 0) continue;
 
     const cands = r.wordIds
       .map((wid) => core.indexMap.get(wid))
@@ -49,6 +51,7 @@ function tryPickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGro
             e.word.length >= 4 &&
             e.word.length <= 12 &&
             /^[a-z]+$/.test(e.word) &&
+            isCleanGameWord(e.word, e.shortGloss) &&
             !usedWords.has(e.id) &&
             !e.rootIds.some((rid) => usedRootIds.has(rid))
         )
@@ -61,24 +64,39 @@ function tryPickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGro
 
     const picked: string[] = [];
     const stems = new Set<string>();
+    const groupSecondaryRoots = new Map<string, number>();
     for (const c of cands) {
       const st = c.word.slice(0, 3);
       if (stems.has(st)) continue;
+      // Prevent 3+ words across the board from secretly sharing a 5th secondary root (e.g. -logy)
+      const causesAmbiguousFifthRoot = c.rootIds.some(
+        (rid) =>
+          rid !== r.id &&
+          (boardRootCounts.get(rid) || 0) + (groupSecondaryRoots.get(rid) || 0) >= 2
+      );
+      if (causesAmbiguousFifthRoot) continue;
       picked.push(c.id);
       stems.add(st);
+      for (const rid of c.rootIds) {
+        if (rid !== r.id) {
+          groupSecondaryRoots.set(rid, (groupSecondaryRoots.get(rid) || 0) + 1);
+        }
+      }
       if (picked.length === 4) break;
     }
 
     if (picked.length === 4) {
-      const overlap = Array.from(usedWords).some((w) => {
-        const entry = core.indexMap.get(w);
-        return entry?.rootIds.includes(r.id);
-      });
-      if (overlap) continue;
-
       chosenGroups.push({ root: r, words: picked });
       usedRootIds.add(r.id);
-      for (const w of picked) usedWords.add(w);
+      for (const w of picked) {
+        usedWords.add(w);
+        const entry = core.indexMap.get(w);
+        if (entry) {
+          for (const rid of entry.rootIds) {
+            boardRootCounts.set(rid, (boardRootCounts.get(rid) || 0) + 1);
+          }
+        }
+      }
     }
   }
 

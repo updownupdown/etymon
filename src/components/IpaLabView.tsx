@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import type { IndexEntry } from '../types/lexicon';
 import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
-import { IPA_PHONEMES, lookupPhoneme, playWordPronunciation, type PhonemeInfo } from '../lib/ipaData';
+import { isCleanGameWord } from '../lib/gameControls';
+import { IPA_PHONEMES, lookupPhoneme, playWordPronunciation, tokenizeIpa, type PhonemeInfo } from '../lib/ipaData';
 import { useHorizontalSwipe } from '../lib/useSwipe';
 import { AppModal } from './AppModal';
 
@@ -37,24 +38,38 @@ const CONSONANT_MATRIX: { manner: string; cells: string[][] }[] = [
 ];
 
 function splitAroundPhoneme(ipa: string, symbol: string): { before: string; match: string; after: string } | null {
-  const clean = ipa.trim().replace(/^[/[]|[/\]]$/g, '');
-  let idx = clean.indexOf(symbol);
-  let matched = symbol;
+  // Only inspect the primary /.../ transcription (ignore secondary [...] narrow brackets if both appear)
+  const primary = ipa.trim().split(/\s+\[/)[0];
+  const clean = primary.replace(/^[/[]|[/\]]$/g, '');
 
-  if (idx === -1 && symbol === 'tʃ') {
-    idx = clean.indexOf('t͡ʃ');
-    matched = 't͡ʃ';
-  } else if (idx === -1 && symbol === 'dʒ') {
-    idx = clean.indexOf('d͡ʒ');
-    matched = 'd͡ʒ';
+  if (symbol === 'ː') {
+    const idx = clean.indexOf('ː');
+    if (idx === -1) return null;
+    return { before: clean.slice(0, idx), match: 'ː', after: clean.slice(idx + 1) };
   }
-  if (idx === -1) return null;
 
-  return {
-    before: clean.slice(0, idx),
-    match: matched,
-    after: clean.slice(idx + matched.length),
-  };
+  // Tokenize into true multi-char phonemes first so /ɪ/ never falsely matches inside /eɪ/ or /aɪ/,
+  // /ʊ/ never matches inside /oʊ/ or /aʊ/, and /t/ or /ʃ/ never matches inside /tʃ/!
+  const tokens = tokenizeIpa(clean);
+  let pos = 0;
+  for (const tok of tokens) {
+    const exactMatch =
+      tok.text === symbol ||
+      (symbol === 'tʃ' && tok.text === 't͡ʃ') ||
+      (symbol === 'dʒ' && tok.text === 'd͡ʒ') ||
+      (symbol === 'ɡ' && tok.text === 'g') ||
+      (symbol === 'ɹ' && tok.text === 'r') ||
+      (symbol === 'juː' && tok.text === 'ju');
+    if (exactMatch) {
+      return {
+        before: clean.slice(0, pos),
+        match: tok.text,
+        after: clean.slice(pos + tok.text.length),
+      };
+    }
+    pos += tok.text.length;
+  }
+  return null;
 }
 
 export const IpaLabView: React.FC<IpaLabViewProps> = ({
@@ -126,6 +141,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     if (!activeInspectorPhoneme) return [];
     const sym = activeInspectorPhoneme.symbol;
     const dailySet = new Set(core.collections.dailyPool);
+    const curatedSet = new Set(activeInspectorPhoneme.examples.map((w) => w.toLowerCase()));
 
     // Score matching words so familiar everyday words always appear instead of obscure alphabetical A-words
     const scored: {
@@ -139,10 +155,12 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     for (const entry of core.index) {
       if (!entry.ipa || !/^[a-z]+$/.test(entry.word)) continue;
       if (entry.word.length < 3 || entry.word.length > 13) continue;
+      if (!isCleanGameWord(entry.word, entry.shortGloss)) continue;
       const ipaSplit = splitAroundPhoneme(entry.ipa, sym);
       if (!ipaSplit) continue;
 
       let score = 0;
+      if (curatedSet.has(entry.id)) score += 60;
       if (dailySet.has(entry.id)) score += 30;
       if (entry.tier === 1) score += 24;
       else if (entry.tier === 2) score += 10;
@@ -176,13 +194,16 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     return rows;
   }, [core, activeInspectorPhoneme]);
 
-  const stepPhoneme = (delta: -1 | 1) => {
-    if (!activeInspectorPhoneme) return;
-    const idx = IPA_PHONEMES.findIndex((p) => p.symbol === activeInspectorPhoneme.symbol);
-    if (idx === -1) return;
-    const nextIdx = (idx + delta + IPA_PHONEMES.length) % IPA_PHONEMES.length;
-    setInspectPhoneme(IPA_PHONEMES[nextIdx]);
-  };
+  const stepPhoneme = useCallback(
+    (delta: -1 | 1) => {
+      if (!activeInspectorPhoneme) return;
+      const idx = IPA_PHONEMES.findIndex((p) => p.symbol === activeInspectorPhoneme.symbol);
+      if (idx === -1) return;
+      const nextIdx = (idx + delta + IPA_PHONEMES.length) % IPA_PHONEMES.length;
+      setInspectPhoneme(IPA_PHONEMES[nextIdx]);
+    },
+    [activeInspectorPhoneme]
+  );
 
   useEffect(() => {
     if (!activeInspectorPhoneme) return;
@@ -198,7 +219,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [activeInspectorPhoneme, isDesktop, mobileModalOpen, stepPhoneme]);
 
   const phonemeSwipe = useHorizontalSwipe({
     enabled: Boolean(activeInspectorPhoneme),
@@ -337,7 +358,15 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                 <span style={{ textAlign: 'right', color: 'var(--ink-muted)', whiteSpace: 'nowrap', overflow: 'hidden' }}>
                   /{ipaBefore}
                 </span>
-                <span style={{ color: 'var(--ipa-accent)', fontWeight: 700, padding: '0 1px' }}>
+                <span
+                  style={{
+                    color: 'var(--ipa-accent)',
+                    fontWeight: 500,
+                    background: 'var(--ipa-soft)',
+                    borderRadius: '4px',
+                    padding: '0 2px',
+                  }}
+                >
                   {ipaMatch}
                 </span>
                 <span style={{ textAlign: 'left', color: 'var(--ink-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

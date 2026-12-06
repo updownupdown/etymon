@@ -135,7 +135,8 @@ export async function loadShard(shardKey: string): Promise<Record<string, WordDo
     const fetchOnce = async (): Promise<Record<string, WordDossier>> => {
       const res = await fetch(dataUrl(`shards/${shardKey}.json`));
       if (!res.ok) throw new Error(`HTTP ${res.status} loading shard ${shardKey}`);
-      return (await res.json()) as Record<string, WordDossier>;
+      const raw = (await res.json()) as Record<string, WordDossier>;
+      return Object.assign(Object.create(null), raw);
     };
 
     pending = fetchOnce()
@@ -180,13 +181,13 @@ let cognatesPromise: Promise<CognatesData> | null = null;
 export function loadAttestations(): Promise<Record<string, string>> {
   if (!attestationsPromise) {
     attestationsPromise = fetch(dataUrl('attestations.json'))
-      .then((res) => {
+      .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
+        return Object.assign(Object.create(null), await res.json());
       })
       .catch(() => {
         attestationsPromise = null;
-        return {};
+        return Object.create(null);
       });
   }
   return attestationsPromise;
@@ -195,13 +196,17 @@ export function loadAttestations(): Promise<Record<string, string>> {
 export function loadCognates(): Promise<CognatesData> {
   if (!cognatesPromise) {
     cognatesPromise = fetch(dataUrl('cognates.json'))
-      .then((res) => {
+      .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
+        const raw = (await res.json()) as CognatesData;
+        return {
+          byRoot: Object.assign(Object.create(null), raw.byRoot || {}),
+          byWord: Object.assign(Object.create(null), raw.byWord || {}),
+        };
       })
       .catch(() => {
         cognatesPromise = null;
-        return { byRoot: {}, byWord: {} };
+        return { byRoot: Object.create(null), byWord: Object.create(null) };
       });
   }
   return cognatesPromise;
@@ -215,13 +220,13 @@ let formulasPromise: Promise<Record<string, WordFormulaTuple>> | null = null;
 export function loadFormulas(): Promise<Record<string, WordFormulaTuple>> {
   if (!formulasPromise) {
     formulasPromise = fetch(dataUrl('formulas.json'))
-      .then((res) => {
+      .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
+        return Object.assign(Object.create(null), await res.json());
       })
       .catch(() => {
         formulasPromise = null;
-        return {};
+        return Object.create(null);
       });
   }
   return formulasPromise;

@@ -100,11 +100,11 @@ export async function loadAllUserState(): Promise<{
     db.get('meta', 'customSets') as Promise<CustomSet[] | undefined>,
   ]);
 
-  const words: Record<string, UserWordRecord> = {};
+  const words: Record<string, UserWordRecord> = Object.create(null);
   for (const r of wordRows) {
     words[r.wordId] = { ...r, fsrsCard: hydrateCard(r.fsrsCard) };
   }
-  const activity: Record<string, DailyActivity> = {};
+  const activity: Record<string, DailyActivity> = Object.create(null);
   for (const a of actRows) {
     activity[a.date] = a;
   }

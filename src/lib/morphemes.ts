@@ -276,6 +276,11 @@ const SUFFIXES: AffixDef[] = [
   { form: 'ed', meaning: 'having, characterized by', minRem: 4, strict: true },
   { form: 'er', meaning: 'one who, or more', minRem: 4, strict: true },
   { form: 'or', meaning: 'one who performs', minRem: 4, strict: true },
+  { form: 'worthy', meaning: 'deserving of, fit for', minRem: 3 },
+  { form: 'scape', meaning: 'view, expanse, scene', minRem: 3 },
+  { form: 'craft', meaning: 'skill, art, vessel', minRem: 3 },
+  { form: 'work', meaning: 'labor, creation, structure', minRem: 3 },
+  { form: 'fold', meaning: 'multiplied by, having parts', minRem: 3 },
   { form: 'y', meaning: 'characterized by, state of', minRem: 4, strict: true },
 ];
 
@@ -314,7 +319,7 @@ const CURATED_ANATOMIES: Record<string, MorphemePart[]> = {
     { text: 'ious', kind: 'suffix', meaning: 'full of, having' },
   ],
   ephemeral: [
-    { text: 'eph', kind: 'prefix', meaning: 'upon, for (Greek epi-)' },
+    { text: 'ep', kind: 'prefix', meaning: 'upon, for (Greek epi-)' },
     { text: 'hemer', kind: 'root', meaning: 'day (Greek hēmera)' },
     { text: 'al', kind: 'suffix', meaning: 'pertaining to' },
   ],
@@ -708,7 +713,7 @@ function extractProseMorphemesFromEtymology(word: string, etymologyText: string 
  */
 export function extractEnglishBaseWord(dossier: WordDossier): string | null {
   const w = dossier.word.toLowerCase();
-  if (CURATED_ANATOMIES[w] || w.length < 5 || !/^[a-z]+$/.test(w)) return null;
+  if (Object.prototype.hasOwnProperty.call(CURATED_ANATOMIES, w) || w.length < 5 || !/^[a-z]+$/.test(w)) return null;
 
   const rawMorphemes =
     dossier.morphemes && dossier.morphemes.length >= 2
@@ -1045,7 +1050,7 @@ export function analyzeWordMorphemes(
   baseDossier?: WordDossier | null
 ): MorphemePart[] | null {
   const w = dossier.word.toLowerCase();
-  if (CURATED_ANATOMIES[w]) {
+  if (Object.prototype.hasOwnProperty.call(CURATED_ANATOMIES, w)) {
     return CURATED_ANATOMIES[w];
   }
 

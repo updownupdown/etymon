@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp, Clock, RefreshCw } from 'lucide-react';
 import { loadAttestations, type LexiconCore } from '../lib/lexiconStore';
-import type { GameStageStatus } from '../lib/gameControls';
+import { isCleanGameWord, type GameStageStatus } from '../lib/gameControls';
 import { useGameAdvance } from '../lib/useSwipe';
 import { LoadingSpinner } from './LoadingSpinner';
 
@@ -76,6 +76,7 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
       if (yr === null) continue;
       const entry = core.indexMap.get(wid);
       if (!entry || entry.tier > 2 || entry.word.length < 4 || entry.word.length > 13) continue;
+      if (!/^[a-z]+$/.test(entry.word) || !isCleanGameWord(entry.word, entry.shortGloss)) continue;
       candidates.push({ id: wid, word: entry.word, label, year: yr, gloss: entry.shortGloss });
     }
     if (candidates.length < 4) return [];
