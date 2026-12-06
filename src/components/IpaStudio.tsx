@@ -31,9 +31,17 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
     setAccent(defaultAccent === 'uk' && hasUk ? 'uk' : hasUs ? 'us' : hasUk ? 'uk' : 'us');
   }, [dossier.id, defaultAccent, hasUs, hasUk]);
 
-  const activeIpa = accent === 'uk' ? dossier.ipa.uk || dossier.ipa.us : dossier.ipa.us || dossier.ipa.uk;
-  // Strictly match audio recording to the selected accent so UK never silently plays a US recording
-  const activeAudio = accent === 'uk' ? dossier.audio?.uk : dossier.audio?.us;
+  const rawIpa = accent === 'uk' ? dossier.ipa.uk || dossier.ipa.us : dossier.ipa.us || dossier.ipa.uk;
+  // Defense-in-depth strip of combining tie-bars (U+0361 / U+035C) that render as tofu on some mobile fonts
+  const activeIpa = rawIpa ? rawIpa.replace(/[\u0361\u035c]/g, '') : undefined;
+  // Strictly match accent audio when the US/UK toggle is shown; otherwise prefer any verified real human recording over TTS
+  const exactAudio = accent === 'uk' ? dossier.audio?.uk : dossier.audio?.us;
+  const fallbackHumanAudio = !(hasUs && hasUk)
+    ? accent === 'uk'
+      ? dossier.audio?.us
+      : dossier.audio?.uk
+    : undefined;
+  const activeAudio = exactAudio || fallbackHumanAudio;
 
   const tokens = useMemo(() => (activeIpa ? tokenizeIpa(activeIpa) : []), [activeIpa]);
   const clickablePhonemes = useMemo(() => {

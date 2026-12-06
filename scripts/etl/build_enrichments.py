@@ -838,6 +838,40 @@ def clean_root_meaning(root_id: str, meaning: str) -> str:
     return "; ".join(uniq)
 
 
+IPA_FIX_OVERRIDES = {
+    "distrain": "/dɪˈstɹeɪn/",
+    "disyllable": "/daɪˈsɪləbəl/",
+}
+
+IPA_TOFU_STRIP_RX = re.compile(r"[\u0361\u035c\u032f\u031a\u031d-\u0320\u0325\u032a\u032c\u02d4]")
+IPA_NORM_MAP = str.maketrans({
+    "\u1d7b": "ɪ",  # ᵻ -> ɪ
+    "\u1d7f": "ʊ",  # ᵿ -> ʊ
+    "\u026b": "l",  # ɫ -> l
+    "\u00e4": "ɑ",  # ä -> ɑ
+})
+
+
+def sanitize_ipa(ipa_str: str, wid: str = "") -> str:
+    if not ipa_str:
+        return ipa_str
+    if wid in IPA_FIX_OVERRIDES and re.search(r"[āēīōū]", ipa_str):
+        return IPA_FIX_OVERRIDES[wid]
+    out = IPA_TOFU_STRIP_RX.sub("", ipa_str)
+    out = out.translate(IPA_NORM_MAP)
+    return out
+
+
+WIKI_LINK_RX = re.compile(r"\[\[(?:[^|\]]+\|)?([^\]]+)\]\]")
+
+
+def clean_wiki_markup(text: str) -> str:
+    if not text or "[[" not in text:
+        return text
+    out = WIKI_LINK_RX.sub(r"\1", text)
+    return out.replace("[[", "").replace("]]", "")
+
+
 def main() -> int:
     data_dir = sys.argv[1] if len(sys.argv) > 1 else "public/data"
     shards_dir = os.path.join(data_dir, "shards")
@@ -895,25 +929,80 @@ def main() -> int:
                     st["form"] = clean_f
                     shard_dirty = True
 
-            # 3. Prefer modern example quotes over archaic Early Modern quotes and normalize long-s / vv
-            for sense in dossier.get("senses") or []:
+            # 3. Prefer modern example quotes over archaic Early Modern quotes, normalize long-s / vv,
+            #    strip stray wiki markup, and deduplicate identical (pos, gloss) senses while merging quotes/synonyms
+            raw_senses = dossier.get("senses") or []
+            deduped_senses: list[dict[str, Any]] = []
+            sense_key_idx: dict[tuple[str, str], int] = {}
+            senses_changed = False
+            for sense in raw_senses:
+                gloss = clean_wiki_markup(sense.get("gloss") or "")
+                if gloss != (sense.get("gloss") or ""):
+                    sense["gloss"] = gloss
+                    senses_changed = True
                 exs = sense.get("examples")
-                if not exs:
-                    continue
-                if len(exs) > 1:
-                    modern = [e for e in exs if not is_archaic_quote(e)]
-                    archaic = [e for e in exs if is_archaic_quote(e)]
-                    reordered = modern + archaic
-                    if reordered != exs:
-                        exs = reordered
-                        shard_dirty = True
-                norm_exs = [normalize_archaic_quote(e) for e in exs]
-                if norm_exs != sense.get("examples"):
-                    sense["examples"] = norm_exs
-                    cleaned_quotes += 1
-                    shard_dirty = True
+                if exs:
+                    if len(exs) > 1:
+                        modern = [e for e in exs if not is_archaic_quote(e)]
+                        archaic = [e for e in exs if is_archaic_quote(e)]
+                        reordered = modern + archaic
+                        if reordered != exs:
+                            exs = reordered
+                            senses_changed = True
+                    norm_exs = [normalize_archaic_quote(e) for e in exs]
+                    if norm_exs != sense.get("examples"):
+                        sense["examples"] = norm_exs
+                        cleaned_quotes += 1
+                        senses_changed = True
 
-            # 4. Re-bucket mislabeled UK (e.g. Lingua Libre Vealhurl) / AU Wikimedia recordings cleanly
+                skey = ((sense.get("pos") or "").strip().lower(), re.sub(r"\s+", " ", gloss.strip().lower()))
+                if skey[1] and skey in sense_key_idx:
+                    # Merge unique examples & synonyms into existing sense instead of repeating identical definition
+                    existing = deduped_senses[sense_key_idx[skey]]
+                    if sense.get("examples"):
+                        ex_list = existing.setdefault("examples", [])
+                        for ex in sense["examples"]:
+                            if ex not in ex_list:
+                                ex_list.append(ex)
+                    if sense.get("synonyms"):
+                        syn_list = existing.setdefault("synonyms", [])
+                        for syn in sense["synonyms"]:
+                            if syn not in syn_list:
+                                syn_list.append(syn)
+                    senses_changed = True
+                    continue
+                if skey[1]:
+                    sense_key_idx[skey] = len(deduped_senses)
+                deduped_senses.append(sense)
+
+            if senses_changed:
+                dossier["senses"] = deduped_senses
+                shard_dirty = True
+
+            # Clean stray wiki markup in etymologyText
+            et_raw = dossier.get("etymologyText") or ""
+            et_clean = clean_wiki_markup(et_raw)
+            if et_clean != et_raw:
+                dossier["etymologyText"] = et_clean
+                shard_dirty = True
+
+            # 4. Sanitize IPA strings across us/uk/other (strips mobile-tofu tie-bars U+0361/U+035C & narrow diacritics)
+            ipa_obj = dossier.get("ipa")
+            if isinstance(ipa_obj, dict):
+                for slot in ("us", "uk"):
+                    val = ipa_obj.get(slot)
+                    if isinstance(val, str):
+                        clean_val = sanitize_ipa(val, wid)
+                        if clean_val != val:
+                            ipa_obj[slot] = clean_val
+                            shard_dirty = True
+                if isinstance(ipa_obj.get("other"), list):
+                    clean_other = [sanitize_ipa(x, wid) for x in ipa_obj["other"] if isinstance(x, str)]
+                    if clean_other != ipa_obj["other"]:
+                        ipa_obj["other"] = clean_other
+                        shard_dirty = True
+
+            # 5. Re-bucket mislabeled UK (Vealhurl) & AU Wikimedia recordings cleanly and strip En-uk phrase clips ("a bottle", "to draw")
             audio = dossier.get("audio")
             if isinstance(audio, dict) and audio:
                 us_url = audio.get("us")
@@ -929,10 +1018,21 @@ def main() -> int:
                         or "Back_ache" in fn
                         or "Pvanp7" in fn
                     )
+                    is_au_speaker = bool(re.match(r"^en-au[-_]", fn, re.I))
                     if is_uk_speaker:
                         if not uk_url:
                             audio["uk"] = us_url
+                            uk_url = us_url
                         del audio["us"]
+                        shard_dirty = True
+                    elif is_au_speaker:
+                        audio["au"] = us_url
+                        del audio["us"]
+                        shard_dirty = True
+                if uk_url:
+                    fn_uk = uk_url.split("/")[-1]
+                    if re.match(r"^En-uk-(?:a|to|the)_", fn_uk, re.I):
+                        del audio["uk"]
                         shard_dirty = True
 
             att = extract_attestation(wid, dossier)
@@ -979,16 +1079,25 @@ def main() -> int:
         with open(roots_path, "w", encoding="utf-8") as fh:
             json.dump(roots_data, fh, separators=(",", ":"), ensure_ascii=False)
 
-    # Sanitize index.json in-place so *h₂el- rootIds stay consistent with shards & roots.json
+    # Sanitize index.json in-place so IPA strings & *h₂el- rootIds stay 100% consistent with shards & roots.json
     index_path = os.path.join(data_dir, "index.json")
-    if os.path.exists(index_path) and stripped_h2el_words:
+    if os.path.exists(index_path):
         with open(index_path, "r", encoding="utf-8") as fh:
             raw_idx = json.load(fh)
+        idx_dirty = False
         for row in raw_idx:
-            if row[0] in stripped_h2el_words and "ine-pro:*h₂el-" in row[6]:
+            wid = row[0]
+            if row[3]:
+                clean_ipa = sanitize_ipa(row[3], wid)
+                if clean_ipa != row[3]:
+                    row[3] = clean_ipa
+                    idx_dirty = True
+            if stripped_h2el_words and wid in stripped_h2el_words and "ine-pro:*h₂el-" in row[6]:
                 row[6] = [rid for rid in row[6] if rid != "ine-pro:*h₂el-"]
-        with open(index_path, "w", encoding="utf-8") as fh:
-            json.dump(raw_idx, fh, separators=(",", ":"), ensure_ascii=False)
+                idx_dirty = True
+        if idx_dirty:
+            with open(index_path, "w", encoding="utf-8") as fh:
+                json.dump(raw_idx, fh, separators=(",", ":"), ensure_ascii=False)
 
     # Sort cognates cleanly by language display priority
     lang_priority = {"FR": 1, "ES": 2, "IT": 3, "PT": 4, "DE": 5, "NL": 6, "EL": 7, "SV": 8, "NO": 9, "DA": 10}

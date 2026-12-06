@@ -367,7 +367,7 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
         >
           <button
             type="button"
-            onClick={() => onSelectWord(challenge.english)}
+            onClick={() => onSelectWord(challenge.english === 'embarrassed' ? 'embarrass' : challenge.english)}
             className="word-specimen"
             style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--ink-primary)', padding: 0 }}
           >

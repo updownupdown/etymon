@@ -40,6 +40,7 @@ export default defineConfig(({ mode }) => {
         ]
       },
       workbox: {
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // Keep large data files out of precache so first load is instant; cache them via runtimeCaching + Offline Pack
         globIgnores: ['data/**'],
@@ -49,7 +50,7 @@ export default defineConfig(({ mode }) => {
             urlPattern: /\/data\/(manifest|boot|index|roots|collections|attestations|cognates|formulas)\.json$/,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'etyma-core-data-v1',
+              cacheName: 'etyma-core-data-v2',
               expiration: {
                 maxEntries: 16,
                 maxAgeSeconds: 60 * 60 * 24 * 30
@@ -58,12 +59,23 @@ export default defineConfig(({ mode }) => {
           },
           {
             urlPattern: /\/data\/shards\/.*\.json$/,
-            handler: 'CacheFirst',
+            handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'etyma-lexicon-shards-v1',
+              cacheName: 'etyma-lexicon-shards-v2',
               expiration: {
                 maxEntries: 128,
                 maxAgeSeconds: 60 * 60 * 24 * 60
+              }
+            }
+          },
+          {
+            urlPattern: /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/transcoded\/.*\.mp3$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'etyma-audio-on-demand-v1',
+              expiration: {
+                maxEntries: 120,
+                maxAgeSeconds: 60 * 60 * 24 * 7
               }
             }
           },
@@ -84,7 +96,7 @@ export default defineConfig(({ mode }) => {
             options: {
               cacheName: 'google-fonts-webfonts',
               expiration: {
-                maxEntries: 30,
+                maxEntries: 40,
                 maxAgeSeconds: 60 * 60 * 24 * 365
               }
             }

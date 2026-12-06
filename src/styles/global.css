@@ -61,8 +61,9 @@ a:hover {
 }
 
 .mono-ipa {
-  font-family: var(--font-mono);
+  font-family: var(--font-ipa);
   font-variant-ligatures: none;
+  letter-spacing: 0.01em;
 }
 
 .display-word {
@@ -590,7 +591,7 @@ a:hover {
   align-items: center;
   flex-wrap: wrap;
   gap: 1px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ipa);
   font-size: 1.24rem;
   line-height: 1.45;
 }
