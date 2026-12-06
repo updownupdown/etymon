@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpLeft, Search } from 'lucide-react';
 import type { IndexEntry, RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
-import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
+import { foldDiacritics, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { PieNotationHelper } from './PieNotationHelper';
 import { getOriginVisualStyle, OriginIconCircle } from './OriginBadge';
@@ -18,10 +18,24 @@ interface RootTreeExplorerProps {
 interface TreeBranchNode {
   id: string;
   label: string;
+  rawForm?: string;
+  meaning?: string;
   isItalicForm: boolean;
   langName: string;
   langCode?: string;
   words: IndexEntry[];
+}
+
+function tidyBranchGloss(raw: string): string {
+  let s = raw.trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim();
+  if (s.length > 68 && s.includes(';')) {
+    s = s.split(';')[0].trim();
+  }
+  return s;
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 const COMMON_PREFIX_BUCKETS: Array<{ key: string; label: string; test: RegExp }> = [
@@ -65,6 +79,17 @@ function buildTreeBranches(root: RootEntry, core: LexiconCore, filterQuery: stri
   const histBranches: TreeBranchNode[] = [];
   const covered = new Set<string>();
 
+  const rootMeaningByForm = new Map<string, string>();
+  for (const r of core.roots) {
+    if (r.meaning && !/\broot$/i.test(r.meaning.trim())) {
+      const m = tidyBranchGloss(r.meaning);
+      rootMeaningByForm.set(`${foldDiacritics(r.langName)} ${foldDiacritics(r.form)}`, m);
+      if (!rootMeaningByForm.has(foldDiacritics(r.form))) {
+        rootMeaningByForm.set(foldDiacritics(r.form), m);
+      }
+    }
+  }
+
   for (const b of root.branches) {
     const words = b.wordIds
       .map((id) => core.indexMap.get(id))
@@ -72,9 +97,17 @@ function buildTreeBranches(root: RootEntry, core: LexiconCore, filterQuery: stri
     if (words.length === 0) continue;
     for (const w of words) covered.add(w.id);
     const { label, isItalicForm } = cleanBranchForm(b.form, b.langName);
+    const resolvedMeaning =
+      (b.meaning && tidyBranchGloss(b.meaning)) ||
+      (isItalicForm
+        ? rootMeaningByForm.get(`${foldDiacritics(b.langName || root.langName)} ${foldDiacritics(label)}`) ||
+          rootMeaningByForm.get(foldDiacritics(label))
+        : undefined);
     histBranches.push({
       id: b.id,
       label,
+      rawForm: b.form,
+      meaning: resolvedMeaning,
       isItalicForm,
       langName: b.langName || root.langName,
       words,
@@ -210,6 +243,7 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
     typeof window !== 'undefined' ? window.innerWidth >= 780 : false
   );
   const [expandedWordLists, setExpandedWordLists] = useState<Set<string>>(() => new Set());
+  const [branchMeanings, setBranchMeanings] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 780px)');
@@ -222,12 +256,87 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
   useEffect(() => {
     setFilterQuery('');
     setExpandedWordLists(new Set());
+    setBranchMeanings({});
   }, [root.id]);
 
   const branches = useMemo(
     () => buildTreeBranches(root, core, filterQuery),
     [root, core, filterQuery]
   );
+
+  // Resolve authentic meanings for historical branch forms from cached word shard lineages
+  useEffect(() => {
+    const unresolved = branches.filter((b) => b.isItalicForm && !b.meaning && b.words.length > 0);
+    if (unresolved.length === 0) return;
+
+    let cancelled = false;
+    (async () => {
+      const found: Record<string, string> = {};
+      await Promise.all(
+        unresolved.map(async (b) => {
+          const foldedLabel = foldDiacritics(b.label);
+          const foldedRaw = foldDiacritics(b.rawForm || `${b.langName} ${b.label}`);
+          const dossiers = (
+            await Promise.all(b.words.slice(0, 3).map((w) => loadWordDossier(core, w.id).catch(() => null)))
+          ).filter((d): d is NonNullable<typeof d> => Boolean(d));
+
+          // 1. Exact lineage step gloss
+          for (const d of dossiers) {
+            const step = d.lineage?.find(
+              (l) =>
+                l.meaning &&
+                (foldDiacritics(l.form) === foldedLabel ||
+                  foldDiacritics(`${l.langName} ${l.form}`) === foldedRaw)
+            );
+            if (step?.meaning) {
+              found[b.id] = tidyBranchGloss(step.meaning);
+              return;
+            }
+          }
+
+          // 2. Inline Wiktionary gloss in etymologyText: e.g. Latin febris (“a fever”)
+          if (b.label.length >= 2) {
+            const re = new RegExp(
+              `${escapeRegExp(b.label)}(?:,\\s*[^(“"\\n]{1,30})?\\s*\\([“"]([^”"\\)]{2,90})[”"]\\)`,
+              'i'
+            );
+            for (const d of dossiers) {
+              const m = d.etymologyText?.match(re);
+              if (m?.[1]) {
+                found[b.id] = tidyBranchGloss(m[1]);
+                return;
+              }
+            }
+          }
+
+          // 3. Immediate downstream lineage step gloss (same word family stage when Wiktionary omits intermediate gloss)
+          for (const d of dossiers) {
+            if (!d.lineage) continue;
+            const idx = d.lineage.findIndex(
+              (l) =>
+                foldDiacritics(l.form) === foldedLabel ||
+                foldDiacritics(`${l.langName} ${l.form}`) === foldedRaw
+            );
+            if (idx >= 0) {
+              const downstream = d.lineage.slice(idx + 1).find((l) => l.meaning);
+              if (downstream?.meaning) {
+                found[b.id] = tidyBranchGloss(downstream.meaning);
+                return;
+              }
+            }
+          }
+        })
+      );
+
+      if (!cancelled && Object.keys(found).length > 0) {
+        setBranchMeanings((prev) => ({ ...prev, ...found }));
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [branches, core]);
 
   const rootStyle = getOriginVisualStyle(root.lang, root.langName);
   const showMeaning = Boolean(root.meaning && !/\broot$/i.test(root.meaning.trim()));
@@ -461,16 +570,17 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
               >
                 {branches.map((b) => {
                   const bStyle = getOriginVisualStyle(b.langCode || '', b.langName);
+                  const bMeaning = b.meaning || branchMeanings[b.id];
                   return (
                     <div
                       key={b.id}
                       className="root-tree-branch-card"
                       style={{ borderTop: `3px solid ${bStyle.color}` }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
-                        <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={18} />
-                        <div style={{ minWidth: 0 }}>
-                          <div
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
+                          <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={18} />
+                          <span
                             className={b.isItalicForm ? 'word-specimen' : 'ui-heading'}
                             style={{
                               fontSize: b.isItalicForm ? '1.1rem' : '0.94rem',
@@ -482,12 +592,25 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
                             }}
                           >
                             {b.label}
-                          </div>
-                          <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
-                            {b.langName} · {b.words.length} {b.words.length === 1 ? 'word' : 'words'}
-                          </div>
+                          </span>
                         </div>
+                        <span style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', textAlign: 'right', flexShrink: 0 }}>
+                          {b.langName}
+                        </span>
                       </div>
+
+                      {bMeaning && (
+                        <div
+                          style={{
+                            fontSize: '0.84rem',
+                            color: 'var(--ink-secondary)',
+                            lineHeight: 1.35,
+                            marginTop: '0.28rem',
+                          }}
+                        >
+                          “{bMeaning}”
+                        </div>
+                      )}
 
                       {renderWordPills(b, 12)}
                     </div>
@@ -516,6 +639,7 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
           <div className="root-tree-spine">
             {branches.map((b, idx) => {
               const bStyle = getOriginVisualStyle(b.langCode || '', b.langName);
+              const bMeaning = b.meaning || branchMeanings[b.id];
               const isLast = idx === branches.length - 1;
               return (
                 <div key={b.id} className={`root-tree-spine-row ${isLast ? 'is-last' : ''}`}>
@@ -527,28 +651,37 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
                         <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={18} />
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', flexWrap: 'wrap', minWidth: 0 }}>
-                          <span
-                            className={b.isItalicForm ? 'word-specimen' : 'ui-heading'}
-                            style={{
-                              fontSize: b.isItalicForm ? '1.1rem' : '0.94rem',
-                              fontWeight: 500,
-                              fontStyle: b.isItalicForm ? 'italic' : 'normal',
-                              color: bStyle.color,
-                              lineHeight: 1.2,
-                            }}
-                          >
-                            {b.label}
-                          </span>
-                          <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-                            {b.langName}
-                          </span>
-                        </div>
+                        <span
+                          className={b.isItalicForm ? 'word-specimen' : 'ui-heading'}
+                          style={{
+                            fontSize: b.isItalicForm ? '1.1rem' : '0.94rem',
+                            fontWeight: 500,
+                            fontStyle: b.isItalicForm ? 'italic' : 'normal',
+                            color: bStyle.color,
+                            lineHeight: 1.2,
+                            overflowWrap: 'anywhere',
+                          }}
+                        >
+                          {b.label}
+                        </span>
                       </div>
-                      <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--ink-muted)', flexShrink: 0 }}>
-                        {b.words.length}
+                      <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', textAlign: 'right', flexShrink: 0 }}>
+                        {b.langName}
                       </span>
                     </div>
+
+                    {bMeaning && (
+                      <div
+                        style={{
+                          fontSize: '0.84rem',
+                          color: 'var(--ink-secondary)',
+                          lineHeight: 1.35,
+                          marginTop: '0.28rem',
+                        }}
+                      >
+                        “{bMeaning}”
+                      </div>
+                    )}
 
                     {renderWordPills(b, 10)}
                   </div>

@@ -94,6 +94,7 @@ export interface RootBranch {
   id: string;
   form: string;
   langName: string;
+  meaning?: string;
   wordIds: string[];
 }
 

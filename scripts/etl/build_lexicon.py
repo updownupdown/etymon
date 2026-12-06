@@ -877,6 +877,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int) -> None:
                     "meaning": meaning,
                     "wordIds": [],
                     "branchMap": defaultdict(list),
+                    "branchMeanings": defaultdict(Counter),
                     "meaningVotes": Counter(),
                 }
                 root_buckets[rid] = rb
@@ -887,17 +888,21 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int) -> None:
             # Determine intermediate branch (the step right after this root, or the word's origin)
             branch_label = None
             branch_lang = None
+            branch_meaning = ""
             for j, st2 in enumerate(lineage):
                 if f"{st2['lang']}:{normalize_root_form(st2['form'])}" == rid:
                     if j + 1 < len(lineage):
                         nxt = lineage[j + 1]
                         branch_label = f"{nxt['langName']} {nxt['form']}"
                         branch_lang = nxt["langName"]
+                        branch_meaning = (nxt.get("meaning") or "").strip()
                     break
             if not branch_label:
                 branch_label = f"Direct {st['langName']} branch"
                 branch_lang = st["langName"]
             rb["branchMap"][(branch_lang, branch_label)].append(wid)
+            if branch_meaning:
+                rb["branchMeanings"][(branch_lang, branch_label)][branch_meaning] += 1
 
             if len(word_to_roots[wid]) >= 2:
                 break
@@ -928,12 +933,17 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int) -> None:
             if not bw:
                 continue
             used_in_branches.update(bw)
-            branches.append({
+            bm_votes = rb["branchMeanings"].get((b_lang, b_label))
+            b_meaning = bm_votes.most_common(1)[0][0][:90] if bm_votes else ""
+            branch_obj: dict[str, Any] = {
                 "id": f"{rid}::{len(branches)}",
                 "form": b_label,
                 "langName": b_lang,
                 "wordIds": bw[:24],
-            })
+            }
+            if b_meaning:
+                branch_obj["meaning"] = b_meaning
+            branches.append(branch_obj)
         remaining = [w for w in wids if w not in used_in_branches]
         if remaining and len(branches) > 0:
             branches.append({

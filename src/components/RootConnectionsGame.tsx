@@ -211,7 +211,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
         const oneAway = groups.some(
           (g) => !solvedRootIds.includes(g.root.id) && next.filter((w) => g.words.includes(w)).length === 3
         );
-        setHintText(oneAway ? 'One away! Tap a highlighted word to swap it.' : 'Not a shared root — tap any highlighted word to swap.');
+        setHintText(oneAway ? 'One away!' : null);
       }
       return next;
     });
