@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, Earth, Flame, RefreshCw } from 'lucide-react';
+import { ArrowRight, Check, Earth, RefreshCw } from 'lucide-react';
 import { CountryFlag } from './CountryFlag';
+import { StreakBadge } from './StreakBadge';
 
 interface CognateOption {
   code: string;
@@ -318,19 +319,7 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
             <Earth size={15} style={{ color: 'var(--origin-greek)' }} />
             <span className="eyebrow" style={{ color: 'var(--origin-greek)' }}>Cognate Detective</span>
             {streak >= 1 && (
-              <span
-                className="chip"
-                style={{
-                  background: 'var(--accent-amber-soft)',
-                  color: 'var(--accent-amber)',
-                  borderColor: 'transparent',
-                  padding: '0.1rem 0.5rem',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                }}
-              >
-                <Flame size={12} /> {streak}
-              </span>
+              <StreakBadge count={streak} />
             )}
           </div>
 
@@ -351,29 +340,27 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-        <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>
-          Spot the false friend — which word does NOT match:
-        </h3>
+        <h3 className="ui-heading game-instruction">Spot the false friend</h3>
         <div
           style={{
             padding: '0.8rem 1rem',
             borderRadius: 'var(--radius-md)',
             background: 'var(--bg-subtle)',
             display: 'flex',
-            alignItems: 'baseline',
-            gap: '0.6rem',
-            flexWrap: 'wrap',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: '0.2rem',
           }}
         >
           <button
             type="button"
             onClick={() => onSelectWord(challenge.english === 'embarrassed' ? 'embarrass' : challenge.english)}
             className="word-specimen"
-            style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--ink-primary)', padding: 0 }}
+            style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--ink-primary)', padding: 0, lineHeight: 1.2 }}
           >
             {challenge.english}
           </button>
-          <span style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', fontStyle: 'italic' }}>
+          <span style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', fontStyle: 'italic', lineHeight: 1.4 }}>
             “{challenge.englishHint}”
           </span>
         </div>
@@ -417,18 +404,20 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
                 transition: 'all 140ms ease',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '0.45rem' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <CountryFlag code={opt.code} title={opt.lang} />
-                  <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--ink-muted)' }}>{opt.lang}</span>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '0.6rem' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', minWidth: 0 }}>
+                  <span className="word-specimen" style={{ fontSize: '1.25rem', fontWeight: 600, color, lineHeight: 1.25, overflowWrap: 'anywhere' }}>
+                    {opt.word}
+                  </span>
+                  {isWinner && <Check size={17} style={{ color: 'var(--accent-sage)', flexShrink: 0 }} />}
                 </span>
-                {isWinner && <Check size={16} style={{ color: 'var(--accent-sage)' }} />}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-muted)' }}>{opt.lang}</span>
+                  <CountryFlag code={opt.code} title={opt.lang} size={22} />
+                </span>
               </div>
-              <span className="word-specimen" style={{ fontSize: '1.25rem', fontWeight: 600, color }}>
-                {opt.word}
-              </span>
               {(solved || wasWrong) && (
-                <span style={{ fontSize: '0.82rem', color: isWinner ? 'var(--accent-sage)' : 'var(--ink-secondary)' }}>
+                <span style={{ fontSize: '0.84rem', color: isWinner ? 'var(--accent-sage)' : 'var(--ink-secondary)' }}>
                   “{opt.trueMeaning}”
                 </span>
               )}
@@ -455,8 +444,8 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
             {challenge.explanation}
           </p>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.15rem' }}>
-            <button className="btn btn-primary btn-sm" onClick={handleNext}>
-              Next Round →
+            <button className="btn btn-primary game-next-btn" onClick={handleNext}>
+              Next
             </button>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, ChevronDown, ChevronLeft, Dices, Flame, RefreshCw } from 'lucide-react';
+import { ArrowRight, ChevronDown, Dices, RefreshCw } from 'lucide-react';
 import type { LexiconCore } from '../lib/lexiconStore';
 import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
 import { GAMES_CATALOG, type GameId, type GameMeta } from '../lib/gamesCatalog';
@@ -11,6 +11,7 @@ import { CognateDetectiveGame } from './CognateDetectiveGame';
 import { CenturySorterGame } from './CenturySorterGame';
 import { RootConnectionsGame } from './RootConnectionsGame';
 import { DoubletMatchmakerGame } from './DoubletMatchmakerGame';
+import { StreakBadge } from './StreakBadge';
 
 export { GAMES_CATALOG, type GameId, type GameMeta };
 
@@ -113,7 +114,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
 
     return (
       <div className="view-enter game-stage">
-        {/* Clean Single-Row Game Stage Bar: Back Chevron + Current Game Dropdown (Left) | Streak + Reset (Right) */}
+        {/* Clean Single-Row Game Stage Bar: Current Game Dropdown (Left) | Streak + Reset (Right) */}
         <div
           style={{
             display: 'flex',
@@ -125,17 +126,6 @@ export const GamesView: React.FC<GamesViewProps> = ({
         >
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', minWidth: 0 }}>
             <button
-              type="button"
-              className="bare-icon-btn"
-              onClick={() => onSelectGame(null)}
-              aria-label="Back to all games"
-              title="All games"
-              style={{ padding: '0.36rem', marginLeft: '-0.36rem', color: 'var(--ink-secondary)' }}
-            >
-              <ChevronLeft size={21} />
-            </button>
-
-            <button
               ref={pickerBtnRef}
               type="button"
               onClick={() => setPickerOpen((v) => !v)}
@@ -146,6 +136,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
                 alignItems: 'center',
                 gap: '0.45rem',
                 padding: '0.34rem 0.58rem',
+                marginLeft: '-0.58rem',
                 borderRadius: 'var(--radius-sm)',
                 background: pickerOpen ? 'var(--bg-subtle)' : 'transparent',
                 transition: 'background 140ms ease',
@@ -176,21 +167,9 @@ export const GamesView: React.FC<GamesViewProps> = ({
             </button>
           </div>
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }}>
             {activeStreak >= 1 && (
-              <span
-                className="chip"
-                style={{
-                  background: 'var(--accent-amber-soft)',
-                  color: 'var(--accent-amber)',
-                  borderColor: 'transparent',
-                  padding: '0.18rem 0.58rem',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                }}
-              >
-                <Flame size={13} /> {activeStreak}
-              </span>
+              <StreakBadge count={activeStreak} />
             )}
             <button
               type="button"
@@ -198,9 +177,9 @@ export const GamesView: React.FC<GamesViewProps> = ({
               onClick={handleResetActive}
               aria-label="New puzzle"
               title="New random puzzle"
-              style={{ padding: '0.38rem', color: 'var(--ink-secondary)' }}
+              style={{ padding: '0.42rem', marginRight: '-0.42rem', color: 'var(--ink-secondary)' }}
             >
-              <RefreshCw size={18} />
+              <RefreshCw size={22} />
             </button>
           </div>
         </div>

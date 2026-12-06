@@ -23,6 +23,7 @@ body {
 #root {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   max-width: 100%;
   overflow-x: clip;
   display: flex;
@@ -366,6 +367,25 @@ a:hover {
   padding: 1.1rem 1.35rem 1.25rem;
 }
 
+/* Full-viewport stages (Practice, active Game): <main> is a flex column that exactly fills
+   the space under the sticky header, so the stage can grow to fill it without any viewport
+   math — the document is never taller than the screen unless the content truly needs it. */
+.app-main-practice,
+.app-main-game {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main-game {
+  padding: 1rem 1.35rem 1.25rem;
+}
+
+.app-main-practice > .practice-stage,
+.app-main-game > .game-stage {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+
 /* Mobile Bottom Tab Bar — locked exact 64px height (+ safe area) */
 .mobile-nav {
   display: none;
@@ -678,7 +698,6 @@ a:hover {
 }
 
 .game-stage {
-  min-height: calc(100dvh - 64px - 5.35rem);
   display: flex;
   flex-direction: column;
   max-width: 760px;
@@ -691,7 +710,73 @@ a:hover {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 0.75rem 0 1.25rem;
+  padding: 0.5rem 0;
+}
+
+/* Short, single-line game prompt */
+.game-instruction {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+
+/* Main game actions (Next / Open Word) — full-size, touch-friendly */
+.game-next-btn {
+  min-height: 46px;
+  min-width: 112px;
+  padding: 0.7rem 1.5rem;
+  font-size: 1rem;
+  border-radius: var(--radius-md);
+}
+
+.game-next-btn svg {
+  flex-shrink: 0;
+}
+
+/* Century Sorter reorder chevrons */
+.reorder-btn {
+  color: var(--ink-secondary);
+}
+
+.reorder-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.reorder-btn:disabled:active {
+  transform: none;
+}
+
+/* High-contrast streak badge (solid amber plate never blends into the pale canvas) */
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 30px;
+  padding: 0 0.7rem 0 0.58rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-amber);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .streak-badge {
+  color: #1d1406;
+}
+
+.streak-badge-sm {
+  height: 26px;
+  font-size: 0.86rem;
+  padding: 0 0.6rem 0 0.5rem;
 }
 
 /* Explore Split Layout */
@@ -890,11 +975,6 @@ a:hover {
   animation-fill-mode: forwards;
 }
 
-/* IPA Drill Stage — Vertically Centered Card */
-.ipa-drill-stage {
-  min-height: calc(100dvh - 64px - 5.35rem);
-}
-
 .ipa-drill-wrap {
   flex: 1;
   display: flex;
@@ -908,7 +988,6 @@ a:hover {
   max-width: 680px;
   width: 100%;
   margin: 0 auto;
-  min-height: calc(100dvh - 64px - 2.35rem);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -1156,12 +1235,13 @@ a:hover {
   .app-main-practice {
     padding: 0.85rem 0.95rem calc(64px + 68px + 0.85rem + env(safe-area-inset-bottom, 0px));
   }
-  .ipa-drill-stage,
-  .game-stage {
-    min-height: calc(100dvh - 54px - 64px - 2.15rem - env(safe-area-inset-bottom, 0px));
+  .app-main-game {
+    padding: 0.7rem 0.95rem calc(64px + 0.85rem + env(safe-area-inset-bottom, 0px));
   }
-  .practice-stage {
-    min-height: calc(100dvh - 54px - 64px - 68px - 1.7rem - env(safe-area-inset-bottom, 0px));
+  /* Tighter game card chrome on phones so boards fit without scrolling */
+  .game-stage-center > .card {
+    padding: 1.1rem 1rem !important;
+    gap: 0.9rem !important;
   }
   .practice-action-bar {
     position: fixed;

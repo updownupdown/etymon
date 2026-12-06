@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Flame, Hammer, RefreshCw, RotateCcw } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Hammer, RefreshCw, RotateCcw } from 'lucide-react';
+import { StreakBadge } from './StreakBadge';
 
 type ForgeRole = 'prefix' | 'root' | 'suffix';
 
@@ -609,19 +610,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
               Word Forge
             </span>
             {streak > 0 && (
-              <span
-                className="chip"
-                style={{
-                  background: 'var(--accent-amber-soft)',
-                  color: 'var(--accent-amber)',
-                  borderColor: 'transparent',
-                  padding: '0.1rem 0.52rem',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                }}
-              >
-                <Flame size={12} /> {streak}
-              </span>
+              <StreakBadge count={streak} />
             )}
           </div>
 
@@ -839,11 +828,11 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
         </div>
       ) : (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.65rem' }}>
-          <button className="btn btn-secondary btn-sm" onClick={() => onSelectWord(challenge.word)}>
-            <ArrowUpRight size={15} /> Open Word
+          <button className="btn btn-secondary game-next-btn" onClick={() => onSelectWord(challenge.word)}>
+            <ArrowUpRight size={18} /> Open Word
           </button>
-          <button className="btn btn-primary btn-sm" onClick={handleNext}>
-            Next Forge →
+          <button className="btn btn-primary game-next-btn" onClick={handleNext}>
+            Next
           </button>
         </div>
       )}

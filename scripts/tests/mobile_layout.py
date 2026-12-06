@@ -212,6 +212,44 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         if crumb_menu.is_visible():
             failures.append("[mobile-360] Header breadcrumb dropdown did not close when clicking outside")
 
+    # 5. Verify enlarged Header Search & Settings icons (>=23px)
+    for label in ("Search words, roots, or IPA", "Settings"):
+        svg = page.locator(f".app-header button[aria-label='{label}'] svg").first.bounding_box()
+        if not svg or svg["width"] < 23:
+            failures.append(f"[mobile-360] Header '{label}' icon too small: {svg}")
+
+    # 6. Verify Games top bar has NO back chevron, enlarged Refresh icon (>=21px), and Century Sorter reorder arrows work
+    page.goto(f"{base_url}#games/century", wait_until="networkidle")
+    page.wait_for_timeout(350)
+    if page.locator("button[aria-label='Back to all games']").count() > 0:
+        failures.append("[mobile-360] Back button left of game dropdown should be removed")
+    refresh_svg = page.locator("button[aria-label='New puzzle'] svg").first.bounding_box()
+    if not refresh_svg or refresh_svg["width"] < 21:
+        failures.append(f"[mobile-360] Game refresh icon too small: {refresh_svg}")
+    bank_cards = page.locator(".game-stage-center .card div[style*='repeat(2'] > button")
+    if bank_cards.count() >= 2:
+        bank_cards.nth(0).click()
+        bank_cards.nth(1).click()
+        page.wait_for_timeout(120)
+        ups = page.locator("button[aria-label$='earlier']")
+        downs = page.locator("button[aria-label$='later']")
+        if ups.count() != 2 or downs.count() != 2:
+            failures.append(f"[mobile-360] Century Sorter expected 2 up/down pairs after placing 2 words, got {ups.count()}/{downs.count()}")
+        elif not ups.nth(0).is_disabled() or ups.nth(1).is_disabled() or downs.nth(0).is_disabled() or not downs.nth(1).is_disabled():
+            failures.append("[mobile-360] Century Sorter top/bottom reorder chevron disabled states incorrect")
+
+
+NO_VERTICAL_SCROLL_ROUTES = {
+    "#practice",
+    "#games/kinship",
+    "#games/forge",
+    "#games/connections",
+    "#games/cognates",
+    "#games/century",
+    "#games/doublets",
+    "#games/ipa",
+}
+
 
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -275,6 +313,12 @@ def main() -> int:
                     page.goto(f"{base_url}{route_hash}", wait_until="networkidle")
                     page.wait_for_timeout(300)
                     check_no_overflow(page, route_label, vp_name, failures)
+                    if route_hash in NO_VERTICAL_SCROLL_ROUTES:
+                        v = page.evaluate("() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight })")
+                        if v["sh"] > v["ih"] + 1:
+                            failures.append(
+                                f"[{vp_name}] {route_label} has unnecessary vertical scroll: scrollHeight={v['sh']} > innerHeight={v['ih']}"
+                            )
 
             run_interactive_mobile_checks(page, base_url, failures)
             browser.close()

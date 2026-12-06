@@ -22,6 +22,7 @@ import { IpaSprintGame } from './IpaSprintGame';
 import { CenturySorterGame } from './CenturySorterGame';
 import { ColoredWord, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
+import { StreakBadge } from './StreakBadge';
 
 const HOME_PROMO_GAMES: GameId[] = ['kinship', 'forge', 'cognates', 'doublets', 'century', 'ipa'];
 
@@ -279,19 +280,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
               {featuredMeta.title}
             </h2>
             {gameStreak >= 1 && (
-              <span
-                className="chip"
-                style={{
-                  background: 'var(--accent-amber-soft)',
-                  color: 'var(--accent-amber)',
-                  borderColor: 'transparent',
-                  padding: '0.12rem 0.52rem',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                }}
-              >
-                <Flame size={12} /> {gameStreak}
-              </span>
+              <StreakBadge count={gameStreak} />
             )}
           </div>
 
@@ -301,9 +290,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
               onClick={handleResetHomeGame}
               aria-label={`New ${featuredMeta.title} puzzle`}
               title="New puzzle"
-              style={{ padding: '0.28rem', color: 'var(--ink-muted)' }}
+              style={{ padding: '0.36rem', color: 'var(--ink-muted)' }}
             >
-              <RefreshCw size={16} />
+              <RefreshCw size={20} />
             </button>
             <button
               onClick={onOpenGames}

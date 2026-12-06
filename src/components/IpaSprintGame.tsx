@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, AudioLines, Flame, RefreshCw, Volume2 } from 'lucide-react';
+import { ArrowRight, AudioLines, RefreshCw, Volume2 } from 'lucide-react';
 import type { IndexEntry } from '../types/lexicon';
 import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { playWordPronunciation } from '../lib/ipaData';
+import { StreakBadge } from './StreakBadge';
 
 interface IpaSprintGameProps {
   core: LexiconCore;
@@ -202,19 +203,7 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
             <AudioLines size={15} style={{ color: 'var(--ipa-accent)' }} />
             <span className="eyebrow" style={{ color: 'var(--ipa-accent)' }}>IPA Sound Sprint</span>
             {streak >= 1 && (
-              <span
-                className="chip"
-                style={{
-                  background: 'var(--accent-amber-soft)',
-                  color: 'var(--accent-amber)',
-                  borderColor: 'transparent',
-                  padding: '0.1rem 0.5rem',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                }}
-              >
-                <Flame size={12} /> {streak}
-              </span>
+              <StreakBadge count={streak} />
             )}
           </div>
 
@@ -265,6 +254,7 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
           let border = 'var(--border-subtle)';
           let color = 'var(--ink-primary)';
           let glow = false;
+          let sweepColor = 'transparent';
 
           if (quizAnswer) {
             if (isRight) {
@@ -272,19 +262,23 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
               border = 'var(--accent-sage)';
               color = 'var(--accent-sage)';
               glow = quizAnswer === ipaQuiz.target.id;
+              sweepColor = 'color-mix(in srgb, var(--accent-sage) 20%, transparent)';
             } else if (isPicked) {
               bg = 'var(--accent-crimson-soft)';
               border = 'var(--accent-crimson)';
               color = 'var(--accent-crimson)';
+              sweepColor = 'color-mix(in srgb, var(--accent-crimson) 18%, transparent)';
             }
           }
 
           return (
             <button
-              key={opt.id}
+              key={`${quizSeed}-${opt.id}`}
               onClick={() => handlePick(opt.id)}
               className={`word-specimen ${glow ? 'win-glow' : ''}`}
               style={{
+                position: 'relative',
+                overflow: 'hidden',
                 padding: '0.92rem 1rem 0.82rem',
                 borderRadius: 'var(--radius-md)',
                 background: bg,
@@ -296,32 +290,19 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
                 transition: 'background 140ms ease, border-color 140ms ease, color 140ms ease',
               }}
             >
-              {opt.word}
+              {isPicked && (
+                <span
+                  className="drill-progress-fill"
+                  style={{ background: sweepColor, animationDuration: `${advanceDelayMs}ms` }}
+                  aria-hidden="true"
+                />
+              )}
+              <span style={{ position: 'relative', zIndex: 1 }}>{opt.word}</span>
             </button>
           );
         })}
       </div>
 
-      {quizAnswer && (
-        <div
-          key={`${ipaQuiz.target.id}-${quizAnswer}`}
-          style={{
-            height: '3px',
-            borderRadius: 'var(--radius-pill)',
-            background: 'var(--bg-inset)',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            className="ipa-advance-bar"
-            style={{
-              height: '100%',
-              background: quizAnswer === ipaQuiz.target.id ? 'var(--accent-sage)' : 'var(--ipa-accent)',
-              animationDuration: `${advanceDelayMs}ms`,
-            }}
-          />
-        </div>
-      )}
     </div>
   );
 };

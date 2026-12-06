@@ -918,9 +918,9 @@ export function App() {
               onClick={() => setActiveModal('search')}
               aria-label="Search words, roots, or IPA"
               title="Search"
-              style={{ padding: '0.45rem', color: activeModal === 'search' ? 'var(--accent)' : 'var(--ink-secondary)' }}
+              style={{ padding: '0.5rem', color: activeModal === 'search' ? 'var(--accent)' : 'var(--ink-secondary)' }}
             >
-              <Search size={19} />
+              <Search size={24} />
             </button>
 
             <button
@@ -928,16 +928,16 @@ export function App() {
               onClick={() => setActiveModal('settings')}
               aria-label="Settings"
               title="Settings"
-              style={{ padding: '0.45rem', color: activeModal === 'settings' ? 'var(--accent)' : 'var(--ink-secondary)' }}
+              style={{ padding: '0.5rem', color: activeModal === 'settings' ? 'var(--accent)' : 'var(--ink-secondary)' }}
             >
-              <Settings size={19} />
+              <Settings size={24} />
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className={`app-main ${tab === 'practice' ? 'app-main-practice' : ''}`}>
+      <main className={`app-main ${tab === 'practice' ? 'app-main-practice' : ''} ${tab === 'games' && activeGameId ? 'app-main-game' : ''}`}>
         {tab === 'home' && (
           <TodayView
             core={core}

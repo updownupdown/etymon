@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Flame, Link2, RefreshCw } from 'lucide-react';
+import { ArrowRight, Link2, RefreshCw } from 'lucide-react';
+import { StreakBadge } from './StreakBadge';
 
 interface DoubletPair {
   left: string;
@@ -226,19 +227,7 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
             <Link2 size={15} style={{ color: 'var(--accent)' }} />
             <span className="eyebrow" style={{ color: 'var(--accent)' }}>Doublet Matchmaker</span>
             {streak >= 1 && (
-              <span
-                className="chip"
-                style={{
-                  background: 'var(--accent-amber-soft)',
-                  color: 'var(--accent-amber)',
-                  borderColor: 'transparent',
-                  padding: '0.1rem 0.5rem',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                }}
-              >
-                <Flame size={12} /> {streak}
-              </span>
+              <StreakBadge count={streak} />
             )}
           </div>
 
@@ -258,9 +247,7 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
         </div>
       )}
 
-      <div style={{ fontSize: '0.96rem', color: 'var(--ink-secondary)' }}>
-        Pair each word on the left with its etymological twin on the right — same ancestor, different path.
-      </div>
+      <h3 className="ui-heading game-instruction">Match each word with its twin</h3>
 
       {/* 2 Columns + Central SVG Connector Lane (zero checkmarks — connected by smooth curves!) */}
       <div
@@ -458,8 +445,8 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
               <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
                 Tap any word above to open its dossier
               </span>
-              <button className="btn btn-primary btn-sm" onClick={handleNext}>
-                Next Pairs →
+              <button className="btn btn-primary game-next-btn" onClick={handleNext}>
+                Next
               </button>
             </div>
           )}

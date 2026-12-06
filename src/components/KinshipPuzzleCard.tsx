@@ -135,7 +135,7 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-        <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.12rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
+        <h3 className="ui-heading game-instruction">
           Which 3 words share this root?
         </h3>
 
@@ -268,8 +268,8 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
               <Compass size={13} style={{ verticalAlign: '-2px', marginRight: '0.3rem' }} />
               Tap any word above to explore its full dossier
             </span>
-            <button className="btn btn-primary btn-sm" onClick={onNextPuzzle}>
-              Next Puzzle →
+            <button className="btn btn-primary game-next-btn" onClick={onNextPuzzle}>
+              Next
             </button>
           </div>
         </div>

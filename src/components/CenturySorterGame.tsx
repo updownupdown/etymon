@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, Clock, Flame, RefreshCw, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronUp, Clock, RefreshCw, RotateCcw } from 'lucide-react';
 import { loadAttestations, type LexiconCore } from '../lib/lexiconStore';
+import { StreakBadge } from './StreakBadge';
 
 interface DatedWord {
   id: string;
@@ -149,6 +150,21 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
     });
   };
 
+  const moveSlot = (from: number, dir: -1 | 1) => {
+    if (solved) return;
+    setOrdered((prev) => {
+      const to = from + dir;
+      if (to < 0 || to >= prev.length) return prev;
+      const next = [...prev];
+      [next[from], next[to]] = [next[to], next[from]];
+      if (next.length === 4 && next.every((id, i) => id === correctOrder[i])) {
+        setSolved(true);
+        setStreak((st) => st + 1);
+      }
+      return next;
+    });
+  };
+
   const handleNext = () => {
     setRoundNonce((n) => n + 1 + Math.floor(Math.random() * 17));
     setOrdered([]);
@@ -182,19 +198,7 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
             <Clock size={15} style={{ color: 'var(--set-accent)' }} />
             <span className="eyebrow" style={{ color: 'var(--set-accent)' }}>Century Sorter</span>
             {streak >= 1 && (
-              <span
-                className="chip"
-                style={{
-                  background: 'var(--accent-amber-soft)',
-                  color: 'var(--accent-amber)',
-                  borderColor: 'transparent',
-                  padding: '0.1rem 0.5rem',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                }}
-              >
-                <Flame size={12} /> {streak}
-              </span>
+              <StreakBadge count={streak} />
             )}
           </div>
 
@@ -214,9 +218,7 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
         </div>
       )}
 
-      <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.12rem', fontWeight: 600 }}>
-        Order from earliest to newest entry into English
-      </h3>
+      <h3 className="ui-heading game-instruction">Order from oldest to newest</h3>
 
       {/* 4 Chronological Timeline Slots */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
@@ -238,59 +240,107 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
             bg = 'var(--bg-surface)';
           }
 
+          const canUp = !!item && !solved && slotIdx > 0;
+          const canDown = !!item && !solved && slotIdx < ordered.length - 1;
+
           return (
-            <button
+            <div
               key={slotIdx}
-              type="button"
-              disabled={!item}
-              onClick={() => item && handleToggleWord(item.id)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '0.75rem',
-                padding: '0.62rem 0.9rem',
+                gap: '0.35rem',
+                padding: '0.3rem 0.4rem 0.3rem 0',
                 borderRadius: 'var(--radius-md)',
                 border: `1.5px ${item ? 'solid' : 'dashed'} ${border}`,
                 background: bg,
-                cursor: item ? 'pointer' : 'default',
-                textAlign: 'left',
-                transition: 'all 140ms ease',
+                transition: 'background 140ms ease, border-color 140ms ease',
+                minHeight: '48px',
               }}
             >
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
-                <span
-                  style={{
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    color: 'var(--ink-muted)',
-                    minWidth: '58px',
-                  }}
-                >
-                  {slotIdx === 0 ? '1 · Oldest' : slotIdx === 3 ? '4 · Newest' : `${slotIdx + 1}`}
-                </span>
-                {item ? (
-                  <span className="word-specimen" style={{ fontSize: '1.16rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-                    {item.word}
+              <button
+                type="button"
+                disabled={!item}
+                onClick={() => item && handleToggleWord(item.id)}
+                aria-label={item ? (solved ? `Open ${item.word}` : `Remove ${item.word} from slot ${slotIdx + 1}`) : undefined}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.75rem',
+                  padding: '0.32rem 0.5rem 0.32rem 0.9rem',
+                  cursor: item ? 'pointer' : 'default',
+                  textAlign: 'left',
+                  alignSelf: 'stretch',
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
+                  <span
+                    style={{
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      color: 'var(--ink-muted)',
+                      minWidth: '58px',
+                    }}
+                  >
+                    {slotIdx === 0 ? '1 · Oldest' : slotIdx === 3 ? '4 · Newest' : `${slotIdx + 1}`}
                   </span>
-                ) : (
-                  <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>—</span>
-                )}
-              </div>
+                  {item ? (
+                    <span className="word-specimen" style={{ fontSize: '1.16rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                      {item.word}
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>—</span>
+                  )}
+                </span>
 
-              {solved && item && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 700, color: 'var(--accent-sage)', flexShrink: 0 }}>
-                  <Check size={14} /> {item.label}
+                {solved && item && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.84rem', fontWeight: 700, color: 'var(--accent-sage)', flexShrink: 0 }}>
+                    <Check size={14} /> {item.label}
+                  </span>
+                )}
+              </button>
+
+              {item && !solved && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.1rem', flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    className="bare-icon-btn touch-icon-btn reorder-btn"
+                    disabled={!canUp}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      moveSlot(slotIdx, -1);
+                    }}
+                    aria-label={`Move ${item.word} earlier`}
+                    title="Move earlier"
+                  >
+                    <ChevronUp size={22} />
+                  </button>
+                  <button
+                    type="button"
+                    className="bare-icon-btn touch-icon-btn reorder-btn"
+                    disabled={!canDown}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      moveSlot(slotIdx, 1);
+                    }}
+                    aria-label={`Move ${item.word} later`}
+                    title="Move later"
+                  >
+                    <ChevronDown size={22} />
+                  </button>
                 </span>
               )}
-            </button>
+            </div>
           );
         })}
       </div>
 
       {/* Candidate Word Bank */}
       {!solved && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 155px), 1fr))', gap: '0.55rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem' }}>
           {roundWords.map((w) => {
             const placed = ordered.includes(w.id);
             return (
@@ -309,10 +359,11 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
                   border: `1.5px solid ${placed ? 'var(--accent)' : 'var(--border-subtle)'}`,
                   opacity: placed ? 0.5 : 1,
                   textAlign: 'left',
+                  minWidth: 0,
                   transition: 'all 140ms ease',
                 }}
               >
-                <span className="word-specimen" style={{ fontSize: '1.18rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                <span className="word-specimen" style={{ fontSize: '1.18rem', fontWeight: 700, color: 'var(--ink-primary)', overflowWrap: 'anywhere', lineHeight: 1.25 }}>
                   {w.word}
                 </span>
                 <span
@@ -338,7 +389,7 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: isWrongFull ? 'space-between' : 'flex-end', flexWrap: 'wrap', gap: '0.5rem', minHeight: '24px' }}>
           {isWrongFull && (
             <span style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
-              Amber slots are out of order — tap any slot above to rearrange
+              Amber slots are out of order — use the arrows to rearrange
             </span>
           )}
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -372,8 +423,8 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
           <span style={{ fontSize: '0.9rem', fontWeight: 600, color: !revealed ? 'var(--accent-sage)' : 'var(--ink-secondary)' }}>
             {!revealed ? 'Timeline locked in! Tap any word to explore.' : 'Tap any word above to explore its full dossier.'}
           </span>
-          <button className="btn btn-primary btn-sm" onClick={handleNext}>
-            Next Timeline →
+          <button className="btn btn-primary game-next-btn" onClick={handleNext}>
+            Next
           </button>
         </div>
       )}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Grid2X2, RefreshCw } from 'lucide-react';
 import type { RootEntry } from '../types/lexicon';
 import type { LexiconCore } from '../lib/lexiconStore';
@@ -138,6 +138,39 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
     return arr;
   }, [groups, solvedRootIds, seed]);
 
+  // Switch the 4-column board to 2 columns whenever the longest word on the board
+  // (measured with the real rendered font) would not fit on one line in a 4-col cell.
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const [gridCols, setGridCols] = useState<2 | 4>(4);
+  const boardWordsKey = groups.flatMap((g) => g.words).join('|');
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || !boardWordsKey) return;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const words = boardWordsKey.split('|');
+    const measure = () => {
+      const cell = grid.firstElementChild as HTMLElement | null;
+      if (!ctx || !cell) return;
+      const cs = getComputedStyle(cell);
+      const gs = getComputedStyle(grid);
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const gap = parseFloat(gs.columnGap) || 0;
+      const chrome =
+        parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) +
+        parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+      const available = (grid.clientWidth - gap * 3) / 4 - chrome;
+      const longest = Math.max(...words.map((w) => ctx.measureText(w).width));
+      setGridCols(longest + 2 > available ? 2 : 4);
+    };
+    measure();
+    document.fonts?.ready.then(measure).catch(() => undefined);
+    const ro = new ResizeObserver(measure);
+    ro.observe(grid);
+    return () => ro.disconnect();
+  }, [boardWordsKey, remainingWords.length > 0]);
+
   const isWrongFull = selected.length === 4;
   const allSolved = groups.length === 4 && solvedRootIds.length === 4;
 
@@ -224,9 +257,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
         </div>
       )}
 
-      <div style={{ fontSize: '0.96rem', color: 'var(--ink-secondary)' }}>
-        Group the 16 words into 4 families of 4 that each share an ancient root.
-      </div>
+      <h3 className="ui-heading game-instruction">Group into 4 shared-root families</h3>
 
       {/* Solved Root Family Banners — generous breathing room, clean inline typographic words */}
       {solvedRootIds.length > 0 && (
@@ -307,9 +338,10 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
       {/* 4x4 Interactive Word Grid */}
       {remainingWords.length > 0 && (
         <div
+          ref={gridRef}
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+            gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
             gap: '0.48rem',
           }}
         >
@@ -345,7 +377,9 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
                   fontWeight: 600,
                   lineHeight: 1,
                   textAlign: 'center',
-                  overflowWrap: 'anywhere',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
                   transition: 'background 140ms ease, border-color 140ms ease, color 140ms ease',
                 }}
               >
@@ -384,8 +418,8 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
           <span style={{ fontSize: '0.94rem', fontWeight: 600, color: !revealed ? 'var(--accent-sage)' : 'var(--ink-primary)' }}>
             {!revealed ? 'All 4 ancient root families connected!' : 'Here are all 4 root families.'}
           </span>
-          <button className="btn btn-primary btn-sm" onClick={handleNewBoard}>
-            New Board →
+          <button className="btn btn-primary game-next-btn" onClick={handleNewBoard}>
+            Next
           </button>
         </div>
       )}
