@@ -35,8 +35,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p public
-          if gh release download lexicon-latest -p lexicon-bundle.tar.gz -O lexicon-bundle.tar.gz 2>/dev/null; then
-            echo "Unpacking lexicon-bundle.tar.gz from lexicon-latest release..."
+          if gh release download lexicon-latest -p lexicon-bundle.tar.gz -O lexicon-bundle.tar.gz 2>/dev/null || \
+             curl -fsSL "https://github.com/updownupdown/etyma/releases/download/lexicon-latest/lexicon-bundle.tar.gz" -o lexicon-bundle.tar.gz 2>/dev/null; then
+            echo "Unpacking lexicon-bundle.tar.gz..."
             tar -xzf lexicon-bundle.tar.gz -C public
             rm -f lexicon-bundle.tar.gz
             python3 -c "import json, sys; sys.path.insert(0, 'scripts/etl'); import curated_data; col = json.load(open('public/data/collections.json')); idx = {w[0] for w in json.load(open('public/data/index.json'))}; col['tracks'] = [{**t, 'wordIds': [w for w in t['wordIds'] if w in idx]} for t in curated_data.CURATED_TRACKS]; json.dump(col, open('public/data/collections.json', 'w'), separators=(',', ':'), ensure_ascii=False); print('Synced', len(col['tracks']), 'curated sets')"
