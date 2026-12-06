@@ -7,6 +7,7 @@ export function sanitizeHistoricalForm(form: string): string {
   return form
     .replace(/<[^>]*>?/g, '')
     .replace(/(?<=[\-\)])(?:back-form|slbor|ubor|lbor|influ|calq|bor|inh|der|nom|aff|cmp|vr)\.?$/i, '')
+    .replace(/,(?=\S)/g, ', ')
     .trim();
 }
 

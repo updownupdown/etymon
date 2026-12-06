@@ -127,25 +127,14 @@ export const WordAnatomy: React.FC<WordAnatomyProps> = ({ dossier, core, compact
               minWidth: 0,
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'space-between',
+              justifyContent: 'flex-start',
               alignItems: 'flex-start',
-              gap: '0.35rem',
+              gap: '0.28rem',
               padding: compact ? '0.52rem 0.65rem' : '0.62rem 0.78rem',
               borderRadius: 'var(--radius-md)',
               background: meta.bg,
             }}
           >
-            <span
-              style={{
-                fontSize: compact ? '0.78rem' : '0.84rem',
-                color: 'var(--ink-primary)',
-                lineHeight: 1.34,
-                overflowWrap: 'break-word',
-                width: '100%',
-              }}
-            >
-              {part.meaning || part.text}
-            </span>
             <span
               style={{
                 fontSize: '0.66rem',
@@ -157,6 +146,17 @@ export const WordAnatomy: React.FC<WordAnatomyProps> = ({ dossier, core, compact
               }}
             >
               {meta.label}
+            </span>
+            <span
+              style={{
+                fontSize: compact ? '0.9rem' : '1rem',
+                color: 'var(--ink-primary)',
+                lineHeight: 1.32,
+                overflowWrap: 'break-word',
+                width: '100%',
+              }}
+            >
+              {part.meaning || part.text}
             </span>
           </div>
         );
@@ -183,10 +183,11 @@ export const HighlightedQuote: React.FC<HighlightedQuoteProps> = ({ text, author
   const segments = text.split(regex);
 
   return (
-    <figure style={{ margin: 0 }}>
+    <figure style={{ margin: 0, display: 'block' }}>
       <blockquote
         className="word-specimen"
         style={{
+          display: 'block',
           margin: 0,
           paddingLeft: '0.95rem',
           borderLeft: '2.5px solid var(--border-strong)',

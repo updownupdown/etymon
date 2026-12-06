@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Globe2, Link2 } from 'lucide-react';
+import { ChevronDown, Earth, Link2 } from 'lucide-react';
 import type { IndexEntry, LineageStep, RootEntry, WordDossier } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { loadCognates, type CognateTuple, type CognatesData, type LexiconCore } from '../lib/lexiconStore';
@@ -11,6 +11,25 @@ import {
   OriginGlyph,
   type OriginVisualKind,
 } from './OriginBadge';
+
+const COGNATE_FLAGS: Record<string, string> = {
+  FR: '🇫🇷',
+  ES: '🇪🇸',
+  IT: '🇮🇹',
+  PT: '🇵🇹',
+  DE: '🇩🇪',
+  NL: '🇳🇱',
+  EL: '🇬🇷',
+  SV: '🇸🇪',
+  NO: '🇳🇴',
+  DA: '🇩🇰',
+  IS: '🇮🇸',
+  GA: '🇮🇪',
+  CY: '🏴󠁧󠁢󠁷󠁬󠁳󠁿',
+  RU: '🇷🇺',
+  PL: '🇵🇱',
+  HI: '🇮🇳',
+};
 
 interface UnifiedEtymologyTimelineProps {
   core: LexiconCore;
@@ -407,19 +426,20 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
           <OriginGlyph kind={rung.visual} />
         </span>
 
-        {/* Right column: header row + consistent gloss line + inline pill rail or expanded pill tray */}
-        <div style={{ flex: '1 1 0', minWidth: 0, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+        {/* Right column: centered 32px header row + consistent gloss line + seamless in-place pill rail */}
+        <div style={{ flex: '1 1 0', minWidth: 0, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '0.45rem',
+              minHeight: '32px',
               minWidth: 0,
             }}
           >
             {/* Left: Form + PIE Helper */}
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', flexWrap: 'wrap', minWidth: 0, flex: '1 1 auto' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem', flexWrap: 'wrap', minWidth: 0, flex: '1 1 auto' }}>
               {rung.root ? (
                 <button
                   type="button"
@@ -430,6 +450,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                     fontWeight: 700,
                     fontStyle: 'italic',
                     color: styleMeta.color,
+                    lineHeight: 1.25,
                     padding: 0,
                     textAlign: 'left',
                     textDecoration: 'underline',
@@ -448,6 +469,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                     fontWeight: 600,
                     fontStyle: rung.lang === 'en' ? 'normal' : 'italic',
                     color: 'var(--ink-primary)',
+                    lineHeight: 1.25,
                   }}
                 >
                   {rung.form}
@@ -457,8 +479,8 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               <PieNotationHelper form={rung.form} lang={rung.lang} />
             </div>
 
-            {/* Right: Language label + bare 20px touch-friendly smoothly-rotated chevron (NO count) */}
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem', flexShrink: 0 }}>
+            {/* Right: Language label aligned to a single vertical column + consistent 36px chevron slot */}
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem', flexShrink: 0, marginRight: '-0.35rem' }}>
               <span
                 style={{
                   fontSize: '0.76rem',
@@ -466,11 +488,12 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                   color: 'var(--ink-muted)',
                   textAlign: 'right',
                   whiteSpace: 'nowrap',
+                  lineHeight: 1.2,
                 }}
               >
                 {rung.langName}
               </span>
-              {hasCousins && (
+              {hasCousins ? (
                 <button
                   type="button"
                   className="bare-icon-btn touch-icon-btn"
@@ -478,7 +501,6 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                   aria-expanded={isExpanded}
                   aria-label={isExpanded ? `Collapse ${rung.form} related words` : `Expand ${rung.form} related words`}
                   style={{
-                    marginRight: '-0.35rem',
                     color: isExpanded ? styleMeta.color : 'var(--ink-muted)',
                   }}
                 >
@@ -487,6 +509,8 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                     className={`chevron-rot ${isExpanded ? 'open' : ''}`}
                   />
                 </button>
+              ) : (
+                <span style={{ width: '36px', height: '32px', flexShrink: 0 }} aria-hidden="true" />
               )}
             </div>
           </div>
@@ -498,74 +522,45 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             </div>
           )}
 
-          {/* Default Collapsed State: Horizontal Scrollable Pill Rail */}
-          {hasCousins && !isExpanded && (
-            <div className="pill-rail" role="list" aria-label={`Words from ${rung.form}`}>
-              {rung.cousins.slice(0, RAIL_LIMIT).map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  role="listitem"
-                  className="chip chip-clickable"
-                  onClick={() => onSelectWord(entry.id)}
-                  style={{
-                    padding: '0.24rem 0.68rem',
-                    fontSize: '0.86rem',
-                    flexShrink: 0,
-                  }}
-                >
-                  <span className={`status-dot ${userWords[entry.id]?.status || 'undiscovered'}`} />
-                  <span className="word-specimen" style={{ fontSize: '0.96rem', fontWeight: 500 }}>
-                    {entry.word}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Expanded State: Clean Definition-Free Word Pills + "View all N →" at bottom */}
-          {hasCousins && isExpanded && (
-            <div
-              className="view-enter"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.55rem',
-                padding: '0.6rem 0.7rem',
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--bg-subtle)',
-              }}
-            >
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-                {shownExpanded.map((entry) => (
+          {/* Seamless In-Place Pill Rail: collapses to horizontal rail, expands cleanly to multi-line wrap with ZERO box shift */}
+          {hasCousins && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', minWidth: 0 }}>
+              <div
+                className={isExpanded ? 'pill-rail-expanded' : 'pill-rail'}
+                role="list"
+                aria-label={`Words from ${rung.form}`}
+              >
+                {(isExpanded ? shownExpanded : rung.cousins.slice(0, RAIL_LIMIT)).map((entry) => (
                   <button
                     key={entry.id}
                     type="button"
+                    role="listitem"
                     className="chip chip-clickable"
                     onClick={() => onSelectWord(entry.id)}
                     style={{
-                      padding: '0.26rem 0.72rem',
-                      background: 'var(--bg-surface)',
+                      padding: '0.24rem 0.68rem',
+                      fontSize: '0.86rem',
+                      flexShrink: 0,
                     }}
                   >
                     <span className={`status-dot ${userWords[entry.id]?.status || 'undiscovered'}`} />
-                    <span className="word-specimen" style={{ fontSize: '0.98rem', fontWeight: 500, color: 'var(--ink-primary)' }}>
+                    <span className="word-specimen" style={{ fontSize: '0.96rem', fontWeight: 500 }}>
                       {entry.word}
                     </span>
                   </button>
                 ))}
               </div>
 
-              {showViewAll && rung.root && (
-                <div style={{ display: 'flex', justifyContent: 'flex-start', paddingTop: '0.05rem' }}>
+              {isExpanded && showViewAll && rung.root && (
+                <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
                   <button
                     type="button"
                     onClick={() => onSelectRoot(rung.root!.id)}
                     style={{
                       fontSize: '0.86rem',
                       fontWeight: 600,
-                      color: 'var(--root-accent)',
-                      padding: '0.2rem 0.1rem',
+                      color: styleMeta.color,
+                      padding: '0.15rem 0.1rem',
                     }}
                   >
                     View all {totalAvailable} →
@@ -601,7 +596,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
         <ol className="uet-list">
           {primaryRungs.map((rung) => renderRung(rung, false))}
 
-          {/* Modern English Terminal Rung */}
+          {/* Modern English Terminal Rung (vertically centered with 32px circle & aligned right column) */}
           <li className="uet-rung" style={{ paddingBottom: 0 }}>
             <span
               className="uet-circle"
@@ -619,18 +614,22 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               style={{
                 flex: '1 1 0',
                 minWidth: 0,
+                minHeight: '32px',
                 display: 'flex',
-                alignItems: 'baseline',
+                alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '0.5rem',
               }}
             >
-              <span className="word-specimen" style={{ fontSize: '1.22rem', fontWeight: 700, color: 'var(--ink-primary)', overflowWrap: 'anywhere' }}>
+              <span className="word-specimen" style={{ fontSize: '1.22rem', fontWeight: 700, color: 'var(--ink-primary)', lineHeight: 1.2, overflowWrap: 'anywhere' }}>
                 {dossier.word}
               </span>
-              <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--accent)', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                Modern English
-              </span>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem', flexShrink: 0, marginRight: '-0.35rem' }}>
+                <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--accent)', whiteSpace: 'nowrap', lineHeight: 1.2 }}>
+                  Modern English
+                </span>
+                <span style={{ width: '36px', height: '32px', flexShrink: 0 }} aria-hidden="true" />
+              </div>
             </div>
           </li>
         </ol>
@@ -715,7 +714,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
         </div>
       )}
 
-      {/* DERIVED & RELATED RAIL (for unclaimed derived words & rootless words like laconic / homosexual) */}
+      {/* DERIVED & RELATED RAIL (seamless in-place expansion without grey wrapper box) */}
       {extraRelated.length > 0 && (
         <div
           style={{
@@ -723,7 +722,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             borderTop: '1px solid var(--border-subtle)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.45rem',
+            gap: '0.4rem',
             minWidth: 0,
           }}
         >
@@ -749,58 +748,26 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             </button>
           </div>
 
-          {!relatedExpanded ? (
-            <div className="pill-rail">
-              {extraRelated.slice(0, RAIL_LIMIT).map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  className="chip chip-clickable"
-                  onClick={() => onSelectWord(entry.id)}
-                  style={{ padding: '0.24rem 0.68rem', flexShrink: 0 }}
-                >
-                  <span className={`status-dot ${userWords[entry.id]?.status || 'undiscovered'}`} />
-                  <span className="word-specimen" style={{ fontSize: '0.96rem', fontWeight: 500 }}>
-                    {entry.word}
-                  </span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div
-              className="view-enter"
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '0.4rem',
-                padding: '0.6rem 0.7rem',
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--bg-subtle)',
-              }}
-            >
-              {extraRelated.slice(0, 14).map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  className="chip chip-clickable"
-                  onClick={() => onSelectWord(entry.id)}
-                  style={{
-                    padding: '0.26rem 0.72rem',
-                    background: 'var(--bg-surface)',
-                  }}
-                >
-                  <span className={`status-dot ${userWords[entry.id]?.status || 'undiscovered'}`} />
-                  <span className="word-specimen" style={{ fontSize: '0.98rem', fontWeight: 500, color: 'var(--ink-primary)' }}>
-                    {entry.word}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
+          <div className={relatedExpanded ? 'pill-rail-expanded' : 'pill-rail'}>
+            {extraRelated.slice(0, relatedExpanded ? 16 : RAIL_LIMIT).map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                className="chip chip-clickable"
+                onClick={() => onSelectWord(entry.id)}
+                style={{ padding: '0.24rem 0.68rem', flexShrink: 0 }}
+              >
+                <span className={`status-dot ${userWords[entry.id]?.status || 'undiscovered'}`} />
+                <span className="word-specimen" style={{ fontSize: '0.96rem', fontWeight: 500 }}>
+                  {entry.word}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* LIVING COGNATES ACROSS LANGUAGES (Idea 4 — Tier B) */}
+      {/* LIVING COGNATES ACROSS LANGUAGES (Earth Icon + Country Flags) */}
       {livingCognates.items.length > 0 && (
         <div
           style={{
@@ -825,7 +792,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.35rem',
+                gap: '0.38rem',
                 fontSize: '0.76rem',
                 fontWeight: 700,
                 letterSpacing: '0.07em',
@@ -833,7 +800,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                 color: 'var(--root-accent)',
               }}
             >
-              <Globe2 size={14} /> Living Cognates
+              <Earth size={15} /> Living Cognates
             </span>
             {livingCognates.viaRoot && (
               <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
@@ -843,54 +810,67 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.42rem' }}>
-            {livingCognates.items.map(([code, langName, form, gloss], i) => (
-              <div
-                key={`${code}-${form}-${i}`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.38rem',
-                  padding: '0.3rem 0.65rem',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--bg-subtle)',
-                  border: '1px solid var(--border-subtle)',
-                  maxWidth: '100%',
-                }}
-                title={`${langName}: ${form}${gloss ? ` (“${gloss}”)` : ''}`}
-              >
-                <span
+            {livingCognates.items.map(([code, langName, form, gloss], i) => {
+              const flag = COGNATE_FLAGS[code];
+              return (
+                <div
+                  key={`${code}-${form}-${i}`}
                   style={{
-                    fontSize: '0.66rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.05em',
-                    padding: '0.12rem 0.34rem',
-                    borderRadius: '6px',
-                    background: 'var(--root-soft)',
-                    color: 'var(--root-accent)',
-                    lineHeight: 1.1,
-                    flexShrink: 0,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.38rem',
+                    padding: '0.3rem 0.68rem',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-subtle)',
+                    maxWidth: '100%',
                   }}
+                  title={`${langName}: ${form}${gloss ? ` (“${gloss}”)` : ''}`}
                 >
-                  {code}
-                </span>
-                <span
-                  className="word-specimen"
-                  style={{
-                    fontSize: '0.98rem',
-                    fontWeight: 600,
-                    color: 'var(--ink-primary)',
-                    lineHeight: 1.15,
-                  }}
-                >
-                  {form}
-                </span>
-                {gloss && (
-                  <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', lineHeight: 1.15 }}>
-                    “{gloss}”
+                  {flag ? (
+                    <span
+                      role="img"
+                      aria-label={langName}
+                      style={{ fontSize: '1.02rem', lineHeight: 1, flexShrink: 0 }}
+                    >
+                      {flag}
+                    </span>
+                  ) : (
+                    <span
+                      style={{
+                        fontSize: '0.66rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.05em',
+                        padding: '0.12rem 0.34rem',
+                        borderRadius: '6px',
+                        background: 'var(--root-soft)',
+                        color: 'var(--root-accent)',
+                        lineHeight: 1.1,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {code}
+                    </span>
+                  )}
+                  <span
+                    className="word-specimen"
+                    style={{
+                      fontSize: '0.98rem',
+                      fontWeight: 600,
+                      color: 'var(--ink-primary)',
+                      lineHeight: 1.15,
+                    }}
+                  >
+                    {form}
                   </span>
-                )}
-              </div>
-            ))}
+                  {gloss && (
+                    <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', lineHeight: 1.15 }}>
+                      “{gloss}”
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

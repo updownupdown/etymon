@@ -1,28 +1,58 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
+  Bookmark,
+  Check,
   ChevronDown,
   ChevronUp,
   Dices,
+  Plus,
+  Scale,
+  X,
 } from 'lucide-react';
 import type { WordDossier } from '../types/lexicon';
-import type { UserWordRecord } from '../types/user';
+import type { CustomSet, UserWordRecord } from '../types/user';
 import { loadAttestations, loadFormulas, loadWordDossier, type LexiconCore, type WordFormulaTuple } from '../lib/lexiconStore';
 import { extractEnglishBaseWord } from '../lib/morphemes';
 import { pickBestQuote } from '../lib/literaryQuotes';
+import { getNuanceGroupForWord } from '../lib/nuancePairs';
 import { IpaStudio } from './IpaStudio';
 import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
 import { UnifiedEtymologyTimeline } from './UnifiedEtymologyTimeline';
 
+const POS_ABBREV: Record<string, string> = {
+  adjective: 'adj.',
+  noun: 'n.',
+  verb: 'v.',
+  adverb: 'adv.',
+  preposition: 'prep.',
+  conjunction: 'conj.',
+  interjection: 'interj.',
+  pronoun: 'pron.',
+  determiner: 'det.',
+  article: 'art.',
+  numeral: 'num.',
+  particle: 'part.',
+};
+
+function formatPosAbbrev(pos: string): string {
+  const k = pos.trim().toLowerCase();
+  return POS_ABBREV[k] || k;
+}
+
 interface WordDossierViewProps {
   core: LexiconCore;
   wordId: string;
   userWords: Record<string, UserWordRecord>;
+  customSets: CustomSet[];
   ipaAccent: 'us' | 'uk';
   onAccentChange: (accent: 'us' | 'uk') => void;
   onSelectWord: (wordId: string) => void;
   onSelectRoot: (rootId: string) => void;
   onSetKnowledgeLevel: (wordId: string, level: KnowledgeLevel) => void;
+  onToggleWordInSet: (setId: string, wordId: string) => void;
+  onCreateCustomSet: (title: string, initialWordId?: string) => void;
   onSurpriseMe: () => void;
   onJumpToIpaLab: (symbol: string) => void;
 }
@@ -31,11 +61,14 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   core,
   wordId,
   userWords,
+  customSets,
   ipaAccent,
   onAccentChange,
   onSelectWord,
   onSelectRoot,
   onSetKnowledgeLevel,
+  onToggleWordInSet,
+  onCreateCustomSet,
   onSurpriseMe,
   onJumpToIpaLab,
 }) => {
@@ -48,7 +81,55 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   const [retryNonce, setRetryNonce] = useState(0);
   const [showAllSenses, setShowAllSenses] = useState(false);
 
+  // Bookmark / Save-to-Set Popover
+  const [bookmarkOpen, setBookmarkOpen] = useState(false);
+  const [newSetName, setNewSetName] = useState('');
+  const bookmarkBtnRef = useRef<HTMLButtonElement | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+  const [popoverCoords, setPopoverCoords] = useState<{ top: number; left: number; width: number } | null>(null);
+
   const record = userWords[wordId];
+  const isBookmarked = customSets.some((s) => s.wordIds.includes(wordId));
+
+  useEffect(() => {
+    setBookmarkOpen(false);
+    setNewSetName('');
+  }, [wordId]);
+
+  useEffect(() => {
+    if (!bookmarkOpen) return;
+    const updatePos = () => {
+      const btn = bookmarkBtnRef.current;
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const width = Math.min(280, vw - 24);
+      const left = Math.max(12, Math.min(rect.right - width, vw - width - 12));
+      const top = Math.min(rect.bottom + 8, window.innerHeight - 280);
+      setPopoverCoords({ top: Math.max(12, top), left, width });
+    };
+    updatePos();
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (bookmarkBtnRef.current?.contains(target)) return;
+      if (popoverRef.current?.contains(target)) return;
+      setBookmarkOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBookmarkOpen(false);
+    };
+    window.addEventListener('resize', updatePos);
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('resize', updatePos);
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [bookmarkOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -112,6 +193,29 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     : [];
 
   const curatedQuote = dossier ? pickBestQuote(dossier.word) : null;
+  const nuanceGroup = dossier ? getNuanceGroupForWord(dossier.id) : null;
+
+  const handleBookmarkClick = () => {
+    if (!dossier) return;
+    if (!isBookmarked) {
+      // 1-tap instant bookmark into Saved Words, while opening popover to organize further
+      onToggleWordInSet('saved', dossier.id);
+    }
+    setBookmarkOpen((v) => !v);
+  };
+
+  const handleAddCustomSet = (e: React.FormEvent) => {
+    e.preventDefault();
+    const title = newSetName.trim();
+    if (!title || !dossier) return;
+    onCreateCustomSet(title, dossier.id);
+    setNewSetName('');
+  };
+
+  // Ensure Saved Words always appears as the first option in the popover
+  const setsForMenu: CustomSet[] = customSets.some((s) => s.id === 'saved')
+    ? customSets
+    : [{ id: 'saved', title: 'Saved Words', wordIds: [], createdAt: 0 }, ...customSets];
 
   return (
     <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
@@ -163,7 +267,17 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                 </h1>
               </div>
 
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem', flexShrink: 0 }}>
+                <button
+                  ref={bookmarkBtnRef}
+                  className="bare-icon-btn touch-icon-btn"
+                  onClick={handleBookmarkClick}
+                  title={isBookmarked ? 'Saved to My Sets' : 'Save to My Sets'}
+                  aria-label={isBookmarked ? 'Manage saved sets for this word' : 'Bookmark this word'}
+                  style={{ color: isBookmarked ? 'var(--set-accent)' : 'var(--ink-muted)' }}
+                >
+                  <Bookmark size={20} fill={isBookmarked ? 'currentColor' : 'none'} />
+                </button>
                 <button
                   className="bare-icon-btn touch-icon-btn"
                   onClick={onSurpriseMe}
@@ -233,7 +347,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               />
             )}
 
-            {/* Definitions & Highlighted Examples */}
+            {/* Definitions & Highlighted Examples (Clean abbreviated muted POS + topic) */}
             <section style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <div className="eyebrow">Definitions</div>
               <ol
@@ -246,64 +360,60 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                   fontSize: '1.02rem',
                 }}
               >
-                {visibleSenses.map((s, idx) => (
-                  <li key={idx} style={{ paddingLeft: '0.2rem' }}>
-                    <div style={{ lineHeight: 1.58 }}>
-                      {dossier.pos.length > 1 && (
-                        <span
-                          style={{
-                            fontSize: '0.86rem',
-                            fontWeight: 500,
-                            fontStyle: 'italic',
-                            color: 'var(--ink-muted)',
-                            marginRight: '0.45rem',
-                          }}
-                        >
-                          ({s.pos})
-                        </span>
-                      )}
-                      {s.tags && s.tags.length > 0 && (
-                        <span
-                          style={{
-                            fontSize: '0.78rem',
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.05em',
-                            color: 'var(--accent)',
-                            fontWeight: 700,
-                            marginRight: '0.45rem',
-                          }}
-                        >
-                          {s.tags.join(' · ')}
-                        </span>
-                      )}
-                      <span>{s.gloss}</span>
-                    </div>
+                {visibleSenses.map((s, idx) => {
+                  const metaParts: string[] = [];
+                  if (dossier.pos.length > 1 && s.pos) {
+                    metaParts.push(formatPosAbbrev(s.pos));
+                  }
+                  if (s.tags && s.tags.length > 0) {
+                    for (const t of s.tags) metaParts.push(t.toLowerCase());
+                  }
 
-                    {s.examples && s.examples.length > 0 && !(idx === 0 && curatedQuote) && (
-                      <div style={{ marginTop: '0.45rem' }}>
-                        <HighlightedQuote text={s.examples[0]} targetWord={dossier.word} />
+                  return (
+                    <li key={idx} style={{ paddingLeft: '0.2rem' }}>
+                      <div style={{ lineHeight: 1.58 }}>
+                        {metaParts.length > 0 && (
+                          <span
+                            style={{
+                              fontSize: '0.84rem',
+                              fontWeight: 500,
+                              fontStyle: 'italic',
+                              color: 'var(--ink-muted)',
+                              marginRight: '0.45rem',
+                            }}
+                          >
+                            {metaParts.join(' · ')}
+                          </span>
+                        )}
+                        <span>{s.gloss}</span>
                       </div>
-                    )}
 
-                    {s.synonyms && s.synonyms.some((syn) => core.indexMap.has(syn)) && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.45rem' }}>
-                        <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>Synonyms:</span>
-                        {s.synonyms
-                          .filter((syn) => core.indexMap.has(syn))
-                          .map((syn) => (
-                            <button
-                              key={syn}
-                              className="chip chip-clickable word-specimen"
-                              style={{ padding: '0.16rem 0.65rem', fontSize: '0.96rem' }}
-                              onClick={() => onSelectWord(syn)}
-                            >
-                              {syn}
-                            </button>
-                          ))}
-                      </div>
-                    )}
-                  </li>
-                ))}
+                      {s.examples && s.examples.length > 0 && !(idx === 0 && curatedQuote) && (
+                        <div style={{ marginTop: '0.45rem' }}>
+                          <HighlightedQuote text={s.examples[0]} targetWord={dossier.word} />
+                        </div>
+                      )}
+
+                      {s.synonyms && s.synonyms.some((syn) => core.indexMap.has(syn)) && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.45rem' }}>
+                          <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>Synonyms:</span>
+                          {s.synonyms
+                            .filter((syn) => core.indexMap.has(syn))
+                            .map((syn) => (
+                              <button
+                                key={syn}
+                                className="chip chip-clickable word-specimen"
+                                style={{ padding: '0.16rem 0.65rem', fontSize: '0.96rem' }}
+                                onClick={() => onSelectWord(syn)}
+                              >
+                                {syn}
+                              </button>
+                            ))}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
               </ol>
 
               {dossier.senses.length > 3 && (
@@ -325,6 +435,70 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                 </div>
               )}
             </section>
+
+            {/* Often Confused / Nuance Pairs Callout */}
+            {nuanceGroup && (
+              <section
+                className="card-subtle"
+                style={{
+                  padding: '0.95rem 1.05rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.55rem',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.38rem',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.07em',
+                    textTransform: 'uppercase',
+                    color: 'var(--accent)',
+                  }}
+                >
+                  <Scale size={14} /> Often Confused With
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.48rem' }}>
+                  {nuanceGroup.words.map((item) => {
+                    const isCurrent = item.word.toLowerCase() === dossier.id;
+                    const exists = core.indexMap.has(item.word.toLowerCase());
+                    return (
+                      <div key={item.word} style={{ fontSize: '0.92rem', lineHeight: 1.48, color: 'var(--ink-secondary)' }}>
+                        {isCurrent || !exists ? (
+                          <span
+                            className="word-specimen"
+                            style={{ fontWeight: 700, fontSize: '1.02rem', color: 'var(--ink-primary)', marginRight: '0.4rem' }}
+                          >
+                            {item.word}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onSelectWord(item.word.toLowerCase())}
+                            className="word-specimen"
+                            style={{
+                              fontWeight: 700,
+                              fontSize: '1.02rem',
+                              color: 'var(--accent)',
+                              textDecoration: 'underline',
+                              textDecorationStyle: 'dotted',
+                              textUnderlineOffset: '3px',
+                              marginRight: '0.4rem',
+                            }}
+                          >
+                            {item.word}
+                          </button>
+                        )}
+                        <span>— {item.note}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
           </article>
 
           {/* RIGHT COLUMN: UNIFIED ETYMOLOGY TIMELINE + INLINE WORD FAMILY RAILS */}
@@ -340,7 +514,104 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Save-to-Set Portaled Popover */}
+      {bookmarkOpen && dossier && popoverCoords &&
+        createPortal(
+          <div
+            ref={popoverRef}
+            role="dialog"
+            aria-label="Save word to sets"
+            style={{
+              position: 'fixed',
+              top: `${popoverCoords.top}px`,
+              left: `${popoverCoords.left}px`,
+              width: `${popoverCoords.width}px`,
+              zIndex: 95,
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-lg)',
+              padding: '0.85rem 0.95rem',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.65rem',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+              <span className="eyebrow" style={{ color: 'var(--set-accent)' }}>Save to My Sets</span>
+              <button
+                type="button"
+                className="bare-icon-btn"
+                onClick={() => setBookmarkOpen(false)}
+                aria-label="Close"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.32rem', maxHeight: '190px', overflowY: 'auto' }}>
+              {setsForMenu.map((s) => {
+                const included = s.wordIds.includes(dossier.id);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => onToggleWordInSet(s.id, dossier.id)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.5rem',
+                      padding: '0.48rem 0.6rem',
+                      borderRadius: 'var(--radius-sm)',
+                      background: included ? 'var(--set-soft)' : 'var(--bg-subtle)',
+                      color: included ? 'var(--set-accent)' : 'var(--ink-primary)',
+                      fontSize: '0.9rem',
+                      fontWeight: included ? 600 : 500,
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.title}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
+                      <span style={{ fontSize: '0.76rem', opacity: 0.78 }}>{s.wordIds.length}</span>
+                      {included && <Check size={15} />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <form onSubmit={handleAddCustomSet} style={{ display: 'flex', gap: '0.4rem' }}>
+              <input
+                value={newSetName}
+                onChange={(e) => setNewSetName(e.target.value)}
+                placeholder="New set name…"
+                maxLength={40}
+                style={{
+                  flex: '1 1 0',
+                  minWidth: 0,
+                  padding: '0.42rem 0.65rem',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border-strong)',
+                  background: 'var(--bg-canvas)',
+                  fontSize: '0.86rem',
+                  outline: 'none',
+                }}
+              />
+              <button
+                type="submit"
+                className="btn btn-primary btn-sm"
+                disabled={!newSetName.trim()}
+                style={{ padding: '0.42rem 0.65rem', opacity: newSetName.trim() ? 1 : 0.45 }}
+                aria-label="Create set"
+              >
+                <Plus size={15} />
+              </button>
+            </form>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
-

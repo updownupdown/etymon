@@ -47,14 +47,18 @@ export function classifyOriginVisual(lang: string, langName: string): OriginVisu
 }
 
 export const ORIGIN_VISUAL_STYLE: Record<OriginVisualKind, { bg: string; color: string; border: string }> = {
-  pie: { bg: 'var(--root-soft)', color: 'var(--root-accent)', border: 'var(--root-accent)' },
-  latin: { bg: 'var(--accent-soft)', color: 'var(--origin-latin)', border: 'var(--origin-latin)' },
-  greek: { bg: 'var(--root-soft)', color: 'var(--origin-greek)', border: 'var(--origin-greek)' },
-  french: { bg: 'var(--ipa-soft)', color: 'var(--origin-french)', border: 'var(--origin-french)' },
-  germanic: { bg: 'var(--accent-sage-soft)', color: 'var(--origin-germanic)', border: 'var(--origin-germanic)' },
-  global: { bg: 'var(--set-soft)', color: 'var(--origin-arabic)', border: 'var(--origin-arabic)' },
+  pie: { bg: 'var(--origin-pie-soft)', color: 'var(--origin-pie)', border: 'var(--origin-pie)' },
+  latin: { bg: 'var(--origin-latin-soft)', color: 'var(--origin-latin)', border: 'var(--origin-latin)' },
+  greek: { bg: 'var(--origin-greek-soft)', color: 'var(--origin-greek)', border: 'var(--origin-greek)' },
+  french: { bg: 'var(--origin-french-soft)', color: 'var(--origin-french)', border: 'var(--origin-french)' },
+  germanic: { bg: 'var(--origin-germanic-soft)', color: 'var(--origin-germanic)', border: 'var(--origin-germanic)' },
+  global: { bg: 'var(--origin-global-soft)', color: 'var(--origin-global)', border: 'var(--origin-global)' },
   english: { bg: 'var(--accent)', color: 'var(--accent-ink)', border: 'var(--accent)' },
 };
+
+export function getOriginVisualStyle(lang: string, langName: string) {
+  return ORIGIN_VISUAL_STYLE[classifyOriginVisual(lang, langName)];
+}
 
 export const OriginGlyph: React.FC<{ kind: OriginVisualKind; size?: number }> = ({ kind, size = 18 }) => {
   switch (kind) {

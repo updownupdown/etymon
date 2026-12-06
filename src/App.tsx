@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AudioLines,
   BookOpen,
   ChevronLeft,
+  Gamepad2,
   GitBranch,
   GraduationCap,
   Layers,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { CuratedTrack, RootEntry } from './types/lexicon';
 import type {
+  CustomSet,
   DailyActivity,
   PracticeMode,
   UserPreferences,
@@ -18,6 +20,7 @@ import type {
 } from './types/user';
 import {
   getDailyWordId,
+  loadBootCore,
   loadLexiconCore,
   pickRandomFascinatingWord,
   type LexiconCore,
@@ -37,20 +40,39 @@ import {
   type Grade,
 } from './lib/userDb';
 import { AppModal } from './components/AppModal';
-import { SearchModal } from './components/SearchModal';
 import { TodayView } from './components/TodayView';
 import { WordDossierView } from './components/WordDossierView';
-import { RootsBrowserView } from './components/RootsBrowserView';
-import { IpaLabView } from './components/IpaLabView';
-import { PracticeView } from './components/PracticeView';
-import { SetsView } from './components/SetsView';
-import { SettingsView } from './components/SettingsView';
-import { CollectionDetailView } from './components/CollectionDetailView';
 import type { KnowledgeLevel } from './components/KnowledgeBadge';
 
-type TabId = 'home' | 'word' | 'roots' | 'ipa' | 'practice' | 'sets' | 'collection';
+// Code-split secondary heavy views so initial bundle loads cleanly on cellular
+const SearchModal = lazy(() =>
+  import('./components/SearchModal').then((m) => ({ default: m.SearchModal }))
+);
+const RootsBrowserView = lazy(() =>
+  import('./components/RootsBrowserView').then((m) => ({ default: m.RootsBrowserView }))
+);
+const IpaLabView = lazy(() =>
+  import('./components/IpaLabView').then((m) => ({ default: m.IpaLabView }))
+);
+const PracticeView = lazy(() =>
+  import('./components/PracticeView').then((m) => ({ default: m.PracticeView }))
+);
+const SetsView = lazy(() =>
+  import('./components/SetsView').then((m) => ({ default: m.SetsView }))
+);
+const SettingsView = lazy(() =>
+  import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
+);
+const CollectionDetailView = lazy(() =>
+  import('./components/CollectionDetailView').then((m) => ({ default: m.CollectionDetailView }))
+);
+const GamesView = lazy(() =>
+  import('./components/GamesView').then((m) => ({ default: m.GamesView }))
+);
+
+type TabId = 'home' | 'word' | 'roots' | 'ipa' | 'practice' | 'sets' | 'collection' | 'games';
 type ActiveModal = 'search' | 'settings' | null;
-type WordParent = 'home' | 'roots' | 'root' | 'sets' | 'collection' | 'practice' | 'ipa';
+type WordParent = 'home' | 'roots' | 'root' | 'sets' | 'collection' | 'practice' | 'ipa' | 'games';
 type PracticeParent = 'home' | 'collection' | 'root';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -68,6 +90,25 @@ function pushHash(hash: string): void {
     window.history.pushState(null, '', normalized);
   }
 }
+
+function customSetToTrack(s: CustomSet): CuratedTrack {
+  return {
+    id: `custom:${s.id}`,
+    title: s.title,
+    subtitle:
+      s.id === 'saved'
+        ? 'Words you bookmarked while exploring.'
+        : 'Your personal custom study set.',
+    tag: 'My Sets',
+    wordIds: s.wordIds,
+  };
+}
+
+const ViewFallback: React.FC = () => (
+  <div className="card" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.96rem' }}>
+    Loading…
+  </div>
+);
 
 export function App() {
   const [core, setCore] = useState<LexiconCore | null>(null);
@@ -88,6 +129,7 @@ export function App() {
   const [activity, setActivity] = useState<Record<string, DailyActivity>>({});
   const [solvedPuzzles, setSolvedPuzzles] = useState<string[]>([]);
   const [recentWords, setRecentWords] = useState<string[]>([]);
+  const [customSets, setCustomSets] = useState<CustomSet[]>([]);
   const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFS);
 
   const [toast, setToast] = useState<string | null>(null);
@@ -109,6 +151,7 @@ export function App() {
     setActivity(state.activity);
     setSolvedPuzzles(state.solvedPuzzles);
     setRecentWords(state.recentWords);
+    setCustomSets(state.customSets);
     setPreferences(state.preferences);
   }, []);
 
@@ -117,86 +160,123 @@ export function App() {
   }, []);
 
   // Sync React view state from window.location.hash (enables seamless Browser & PWA Back/Forward)
-  const applyLocationHash = useCallback((c: LexiconCore) => {
-    const hash = window.location.hash.replace(/^#/, '');
-    if (hash.startsWith('word/')) {
-      const wid = decodeURIComponent(hash.slice(5)).toLowerCase();
-      if (c.indexMap.has(wid)) {
-        setActiveWordId(wid);
-        setTab('word');
+  const applyLocationHash = useCallback(
+    (c: LexiconCore, setsSnapshot?: CustomSet[]) => {
+      const hash = window.location.hash.replace(/^#/, '');
+      const sets = setsSnapshot ?? customSets;
+
+      if (hash.startsWith('word/')) {
+        const wid = decodeURIComponent(hash.slice(5)).toLowerCase();
+        if (c.indexMap.has(wid) || !c.isFullLoaded) {
+          setActiveWordId(wid);
+          setTab('word');
+          return;
+        }
+      } else if (hash.startsWith('root/')) {
+        const rid = decodeURIComponent(hash.slice(5));
+        if (c.rootMap.has(rid) || !c.isFullLoaded) {
+          setSelectedRootId(rid);
+          setTab('roots');
+          return;
+        }
+      } else if (hash.startsWith('collection/')) {
+        const cid = decodeURIComponent(hash.slice(11));
+        const hasCurated = c.collections.tracks.some((t) => t.id === cid);
+        const hasCustom = cid.startsWith('custom:') && sets.some((s) => `custom:${s.id}` === cid);
+        if (hasCurated || hasCustom || cid.startsWith('custom:')) {
+          setSelectedCollectionId(cid);
+          setTab('collection');
+          return;
+        }
+      } else if (hash.startsWith('practice/collection/')) {
+        const cid = decodeURIComponent(hash.slice(20));
+        let found = c.collections.tracks.find((t) => t.id === cid) || null;
+        if (!found && cid.startsWith('custom:')) {
+          const cs = sets.find((s) => `custom:${s.id}` === cid);
+          if (cs) found = customSetToTrack(cs);
+        }
+        setPracticeTrack(found);
+        setTab('practice');
         return;
-      }
-    } else if (hash.startsWith('root/')) {
-      const rid = decodeURIComponent(hash.slice(5));
-      if (c.rootMap.has(rid)) {
-        setSelectedRootId(rid);
+      } else if (hash.startsWith('practice/root/')) {
+        const rid = decodeURIComponent(hash.slice(14));
+        const root = c.rootMap.get(rid);
+        if (root) {
+          setPracticeTrack({
+            id: `root:${root.id}`,
+            title: `${root.form} family`,
+            subtitle: root.meaning,
+            tag: root.langName,
+            wordIds: root.wordIds,
+          });
+        } else {
+          setPracticeTrack(null);
+        }
+        setTab('practice');
+        return;
+      } else if (hash === 'roots') {
+        setSelectedRootId(null);
         setTab('roots');
         return;
-      }
-    } else if (hash.startsWith('collection/')) {
-      const cid = decodeURIComponent(hash.slice(11));
-      if (c.collections.tracks.some((t) => t.id === cid)) {
-        setSelectedCollectionId(cid);
-        setTab('collection');
+      } else if (hash === 'sets' || hash === 'collections') {
+        setTab('sets');
+        return;
+      } else if (hash === 'games') {
+        setTab('games');
+        return;
+      } else if (hash === 'ipa') {
+        setTab('ipa');
+        return;
+      } else if (hash === 'practice') {
+        setPracticeTrack(null);
+        setTab('practice');
+        return;
+      } else if (hash === 'settings') {
+        setActiveModal('settings');
         return;
       }
-    } else if (hash.startsWith('practice/collection/')) {
-      const cid = decodeURIComponent(hash.slice(20));
-      const found = c.collections.tracks.find((t) => t.id === cid) || null;
-      setPracticeTrack(found);
-      setTab('practice');
-      return;
-    } else if (hash.startsWith('practice/root/')) {
-      const rid = decodeURIComponent(hash.slice(14));
-      const root = c.rootMap.get(rid);
-      if (root) {
-        setPracticeTrack({
-          id: `root:${root.id}`,
-          title: `${root.form} family`,
-          subtitle: root.meaning,
-          tag: root.langName,
-          wordIds: root.wordIds,
-        });
-      } else {
-        setPracticeTrack(null);
-      }
-      setTab('practice');
-      return;
-    } else if (hash === 'roots') {
-      setSelectedRootId(null);
-      setTab('roots');
-      return;
-    } else if (hash === 'sets' || hash === 'collections') {
-      setTab('sets');
-      return;
-    } else if (hash === 'ipa') {
-      setTab('ipa');
-      return;
-    } else if (hash === 'practice') {
-      setPracticeTrack(null);
-      setTab('practice');
-      return;
-    } else if (hash === 'settings') {
-      setActiveModal('settings');
-      return;
-    }
-    setTab('home');
-  }, []);
+      setTab('home');
+    },
+    [customSets]
+  );
 
+  // Two-stage fast boot: render instantly from compact boot.json, then upgrade silently to full 28k index + 2.5k roots
   useEffect(() => {
-    loadLexiconCore()
-      .then((c) => {
-        setCore(c);
-        const daily = getDailyWordId(c);
-        if (daily && c.indexMap.has(daily)) {
+    let cancelled = false;
+
+    loadBootCore()
+      .then((bootCore) => {
+        if (cancelled) return;
+        setCore(bootCore);
+        const daily = getDailyWordId(bootCore);
+        if (daily && bootCore.indexMap.has(daily)) {
           setActiveWordId(daily);
         }
-        applyLocationHash(c);
+        applyLocationHash(bootCore);
+
+        if (!bootCore.isFullLoaded) {
+          loadLexiconCore()
+            .then((fullCore) => {
+              if (!cancelled) {
+                setCore(fullCore);
+              }
+            })
+            .catch(() => {
+              // Keep bootCore active if background fetch is offline
+            });
+        }
       })
-      .catch((err) => setLoadError(err instanceof Error ? err.message : String(err)));
+      .catch((err) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : String(err));
+      });
 
     hydrateUser();
-  }, [hydrateUser, applyLocationHash]);
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrateUser]);
 
   useEffect(() => {
     if (!core) return;
@@ -281,11 +361,10 @@ export function App() {
     setInstallPrompt(null);
   };
 
-  // Navigation Handlers — ALL instant auto-scroll to top (no sluggish smooth scroll)
+  // Navigation Handlers — ALL instant auto-scroll to top
   const openWord = useCallback(
     (wordId: string) => {
       const wid = wordId.toLowerCase();
-      // Preserve parent section when entering a word from a non-word view so Back always goes UP a level
       if (tab !== 'word') {
         if (tab === 'roots' && selectedRootId) setWordParent('root');
         else if (tab === 'roots') setWordParent('roots');
@@ -293,6 +372,7 @@ export function App() {
         else if (tab === 'sets') setWordParent('sets');
         else if (tab === 'practice') setWordParent('practice');
         else if (tab === 'ipa') setWordParent('ipa');
+        else if (tab === 'games') setWordParent('games');
         else setWordParent('home');
       }
       setActiveWordId(wid);
@@ -405,7 +485,7 @@ export function App() {
     [recordPush]
   );
 
-  // Strict Hierarchical Up-a-Level Navigation (NEVER acts as browser history)
+  // Strict Hierarchical Up-a-Level Navigation
   const handleGoUp = useCallback(() => {
     setActiveModal(null);
     if (tab === 'word') {
@@ -428,6 +508,9 @@ export function App() {
       } else if (wordParent === 'ipa') {
         setTab('ipa');
         recordPush('ipa');
+      } else if (wordParent === 'games') {
+        setTab('games');
+        recordPush('games');
       } else {
         setTab('home');
         recordPush('');
@@ -472,7 +555,6 @@ export function App() {
       return;
     }
 
-    // All top-level sections (Roots index, Practice, Sets, IPA) go UP to Home
     setTab('home');
     recordPush('');
     window.scrollTo(0, 0);
@@ -510,6 +592,75 @@ export function App() {
       }
     },
     [userWords]
+  );
+
+  const handleToggleWordInSet = useCallback(
+    (setId: string, wordId: string) => {
+      const wid = wordId.toLowerCase();
+      setCustomSets((prev) => {
+        let found = false;
+        let added = false;
+        let targetTitle = setId === 'saved' ? 'Saved Words' : 'Set';
+
+        let next = prev.map((s) => {
+          if (s.id !== setId) return s;
+          found = true;
+          targetTitle = s.title;
+          if (s.wordIds.includes(wid)) {
+            return { ...s, wordIds: s.wordIds.filter((x) => x !== wid) };
+          }
+          added = true;
+          return { ...s, wordIds: [wid, ...s.wordIds] };
+        });
+
+        if (!found && setId === 'saved') {
+          added = true;
+          next = [{ id: 'saved', title: 'Saved Words', wordIds: [wid], createdAt: Date.now() }, ...next];
+        }
+
+        saveMeta('customSets', next);
+        showToast(added ? `Saved to ${targetTitle}` : `Removed from ${targetTitle}`);
+        return next;
+      });
+    },
+    [showToast]
+  );
+
+  const handleCreateCustomSet = useCallback(
+    (title: string, initialWordId?: string) => {
+      const clean = title.trim();
+      if (!clean) return;
+      const newSet: CustomSet = {
+        id: `set_${Date.now().toString(36)}`,
+        title: clean,
+        wordIds: initialWordId ? [initialWordId.toLowerCase()] : [],
+        createdAt: Date.now(),
+      };
+      setCustomSets((prev) => {
+        const next = [...prev, newSet];
+        saveMeta('customSets', next);
+        return next;
+      });
+      showToast(`Created set “${clean}”`);
+    },
+    [showToast]
+  );
+
+  const handleDeleteCustomSet = useCallback(
+    (setId: string) => {
+      setCustomSets((prev) => {
+        const next = prev.filter((s) => s.id !== setId);
+        saveMeta('customSets', next);
+        return next;
+      });
+      if (selectedCollectionId === `custom:${setId}`) {
+        setSelectedCollectionId(null);
+        setTab('sets');
+        recordPush('sets');
+      }
+      showToast('Deleted custom set');
+    },
+    [selectedCollectionId, recordPush, showToast]
   );
 
   const handleRateCard = useCallback(
@@ -584,9 +735,24 @@ export function App() {
     );
   }
 
-  const activeCollection = selectedCollectionId
-    ? core.collections.tracks.find((t) => t.id === selectedCollectionId) || null
-    : null;
+  const activeCollection: CuratedTrack | null = (() => {
+    if (!selectedCollectionId) return null;
+    if (selectedCollectionId.startsWith('custom:')) {
+      const rawId = selectedCollectionId.slice(7);
+      const found = customSets.find((s) => s.id === rawId);
+      if (found) return customSetToTrack(found);
+      if (rawId === 'saved') {
+        return customSetToTrack({ id: 'saved', title: 'Saved Words', wordIds: [], createdAt: 0 });
+      }
+      return null;
+    }
+    return core.collections.tracks.find((t) => t.id === selectedCollectionId) || null;
+  })();
+
+  const activeCustomSetId =
+    selectedCollectionId && selectedCollectionId.startsWith('custom:')
+      ? selectedCollectionId.slice(7)
+      : null;
 
   const headerSectionTitle: string | null =
     tab === 'home'
@@ -601,13 +767,15 @@ export function App() {
             ? 'Sets'
             : tab === 'collection'
               ? 'Set'
-              : tab === 'ipa'
-                ? 'IPA'
-                : 'Word';
+              : tab === 'games'
+                ? 'Games'
+                : tab === 'ipa'
+                  ? 'IPA'
+                  : 'Word';
 
-  // 4-Tab Navigation: Roots · Practice · Sets · IPA (Home is reached via the header)
+  // 5-Tab Navigation: Roots · Practice · Sets · Games · IPA (Home reached via header)
   const navItems: {
-    id: 'roots' | 'practice' | 'sets' | 'ipa';
+    id: 'roots' | 'practice' | 'sets' | 'games' | 'ipa';
     label: string;
     icon: React.ComponentType<{ size?: number }>;
     accentColor: string;
@@ -616,12 +784,13 @@ export function App() {
     { id: 'roots', label: 'Roots', icon: GitBranch, accentColor: 'var(--root-accent)' },
     { id: 'practice', label: 'Practice', icon: GraduationCap, accentColor: 'var(--accent)', badge: dueCount > 0 ? dueCount : undefined },
     { id: 'sets', label: 'Sets', icon: Layers, accentColor: 'var(--set-accent)' },
+    { id: 'games', label: 'Games', icon: Gamepad2, accentColor: 'var(--accent)' },
     { id: 'ipa', label: 'IPA', icon: AudioLines, accentColor: 'var(--ipa-accent)' },
   ];
 
   return (
     <>
-      {/* Clean Top Header — Logo #1 + Etyma on Home ONLY; Back + Section Name on all other pages */}
+      {/* Clean Top Header — Logo + Etyma on Home ONLY; Back + Section Name on all other pages */}
       <header className="app-header">
         <div className="header-inner">
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem', minWidth: '116px' }}>
@@ -644,7 +813,7 @@ export function App() {
             )}
           </div>
 
-          {/* Desktop 4-Tab Primary Nav: Roots · Practice · Sets · IPA */}
+          {/* Desktop 5-Tab Primary Nav: Roots · Practice · Sets · Games · IPA */}
           <nav className="desktop-nav" aria-label="Main navigation">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -664,7 +833,7 @@ export function App() {
             })}
           </nav>
 
-          {/* Right Header Actions: 2 Bare Icons (Search · Settings — Progress removed!) */}
+          {/* Right Header Actions: Search · Settings */}
           <div className="header-actions">
             <button
               className="bare-icon-btn"
@@ -705,29 +874,10 @@ export function App() {
             onSelectWord={openWord}
             onOpenCollection={openCollection}
             onOpenAllSets={() => switchTab('sets')}
+            onOpenGames={() => switchTab('games')}
             onStartPractice={() => switchTab('practice')}
             onSetKnowledgeLevel={handleSetKnowledgeLevel}
             onPuzzleSolved={handlePuzzleSolved}
-          />
-        )}
-
-        {tab === 'sets' && (
-          <SetsView
-            core={core}
-            userWords={userWords}
-            onOpenSet={openCollection}
-            onPracticeSet={startCollectionPractice}
-          />
-        )}
-
-        {tab === 'collection' && activeCollection && (
-          <CollectionDetailView
-            core={core}
-            track={activeCollection}
-            userWords={userWords}
-            ipaAccent={preferences.ipaAccent}
-            onSelectWord={openWord}
-            onPracticeCollection={startCollectionPractice}
           />
         )}
 
@@ -736,54 +886,96 @@ export function App() {
             core={core}
             wordId={activeWordId}
             userWords={userWords}
+            customSets={customSets}
             ipaAccent={preferences.ipaAccent}
             onAccentChange={(acc) => handleUpdatePreferences({ ipaAccent: acc })}
             onSelectWord={openWord}
             onSelectRoot={(rid) => openRoot(rid)}
             onSetKnowledgeLevel={handleSetKnowledgeLevel}
+            onToggleWordInSet={handleToggleWordInSet}
+            onCreateCustomSet={handleCreateCustomSet}
             onSurpriseMe={handleSurpriseMe}
             onJumpToIpaLab={handleJumpToIpaLab}
           />
         )}
 
-        {tab === 'roots' && (
-          <RootsBrowserView
-            core={core}
-            selectedRootId={selectedRootId}
-            userWords={userWords}
-            onSelectRoot={openRoot}
-            onSelectWord={openWord}
-            onPracticeRoot={startRootPractice}
-            onRandomRoot={handleRandomRoot}
-          />
-        )}
+        <Suspense fallback={<ViewFallback />}>
+          {tab === 'sets' && (
+            <SetsView
+              core={core}
+              userWords={userWords}
+              customSets={customSets}
+              onOpenSet={openCollection}
+              onPracticeSet={startCollectionPractice}
+              onCreateCustomSet={(title) => handleCreateCustomSet(title)}
+              onDeleteCustomSet={handleDeleteCustomSet}
+            />
+          )}
 
-        {tab === 'ipa' && (
-          <IpaLabView
-            core={core}
-            initialSymbol={ipaFocusSymbol}
-            ipaAccent={preferences.ipaAccent}
-            onSelectWord={openWord}
-          />
-        )}
+          {tab === 'collection' && activeCollection && (
+            <CollectionDetailView
+              core={core}
+              track={activeCollection}
+              userWords={userWords}
+              ipaAccent={preferences.ipaAccent}
+              onSelectWord={openWord}
+              onPracticeCollection={startCollectionPractice}
+              onRemoveWord={
+                activeCustomSetId
+                  ? (wid) => handleToggleWordInSet(activeCustomSetId, wid)
+                  : undefined
+              }
+            />
+          )}
 
-        {tab === 'practice' && (
-          <PracticeView
-            core={core}
-            userWords={userWords}
-            practiceMode={preferences.practiceMode}
-            ipaAccent={preferences.ipaAccent}
-            collectionTrack={practiceTrack}
-            onClearCollection={clearPracticeCollection}
-            onModeChange={(mode: PracticeMode) => handleUpdatePreferences({ practiceMode: mode })}
-            onRateCard={handleRateCard}
-            onSelectWord={openWord}
-            onSelectRoot={(rid) => openRoot(rid)}
-          />
-        )}
+          {tab === 'games' && (
+            <GamesView
+              core={core}
+              solvedPuzzles={solvedPuzzles}
+              onPuzzleSolved={handlePuzzleSolved}
+              onSelectWord={openWord}
+            />
+          )}
+
+          {tab === 'roots' && (
+            <RootsBrowserView
+              core={core}
+              selectedRootId={selectedRootId}
+              userWords={userWords}
+              onSelectRoot={openRoot}
+              onSelectWord={openWord}
+              onPracticeRoot={startRootPractice}
+              onRandomRoot={handleRandomRoot}
+            />
+          )}
+
+          {tab === 'ipa' && (
+            <IpaLabView
+              core={core}
+              initialSymbol={ipaFocusSymbol}
+              ipaAccent={preferences.ipaAccent}
+              onSelectWord={openWord}
+            />
+          )}
+
+          {tab === 'practice' && (
+            <PracticeView
+              core={core}
+              userWords={userWords}
+              practiceMode={preferences.practiceMode}
+              ipaAccent={preferences.ipaAccent}
+              collectionTrack={practiceTrack}
+              onClearCollection={clearPracticeCollection}
+              onModeChange={(mode: PracticeMode) => handleUpdatePreferences({ practiceMode: mode })}
+              onRateCard={handleRateCard}
+              onSelectWord={openWord}
+              onSelectRoot={(rid) => openRoot(rid)}
+            />
+          )}
+        </Suspense>
       </main>
 
-      {/* Mobile PWA 4-Tab Bottom Navigation: Roots · Practice · Sets · IPA */}
+      {/* Mobile PWA 5-Tab Bottom Navigation: Roots · Practice · Sets · Games · IPA */}
       <nav className="mobile-nav" aria-label="Mobile navigation">
         <div className="mobile-nav-grid">
           {navItems.map((item) => {
@@ -805,32 +997,38 @@ export function App() {
         </div>
       </nav>
 
-      {/* Shared Full-Width Modals: Search · Settings */}
-      <SearchModal
-        open={activeModal === 'search'}
-        core={core}
-        userWords={userWords}
-        onClose={() => setActiveModal(null)}
-        onSelectWord={openWord}
-        onSelectRoot={(rid) => openRoot(rid)}
-        onSurpriseMe={handleSurpriseMe}
-      />
+      {/* Shared Full-Width Modals: Search · Settings (lazy-loaded on open) */}
+      <Suspense fallback={null}>
+        {activeModal === 'search' && (
+          <SearchModal
+            open
+            core={core}
+            userWords={userWords}
+            onClose={() => setActiveModal(null)}
+            onSelectWord={openWord}
+            onSelectRoot={(rid) => openRoot(rid)}
+            onSurpriseMe={handleSurpriseMe}
+          />
+        )}
 
-      <AppModal
-        open={activeModal === 'settings'}
-        title="Settings"
-        onClose={() => setActiveModal(null)}
-      >
-        <SettingsView
-          core={core}
-          preferences={preferences}
-          canInstallPwa={Boolean(installPrompt)}
-          onInstallPwa={handleInstallPwa}
-          onUpdatePreferences={handleUpdatePreferences}
-          onImportComplete={hydrateUser}
-          onToast={showToast}
-        />
-      </AppModal>
+        <AppModal
+          open={activeModal === 'settings'}
+          title="Settings"
+          onClose={() => setActiveModal(null)}
+        >
+          {activeModal === 'settings' && (
+            <SettingsView
+              core={core}
+              preferences={preferences}
+              canInstallPwa={Boolean(installPrompt)}
+              onInstallPwa={handleInstallPwa}
+              onUpdatePreferences={handleUpdatePreferences}
+              onImportComplete={hydrateUser}
+              onToast={showToast}
+            />
+          )}
+        </AppModal>
+      </Suspense>
 
       {/* Toast Feedback */}
       {toast && (

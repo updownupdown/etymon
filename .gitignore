@@ -7,8 +7,4 @@ __pycache__/
 *.pyc
 .cache/
 scripts/etl/.cache/
-public/data/shards/
-public/data/index.json
-public/data/roots.json
-public/data/collections.json
-public/data/manifest.json
+public/data/

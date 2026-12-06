@@ -20,15 +20,76 @@ export interface LexiconCore {
   roots: RootEntry[];
   rootMap: Map<string, RootEntry>;
   collections: CollectionsData;
+  isFullLoaded: boolean;
 }
 
 const shardCache = new Map<string, Record<string, WordDossier>>();
 const pendingShardFetches = new Map<string, Promise<Record<string, WordDossier>>>();
 
+let bootPromise: Promise<LexiconCore> | null = null;
 let corePromise: Promise<LexiconCore> | null = null;
 
 function dataUrl(path: string): string {
   return `${BASE}data/${path}`;
+}
+
+function hydrateIndexTuples(rawIndex: RawIndexTuple[]): {
+  index: IndexEntry[];
+  indexMap: Map<string, IndexEntry>;
+} {
+  const index: IndexEntry[] = new Array(rawIndex.length);
+  const indexMap = new Map<string, IndexEntry>();
+  for (let i = 0; i < rawIndex.length; i++) {
+    const t = rawIndex[i];
+    const entry: IndexEntry = {
+      id: t[0],
+      word: t[1],
+      pos: t[2],
+      ipa: t[3],
+      origin: t[4],
+      tier: t[5],
+      rootIds: t[6],
+      shortGloss: t[7],
+      shard: t[8],
+    };
+    index[i] = entry;
+    indexMap.set(entry.id, entry);
+  }
+  return { index, indexMap };
+}
+
+/**
+ * Fast-boot payload (~45 KB gz) for instant cellular first paint on Home & Sets.
+ * Automatically falls back to full loadLexiconCore() if boot.json is unavailable.
+ */
+export function loadBootCore(): Promise<LexiconCore> {
+  if (corePromise) return corePromise;
+  if (!bootPromise) {
+    bootPromise = (async () => {
+      try {
+        const res = await fetch(dataUrl('boot.json'));
+        if (!res.ok) return loadLexiconCore();
+        const data = (await res.json()) as {
+          manifest: LexiconManifest;
+          collections: CollectionsData;
+          index: RawIndexTuple[];
+        };
+        const { index, indexMap } = hydrateIndexTuples(data.index);
+        return {
+          manifest: data.manifest,
+          index,
+          indexMap,
+          roots: [],
+          rootMap: new Map<string, RootEntry>(),
+          collections: data.collections,
+          isFullLoaded: false,
+        };
+      } catch {
+        return loadLexiconCore();
+      }
+    })();
+  }
+  return bootPromise;
 }
 
 export function loadLexiconCore(): Promise<LexiconCore> {
@@ -52,31 +113,14 @@ export function loadLexiconCore(): Promise<LexiconCore> {
         collectionsRes.json(),
       ])) as [LexiconManifest, RawIndexTuple[], RootEntry[], CollectionsData];
 
-      const index: IndexEntry[] = new Array(rawIndex.length);
-      const indexMap = new Map<string, IndexEntry>();
-      for (let i = 0; i < rawIndex.length; i++) {
-        const t = rawIndex[i];
-        const entry: IndexEntry = {
-          id: t[0],
-          word: t[1],
-          pos: t[2],
-          ipa: t[3],
-          origin: t[4],
-          tier: t[5],
-          rootIds: t[6],
-          shortGloss: t[7],
-          shard: t[8],
-        };
-        index[i] = entry;
-        indexMap.set(entry.id, entry);
-      }
+      const { index, indexMap } = hydrateIndexTuples(rawIndex);
 
       const rootMap = new Map<string, RootEntry>();
       for (const r of roots) {
         rootMap.set(r.id, r);
       }
 
-      return { manifest, index, indexMap, roots, rootMap, collections };
+      return { manifest, index, indexMap, roots, rootMap, collections, isFullLoaded: true };
     })();
   }
   return corePromise;
@@ -112,7 +156,11 @@ export async function loadShard(shardKey: string): Promise<Record<string, WordDo
 
 export async function loadWordDossier(core: LexiconCore, wordId: string): Promise<WordDossier | null> {
   const key = wordId.toLowerCase();
-  const entry = core.indexMap.get(key);
+  let entry = core.indexMap.get(key);
+  if (!entry && !core.isFullLoaded) {
+    const full = await loadLexiconCore();
+    entry = full.indexMap.get(key);
+  }
   if (!entry) return null;
   const shard = await loadShard(entry.shard);
   return shard[key] || null;

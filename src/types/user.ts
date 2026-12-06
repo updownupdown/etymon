@@ -2,7 +2,14 @@ import type { Card } from 'ts-fsrs';
 
 export type MasteryStatus = 'undiscovered' | 'learning' | 'mastered';
 
-export type PracticeMode = 'mixed' | 'meaning' | 'root' | 'ipa';
+export type PracticeMode = 'mixed' | 'meaning' | 'root' | 'cloze' | 'ipa';
+
+export interface CustomSet {
+  id: string;
+  title: string;
+  wordIds: string[];
+  createdAt: number;
+}
 
 export interface UserWordRecord {
   wordId: string;
@@ -37,4 +44,5 @@ export interface UserExportPayload {
   solvedPuzzles: string[];
   recentWords: string[];
   preferences: UserPreferences;
+  customSets?: CustomSet[];
 }

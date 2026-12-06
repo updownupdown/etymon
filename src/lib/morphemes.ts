@@ -563,35 +563,85 @@ function cleanGloss(raw: string | undefined): string | undefined {
 
 /**
  * Extract an explicit parenthetical gloss directly attached to a morpheme in Wiktionary's
- * etymology text, e.g. `homo- (“same”) + sexual (“relating to sex or sexuality”)`.
+ * etymology text, e.g. `homo- (“same”) + sexual (“relating to sex or sexuality”)`,
+ * or a closely matching classical stem like `skeletós, “dried up, withered, dried body”`.
  */
 function extractGlossFromEtymologyText(etymologyText: string | undefined, form: string): string | undefined {
   if (!etymologyText || form.length < 2) return undefined;
   const escaped = escapeRegExp(form);
-  // Match `form- (“gloss”)`, `-form (“gloss”)`, or `form (translit, “gloss”)`
+  // 1. Direct match: `form- (“gloss”)`, `-form (“gloss”)`, or `form (translit, “gloss”)`
   const re = new RegExp(
-    `(?:^|[\\s,+(/“"'])-?${escaped}-?\\s*\\((?:[^()“"']{0,32},\\s*)?[“"']([^”"')]{2,64})[”"']\\)`,
+    `(?:^|[\\s,+(/“"'])-?${escaped}-?\\s*\\((?:[^()“"']{0,36},\\s*)?[“"']([^”"')]{2,72})[”"']\\)`,
     'i'
   );
   const m = etymologyText.match(re);
   if (m && m[1]) {
     return cleanGloss(m[1]);
   }
+
+  // 2. Prefix stem match on transliterated Greek/Latin forms inside parentheses,
+  // e.g. `σκελετός (skeletós, “dried up, withered, dried body...”)` for stem `skelet`
+  const stem = stripDiacriticsLower(form);
+  if (stem.length >= 4) {
+    const stemKey = stem.slice(0, Math.min(stem.length, 5));
+    const pairRx = /([a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)\s*(?:,\s*[“"']|\(\s*(?:[^()“"']{0,32},\s*)?[“"'])([^”"')]{2,72})[”"']/g;
+    let pm: RegExpExecArray | null;
+    while ((pm = pairRx.exec(etymologyText)) !== null) {
+      const cand = stripDiacriticsLower(pm[1]);
+      if (cand.length >= 4 && (cand.startsWith(stemKey) || stem.startsWith(cand.slice(0, 4)))) {
+        const g = cleanGloss(pm[2]);
+        if (g && g.toLowerCase() !== form.toLowerCase()) {
+          return g;
+        }
+      }
+    }
+  }
+
   return undefined;
+}
+
+/**
+ * Check whether a word's stem before a suffix is morphologically compatible with a base word `a`
+ * (covering direct match, silent-e drop, y->i, double consonant, -le drop, and classical noun
+ * stem alternations like skeleton->skelet, cranium->crani, phenomenon->phenomen, larynx->laryng,
+ * matrix->matric, synthesis->synthet, drama->dramat).
+ */
+function isCompatibleStem(stem: string, a: string): boolean {
+  if (stem === a) return true;
+  if (a.endsWith('e') && stem === a.slice(0, -1)) return true;
+  if (a.endsWith('y') && stem === `${a.slice(0, -1)}i`) return true;
+  if (stem.length === a.length + 1 && stem.startsWith(a) && stem[stem.length - 1] === a[a.length - 1]) return true;
+  if (a.endsWith('le') && stem === a.slice(0, -2)) return true;
+  // Classical noun stem stripping: -on, -um, -us, -is, -os, -a, -es, -en (e.g. skeleton -> skelet)
+  const stripped = a.replace(/(?:on|um|us|is|os|es|en|a)$/, '');
+  if (stripped.length >= 3 && (stem === stripped || stem === `${stripped}e` || stem === `${stripped}i` || stem === `${stripped}o`)) {
+    return true;
+  }
+  // Greek/Latin -x -> -c / -g (e.g. larynx -> laryng/larynge, matrix -> matric)
+  if (a.endsWith('x')) {
+    const base = a.slice(0, -1);
+    if (base.length >= 3 && (stem === `${base}c` || stem === `${base}g` || stem === `${base}ge` || stem === `${base}gi`)) {
+      return true;
+    }
+  }
+  // Greek -sis -> -t (synthesis -> synthet), -ma -> -mat (drama -> dramat)
+  if (a.endsWith('sis') && stem === `${a.slice(0, -3)}t`) return true;
+  if (a.endsWith('ma') && stem === `${a}t`) return true;
+  return false;
 }
 
 /**
  * Extract explicit English affix/compound formulas from Wiktionary's prose etymology when
  * structured `morphemes` was not emitted, e.g.:
  *   "From satisfy + -ing." -> ["satisfy", "-ing"]
+ *   "From skeleton + -al." -> ["skeleton", "-al"]
  *   "From astro- + physics." -> ["astro-", "physics"]
- *   "From chronological + -ly." -> ["chronological", "-ly"]
  * Only accepts splits whose spelling actually reconciles with the English word.
  */
 function extractProseMorphemesFromEtymology(word: string, etymologyText: string | undefined): string[] | null {
   if (!etymologyText) return null;
   const m = etymologyText.match(
-    /(?:^|\.\s+)(?:From|Equivalent to)\s+([a-zA-Z]+-?)\s*\+\s*(-?[a-zA-Z]+)(?=[\s.,;)(]|$)/i
+    /(?:^|\.\s+)(?:(?:Derived|Formed)\s+from|From|Equivalent to)\s+(?:(?:New|Late|Medieval)\s+Latin\s+)?([a-zA-Z]+-?)\s*\+\s*(-?[a-zA-Z]+)(?=[\s.,;)(]|$)/i
   );
   if (!m) return null;
   const rawA = m[1].toLowerCase();
@@ -610,16 +660,10 @@ function extractProseMorphemesFromEtymology(word: string, etymologyText: string 
     return [rawA, rawB];
   }
 
-  // Verify suffix split: word ends with b and stem is compatible with a (direct, silent-e drop, y->i, double consonant)
+  // Verify suffix split: word ends with b and stem is compatible with a
   if (rawB.startsWith('-') && word.endsWith(b) && word.length - b.length >= 3) {
     const stem = word.slice(0, word.length - b.length);
-    const compatible =
-      stem === a ||
-      (a.endsWith('e') && stem === a.slice(0, -1)) ||
-      (a.endsWith('y') && stem === `${a.slice(0, -1)}i`) ||
-      (stem.length === a.length + 1 && stem.startsWith(a) && stem[stem.length - 1] === a[a.length - 1]) ||
-      (a.endsWith('le') && stem === a.slice(0, -2));
-    if (compatible) {
+    if (isCompatibleStem(stem, a)) {
       return [rawA, rawB];
     }
   }
@@ -629,8 +673,8 @@ function extractProseMorphemesFromEtymology(word: string, etymologyText: string 
 
 /**
  * If a word's Wiktionary etymology explicitly derives it from an English base word + affix
- * (e.g. "From satisfy + -ing." or "From facial + -ly."), return that base word ID so we can
- * follow the chain offline through our local lexicon shards.
+ * (e.g. "From satisfy + -ing.", "From skeleton + -al.", or "Derived from New Latin laryngeus + -al, from larynx"),
+ * return that base word ID so we can follow the chain offline through our local lexicon shards.
  */
 export function extractEnglishBaseWord(dossier: WordDossier): string | null {
   const w = dossier.word.toLowerCase();
@@ -649,8 +693,18 @@ export function extractEnglishBaseWord(dossier: WordDossier): string | null {
   if (cleaned.length !== 2) return null;
 
   const [first, second] = cleaned;
-  // Base + suffix (e.g. ["satisfy", "-ing"])
+  // Base + suffix (e.g. ["satisfy", "-ing"], ["skeleton", "-al"], or ["laryngeus", "-al"])
   if (!first.startsWith('-') && !first.endsWith('-') && second.startsWith('-') && first.length >= 3 && first !== w) {
+    // If the first morpheme looks like a New Latin stem (e.g. laryngeus) and prose names `from larynx`, prefer larynx
+    if (dossier.etymologyText && /(?:eus|ius|icus|alis|aris|atus|osus|ivus)$/.test(first)) {
+      const inner = dossier.etymologyText.match(/,\s*from\s+([a-z]{3,18})(?=[\s.,;)(]|$)/i);
+      if (inner && inner[1]) {
+        const cand = inner[1].toLowerCase();
+        if (cand !== w && cand.slice(0, 3) === first.slice(0, 3)) {
+          return cand;
+        }
+      }
+    }
     return first;
   }
   // Prefix + base (e.g. ["un-", "satisfying"])
@@ -884,11 +938,27 @@ function adaptBasePartsToCore(baseParts: MorphemePart[], core: string): Morpheme
   return [...baseParts.slice(0, -1), { ...last, text: newLastText }];
 }
 
+function conciseBaseSense(baseDossier: WordDossier): string | undefined {
+  const raw = baseDossier.senses?.[0]?.gloss;
+  if (!raw) return undefined;
+  let s = raw
+    .replace(/\([^)]*\)/g, '')
+    .split(';')[0]
+    .split('.')[0]
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (s.length > 54) {
+    s = `${s.slice(0, 50).replace(/\s+\S*$/, '')}…`;
+  }
+  if (s.length < 3) return undefined;
+  return `${s.charAt(0).toLowerCase()}${s.slice(1)}`;
+}
+
 /**
- * Only attach a root hint when the word has a single unambiguous root lineage
- * or an explicit inline gloss in Wiktionary's etymology text.
+ * Only attach a root hint when the word has a single unambiguous root lineage,
+ * an explicit inline gloss in Wiktionary's etymology text, or a verified base word gloss.
  */
-function findVerifiedRootHint(dossier: WordDossier, coreText: string): string | undefined {
+function findVerifiedRootHint(dossier: WordDossier, coreText: string, isBaseDossier = false): string | undefined {
   // 1. Prefer an explicit inline Wiktionary gloss for this exact morpheme (e.g. `sexual (“relating to sex or sexuality”)`)
   const inlineGloss = extractGlossFromEtymologyText(dossier.etymologyText, coreText);
   if (inlineGloss) {
@@ -912,14 +982,18 @@ function findVerifiedRootHint(dossier: WordDossier, coreText: string): string | 
         const lf = stripDiacriticsLower(l.form);
         return lf.startsWith(cleanCore.slice(0, 3)) || cleanCore.startsWith(lf.slice(0, 3));
       });
-      if (matched) return `${matched.meaning} (${matched.langName} ${matched.form})`;
+      if (matched) return `${cleanGloss(matched.meaning) || matched.meaning} (${matched.langName} ${matched.form})`;
     }
-    return undefined;
+    return isBaseDossier ? conciseBaseSense(dossier) : undefined;
   }
 
   const firstMeaning = dossier.lineage.find((l) => l.meaning && !l.meaning.endsWith(' root'));
   if (firstMeaning) {
-    return `${firstMeaning.meaning} (${firstMeaning.langName} ${firstMeaning.form})`;
+    return `${cleanGloss(firstMeaning.meaning) || firstMeaning.meaning} (${firstMeaning.langName} ${firstMeaning.form})`;
+  }
+
+  if (isBaseDossier) {
+    return conciseBaseSense(dossier);
   }
   return undefined;
 }
@@ -1019,8 +1093,8 @@ export function analyzeWordMorphemes(
             parts.push(...expandedBase);
           } else {
             const hint =
-              findVerifiedRootHint(dossier, core) ||
-              (baseDossier ? findVerifiedRootHint(baseDossier, core) : undefined);
+              findVerifiedRootHint(dossier, core, false) ||
+              (baseDossier ? findVerifiedRootHint(baseDossier, core, true) : undefined);
             parts.push({ text: core, kind: 'root', meaning: hint });
           }
         }

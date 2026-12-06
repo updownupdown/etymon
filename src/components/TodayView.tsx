@@ -8,7 +8,8 @@ import {
 } from 'lucide-react';
 import type { KinshipPuzzle, WordDossier } from '../types/lexicon';
 import type { DailyActivity, UserWordRecord } from '../types/user';
-import { getDailyPuzzle, getDailyWordId, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import { getDailyWordId, getDayIndex, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import { getKinshipPuzzle } from '../lib/kinshipGenerator';
 import { playWordPronunciation } from '../lib/ipaData';
 import { todayKey } from '../lib/userDb';
 import { KinshipPuzzleCard } from './KinshipPuzzleCard';
@@ -28,6 +29,7 @@ interface TodayViewProps {
   onSelectWord: (wordId: string) => void;
   onOpenCollection: (trackId: string) => void;
   onOpenAllSets: () => void;
+  onOpenGames: () => void;
   onStartPractice: () => void;
   onSetKnowledgeLevel: (wordId: string, level: KnowledgeLevel) => void;
   onPuzzleSolved: (puzzleId: string) => void;
@@ -46,6 +48,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
   onSelectWord,
   onOpenCollection,
   onOpenAllSets,
+  onOpenGames,
   onStartPractice,
   onSetKnowledgeLevel,
   onPuzzleSolved,
@@ -61,12 +64,10 @@ export const TodayView: React.FC<TodayViewProps> = ({
   }, [core, dailyWordId]);
 
   const activePuzzle: KinshipPuzzle | null = React.useMemo(() => {
-    const list = core.collections.kinshipPuzzles;
-    if (!list.length) return null;
-    if (puzzleOffset === 0) return getDailyPuzzle(core);
-    const daily = getDailyPuzzle(core);
-    const baseIdx = daily ? list.findIndex((p) => p.id === daily.id) : 0;
-    return list[(Math.max(0, baseIdx) + puzzleOffset) % list.length];
+    const curatedCount = Math.max(1, core.collections.kinshipPuzzles.length);
+    const baseIdx = getDayIndex() % curatedCount;
+    if (puzzleOffset === 0) return getKinshipPuzzle(core, baseIdx);
+    return getKinshipPuzzle(core, baseIdx + puzzleOffset);
   }, [core, puzzleOffset]);
 
   const todayStats = activity[todayKey()] || { reviews: 0, wordsDiscovered: 0, puzzlesSolved: 0 };
@@ -239,6 +240,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           onSolved={onPuzzleSolved}
           onNextPuzzle={() => setPuzzleOffset((n) => n + 1)}
           onSelectWord={onSelectWord}
+          onOpenGames={onOpenGames}
           isDaily={puzzleOffset === 0}
         />
       )}

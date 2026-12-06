@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Compass, RefreshCw, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Check, Compass, RefreshCw, Sparkles } from 'lucide-react';
 import type { KinshipPuzzle } from '../types/lexicon';
 
 interface KinshipPuzzleCardProps {
@@ -8,6 +8,7 @@ interface KinshipPuzzleCardProps {
   onSolved: (puzzleId: string) => void;
   onNextPuzzle: () => void;
   onSelectWord: (wordId: string) => void;
+  onOpenGames?: () => void;
   isDaily?: boolean;
 }
 
@@ -32,10 +33,12 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
   onSolved,
   onNextPuzzle,
   onSelectWord,
+  onOpenGames,
   isDaily = true,
 }) => {
   const [picked, setPicked] = useState<string[]>([]);
-  const [submitted, setSubmitted] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
 
   const candidates = useMemo(
     () => deterministicShuffle([...puzzle.kinWords, ...puzzle.decoys], puzzle.id),
@@ -45,29 +48,38 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
   // Reset local state when puzzle changes
   React.useEffect(() => {
     setPicked([]);
-    setSubmitted(false);
+    setCompleted(false);
+    setGaveUp(false);
   }, [puzzle.id]);
 
   const kinSet = useMemo(() => new Set(puzzle.kinWords), [puzzle.kinWords]);
 
   const togglePick = (w: string) => {
-    if (submitted) return;
+    if (completed) return;
+
     setPicked((prev) => {
-      if (prev.includes(w)) return prev.filter((x) => x !== w);
-      if (prev.length >= 3) return prev;
-      return [...prev, w];
+      if (prev.includes(w)) {
+        return prev.filter((x) => x !== w);
+      }
+      if (prev.length >= 3) {
+        return prev;
+      }
+      const next = [...prev, w];
+      // Auto-check as soon as 3 words are selected — no separate Check button needed!
+      if (next.length === 3 && next.every((item) => kinSet.has(item))) {
+        setCompleted(true);
+        onSolved(puzzle.id);
+      }
+      return next;
     });
   };
 
-  const correctCount = picked.filter((w) => kinSet.has(w)).length;
-  const isPerfect = submitted && correctCount === 3;
+  const isWrongSelection = !completed && picked.length === 3 && !picked.every((w) => kinSet.has(w));
+  const isPerfect = completed && !gaveUp;
 
-  const handleCheck = () => {
-    if (picked.length !== 3) return;
-    setSubmitted(true);
-    if (picked.every((w) => kinSet.has(w))) {
-      onSolved(puzzle.id);
-    }
+  const handleRevealAnswer = () => {
+    setGaveUp(true);
+    setCompleted(true);
   };
 
   return (
@@ -84,7 +96,7 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
           <Sparkles size={14} style={{ color: 'var(--root-accent)' }} />
           <span className="eyebrow" style={{ color: 'var(--root-accent)' }}>
-            {isDaily ? 'Daily Root Kinship' : 'Root Kinship Challenge'}
+            {isDaily ? 'Daily Root Kinship' : 'Root Kinship'}
           </span>
           {solved && (
             <span
@@ -103,15 +115,32 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
           )}
         </div>
 
-        <button
-          className="bare-icon-btn"
-          onClick={onNextPuzzle}
-          aria-label="Shuffle puzzle"
-          title="Try another puzzle"
-          style={{ padding: '0.32rem' }}
-        >
-          <RefreshCw size={17} />
-        </button>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+          {onOpenGames && (
+            <button
+              onClick={onOpenGames}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.25rem',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                color: 'var(--accent)',
+              }}
+            >
+              More games <ArrowRight size={14} />
+            </button>
+          )}
+          <button
+            className="bare-icon-btn"
+            onClick={onNextPuzzle}
+            aria-label="Shuffle puzzle"
+            title="Try another puzzle"
+            style={{ padding: '0.32rem' }}
+          >
+            <RefreshCw size={17} />
+          </button>
+        </div>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
@@ -146,7 +175,7 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
         </div>
       </div>
 
-      {/* 5 Candidate Words */}
+      {/* 5 Candidate Words — auto-evaluates cleanly on the 3rd selection */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
         {candidates.map((w) => {
           const isPicked = picked.includes(w);
@@ -156,63 +185,69 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
           let border = 'var(--border-subtle)';
           let color = 'var(--ink-primary)';
 
-          if (!submitted && isPicked) {
-            bg = 'var(--accent-terra-soft)';
-            border = 'var(--accent-terra)';
-            color = 'var(--accent-terra)';
-          } else if (submitted) {
+          if (completed) {
             if (isKin) {
               bg = 'var(--accent-sage-soft)';
               border = 'var(--accent-sage)';
               color = 'var(--accent-sage)';
-            } else if (isPicked && !isKin) {
-              bg = 'var(--accent-crimson-soft)';
-              border = 'var(--accent-crimson)';
-              color = 'var(--accent-crimson)';
             }
+          } else if (isWrongSelection && isPicked) {
+            bg = 'var(--accent-amber-soft)';
+            border = 'var(--accent-amber)';
+            color = 'var(--accent-amber)';
+          } else if (isPicked) {
+            bg = 'var(--accent-soft)';
+            border = 'var(--accent)';
+            color = 'var(--accent)';
           }
 
           return (
             <button
               key={w}
-              onClick={() => (submitted ? onSelectWord(w) : togglePick(w))}
+              onClick={() => (completed ? onSelectWord(w) : togglePick(w))}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.45rem',
-                padding: '0.62rem 1.1rem',
+                gap: '0.42rem',
+                padding: '0.6rem 1.08rem',
                 borderRadius: 'var(--radius-pill)',
                 background: bg,
                 border: `1.5px solid ${border}`,
                 color,
                 fontFamily: 'var(--font-serif)',
-                fontSize: '1.16rem',
+                fontSize: '1.15rem',
                 fontWeight: 600,
-                transition: 'all 160ms var(--ease-spring)',
+                transition: 'background 150ms ease, border-color 150ms ease, color 150ms ease',
               }}
-              title={submitted ? `Inspect “${w}”` : `Select “${w}”`}
+              title={completed ? `Inspect “${w}”` : isPicked ? `Deselect “${w}”` : `Select “${w}”`}
             >
-              {submitted && isKin && <Check size={15} />}
-              {submitted && isPicked && !isKin && <X size={15} />}
+              {completed && isKin && <Check size={15} />}
               {w}
             </button>
           );
         })}
       </div>
 
-      {!submitted ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.9rem', color: 'var(--ink-muted)' }}>
-            Select 3 words ({picked.length} of 3 selected)
-          </span>
-          <button
-            className="btn btn-primary btn-sm"
-            disabled={picked.length !== 3}
-            onClick={handleCheck}
-            style={{ opacity: picked.length === 3 ? 1 : 0.45, cursor: picked.length === 3 ? 'pointer' : 'not-allowed' }}
-          >
-            Check Connections
-          </button>
+      {!completed ? (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap', minHeight: '24px' }}>
+          {isWrongSelection ? (
+            <>
+              <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
+                Not quite — tap a highlighted word to swap it
+              </span>
+              <button
+                type="button"
+                onClick={handleRevealAnswer}
+                style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--ink-muted)' }}
+              >
+                Reveal answer
+              </button>
+            </>
+          ) : (
+            <span style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
+              Tap 3 words ({picked.length} of 3 selected)
+            </span>
+          )}
         </div>
       ) : (
         <div
@@ -224,10 +259,10 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
             gap: '0.55rem',
           }}
         >
-          <div style={{ fontSize: '0.96rem', fontWeight: 700, color: isPerfect ? 'var(--accent-sage)' : 'var(--accent-amber)' }}>
+          <div style={{ fontSize: '0.96rem', fontWeight: 700, color: isPerfect ? 'var(--accent-sage)' : 'var(--ink-primary)' }}>
             {isPerfect
               ? 'Spot on — all 3 cousins share this ancient root!'
-              : `${correctCount} of 3 matched — here is the story:`}
+              : 'Here are the 3 words from this root:'}
           </div>
           <p style={{ margin: 0, fontSize: '0.94rem', color: 'var(--ink-secondary)', lineHeight: 1.58 }}>
             {puzzle.explanation}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { GraduationCap, Volume2 } from 'lucide-react';
+import { GraduationCap, Volume2, X } from 'lucide-react';
 import type { CuratedTrack } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import type { LexiconCore } from '../lib/lexiconStore';
@@ -12,6 +12,7 @@ interface CollectionDetailViewProps {
   ipaAccent: 'us' | 'uk';
   onSelectWord: (wordId: string) => void;
   onPracticeCollection: (track: CuratedTrack) => void;
+  onRemoveWord?: (wordId: string) => void;
 }
 
 export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
@@ -21,6 +22,7 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
   ipaAccent,
   onSelectWord,
   onPracticeCollection,
+  onRemoveWord,
 }) => {
   const mastered = track.wordIds.filter((id) => userWords[id]?.status === 'mastered').length;
   const learning = track.wordIds.filter((id) => userWords[id]?.status === 'learning').length;
@@ -30,7 +32,12 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
   return (
     <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <button className="btn btn-primary btn-sm" onClick={() => onPracticeCollection(track)}>
+        <button
+          className="btn btn-primary btn-sm"
+          disabled={track.wordIds.length === 0}
+          style={{ opacity: track.wordIds.length === 0 ? 0.45 : 1 }}
+          onClick={() => track.wordIds.length > 0 && onPracticeCollection(track)}
+        >
           <GraduationCap size={16} /> Practice this set
         </button>
       </div>
@@ -54,69 +61,91 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
         </div>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
-          gap: '0.85rem',
-        }}
-      >
-        {track.wordIds.map((wid) => {
-          const entry = core.indexMap.get(wid);
-          if (!entry) return null;
-          const st = userWords[wid]?.status || 'undiscovered';
+      {track.wordIds.length === 0 ? (
+        <div className="card" style={{ padding: '2.2rem 1.5rem', textAlign: 'center', color: 'var(--ink-secondary)' }}>
+          No words in this set yet. Tap the bookmark icon on any word dossier to add it here.
+        </div>
+      ) : (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
+            gap: '0.85rem',
+          }}
+        >
+          {track.wordIds.map((wid) => {
+            const entry = core.indexMap.get(wid);
+            const st = userWords[wid]?.status || 'undiscovered';
 
-          return (
-            <div
-              key={wid}
-              className="card-interactive"
-              onClick={() => onSelectWord(wid)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onSelectWord(wid);
-                }
-              }}
-              style={{
-                padding: '1.05rem 1.15rem',
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.35rem',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <span className={`status-dot ${st}`} />
-                  <span className="word-specimen" style={{ fontSize: '1.3rem', fontWeight: 600 }}>
-                    {entry.word}
-                  </span>
+            return (
+              <div
+                key={wid}
+                className="card-interactive"
+                onClick={() => onSelectWord(wid)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectWord(wid);
+                  }
+                }}
+                style={{
+                  padding: '1.05rem 1.15rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.35rem',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                    <span className={`status-dot ${st}`} />
+                    <span className="word-specimen" style={{ fontSize: '1.3rem', fontWeight: 600 }}>
+                      {entry ? entry.word : wid}
+                    </span>
+                  </div>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.1rem' }}>
+                    <button
+                      className="bare-icon-btn touch-icon-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        playWordPronunciation(entry ? entry.word : wid, undefined, ipaAccent);
+                      }}
+                      aria-label={`Pronounce ${entry ? entry.word : wid}`}
+                    >
+                      <Volume2 size={18} />
+                    </button>
+                    {onRemoveWord && (
+                      <button
+                        className="bare-icon-btn touch-icon-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRemoveWord(wid);
+                        }}
+                        title="Remove from set"
+                        aria-label={`Remove ${wid} from set`}
+                      >
+                        <X size={16} />
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <button
-                  className="bare-icon-btn touch-icon-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    playWordPronunciation(entry.word, undefined, ipaAccent);
-                  }}
-                  aria-label={`Pronounce ${entry.word}`}
-                >
-                  <Volume2 size={18} />
-                </button>
+                {entry?.ipa && (
+                  <div className="mono-ipa" style={{ fontSize: '0.9rem', color: 'var(--ipa-accent)' }}>
+                    {entry.ipa}
+                  </div>
+                )}
+                {entry?.shortGloss && (
+                  <div style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', lineHeight: 1.48 }}>
+                    {entry.shortGloss}
+                  </div>
+                )}
               </div>
-              {entry.ipa && (
-                <div className="mono-ipa" style={{ fontSize: '0.9rem', color: 'var(--ipa-accent)' }}>
-                  {entry.ipa}
-                </div>
-              )}
-              <div style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', lineHeight: 1.48 }}>
-                {entry.shortGloss}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

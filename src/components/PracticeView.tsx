@@ -33,18 +33,30 @@ interface PracticeViewProps {
   onSelectRoot: (rootId: string) => void;
 }
 
-type PromptKind = 'meaning' | 'root' | 'ipa';
+type PromptKind = 'meaning' | 'root' | 'cloze' | 'ipa';
+
+function buildClozeSegments(text: string, targetWord: string): string[] | null {
+  const escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const stem = escaped.length >= 5 ? escaped.replace(/[ey]$/, '') : escaped;
+  const regex = new RegExp(`(\\b(?:${escaped}|${stem}(?:e?s|e?d|ing|ly|er|est|y|ies|ied))\\b)`, 'gi');
+  const segments = text.split(regex);
+  return segments.length >= 3 ? segments : null;
+}
 
 function choosePromptKind(mode: PracticeMode, dossier: WordDossier, idx: number): PromptKind {
   const hasRoot = dossier.lineage.length > 0 && Boolean(dossier.lineage[0].form);
   const hasIpa = Boolean(dossier.ipa.us || dossier.ipa.uk);
+  const quote = pickBestQuote(dossier.word, dossier.senses[0]?.examples?.[0]);
+  const hasCloze = Boolean(quote && buildClozeSegments(quote.text, dossier.word));
 
   if (mode === 'meaning') return 'meaning';
   if (mode === 'root') return hasRoot ? 'root' : 'meaning';
+  if (mode === 'cloze') return hasCloze ? 'cloze' : 'meaning';
   if (mode === 'ipa') return hasIpa ? 'ipa' : 'meaning';
 
   const pool: PromptKind[] = ['meaning'];
   if (hasRoot) pool.push('root');
+  if (hasCloze) pool.push('cloze');
   if (hasIpa) pool.push('ipa');
   return pool[idx % pool.length];
 }
@@ -366,7 +378,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       : null;
 
   const RevealIcon =
-    promptKind === 'meaning' ? BookOpen : promptKind === 'root' ? GitBranch : AudioLines;
+    promptKind === 'meaning' || promptKind === 'cloze'
+      ? BookOpen
+      : promptKind === 'root'
+        ? GitBranch
+        : AudioLines;
 
   // Combined prompt + reveal label (tells the user directly what they are guessing in one place!)
   const combinedRevealLabel =
@@ -377,6 +393,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         : promptKind === 'root'
           ? `Reveal the ${activeDossier.primaryPos}`
           : 'Reveal word';
+
+  const clozeSegments =
+    promptKind === 'cloze' && activeDossier && quote
+      ? buildClozeSegments(quote.text, activeDossier.word)
+      : null;
 
   return (
     <div className="practice-stage">
@@ -392,6 +413,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             <option value="mixed">Smart Mix</option>
             <option value="meaning">Word Meaning</option>
             <option value="root">Root Detective</option>
+            <option value="cloze">Sentence Context</option>
             <option value="ipa">IPA Pronunciation</option>
           </select>
 
@@ -519,6 +541,78 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               </>
             )}
 
+            {promptKind === 'cloze' && clozeSegments && quote && (
+              <>
+                <div className="eyebrow" style={{ color: 'var(--accent)' }}>
+                  Fill in the blank
+                </div>
+                <blockquote
+                  className="word-specimen"
+                  style={{
+                    display: 'block',
+                    margin: 0,
+                    maxWidth: '560px',
+                    fontStyle: 'italic',
+                    fontSize: 'clamp(1.12rem, 3.2vw, 1.32rem)',
+                    lineHeight: 1.62,
+                    color: 'var(--ink-primary)',
+                  }}
+                >
+                  “
+                  {clozeSegments.map((seg, idx) =>
+                    idx % 2 === 1 ? (
+                      revealed ? (
+                        <mark key={idx} className="quote-highlight">
+                          {seg}
+                        </mark>
+                      ) : (
+                        <span
+                          key={idx}
+                          style={{
+                            display: 'inline-block',
+                            minWidth: '5.5rem',
+                            padding: '0 0.45rem',
+                            margin: '0 0.15rem',
+                            borderBottom: '2px solid var(--accent)',
+                            color: 'var(--accent)',
+                            fontFamily: 'var(--font-sans)',
+                            fontStyle: 'normal',
+                            fontWeight: 600,
+                            fontSize: '0.86rem',
+                            letterSpacing: '0.06em',
+                          }}
+                        >
+                          {activeDossier.word[0]}_____
+                        </span>
+                      )
+                    ) : (
+                      <React.Fragment key={idx}>{seg}</React.Fragment>
+                    )
+                  )}
+                  ”
+                </blockquote>
+                {quote.author && (
+                  <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                    — {quote.author}
+                  </div>
+                )}
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.15rem' }}>
+                  <span style={{ fontSize: '0.86rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
+                    {activeDossier.primaryPos}
+                  </span>
+                  {activeDossier.lineage[0] && (
+                    <>
+                      <span style={{ color: 'var(--border-strong)' }}>·</span>
+                      <span style={{ fontSize: '0.86rem', color: 'var(--root-accent)', fontWeight: 500 }}>
+                        root <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 600 }}>{activeDossier.lineage[0].form}</span>
+                        {activeDossier.lineage[0].meaning ? ` “${activeDossier.lineage[0].meaning}”` : ''}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+
             {promptKind === 'ipa' && (
               <>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
@@ -594,7 +688,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 </div>
               )}
 
-              {quote && (
+              {quote && promptKind !== 'cloze' && (
                 <HighlightedQuote
                   text={quote.text}
                   author={quote.author}

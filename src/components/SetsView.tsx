@@ -1,36 +1,63 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, GraduationCap, Search } from 'lucide-react';
+import { ArrowRight, Bookmark, GraduationCap, Plus, Search, Trash2 } from 'lucide-react';
 import type { CuratedTrack } from '../types/lexicon';
-import type { UserWordRecord } from '../types/user';
+import type { CustomSet, UserWordRecord } from '../types/user';
 import type { LexiconCore } from '../lib/lexiconStore';
 
 interface SetsViewProps {
   core: LexiconCore;
   userWords: Record<string, UserWordRecord>;
+  customSets: CustomSet[];
   onOpenSet: (trackId: string) => void;
   onPracticeSet: (track: CuratedTrack) => void;
+  onCreateCustomSet: (title: string) => void;
+  onDeleteCustomSet: (setId: string) => void;
 }
 
 export const SetsView: React.FC<SetsViewProps> = ({
   core,
   userWords,
+  customSets,
   onOpenSet,
   onPracticeSet,
+  onCreateCustomSet,
+  onDeleteCustomSet,
 }) => {
   const [tagFilter, setTagFilter] = useState<string>('All');
   const [query, setQuery] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+
+  const customTracks: CuratedTrack[] = useMemo(
+    () =>
+      customSets.map((s) => ({
+        id: `custom:${s.id}`,
+        title: s.title,
+        subtitle:
+          s.id === 'saved'
+            ? 'Words you bookmarked while exploring.'
+            : 'Your personal custom study set.',
+        tag: 'My Sets',
+        wordIds: s.wordIds,
+      })),
+    [customSets]
+  );
 
   const tags = useMemo(() => {
     const seen = new Set<string>();
     for (const t of core.collections.tracks) {
       if (t.tag) seen.add(t.tag);
     }
-    return ['All', ...Array.from(seen)];
-  }, [core.collections.tracks]);
+    const base = ['All'];
+    if (customTracks.length > 0) base.push('My Sets');
+    return [...base, ...Array.from(seen)];
+  }, [core.collections.tracks, customTracks.length]);
+
+  const allTracks = useMemo(() => [...customTracks, ...core.collections.tracks], [customTracks, core.collections.tracks]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return core.collections.tracks.filter((t) => {
+    return allTracks.filter((t) => {
       if (tagFilter !== 'All' && t.tag !== tagFilter) return false;
       if (!q) return true;
       return (
@@ -40,7 +67,7 @@ export const SetsView: React.FC<SetsViewProps> = ({
         t.wordIds.some((w) => w.includes(q))
       );
     });
-  }, [core.collections.tracks, tagFilter, query]);
+  }, [allTracks, tagFilter, query]);
 
   // Distributed progress indicator across all curated sets
   const overallProgress = useMemo(() => {
@@ -58,9 +85,18 @@ export const SetsView: React.FC<SetsViewProps> = ({
     return { total: uniqueWords.size, mastered, learning };
   }, [core.collections.tracks, userWords]);
 
+  const handleCreateSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const title = newTitle.trim();
+    if (!title) return;
+    onCreateCustomSet(title);
+    setNewTitle('');
+    setCreating(false);
+  };
+
   return (
     <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-      {/* Header Row: Set Count + Distributed Progress + Search */}
+      {/* Header Row: Set Count + Distributed Progress + Search + New Set */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.65rem' }}>
         <span style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
           <strong>{filtered.length}</strong> sets ·{' '}
@@ -68,29 +104,79 @@ export const SetsView: React.FC<SetsViewProps> = ({
           <strong>{overallProgress.learning}</strong> learning of {overallProgress.total} curated words
         </span>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.45rem',
-            padding: '0.42rem 0.78rem',
-            borderRadius: 'var(--radius-pill)',
-            background: 'var(--bg-surface)',
-            border: '1px solid var(--border-strong)',
-            flex: '1 1 200px',
-            maxWidth: '300px',
-            minWidth: 0,
-          }}
-        >
-          <Search size={15} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter sets or words…"
-            style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.88rem', width: '100%', minWidth: 0 }}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: '1 1 240px', maxWidth: '380px', minWidth: 0 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              padding: '0.42rem 0.78rem',
+              borderRadius: 'var(--radius-pill)',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-strong)',
+              flex: '1 1 0',
+              minWidth: 0,
+            }}
+          >
+            <Search size={15} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter sets or words…"
+              style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.88rem', width: '100%', minWidth: 0 }}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setCreating((v) => !v)}
+            style={{ flexShrink: 0 }}
+          >
+            <Plus size={15} /> New Set
+          </button>
         </div>
       </div>
+
+      {/* Inline Custom Set Creator */}
+      {creating && (
+        <form
+          onSubmit={handleCreateSubmit}
+          className="card view-enter"
+          style={{
+            padding: '0.9rem 1.05rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.6rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          <Bookmark size={16} style={{ color: 'var(--set-accent)', flexShrink: 0 }} />
+          <input
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder="Name your custom set (e.g. GRE Favorites, Book Club)…"
+            maxLength={44}
+            autoFocus
+            style={{
+              flex: '1 1 200px',
+              minWidth: 0,
+              padding: '0.45rem 0.75rem',
+              borderRadius: 'var(--radius-sm)',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-canvas)',
+              fontSize: '0.9rem',
+              outline: 'none',
+            }}
+          />
+          <button type="submit" className="btn btn-primary btn-sm" disabled={!newTitle.trim()}>
+            Create
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setCreating(false)}>
+            Cancel
+          </button>
+        </form>
+      )}
 
       {/* Category Filter Pills (uniform font-weight prevents 1px shift on toggle) */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
@@ -126,6 +212,8 @@ export const SetsView: React.FC<SetsViewProps> = ({
         }}
       >
         {filtered.map((track) => {
+          const isCustom = track.id.startsWith('custom:');
+          const rawCustomId = isCustom ? track.id.slice(7) : null;
           const mastered = track.wordIds.filter((id) => userWords[id]?.status === 'mastered').length;
           const learning = track.wordIds.filter((id) => userWords[id]?.status === 'learning').length;
           const pctM = Math.round((mastered / Math.max(1, track.wordIds.length)) * 100);
@@ -158,17 +246,33 @@ export const SetsView: React.FC<SetsViewProps> = ({
                   <span
                     className="eyebrow"
                     style={{
-                      color: 'var(--set-accent)',
-                      background: 'var(--set-soft)',
+                      color: isCustom ? 'var(--accent)' : 'var(--set-accent)',
+                      background: isCustom ? 'var(--accent-soft)' : 'var(--set-soft)',
                       padding: '0.18rem 0.55rem',
                       borderRadius: 'var(--radius-pill)',
                     }}
                   >
                     {track.tag}
                   </span>
-                  <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                    {mastered}/{track.wordIds.length} mastered
-                  </span>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                      {mastered}/{track.wordIds.length} mastered
+                    </span>
+                    {isCustom && rawCustomId && rawCustomId !== 'saved' && (
+                      <button
+                        type="button"
+                        className="bare-icon-btn"
+                        aria-label={`Delete ${track.title}`}
+                        title="Delete custom set"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteCustomSet(rawCustomId);
+                        }}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <h3 className="ui-heading" style={{ margin: '0.55rem 0 0.25rem', fontSize: '1.16rem' }}>
                   {track.title}
@@ -186,13 +290,15 @@ export const SetsView: React.FC<SetsViewProps> = ({
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
                   <span style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)', display: 'inline-flex', alignItems: 'center', gap: '0.28rem', fontWeight: 500 }}>
-                    Browse {track.wordIds.length} words <ArrowRight size={14} />
+                    Browse {track.wordIds.length} {track.wordIds.length === 1 ? 'word' : 'words'} <ArrowRight size={14} />
                   </span>
                   <button
                     className="btn btn-secondary btn-sm"
+                    disabled={track.wordIds.length === 0}
+                    style={{ opacity: track.wordIds.length === 0 ? 0.45 : 1 }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      onPracticeSet(track);
+                      if (track.wordIds.length > 0) onPracticeSet(track);
                     }}
                   >
                     <GraduationCap size={14} /> Practice

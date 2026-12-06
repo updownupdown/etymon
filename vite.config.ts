@@ -46,7 +46,7 @@ export default defineConfig(({ mode }) => {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: /\/data\/(manifest|index|roots|collections|attestations|cognates|formulas)\.json$/,
+            urlPattern: /\/data\/(manifest|boot|index|roots|collections|attestations|cognates|formulas)\.json$/,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'etyma-core-data-v1',

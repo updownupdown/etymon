@@ -39,10 +39,14 @@ ROUTES = [
     ("#word/facially", "Word: facially"),
     ("#word/satisfying", "Word: satisfying"),
     ("#word/cavalier", "Word: cavalier"),
-    ("#word/doubt", "Word: doubt"),
+    ("#word/specious", "Word: specious"),
+    ("#word/popular", "Word: popular"),
+    ("#word/skeletal", "Word: skeletal"),
+    ("#word/laryngeal", "Word: laryngeal"),
     ("#roots", "Roots browser"),
     ("#practice", "Practice"),
     ("#sets", "Sets"),
+    ("#games", "Games"),
     ("#ipa", "IPA Guide"),
 ]
 
@@ -125,7 +129,7 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         if popover.is_visible():
             failures.append("[mobile-360] PIE popover did not close when clicking outside")
 
-    # 2. Verify timeline chevron size (>=36px hit target, >=20px icon), zero-shift rotation, and no definitions in expanded pills
+    # 2. Verify timeline chevron size (>=36px hit target, >=20px icon), zero-shift rotation, and zero-shift in-place pill expansion
     chev_btn = page.locator(".uet-rung button.touch-icon-btn").first
     chev_btn.scroll_into_view_if_needed()
     page.wait_for_timeout(100)
@@ -133,9 +137,11 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
     if not chev_box or chev_box["width"] < 35 or chev_box["height"] < 35:
         failures.append(f"[mobile-360] Timeline expand chevron hit target too small: {chev_box}")
     svg_before = chev_btn.locator("svg").first.bounding_box()
+    first_pill_before = page.locator(".uet-rung .pill-rail button.chip").first.bounding_box()
     chev_btn.click()
     page.wait_for_timeout(250)
     svg_after = chev_btn.locator("svg").first.bounding_box()
+    first_pill_after = page.locator(".uet-rung .pill-rail-expanded button.chip").first.bounding_box()
     if svg_before and svg_after:
         cx_before = svg_before["x"] + svg_before["width"] / 2
         cy_before = svg_before["y"] + svg_before["height"] / 2
@@ -145,12 +151,17 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
             failures.append(
                 f"[mobile-360] Timeline chevron shifted during toggle: before=({cx_before:.1f},{cy_before:.1f}) after=({cx_after:.1f},{cy_after:.1f})"
             )
+    if first_pill_before and first_pill_after:
+        if abs(first_pill_before["x"] - first_pill_after["x"]) > 1.5 or abs(first_pill_before["y"] - first_pill_after["y"]) > 1.5:
+            failures.append(
+                f"[mobile-360] First cousin pill shifted on expand: before={first_pill_before} after={first_pill_after}"
+            )
     check_no_overflow(page, "Word: facially (timeline expanded)", "mobile-360", failures)
 
     # Verify expanded pills contain ONLY word text (no multi-line definition spans)
     expanded_pill_lines = page.evaluate(
         """() => {
-            const pills = document.querySelectorAll('.uet-rung .view-enter button.chip');
+            const pills = document.querySelectorAll('.uet-rung .pill-rail-expanded button.chip');
             return Array.from(pills).map(p => ({
                 text: (p.textContent || '').trim(),
                 height: Math.round(p.getBoundingClientRect().height),

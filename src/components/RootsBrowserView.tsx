@@ -5,7 +5,7 @@ import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { PieNotationHelper } from './PieNotationHelper';
-import { OriginIconCircle } from './OriginBadge';
+import { OriginIconCircle, getOriginVisualStyle } from './OriginBadge';
 
 interface RootsBrowserViewProps {
   core: LexiconCore;
@@ -142,8 +142,8 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                   fontSize: 'clamp(1.9rem, 4vw, 2.5rem)',
                   fontWeight: 700,
                   fontStyle: 'italic',
-                  color: 'var(--root-accent)',
-                  lineHeight: 1.1,
+                  color: getOriginVisualStyle(activeRoot.lang, activeRoot.langName).color,
+                  lineHeight: 1.2,
                 }}
               >
                 {sanitizeHistoricalForm(activeRoot.form)}
@@ -443,9 +443,18 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                     </span>
                   </div>
 
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.35rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginTop: '0.38rem', minHeight: '32px' }}>
                     <OriginIconCircle lang={r.lang} langName={r.langName} size={32} iconSize={18} />
-                    <span className="word-specimen" style={{ fontSize: '1.48rem', fontWeight: 700, fontStyle: 'italic', color: 'var(--root-accent)', lineHeight: 1.1 }}>
+                    <span
+                      className="word-specimen"
+                      style={{
+                        fontSize: '1.46rem',
+                        fontWeight: 700,
+                        fontStyle: 'italic',
+                        color: getOriginVisualStyle(r.lang, r.langName).color,
+                        lineHeight: 1.25,
+                      }}
+                    >
                       {sanitizeHistoricalForm(r.form)}
                     </span>
                   </div>

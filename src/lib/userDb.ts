@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { createEmptyCard, fsrs, generatorParameters, Rating, type Card, type Grade } from 'ts-fsrs';
 import type {
+  CustomSet,
   DailyActivity,
   MasteryStatus,
   UserExportPayload,
@@ -87,14 +88,16 @@ export async function loadAllUserState(): Promise<{
   solvedPuzzles: string[];
   recentWords: string[];
   preferences: UserPreferences;
+  customSets: CustomSet[];
 }> {
   const db = await getDb();
-  const [wordRows, actRows, solved, recent, prefs] = await Promise.all([
+  const [wordRows, actRows, solved, recent, prefs, customSets] = await Promise.all([
     db.getAll('words'),
     db.getAll('activity'),
     db.get('meta', 'solvedPuzzles') as Promise<string[] | undefined>,
     db.get('meta', 'recentWords') as Promise<string[] | undefined>,
     db.get('meta', 'preferences') as Promise<Partial<UserPreferences> | undefined>,
+    db.get('meta', 'customSets') as Promise<CustomSet[] | undefined>,
   ]);
 
   const words: Record<string, UserWordRecord> = {};
@@ -112,6 +115,7 @@ export async function loadAllUserState(): Promise<{
     solvedPuzzles: solved || [],
     recentWords: recent || [],
     preferences: { ...DEFAULT_PREFS, ...(prefs || {}) },
+    customSets: Array.isArray(customSets) ? customSets : [],
   };
 }
 
@@ -320,6 +324,7 @@ export async function exportUserBackup(): Promise<UserExportPayload> {
     solvedPuzzles: state.solvedPuzzles,
     recentWords: state.recentWords,
     preferences: state.preferences,
+    customSets: state.customSets,
   };
 }
 
@@ -345,6 +350,9 @@ export async function importUserBackup(payload: UserExportPayload): Promise<void
   }
   if (payload.preferences) {
     await tx.objectStore('meta').put({ ...DEFAULT_PREFS, ...payload.preferences }, 'preferences');
+  }
+  if (Array.isArray(payload.customSets)) {
+    await tx.objectStore('meta').put(payload.customSets, 'customSets');
   }
   await tx.done;
 }

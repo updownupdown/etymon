@@ -785,10 +785,55 @@ def main() -> int:
     with open(for_path, "w", encoding="utf-8") as fh:
         json.dump(formulas, fh, separators=(",", ":"), ensure_ascii=False)
 
+    # Also build compact boot.json (~45 KB gz) for instant cellular first paint
+    manifest_path = os.path.join(data_dir, "manifest.json")
+    collections_path = os.path.join(data_dir, "collections.json")
+    index_path = os.path.join(data_dir, "index.json")
+    boot_path = os.path.join(data_dir, "boot.json")
+    boot_summary = ""
+    if os.path.exists(manifest_path) and os.path.exists(collections_path) and os.path.exists(index_path):
+        with open(manifest_path, "r", encoding="utf-8") as fh:
+            manifest_data = json.load(fh)
+        with open(collections_path, "r", encoding="utf-8") as fh:
+            collections_data = json.load(fh)
+        with open(index_path, "r", encoding="utf-8") as fh:
+            raw_index = json.load(fh)
+
+        priority_ids: set[str] = set(collections_data.get("dailyPool") or [])
+        for track in collections_data.get("tracks") or []:
+            priority_ids.update(track.get("wordIds") or [])
+        for puzzle in collections_data.get("kinshipPuzzles") or []:
+            priority_ids.update(puzzle.get("kinWords") or [])
+            priority_ids.update(puzzle.get("decoys") or [])
+
+        boot_index = []
+        extra_t1 = 0
+        for row in raw_index:
+            wid = row[0]
+            tier = row[5]
+            if wid in priority_ids:
+                boot_index.append(row)
+            elif tier == 1 and extra_t1 < 350:
+                boot_index.append(row)
+                extra_t1 += 1
+
+        with open(boot_path, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "manifest": manifest_data,
+                    "collections": collections_data,
+                    "index": boot_index,
+                },
+                fh,
+                separators=(",", ":"),
+                ensure_ascii=False,
+            )
+        boot_summary = f", boot.json ({len(boot_index)} words, {os.path.getsize(boot_path):,} B)"
+
     print(
         f"Built enrichments: {len(attestations)} attestations ({os.path.getsize(att_path):,} B), "
         f"{len(by_root)} root cognate sets + {len(cognates_by_word)} word cognate sets ({os.path.getsize(cog_path):,} B), "
-        f"{len(formulas)} word formulas ({os.path.getsize(for_path):,} B)"
+        f"{len(formulas)} word formulas ({os.path.getsize(for_path):,} B){boot_summary}"
     )
     return 0
 
