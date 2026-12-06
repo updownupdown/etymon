@@ -1,8 +1,8 @@
 :root {
-  /* Typography: Outfit for all UI chrome; Newsreader strictly for analyzed words & quotes; Noto Sans for complete IPA */
+  /* Typography: Outfit for all UI chrome; Newsreader Variable for analyzed words, quotes & IPA */
   --font-sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-ipa: 'Noto Sans', 'Charis SIL', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-ipa: 'Newsreader', 'Noto Serif', 'Charis SIL', Georgia, serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* Crisp Cool-Paper & Cobalt Palette (Light) */

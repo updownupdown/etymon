@@ -218,15 +218,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         );
       }
 
-      const dueIds = Object.values(wordsMap)
-        .filter((r) => isRecordDue(r, now) && !seen.has(r.wordId) && core.indexMap.has(r.wordId))
-        .sort((a, b) => {
-          const da = a.fsrsCard?.due ? new Date(a.fsrsCard.due).getTime() : 0;
-          const db = b.fsrsCard?.due ? new Date(b.fsrsCard.due).getTime() : 0;
-          return da - db;
-        })
-        .map((r) => r.wordId)
-        .slice(0, 8);
+      const dueIds = shuffleArray(
+        Object.values(wordsMap)
+          .filter((r) => isRecordDue(r, now) && !seen.has(r.wordId) && core.indexMap.has(r.wordId))
+          .map((r) => r.wordId)
+      ).slice(0, 8);
 
       const picked = new Set<string>(dueIds);
       const freshUnseen = curatedPool.filter(
@@ -259,6 +255,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setRevealed(false);
     setActiveDossier(null);
     setLoadError(null);
+    setRetryNonce((n) => n + 1);
   }, [collectionTrack, practiceMode, buildNextBatch]);
 
   const currentWordId = sessionQueue[cursor] || null;
@@ -687,12 +684,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               <>
                 <div
                   style={{
-                    fontSize: revealed ? '0.96rem' : '1.32rem',
+                    fontSize: '1.32rem',
                     fontWeight: 500,
                     maxWidth: '540px',
-                    lineHeight: 1.44,
-                    color: revealed ? 'var(--ink-secondary)' : 'var(--ink-primary)',
-                    transition: 'font-size 180ms ease, color 180ms ease',
+                    lineHeight: 1.4,
+                    color: 'var(--ink-primary)',
                   }}
                 >
                   {activeDossier.senses[0]?.gloss}
@@ -806,7 +802,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             {promptKind === 'ipa' && (
               <>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <span className="mono-ipa" style={{ fontSize: 'clamp(1.85rem, 4.5vw, 2.45rem)', color: 'var(--ipa-accent)', fontWeight: 600 }}>
+                  <span className="mono-ipa" style={{ fontSize: 'clamp(1.85rem, 4.5vw, 2.45rem)', color: 'var(--ipa-accent)', fontWeight: 500 }}>
                     {activeIpa}
                   </span>
                   <button
@@ -818,12 +814,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     <Volume2 size={22} />
                   </button>
                 </div>
-                <div style={{ fontSize: '0.96rem', color: 'var(--ink-secondary)', maxWidth: '480px' }}>
+                <div style={{ fontSize: '0.98rem', color: 'var(--ink-secondary)', maxWidth: '520px', lineHeight: 1.5 }}>
                   <span style={{ fontStyle: 'italic', color: 'var(--ink-muted)', marginRight: '0.4rem' }}>
                     {activeDossier.primaryPos}
                   </span>
-                  {activeDossier.senses[0]?.gloss.slice(0, 92)}
-                  {(activeDossier.senses[0]?.gloss.length || 0) > 92 ? '…' : ''}
+                  {activeDossier.senses[0]?.gloss}
                 </div>
               </>
             )}
@@ -872,7 +867,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 </div>
               )}
 
-              {promptKind !== 'root' && (
+              {promptKind !== 'root' && promptKind !== 'ipa' && (
                 <div
                   style={{
                     fontSize: promptKind === 'meaning' ? '1.24rem' : '1.05rem',

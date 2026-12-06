@@ -236,7 +236,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
   const renderInspectorHeader = (phoneme: PhonemeInfo) => (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', width: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', minWidth: 0, flexWrap: 'wrap' }}>
-        <span className="mono-ipa" style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--ipa-accent)', lineHeight: 1 }}>
+        <span className="mono-ipa" style={{ fontSize: '1.55rem', fontWeight: 500, color: 'var(--ipa-accent)', lineHeight: 1 }}>
           /{phoneme.symbol}/
         </span>
         <span className="ui-heading" style={{ fontSize: '1.08rem', color: 'var(--ink-primary)' }}>
@@ -478,7 +478,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
                   border: active ? '1px solid var(--ipa-accent)' : '1px solid transparent',
                 }}
               >
-                <span className="mono-ipa" style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--ipa-accent)', textAlign: 'center' }}>
+                <span className="mono-ipa" style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--ipa-accent)', textAlign: 'center' }}>
                   /{p.symbol}/
                 </span>
                 <div style={{ minWidth: 0 }}>

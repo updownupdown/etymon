@@ -180,22 +180,40 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
         </div>
       </div>
 
-      {/* Language Filter Pills — consistent font weight prevents 1px shift on click */}
+      {/* Language Filter Pills — color-coded selected & unselected, constant font weight */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.38rem' }}>
         {LANG_FILTERS.map((lf) => {
           const active = langFilter === lf.code;
+          const isAll = lf.code === 'all';
+          const originStyle = isAll ? null : getOriginVisualStyle(lf.code, lf.label);
           return (
             <button
               key={lf.code}
               className="chip chip-clickable"
               style={
-                active
-                  ? {
-                      background: 'var(--root-accent)',
-                      color: 'var(--root-ink)',
-                      borderColor: 'var(--root-accent)',
-                    }
-                  : undefined
+                isAll
+                  ? active
+                    ? {
+                        background: 'var(--ink-primary)',
+                        color: 'var(--bg-surface)',
+                        borderColor: 'var(--ink-primary)',
+                      }
+                    : {
+                        background: 'var(--bg-subtle)',
+                        color: 'var(--ink-secondary)',
+                        borderColor: 'transparent',
+                      }
+                  : active
+                    ? {
+                        background: originStyle!.fill,
+                        color: '#FFFFFF',
+                        borderColor: originStyle!.fill,
+                      }
+                    : {
+                        background: originStyle!.bg,
+                        color: originStyle!.color,
+                        borderColor: 'transparent',
+                      }
               }
               onClick={() => {
                 setLangFilter(lf.code);
@@ -240,6 +258,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
             const learning = r.wordIds.filter((w) => userWords[w]?.status === 'learning').length;
             const pctM = Math.round((mastered / Math.max(1, r.wordIds.length)) * 100);
             const pctL = Math.round((learning / Math.max(1, r.wordIds.length)) * 100);
+            const originStyle = getOriginVisualStyle(r.lang, r.langName);
 
             return (
               <div
@@ -265,7 +284,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: originStyle.color }}>
                       {r.langName}
                     </span>
                     <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', fontWeight: 500 }}>
@@ -273,16 +292,16 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                     </span>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginTop: '0.38rem', minHeight: '32px' }}>
-                    <OriginIconCircle lang={r.lang} langName={r.langName} size={32} iconSize={18} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.38rem', minHeight: '24px' }}>
+                    <OriginIconCircle lang={r.lang} langName={r.langName} size={24} iconSize={18} />
                     <span
                       className="word-specimen"
                       style={{
                         fontSize: '1.46rem',
                         fontWeight: 500,
                         fontStyle: 'italic',
-                        color: getOriginVisualStyle(r.lang, r.langName).color,
-                        lineHeight: 1.25,
+                        color: originStyle.color,
+                        lineHeight: 1.2,
                       }}
                     >
                       {sanitizeHistoricalForm(r.form)}
@@ -307,7 +326,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', display: 'flex', justifyContent: 'space-between' }}>
                     <span>{mastered + learning} of {r.wordIds.length} explored</span>
-                    <span style={{ color: getOriginVisualStyle(r.lang, r.langName).color, fontWeight: 600 }}>Explore →</span>
+                    <span style={{ color: originStyle.color, fontWeight: 600 }}>Explore →</span>
                   </div>
                 </div>
               </div>

@@ -321,7 +321,7 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
           fontWeight: 500,
         }}
       >
-        <OriginIconCircle lang={root.lang} langName={root.langName} size={22} iconSize={12} />
+        <OriginIconCircle lang={root.lang} langName={root.langName} size={24} iconSize={18} />
         <span>{root.langName}</span>
         <ArrowUpLeft size={13} style={{ opacity: 0.75 }} />
       </button>
@@ -353,7 +353,7 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.55rem 0.9rem' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap', minWidth: 0 }}>
-          <OriginIconCircle lang={root.lang} langName={root.langName} size={32} iconSize={18} />
+          <OriginIconCircle lang={root.lang} langName={root.langName} size={24} iconSize={18} />
           <h1
             className="word-specimen"
             style={{
@@ -468,7 +468,7 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
                       style={{ borderTop: `3px solid ${bStyle.color}` }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
-                        <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={13} />
+                        <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={18} />
                         <div style={{ minWidth: 0 }}>
                           <div
                             className={b.isItalicForm ? 'word-specimen' : 'ui-heading'}
@@ -526,7 +526,7 @@ export const RootTreeExplorer: React.FC<RootTreeExplorerProps> = ({
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
-                        <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={13} />
+                        <OriginIconCircle lang={b.langCode || ''} langName={b.langName} size={24} iconSize={18} />
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', flexWrap: 'wrap', minWidth: 0 }}>
                           <span
                             className={b.isItalicForm ? 'word-specimen' : 'ui-heading'}

@@ -230,7 +230,7 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
         </div>
       )}
 
-      <h3 className="ui-heading game-instruction">Order from oldest to newest</h3>
+      <p className="game-instruction">Order from oldest to newest</p>
 
       {/* Oldest Anchor Above List */}
       <div className="eyebrow" style={{ textAlign: 'center', color: 'var(--ink-muted)', letterSpacing: '0.1em' }}>

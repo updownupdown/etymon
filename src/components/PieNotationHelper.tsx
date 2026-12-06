@@ -214,7 +214,7 @@ export const PieNotationHelper: React.FC<PieNotationHelperProps> = ({ form, lang
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
               {items.map((it) => (
                 <div key={it.symbol} style={{ display: 'grid', gridTemplateColumns: '44px 1fr', gap: '0.45rem', alignItems: 'baseline' }}>
-                  <span className="mono-ipa" style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--root-accent)' }}>
+                  <span className="mono-ipa" style={{ fontWeight: 500, fontSize: '0.88rem', color: 'var(--root-accent)' }}>
                     {it.symbol}
                   </span>
                   <div style={{ fontSize: '0.82rem', lineHeight: 1.44, color: 'var(--ink-secondary)' }}>

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, ArrowUpRight, ChevronDown, Dices, Eye, RefreshCw } from 'lucide-react';
+import { ArrowRight, ChevronDown, Dices, Eye, RefreshCw, RotateCcw } from 'lucide-react';
 import type { LexiconCore } from '../lib/lexiconStore';
 import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
 import { GAMES_CATALOG, type GameId, type GameMeta } from '../lib/gamesCatalog';
@@ -37,11 +37,11 @@ export const GamesView: React.FC<GamesViewProps> = ({
   const [kinshipIdx, setKinshipIdx] = useState(() => Math.floor(Math.random() * 10000));
   const [resetSignal, setResetSignal] = useState(0);
   const [revealSignal, setRevealSignal] = useState(0);
+  const [clearSignal, setClearSignal] = useState(0);
+  const [canClear, setCanClear] = useState(false);
   const [canReveal, setCanReveal] = useState(false);
   const [showNext, setShowNext] = useState(false);
-  const [secondaryLabel, setSecondaryLabel] = useState<string | null>(null);
   const nextHandlerRef = useRef<(() => void) | null>(null);
-  const secondaryHandlerRef = useRef<(() => void) | null>(null);
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -51,20 +51,18 @@ export const GamesView: React.FC<GamesViewProps> = ({
   useEffect(() => {
     setPickerOpen(false);
     if (!activeGameId) {
+      setCanClear(false);
       setCanReveal(false);
       setShowNext(false);
-      setSecondaryLabel(null);
       nextHandlerRef.current = null;
-      secondaryHandlerRef.current = null;
     }
   }, [activeGameId]);
 
   const handleGameStatus = useCallback((status: GameStageStatus) => {
+    setCanClear(Boolean(status.canClear));
     setCanReveal(status.canReveal);
     setShowNext(Boolean(status.solved && status.onNext));
-    setSecondaryLabel(status.secondaryAction?.label ?? null);
     nextHandlerRef.current = status.onNext ?? null;
-    secondaryHandlerRef.current = status.secondaryAction?.onClick ?? null;
   }, []);
 
   useEffect(() => {
@@ -135,7 +133,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
 
     return (
       <div className={`game-stage ${showNext ? 'has-footer' : ''}`}>
-        {/* Clean Single-Row Game Stage Bar: Current Game Dropdown (Left) | Reveal + Refresh (Right) */}
+        {/* Clean Single-Row Game Stage Bar: Game Dropdown (Left) | Clear · Reveal · Refresh Icons (Right) */}
         <div
           style={{
             display: 'flex',
@@ -188,7 +186,19 @@ export const GamesView: React.FC<GamesViewProps> = ({
             </button>
           </div>
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', flexShrink: 0 }}>
+            {canClear && (
+              <button
+                type="button"
+                className="bare-icon-btn"
+                onClick={() => setClearSignal((n) => n + 1)}
+                aria-label="Clear selection"
+                title="Clear selection"
+                style={{ padding: '0.42rem', color: 'var(--ink-secondary)' }}
+              >
+                <RotateCcw size={22} />
+              </button>
+            )}
             {canReveal && (
               <button
                 type="button"
@@ -196,10 +206,9 @@ export const GamesView: React.FC<GamesViewProps> = ({
                 onClick={() => setRevealSignal((n) => n + 1)}
                 aria-label="Reveal answer"
                 title="Reveal answer"
-                style={{ padding: '0.38rem 0.56rem', gap: '0.32rem', fontSize: '0.86rem', fontWeight: 500, color: 'var(--ink-muted)' }}
+                style={{ padding: '0.42rem', color: 'var(--ink-secondary)' }}
               >
-                <Eye size={17} />
-                <span>Reveal</span>
+                <Eye size={22} />
               </button>
             )}
             <button
@@ -282,6 +291,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
                 puzzle={kinshipPuzzle}
                 onNextPuzzle={nextRandomKinship}
                 onSelectWord={onSelectWord}
+                clearSignal={clearSignal}
                 revealSignal={revealSignal}
                 onStatusChange={handleGameStatus}
                 hideHeader
@@ -297,6 +307,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
             <WordForgeGame
               onSelectWord={onSelectWord}
               resetSignal={resetSignal}
+              clearSignal={clearSignal}
               revealSignal={revealSignal}
               onStatusChange={handleGameStatus}
               hideHeader
@@ -310,6 +321,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
               onSelectWord={onSelectWord}
               onSelectRoot={onSelectRoot}
               resetSignal={resetSignal}
+              clearSignal={clearSignal}
               revealSignal={revealSignal}
               onStatusChange={handleGameStatus}
               hideHeader
@@ -363,23 +375,14 @@ export const GamesView: React.FC<GamesViewProps> = ({
           )}
         </div>
 
-        {/* Sticky Footer Bar for Next (and Open Word in Word Forge) */}
+        {/* Sticky Footer Bar for Next */}
         {showNext && (
-          <div className={`game-action-bar ${secondaryLabel ? 'has-secondary' : ''}`}>
-            {secondaryLabel && (
-              <button
-                type="button"
-                className="btn btn-secondary game-next-btn"
-                onClick={() => secondaryHandlerRef.current?.()}
-              >
-                <ArrowUpRight size={17} /> {secondaryLabel}
-              </button>
-            )}
+          <div className="game-action-bar">
             <button
               type="button"
               className="btn btn-primary game-next-btn"
               onClick={() => nextHandlerRef.current?.()}
-              style={secondaryLabel ? undefined : { width: '100%' }}
+              style={{ width: '100%' }}
             >
               Next <ArrowRight size={17} />
             </button>

@@ -424,7 +424,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '0.45rem',
-              minHeight: '32px',
+              minHeight: '24px',
               minWidth: 0,
             }}
           >
@@ -603,7 +603,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               style={{
                 flex: '1 1 0',
                 minWidth: 0,
-                minHeight: '32px',
+                minHeight: '24px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',

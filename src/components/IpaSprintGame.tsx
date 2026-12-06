@@ -146,11 +146,19 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
       fb++;
     }
 
-    const options = [target, ...distractors].sort(
-      (a, b) =>
-        ((a.id.charCodeAt(1 % a.id.length) + quizSeed * 7) % 17) -
-        ((b.id.charCodeAt(1 % b.id.length) + quizSeed * 7) % 17)
-    );
+    // Unbiased Fisher-Yates shuffle seeded with full round entropy (fixes charCodeAt(1) tie-bias!)
+    const options = [target, ...distractors];
+    const seedStr = `${quizSeed}:${target.id}:${distractors.map((d) => d.id).join(',')}`;
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    for (let i = options.length - 1; i > 0; i--) {
+      h = (Math.imul(h ^ (h >>> 15), 2246822507) + 1013904223) >>> 0;
+      const j = h % (i + 1);
+      [options[i], options[j]] = [options[j], options[i]];
+    }
     return { target, options };
   }, [core, quizSeed]);
 
@@ -226,7 +234,7 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
 
       <div style={{ textAlign: 'center', padding: '0.55rem 0 0.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.55rem' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <span className="mono-ipa" style={{ fontSize: 'clamp(1.65rem, 5.5vw, 2.35rem)', fontWeight: 700, color: 'var(--ipa-accent)' }}>
+          <span className="mono-ipa" style={{ fontSize: 'clamp(1.7rem, 5.5vw, 2.4rem)', fontWeight: 500, color: 'var(--ipa-accent)' }}>
             {ipaQuiz.target.ipa}
           </span>
           <button

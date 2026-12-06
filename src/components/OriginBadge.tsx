@@ -137,7 +137,7 @@ interface OriginIconCircleProps {
 export const OriginIconCircle: React.FC<OriginIconCircleProps> = ({
   lang,
   langName,
-  size = 32,
+  size = 24,
   iconSize = 18,
   className,
 }) => {

@@ -272,19 +272,38 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
     page.keyboard.press("Escape")
     page.wait_for_timeout(150)
 
-    # 9. Verify Practice custom dropdown + switching category resets revealed state
+    # 9. Verify Practice custom dropdown + switching category resets revealed state & never stalls on spinner
     page.goto(f"{base_url}#practice", wait_until="networkidle")
     page.wait_for_timeout(350)
     page.locator(".practice-action-bar button.btn-primary").click()
     page.wait_for_timeout(200)
     if page.locator(".practice-action-bar button", has_text="Next").count() == 0:
         failures.append("[mobile-360] Practice reveal did not show Next button")
-    page.locator("button[aria-label='Practice mode']").click()
-    page.wait_for_timeout(150)
-    page.locator("[role='menu'][aria-label='Practice mode'] button", has_text="Word Meaning").click()
-    page.wait_for_timeout(300)
-    if page.locator(".practice-action-bar button", has_text="Next").count() > 0:
-        failures.append("[mobile-360] Switching practice category did not reset revealed answer state")
+    # Rate as Again to populate dueIds, then switch categories rapidly and assert zero stuck spinner
+    again_btn = page.locator("button[aria-label*='Again']").first
+    if again_btn.count() > 0:
+        again_btn.click()
+        page.wait_for_timeout(150)
+    for mode_label in ["Word Meaning", "Root Detective", "IPA Pronunciation", "Smart Mix"]:
+        page.locator("button[aria-label='Practice mode']").click()
+        page.wait_for_timeout(120)
+        page.locator("[role='menu'][aria-label='Practice mode'] button", has_text=mode_label).click()
+        page.wait_for_timeout(350)
+        if page.locator(".loading-center").count() > 0:
+            failures.append(f"[mobile-360] Practice mode '{mode_label}' stuck on loading spinner after dropdown switch")
+        if page.locator(".practice-action-bar button", has_text="Next").count() > 0:
+            failures.append(f"[mobile-360] Switching practice category to '{mode_label}' did not reset revealed answer state")
+
+    # 9b. Verify Games dropdown switcher never stalls on loading spinner
+    page.goto(f"{base_url}#games/forge", wait_until="networkidle")
+    page.wait_for_timeout(250)
+    for game_label in ["Root Kinship", "Root Connections", "IPA Sound Sprint", "Doublet Matchmaker", "Century Sorter", "Cognate Detective", "Word Forge"]:
+        page.locator("button[aria-label='Switch game']").click()
+        page.wait_for_timeout(120)
+        page.locator("[role='menu'][aria-label='Choose a game'] button", has_text=game_label).click()
+        page.wait_for_timeout(300)
+        if page.locator(".loading-center").count() > 0:
+            failures.append(f"[mobile-360] Game '{game_label}' stuck on loading spinner after dropdown switch")
 
     # 10. Verify desktop Enter key advances solved game (Word Forge)
     page.set_viewport_size({"width": 1280, "height": 800})

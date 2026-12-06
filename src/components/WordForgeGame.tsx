@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Hammer, RefreshCw, RotateCcw } from 'lucide-react';
+import { ArrowRight, Hammer, RefreshCw } from 'lucide-react';
 import type { GameStageStatus } from '../lib/gameControls';
 import { useGameAdvance } from '../lib/useSwipe';
 
@@ -466,8 +466,8 @@ function seededShuffle<T>(items: T[], seed: string): T[] {
   }
   const arr = [...items];
   for (let i = arr.length - 1; i > 0; i--) {
-    h = Math.imul(h ^ (h >>> 15), 2246822507);
-    const j = Math.abs(h) % (i + 1);
+    h = (Math.imul(h ^ (h >>> 15), 2246822507) + 1013904223) >>> 0;
+    const j = h % (i + 1);
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
@@ -479,6 +479,7 @@ interface WordForgeGameProps {
   hideHeader?: boolean;
   stickyFooter?: boolean;
   resetSignal?: number;
+  clearSignal?: number;
   revealSignal?: number;
   onStatusChange?: (status: GameStageStatus) => void;
 }
@@ -489,6 +490,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
   hideHeader = false,
   stickyFooter = false,
   resetSignal = 0,
+  clearSignal = 0,
   revealSignal = 0,
   onStatusChange,
 }) => {
@@ -497,10 +499,12 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
   const [solved, setSolved] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const lastResetRef = React.useRef(resetSignal);
+  const lastClearRef = React.useRef(clearSignal);
   const lastRevealRef = React.useRef(revealSignal);
 
   const challenge = FORGE_CHALLENGES[index % FORGE_CHALLENGES.length];
   const columns = useMemo<ForgeRole[]>(() => challenge.solution.map((s) => s.kind), [challenge]);
+  const filledCount = columns.filter((r) => Boolean(slots[r])).length;
 
   const handleNext = React.useCallback(() => {
     setIndex((cur) => {
@@ -530,6 +534,13 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
   }, [resetSignal, handleNext]);
 
   React.useEffect(() => {
+    if (clearSignal !== lastClearRef.current) {
+      lastClearRef.current = clearSignal;
+      if (!solved) setSlots({});
+    }
+  }, [clearSignal, solved]);
+
+  React.useEffect(() => {
     if (revealSignal !== lastRevealRef.current) {
       lastRevealRef.current = revealSignal;
       if (!solved) handleReveal();
@@ -538,24 +549,18 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
 
   React.useEffect(() => {
     onStatusChange?.({
+      canClear: !solved && filledCount > 0,
       canReveal: !solved,
       solved,
       onNext: handleNext,
-      secondaryAction: solved
-        ? {
-            label: 'Open Word',
-            onClick: () => onSelectWord(challenge.word),
-          }
-        : undefined,
     });
-  }, [onStatusChange, solved, handleNext, onSelectWord, challenge.word]);
+  }, [onStatusChange, solved, filledCount, handleNext]);
 
   const columnTiles = useMemo(() => {
     const map: Record<ForgeRole, ForgePiece[]> = { prefix: [], root: [], suffix: [] };
     for (const p of [...challenge.solution, ...challenge.decoys]) {
       map[p.kind].push(p);
     }
-    // Give 4 options per column by adding distinct role-matched decoys
     const targetPerColumn = 4;
     for (const role of columns) {
       const existingTexts = new Set(map[role].map((p) => p.text.toLowerCase()));
@@ -573,7 +578,6 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
     return map;
   }, [challenge, columns, index]);
 
-  const filledCount = columns.filter((r) => Boolean(slots[r])).length;
   const forgedWord = columns.map((r) => slots[r]?.text || '').join('');
   const isWrongFull = !solved && filledCount === columns.length && forgedWord !== challenge.word;
 
@@ -617,7 +621,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
         padding: '1.45rem 1.55rem',
         display: 'flex',
         flexDirection: 'column',
-        gap: '1.05rem',
+        gap: '0.9rem',
         transform: advanceSwipe.offsetX ? `translateX(${advanceSwipe.offsetX}px)` : undefined,
         transition: advanceSwipe.isDragging ? 'none' : 'transform 180ms var(--ease-smooth)',
       }}
@@ -688,66 +692,51 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
         </div>
       </div>
 
-      {/* Solved Banner OR Column-Aligned Anvil Slots + Role Columns */}
-      {solved ? (
-        <div
-          className={!revealed ? 'win-glow' : undefined}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '0.55rem',
-            padding: '0.95rem 1.1rem',
-            borderRadius: 'var(--radius-md)',
-            border: '1.5px solid var(--accent-sage)',
-            background: 'var(--accent-sage-soft)',
-          }}
-        >
-          <Check size={20} style={{ color: 'var(--accent-sage)' }} />
-          <span className="display-word" style={{ fontSize: 'clamp(1.75rem, 5.2vw, 2.2rem)', letterSpacing: '-0.015em' }}>
-            {challenge.solution.map((p, idx) => (
-              <span key={`${p.id}-${idx}`} style={{ color: ROLE_TONE[p.kind].color }}>
-                {p.text}
-              </span>
-            ))}
-          </span>
-        </div>
-      ) : (
+      {/* Column Headers + Fixed-Height Anvil Row (merges smoothly into one combined word with ZERO height shift!) */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.42rem' }}>
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
             gap: '0.5rem',
+            opacity: solved ? 0.45 : 1,
+            transition: 'opacity 240ms ease',
           }}
         >
-          {columns.map((role) => {
-            const tone = ROLE_TONE[role];
-            const slotted = slots[role];
-            const tiles = columnTiles[role];
+          {columns.map((role) => (
+            <div
+              key={role}
+              style={{
+                fontSize: '0.68rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                color: ROLE_TONE[role].color,
+                textAlign: 'center',
+              }}
+            >
+              {ROLE_TONE[role].label}
+            </div>
+          ))}
+        </div>
 
-            return (
-              <div key={role} style={{ display: 'flex', flexDirection: 'column', gap: '0.42rem', minWidth: 0 }}>
-                {/* Column Header Label */}
-                <div
-                  style={{
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    color: tone.color,
-                    textAlign: 'center',
-                  }}
-                >
-                  {tone.label}
-                </div>
-
-                {/* Dashed Anvil Drop Slot — Exact Same Width as Column Below */}
+        <div className="wf-anvil-shell">
+          {/* Playing slots */}
+          <div
+            className={`wf-anvil-slots ${solved ? 'merged' : ''}`}
+            style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}
+          >
+            {columns.map((role) => {
+              const tone = ROLE_TONE[role];
+              const slotted = slots[role];
+              return (
                 <button
+                  key={role}
                   type="button"
-                  disabled={!slotted}
+                  disabled={!slotted || solved}
                   onClick={() => slotted && handleClearSlot(role)}
                   style={{
                     width: '100%',
-                    minHeight: '42px',
+                    minHeight: '48px',
                     padding: '0.38rem 0.45rem',
                     borderRadius: 'var(--radius-md)',
                     border: `1.5px ${slotted ? 'solid' : 'dashed'} ${
@@ -760,9 +749,9 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
                         : 'var(--bg-canvas)',
                     color: isWrongFull ? 'var(--accent-amber)' : slotted ? tone.color : 'var(--ink-muted)',
                     fontFamily: slotted ? 'var(--font-serif)' : 'var(--font-sans)',
-                    fontSize: slotted ? '1.14rem' : '0.82rem',
-                    fontWeight: 600,
-                    cursor: slotted ? 'pointer' : 'default',
+                    fontSize: slotted ? '1.16rem' : '0.82rem',
+                    fontWeight: 500,
+                    cursor: slotted && !solved ? 'pointer' : 'default',
                     transition: 'all 140ms ease',
                   }}
                   title={slotted ? `Remove ${slotted.text}` : undefined}
@@ -775,81 +764,101 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
                         : slotted.text
                     : '—'}
                 </button>
+              );
+            })}
+          </div>
 
-                {/* Column Fragment Cards */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.38rem' }}>
-                  {tiles.map((tile) => {
-                    const isPicked = slotted?.id === tile.id;
-                    return (
-                      <button
-                        key={tile.id}
-                        type="button"
-                        onClick={() => handleTogglePiece(tile)}
-                        style={{
-                          width: '100%',
-                          minHeight: '56px',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'flex-start',
-                          justifyContent: 'center',
-                          gap: '0.12rem',
-                          padding: '0.44rem 0.62rem',
-                          borderRadius: 'var(--radius-md)',
-                          background: isPicked ? 'var(--bg-inset)' : tone.bg,
-                          border: `1.5px solid ${isPicked ? tone.color : 'transparent'}`,
-                          opacity: isPicked ? 0.55 : 1,
-                          textAlign: 'left',
-                          transition: 'opacity 140ms ease, border-color 140ms ease',
-                        }}
-                      >
-                        <span className="word-specimen" style={{ fontSize: '1.08rem', fontWeight: 600, color: tone.color, lineHeight: 1.15 }}>
-                          {role === 'prefix' ? `${tile.text}-` : role === 'suffix' ? `-${tile.text}` : tile.text}
-                        </span>
-                        <span style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)', lineHeight: 1.24 }}>
-                          {tile.meaning}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+          {/* Merged combined word overlay (exact same height — zero page shift, zero checkmark!) */}
+          <button
+            type="button"
+            tabIndex={solved ? 0 : -1}
+            onClick={() => solved && onSelectWord(challenge.word)}
+            className={`wf-anvil-merged ${solved ? 'visible' : ''} ${solved && !revealed ? 'win-glow' : ''}`}
+            aria-label={`Open ${challenge.word}`}
+            title={`Explore “${challenge.word}”`}
+            style={{
+              borderColor: revealed ? 'var(--border-strong)' : 'var(--accent-sage)',
+              background: revealed ? 'var(--bg-surface)' : 'var(--accent-sage-soft)',
+            }}
+          >
+            <span className="display-word" style={{ fontSize: 'clamp(1.5rem, 4.8vw, 1.85rem)', letterSpacing: '-0.015em' }}>
+              {challenge.solution.map((p, idx) => (
+                <span key={`${p.id}-${idx}`} style={{ color: ROLE_TONE[p.kind].color }}>
+                  {p.text}
+                </span>
+              ))}
+            </span>
+          </button>
+        </div>
+
+        {/* Fragment Columns — remain in place and softly grey out on solve so layout height never shifts */}
+        <div
+          className={`wf-columns-wrap ${solved ? 'dimmed' : ''}`}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
+            gap: '0.5rem',
+          }}
+        >
+          {columns.map((role) => {
+            const tone = ROLE_TONE[role];
+            const slotted = slots[role];
+            const tiles = columnTiles[role];
+            return (
+              <div key={role} style={{ display: 'flex', flexDirection: 'column', gap: '0.38rem', minWidth: 0 }}>
+                {tiles.map((tile) => {
+                  const isPicked = slotted?.id === tile.id;
+                  return (
+                    <button
+                      key={tile.id}
+                      type="button"
+                      tabIndex={solved ? -1 : 0}
+                      onClick={() => handleTogglePiece(tile)}
+                      style={{
+                        width: '100%',
+                        minHeight: '56px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'flex-start',
+                        justifyContent: 'center',
+                        gap: '0.12rem',
+                        padding: '0.44rem 0.62rem',
+                        borderRadius: 'var(--radius-md)',
+                        background: isPicked ? 'var(--bg-inset)' : tone.bg,
+                        border: `1.5px solid ${isPicked ? tone.color : 'transparent'}`,
+                        opacity: isPicked && !solved ? 0.55 : 1,
+                        textAlign: 'left',
+                        transition: 'opacity 140ms ease, border-color 140ms ease',
+                      }}
+                    >
+                      <span className="word-specimen" style={{ fontSize: '1.08rem', fontWeight: 500, color: tone.color, lineHeight: 1.15 }}>
+                        {role === 'prefix' ? `${tile.text}-` : role === 'suffix' ? `-${tile.text}` : tile.text}
+                      </span>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)', lineHeight: 1.24 }}>
+                        {tile.meaning}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             );
           })}
         </div>
+      </div>
+
+      {isWrongFull && (
+        <div style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
+          “{forgedWord}” isn’t quite right — swap any piece above
+        </div>
       )}
 
-      {/* Subtle status / clear line while playing, or inline Next on Home */}
-      {!solved ? (
-        (isWrongFull || filledCount > 0) && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', minHeight: '24px' }}>
-            {isWrongFull ? (
-              <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
-                “{forgedWord}” isn’t quite right — swap any piece above
-              </span>
-            ) : (
-              <span />
-            )}
-            {filledCount > 0 && (
-              <button
-                type="button"
-                onClick={() => setSlots({})}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem', fontSize: '0.84rem', fontWeight: 500, color: 'var(--ink-secondary)' }}
-              >
-                <RotateCcw size={13} /> Clear
-              </button>
-            )}
-          </div>
-        )
-      ) : !stickyFooter ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.65rem' }}>
-          <button className="btn btn-secondary game-next-btn" onClick={() => onSelectWord(challenge.word)}>
-            <ArrowUpRight size={18} /> Open Word
-          </button>
+      {solved && !stickyFooter && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button className="btn btn-primary game-next-btn" onClick={handleNext}>
             Next
           </button>
         </div>
-      ) : null}
+      )}
     </div>
   );
 };

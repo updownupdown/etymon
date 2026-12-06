@@ -510,7 +510,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 >
                   <div style={{ minWidth: 0 }}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                      <OriginIconCircle lang={r.lang} langName={r.langName} size={26} iconSize={15} />
+                      <OriginIconCircle lang={r.lang} langName={r.langName} size={24} iconSize={18} />
                       <span
                         className="word-specimen"
                         style={{

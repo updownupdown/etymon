@@ -12,6 +12,7 @@ import {
   Home,
   Layers,
 } from 'lucide-react';
+import { EtymonLogoMark } from './EtymonLogoMark';
 
 export interface BreadcrumbCrumb {
   label: string;
@@ -27,7 +28,7 @@ export interface PageHistoryItem {
 
 interface HeaderBreadcrumbProps {
   isHome: boolean;
-  baseUrl: string;
+  baseUrl?: string;
   sectionTitle: string;
   crumbs: BreadcrumbCrumb[];
   history: PageHistoryItem[];
@@ -56,7 +57,6 @@ function SectionMiniIcon({ section }: { section: PageHistoryItem['section'] }) {
 
 export const HeaderBreadcrumb: React.FC<HeaderBreadcrumbProps> = ({
   isHome,
-  baseUrl,
   sectionTitle,
   crumbs,
   history,
@@ -111,7 +111,7 @@ export const HeaderBreadcrumb: React.FC<HeaderBreadcrumbProps> = ({
       {isHome ? (
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
           <div className="brand-btn" aria-label="etymon">
-            <img src={`${baseUrl}favicon.svg`} alt="" className="brand-mark" />
+            <EtymonLogoMark size={26} />
             <span className="brand-name">etymon</span>
           </div>
           {history.length > 1 && (

@@ -216,7 +216,7 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
           {selectedPhoneme && (
             <div style={{ fontSize: '0.92rem', lineHeight: 1.52 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <span className="mono-ipa" style={{ fontWeight: 700, color: 'var(--ipa-accent)', fontSize: '1.1rem' }}>
+                <span className="mono-ipa" style={{ fontWeight: 500, color: 'var(--ipa-accent)', fontSize: '1.1rem' }}>
                   /{selectedPhoneme.symbol}/
                 </span>
                 <strong style={{ color: 'var(--ink-primary)' }}>{selectedPhoneme.name}</strong>

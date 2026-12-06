@@ -5,6 +5,7 @@ import {
   Eye,
   GraduationCap,
   RefreshCw,
+  RotateCcw,
   Volume2,
 } from 'lucide-react';
 import type { WordDossier } from '../types/lexicon';
@@ -61,6 +62,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
   );
   const [gameResetSignal, setGameResetSignal] = useState(0);
   const [gameRevealSignal, setGameRevealSignal] = useState(0);
+  const [gameClearSignal, setGameClearSignal] = useState(0);
+  const [gameCanClear, setGameCanClear] = useState(false);
   const [gameCanReveal, setGameCanReveal] = useState(false);
   const totalKinship = useMemo(() => Math.max(12, getAvailableKinshipCount(core)), [core]);
   const [kinshipIdx, setKinshipIdx] = useState(() => Math.floor(Math.random() * 500));
@@ -98,6 +101,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
   };
 
   const handleGameStatus = useCallback((status: GameStageStatus) => {
+    setGameCanClear(Boolean(status.canClear));
     setGameCanReveal(status.canReveal);
   }, []);
 
@@ -241,14 +245,26 @@ export const TodayView: React.FC<TodayViewProps> = ({
         </div>
       </section>
 
-      {/* Random Featured Game Section (Standardized Top-Right Reveal + Refresh Outside Card) */}
+      {/* Random Featured Game Section (Standardized Top-Right Clear · Reveal · Refresh Icons) */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
           <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.28rem' }}>
             {featuredMeta.title}
           </h2>
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+            {gameCanClear && (
+              <button
+                type="button"
+                className="bare-icon-btn"
+                onClick={() => setGameClearSignal((n) => n + 1)}
+                aria-label="Clear selection"
+                title="Clear selection"
+                style={{ padding: '0.36rem', color: 'var(--ink-secondary)' }}
+              >
+                <RotateCcw size={20} />
+              </button>
+            )}
             {gameCanReveal && (
               <button
                 type="button"
@@ -256,10 +272,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 onClick={() => setGameRevealSignal((n) => n + 1)}
                 aria-label="Reveal answer"
                 title="Reveal answer"
-                style={{ padding: '0.34rem 0.5rem', gap: '0.3rem', fontSize: '0.84rem', fontWeight: 500, color: 'var(--ink-muted)' }}
+                style={{ padding: '0.36rem', color: 'var(--ink-secondary)' }}
               >
-                <Eye size={16} />
-                <span>Reveal</span>
+                <Eye size={20} />
               </button>
             )}
             <button
@@ -267,9 +282,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
               onClick={handleResetHomeGame}
               aria-label={`New ${featuredMeta.title} puzzle`}
               title="New puzzle"
-              style={{ padding: '0.36rem', color: 'var(--ink-muted)' }}
+              style={{ padding: '0.36rem', color: 'var(--ink-secondary)' }}
             >
-              <RefreshCw size={19} />
+              <RefreshCw size={20} />
             </button>
             <button
               onClick={onOpenGames}
@@ -277,6 +292,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.28rem',
+                marginLeft: '0.35rem',
                 fontSize: '0.88rem',
                 fontWeight: 600,
                 color: 'var(--accent)',
@@ -292,6 +308,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
             puzzle={activeKinship}
             onNextPuzzle={() => setKinshipIdx((n) => n + 1 + Math.floor(Math.random() * 11))}
             onSelectWord={onSelectWord}
+            clearSignal={gameClearSignal}
             revealSignal={gameRevealSignal}
             onStatusChange={handleGameStatus}
             hideHeader
@@ -301,6 +318,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <WordForgeGame
             onSelectWord={onSelectWord}
             resetSignal={gameResetSignal}
+            clearSignal={gameClearSignal}
             revealSignal={gameRevealSignal}
             onStatusChange={handleGameStatus}
             hideHeader

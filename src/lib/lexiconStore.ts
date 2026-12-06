@@ -180,8 +180,14 @@ let cognatesPromise: Promise<CognatesData> | null = null;
 export function loadAttestations(): Promise<Record<string, string>> {
   if (!attestationsPromise) {
     attestationsPromise = fetch(dataUrl('attestations.json'))
-      .then((res) => (res.ok ? res.json() : {}))
-      .catch(() => ({}));
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .catch(() => {
+        attestationsPromise = null;
+        return {};
+      });
   }
   return attestationsPromise;
 }
@@ -189,8 +195,14 @@ export function loadAttestations(): Promise<Record<string, string>> {
 export function loadCognates(): Promise<CognatesData> {
   if (!cognatesPromise) {
     cognatesPromise = fetch(dataUrl('cognates.json'))
-      .then((res) => (res.ok ? res.json() : { byRoot: {}, byWord: {} }))
-      .catch(() => ({ byRoot: {}, byWord: {} }));
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .catch(() => {
+        cognatesPromise = null;
+        return { byRoot: {}, byWord: {} };
+      });
   }
   return cognatesPromise;
 }
@@ -203,8 +215,14 @@ let formulasPromise: Promise<Record<string, WordFormulaTuple>> | null = null;
 export function loadFormulas(): Promise<Record<string, WordFormulaTuple>> {
   if (!formulasPromise) {
     formulasPromise = fetch(dataUrl('formulas.json'))
-      .then((res) => (res.ok ? res.json() : {}))
-      .catch(() => ({}));
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .catch(() => {
+        formulasPromise = null;
+        return {};
+      });
   }
   return formulasPromise;
 }

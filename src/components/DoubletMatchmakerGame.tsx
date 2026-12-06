@@ -1,50 +1,40 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Link2, RefreshCw } from 'lucide-react';
 import type { GameStageStatus } from '../lib/gameControls';
+import { DOUBLET_PAIRS, type DoubletPair } from '../lib/doubletsData';
 import { useGameAdvance } from '../lib/useSwipe';
-
-interface DoubletPair {
-  left: string;
-  right: string;
-  source: string;
-  sourceLang: string;
-  note: string;
-}
-
-const DOUBLET_PAIRS: DoubletPair[] = [
-  { left: 'fragile', right: 'frail', source: 'fragilis', sourceLang: 'Latin', note: '“Frail” softened through Old French; “fragile” was borrowed straight from Latin.' },
-  { left: 'hostel', right: 'hospital', source: 'hospitāle', sourceLang: 'Latin', note: 'Medieval French dropped the -s- and -p- to yield “hostel” (and “hotel”); scholars later took “hospital” directly.' },
-  { left: 'royal', right: 'regal', source: 'rēgālis', sourceLang: 'Latin', note: '“Royal” came via Old French roial; “regal” kept the crisp Latin g.' },
-  { left: 'shirt', right: 'skirt', source: '*skurtijǭ', sourceLang: 'Proto-Germanic', note: 'Old English palatalized sk- to sh- (“shirt”); Old Norse vikings brought hard sk- (“skirt”).' },
-  { left: 'warden', right: 'guardian', source: '*wardōną', sourceLang: 'Proto-Germanic', note: 'Norman French kept Germanic w- (“warden”); Central French turned w- into gu- (“guardian”).' },
-  { left: 'canal', right: 'channel', source: 'canālis', sourceLang: 'Latin', note: 'Old French softened ca- to cha- (“channel”); Middle French later re-borrowed Latin “canal”.' },
-  { left: 'cavalier', right: 'chevalier', source: 'caballārius', sourceLang: 'Late Latin', note: '“Cavalier” arrived via Italian cavaliere; “chevalier” came straight from French.' },
-  { left: 'chief', right: 'chef', source: 'caput', sourceLang: 'Latin', note: 'Both come from French chef (“head”) — “chief” entered in Middle English, “chef” in the 1800s.' },
-  { left: 'cloak', right: 'clock', source: 'clocca', sourceLang: 'Medieval Latin', note: 'Both stem from “bell” — a cloak is bell-shaped, and early clocks chimed bells.' },
-  { left: 'secure', right: 'sure', source: 'sēcūrus', sourceLang: 'Latin', note: 'French compressed sēcūrus down to “sure”; English later borrowed “secure” directly from Latin.' },
-  { left: 'poison', right: 'potion', source: 'pōtiō', sourceLang: 'Latin', note: 'Old French turned pōtiō (“drink”) into “poison”; English later took “potion” straight from Latin.' },
-  { left: 'ray', right: 'radius', source: 'radius', sourceLang: 'Latin', note: '“Ray” traveled through French rai; “radius” was adopted straight from Latin geometry.' },
-  { left: 'compute', right: 'count', source: 'computāre', sourceLang: 'Latin', note: 'French eroded computāre to conter (“count”); scholars later re-borrowed “compute”.' },
-  { left: 'fact', right: 'feat', source: 'factum', sourceLang: 'Latin', note: 'Old French fait became “feat”; Renaissance scholars borrowed “fact” straight from Latin.' },
-  { left: 'mint', right: 'money', source: 'Monēta', sourceLang: 'Latin', note: 'Old English borrowed monēta early as “mint”; Old French later gave English “money”.' },
-  { left: 'cardiac', right: 'heart', source: '*ḱḗr', sourceLang: 'PIE', note: 'Native Germanic sound shifts gave “heart”; Greek kardía gave medical “cardiac”.' },
-  { left: 'tooth', right: 'dental', source: '*h₃dónts', sourceLang: 'PIE', note: 'Germanic inherited “tooth”; Latin dēns/dentis later supplied “dental”.' },
-  { left: 'star', right: 'astral', source: '*h₂stḗr', sourceLang: 'PIE', note: 'Native Germanic gave “star”; Greek astḗr via Latin gave “astral”.' },
-  { left: 'cow', right: 'beef', source: '*gʷṓws', sourceLang: 'PIE', note: 'Old English kept “cow” for the animal; Norman French boef gave “beef” for the table.' },
-  { left: 'shadow', right: 'shade', source: 'sceadu', sourceLang: 'Old English', note: '“Shade” comes from the nominative case of Old English sceadu; “shadow” from its oblique stem sceadwe.' },
-];
 
 const PAIR_COLORS = ['#0D766E', '#4349C4', '#0284C7', '#2A7E3B'];
 
-function pickRoundPairs(seed: number): DoubletPair[] {
-  const arr = [...DOUBLET_PAIRS];
-  let s = (seed * 2654435761 + 19) >>> 0;
+function shuffleDeck(items: DoubletPair[]): DoubletPair[] {
+  const arr = [...items];
   for (let i = arr.length - 1; i > 0; i--) {
-    s = (Math.imul(s ^ (s >>> 15), 2246822507) + 1013904223) >>> 0;
-    const j = s % (i + 1);
+    const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  return arr.slice(0, 4);
+  return arr;
+}
+
+/** Deal 4 pairs with 8 completely distinct words from a non-repeating shuffled deck */
+function dealFourDistinct(deckRef: React.MutableRefObject<DoubletPair[]>): DoubletPair[] {
+  const chosen: DoubletPair[] = [];
+  const usedWords = new Set<string>();
+  let guard = 0;
+
+  while (chosen.length < 4 && guard < DOUBLET_PAIRS.length * 2) {
+    guard++;
+    if (deckRef.current.length === 0) {
+      deckRef.current = shuffleDeck(DOUBLET_PAIRS);
+    }
+    const cand = deckRef.current.pop()!;
+    const lKey = cand.left.toLowerCase();
+    const rKey = cand.right.toLowerCase();
+    if (usedWords.has(lKey) || usedWords.has(rKey)) continue;
+    usedWords.add(lKey);
+    usedWords.add(rKey);
+    chosen.push(cand);
+  }
+  return chosen;
 }
 
 interface LineCoords {
@@ -75,7 +65,9 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   revealSignal = 0,
   onStatusChange,
 }) => {
-  const [seed, setSeed] = useState(() => Math.floor(Math.random() * 5000));
+  const deckRef = useRef<DoubletPair[]>(shuffleDeck(DOUBLET_PAIRS));
+  const [pairs, setPairs] = useState<DoubletPair[]>(() => dealFourDistinct(deckRef));
+  const [roundId, setRoundId] = useState(1);
   const [pickedLeft, setPickedLeft] = useState<string | null>(null);
   const [pickedRight, setPickedRight] = useState<string | null>(null);
   const [matchedLefts, setMatchedLefts] = useState<string[]>([]);
@@ -90,10 +82,9 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   const lastResetRef = useRef(resetSignal);
   const lastRevealRef = useRef(revealSignal);
 
-  const pairs = useMemo(() => pickRoundPairs(seed), [seed]);
   const rightOrder = useMemo(() => {
     const arr = [...pairs];
-    let s = (seed * 16777619 + 73) >>> 0;
+    let s = (roundId * 2654435761 + 73) >>> 0;
     for (let i = arr.length - 1; i > 0; i--) {
       s = (Math.imul(s ^ (s >>> 15), 2246822507) + 1013904223) >>> 0;
       const j = s % (i + 1);
@@ -103,10 +94,9 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
       [arr[0], arr[1]] = [arr[1], arr[0]];
     }
     return arr;
-  }, [pairs, seed]);
+  }, [pairs, roundId]);
 
-  // Measure button edge centers so SVG curves connect matched words precisely
-  const recomputeLines = () => {
+  const recomputeLines = useCallback(() => {
     const board = boardRef.current;
     if (!board) return;
     const bRect = board.getBoundingClientRect();
@@ -130,7 +120,7 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
     });
     setBoardSize({ w: bRect.width, h: bRect.height });
     setLines(nextLines);
-  };
+  }, [matchedLefts, pairs]);
 
   useLayoutEffect(() => {
     recomputeLines();
@@ -139,12 +129,13 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
     const obs = new ResizeObserver(() => recomputeLines());
     obs.observe(board);
     return () => obs.disconnect();
-  }, [matchedLefts, pairs, rightOrder]);
+  }, [recomputeLines, rightOrder]);
 
   const allMatched = matchedLefts.length === pairs.length;
 
   const handleNext = useCallback(() => {
-    setSeed((s) => s + 1 + Math.floor(Math.random() * 19));
+    setPairs(dealFourDistinct(deckRef));
+    setRoundId((r) => r + 1);
     setPickedLeft(null);
     setPickedRight(null);
     setMatchedLefts([]);
@@ -244,7 +235,7 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
         padding: '1.45rem 1.55rem',
         display: 'flex',
         flexDirection: 'column',
-        gap: '1.05rem',
+        gap: '0.95rem',
         transform: advanceSwipe.offsetX ? `translateX(${advanceSwipe.offsetX}px)` : undefined,
         transition: advanceSwipe.isDragging ? 'none' : 'transform 180ms var(--ease-smooth)',
       }}
@@ -272,9 +263,9 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
         </div>
       )}
 
-      <h3 className="ui-heading game-instruction">Match each word with its twin</h3>
+      <p className="game-instruction">Match each word with its twin</p>
 
-      {/* 2 Columns + Central SVG Connector Lane (zero checkmarks — connected by smooth curves!) */}
+      {/* 2 Columns + Central SVG Connector Lane */}
       <div
         ref={boardRef}
         style={{
@@ -284,7 +275,6 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
           alignItems: 'stretch',
         }}
       >
-        {/* SVG Connector Overlay */}
         {boardSize.w > 0 && lines.length > 0 && (
           <svg
             width={boardSize.w}
@@ -343,7 +333,7 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
                   padding: '0.82rem 0.6rem 0.72rem',
                   borderRadius: 'var(--radius-md)',
                   fontSize: '1.16rem',
-                  fontWeight: 600,
+                  fontWeight: 500,
                   lineHeight: 1,
                   background: isMatched
                     ? 'var(--bg-surface)'
@@ -377,7 +367,6 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
           })}
         </div>
 
-        {/* Spacer lane where SVG curves arc cleanly */}
         <div aria-hidden="true" />
 
         {/* Right Column */}
@@ -404,7 +393,7 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
                   padding: '0.82rem 0.6rem 0.72rem',
                   borderRadius: 'var(--radius-md)',
                   fontSize: '1.16rem',
-                  fontWeight: 600,
+                  fontWeight: 500,
                   lineHeight: 1,
                   background: isMatched
                     ? 'var(--bg-surface)'
@@ -462,19 +451,14 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
             <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>{lastMatchedPair.sourceLang}</span>{' '}
             <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 500 }}>{lastMatchedPair.source}</span>
           </div>
-          <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
+          <p style={{ margin: 0, fontSize: '0.94rem', color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
             {lastMatchedPair.note}
           </p>
-          {allMatched && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.25rem' }}>
-              <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                Tap any word above to open its dossier
-              </span>
-              {!stickyFooter && (
-                <button className="btn btn-primary game-next-btn" onClick={handleNext}>
-                  Next
-                </button>
-              )}
+          {allMatched && !stickyFooter && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.2rem' }}>
+              <button className="btn btn-primary game-next-btn" onClick={handleNext}>
+                Next
+              </button>
             </div>
           )}
         </div>

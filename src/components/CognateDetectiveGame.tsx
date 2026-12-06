@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, Earth, RefreshCw } from 'lucide-react';
+import { ArrowRight, Earth, RefreshCw } from 'lucide-react';
 import type { GameStageStatus } from '../lib/gameControls';
 import { CountryFlag } from './CountryFlag';
 import { useGameAdvance } from '../lib/useSwipe';
@@ -272,7 +272,6 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * CHALLENGES.length));
   const [wrongClicks, setWrongClicks] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
-  const [revealed, setRevealed] = useState(false);
   const lastResetRef = React.useRef(resetSignal);
   const lastRevealRef = React.useRef(revealSignal);
 
@@ -284,12 +283,10 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
     });
     setWrongClicks([]);
     setSolved(false);
-    setRevealed(false);
   }, []);
 
   const handleReveal = React.useCallback(() => {
     setSolved(true);
-    setRevealed(true);
   }, []);
 
   React.useEffect(() => {
@@ -365,7 +362,7 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-        <h3 className="ui-heading game-instruction">Spot the false friend</h3>
+        <p className="game-instruction">Spot the false friend</p>
         <div
           style={{
             padding: '0.8rem 1rem',
@@ -430,11 +427,8 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '0.6rem' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', minWidth: 0 }}>
-                  <span className="word-specimen" style={{ fontSize: '1.25rem', fontWeight: 500, color, lineHeight: 1.25, overflowWrap: 'anywhere' }}>
-                    {opt.word}
-                  </span>
-                  {isWinner && <Check size={17} style={{ color: 'var(--accent-sage)', flexShrink: 0 }} />}
+                <span className="word-specimen" style={{ fontSize: '1.25rem', fontWeight: 500, color, lineHeight: 1.25, overflowWrap: 'anywhere', minWidth: 0 }}>
+                  {opt.word}
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
                   <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-muted)' }}>{opt.lang}</span>
@@ -442,7 +436,7 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
                 </span>
               </div>
               {(solved || wasWrong) && (
-                <span style={{ fontSize: '0.84rem', color: isWinner ? 'var(--accent-sage)' : 'var(--ink-secondary)' }}>
+                <span style={{ fontSize: '0.86rem', color: isWinner ? 'var(--accent-sage)' : 'var(--ink-secondary)' }}>
                   “{opt.trueMeaning}”
                 </span>
               )}
@@ -451,30 +445,11 @@ export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
         })}
       </div>
 
-      {solved && (
-        <div
-          className={`view-enter card-subtle ${!revealed ? 'win-glow' : ''}`}
-          style={{
-            padding: '1rem 1.15rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.55rem',
-            border: !revealed ? '1.5px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
-          }}
-        >
-          <div style={{ fontSize: '0.96rem', fontWeight: 600, color: !revealed ? 'var(--accent-sage)' : 'var(--ink-primary)' }}>
-            {!revealed ? 'Caught the false friend!' : 'Here’s the false friend:'}
-          </div>
-          <p style={{ margin: 0, fontSize: '0.93rem', color: 'var(--ink-secondary)', lineHeight: 1.56 }}>
-            {challenge.explanation}
-          </p>
-          {!stickyFooter && (
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.15rem' }}>
-              <button className="btn btn-primary game-next-btn" onClick={handleNext}>
-                Next
-              </button>
-            </div>
-          )}
+      {solved && !stickyFooter && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <button className="btn btn-primary game-next-btn" onClick={handleNext}>
+            Next
+          </button>
         </div>
       )}
     </div>

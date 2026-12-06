@@ -113,6 +113,7 @@ function customSetToTrack(s: CustomSet): CuratedTrack {
 const VALID_GAME_IDS = new Set<string>(GAMES_CATALOG.map((g) => g.id));
 
 import { LoadingSpinner } from './components/LoadingSpinner';
+import { EtymonLogoMark } from './components/EtymonLogoMark';
 
 const ViewFallback: React.FC = () => (
   <LoadingSpinner minHeight="42vh" label="Loading view" />
@@ -818,7 +819,7 @@ export function App() {
         }}
       >
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}>
-          <img src={`${BASE}favicon.svg`} alt="etymon" style={{ width: 42, height: 42, borderRadius: 10 }} />
+          <EtymonLogoMark size={34} />
           <div className="brand-name" style={{ fontSize: '1.65rem' }}>etymon</div>
         </div>
         <LoadingSpinner size={30} minHeight="44px" label="Loading lexicon" />
