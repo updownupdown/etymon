@@ -4,6 +4,7 @@ import type { RootEntry } from '../types/lexicon';
 import type { LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { getOriginVisualStyle, OriginIconCircle } from './OriginBadge';
+import { useGameAdvance } from '../lib/useSwipe';
 
 interface ConnectionGroup {
   root: RootEntry;
@@ -221,6 +222,8 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
     setStreak(0);
   };
 
+  const advanceSwipe = useGameAdvance(allSolved, handleNewBoard);
+
   if (groups.length < 4) {
     return (
       <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
@@ -232,7 +235,15 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
   return (
     <div
       className="card"
-      style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}
+      {...advanceSwipe.bindings}
+      style={{
+        padding: '1.45rem 1.55rem',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.05rem',
+        transform: advanceSwipe.offsetX ? `translateX(${advanceSwipe.offsetX}px)` : undefined,
+        transition: advanceSwipe.isDragging ? 'none' : 'transform 180ms var(--ease-smooth)',
+      }}
     >
       {!hideHeader && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>

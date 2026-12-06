@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Compass, RefreshCw, Sparkles } from 'lucide-react';
 import type { KinshipPuzzle } from '../types/lexicon';
 import { getOriginVisualStyle } from './OriginBadge';
+import { useGameAdvance } from '../lib/useSwipe';
 
 interface KinshipPuzzleCardProps {
   puzzle: KinshipPuzzle;
@@ -86,14 +87,19 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
     setStreak(0);
   };
 
+  const advanceSwipe = useGameAdvance(completed, onNextPuzzle);
+
   return (
     <div
       className="card"
+      {...advanceSwipe.bindings}
       style={{
         padding: '1.45rem 1.55rem',
         display: 'flex',
         flexDirection: 'column',
         gap: '1.1rem',
+        transform: advanceSwipe.offsetX ? `translateX(${advanceSwipe.offsetX}px)` : undefined,
+        transition: advanceSwipe.isDragging ? 'none' : 'transform 180ms var(--ease-smooth)',
       }}
     >
       {!hideHeader && (

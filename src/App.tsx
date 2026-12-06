@@ -1081,6 +1081,7 @@ export function App() {
             open
             core={core}
             userWords={userWords}
+            customSets={customSets}
             onClose={() => setActiveModal(null)}
             onSelectWord={openWord}
             onSelectRoot={(rid) => openRoot(rid)}

@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Link2, RefreshCw } from 'lucide-react';
 import { StreakBadge } from './StreakBadge';
+import { useGameAdvance } from '../lib/useSwipe';
 
 interface DoubletPair {
   left: string;
@@ -214,12 +215,22 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   };
 
   const allMatched = matchedLefts.length === pairs.length;
+
+  const advanceSwipe = useGameAdvance(allMatched, handleNext);
   const lastMatchedPair = matchedLefts.length > 0 ? pairs.find((p) => p.left === matchedLefts[matchedLefts.length - 1]) : null;
 
   return (
     <div
       className="card"
-      style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}
+      {...advanceSwipe.bindings}
+      style={{
+        padding: '1.45rem 1.55rem',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.05rem',
+        transform: advanceSwipe.offsetX ? `translateX(${advanceSwipe.offsetX}px)` : undefined,
+        transition: advanceSwipe.isDragging ? 'none' : 'transform 180ms var(--ease-smooth)',
+      }}
     >
       {!hideHeader && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>

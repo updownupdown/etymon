@@ -19,6 +19,7 @@ import { pickBestQuote } from '../lib/literaryQuotes';
 import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
 import { OriginLineage, RootToken } from './LinguisticPrimitives';
 import { getOriginVisualStyle } from './OriginBadge';
+import { useHorizontalSwipe } from '../lib/useSwipe';
 import { KnowledgeRingButton, type KnowledgeLevel } from './KnowledgeBadge';
 
 interface PracticeViewProps {
@@ -282,12 +283,16 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!activeDossier) return;
+      if (document.querySelector('[role="dialog"], [role="menu"]')) return;
       if (
-        !activeDossier ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
         e.target instanceof HTMLSelectElement
       ) {
+        return;
+      }
+      if ((e.code === 'Space' || e.key === 'Enter') && e.target instanceof HTMLButtonElement) {
         return;
       }
       if ((e.code === 'Space' || e.key === 'Enter') && !revealed) {
@@ -305,6 +310,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [activeDossier, revealed, handleReveal, handleCommitAndNext]);
+
+  const cardSwipe = useHorizontalSwipe({
+    enabled: Boolean(activeDossier && !loadError),
+    onSwipeLeft: () => {
+      if (!revealed) handleReveal();
+      else handleCommitAndNext();
+    },
+  });
 
   const handleSpeak = async () => {
     if (!activeDossier || speaking) return;
@@ -467,7 +480,19 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             Loading card…
           </div>
         ) : (
-        <div className="card" style={{ padding: '1.5rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1.05rem', width: '100%' }}>
+        <div
+          className="card"
+          {...cardSwipe.bindings}
+          style={{
+            padding: '1.5rem 1.6rem',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '1.05rem',
+            width: '100%',
+            transform: cardSwipe.offsetX ? `translateX(${cardSwipe.offsetX}px)` : undefined,
+            transition: cardSwipe.isDragging ? 'none' : 'transform 180ms var(--ease-smooth)',
+          }}
+        >
           {/* PROMPT CONTENT */}
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '0.6rem', padding: '0.4rem 0' }}>
             {promptKind === 'meaning' && (

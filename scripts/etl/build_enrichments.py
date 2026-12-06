@@ -1118,9 +1118,205 @@ def main() -> int:
     with open(for_path, "w", encoding="utf-8") as fh:
         json.dump(formulas, fh, separators=(",", ":"), ensure_ascii=False)
 
-    # Also build compact boot.json (~55 KB gz) for instant cellular first paint
-    manifest_path = os.path.join(data_dir, "manifest.json")
+    # Curate a 3-year (1,096-word, including leap day) high-quality Word of the Day pool
     collections_path = os.path.join(data_dir, "collections.json")
+    daily_summary = ""
+    if os.path.exists(collections_path) and os.path.exists(index_path):
+        with open(collections_path, "r", encoding="utf-8") as fh:
+            collections_data = json.load(fh)
+        with open(index_path, "r", encoding="utf-8") as fh:
+            raw_index = json.load(fh)
+        idx_map = {row[0]: row for row in raw_index}
+
+        curated_track_words: set[str] = set()
+        for track in collections_data.get("tracks") or []:
+            curated_track_words.update(track.get("wordIds") or [])
+
+        # Exclude overly plain/everyday concrete nouns unless they have a famous etymology in curated tracks
+        plain_everyday = {
+            "bottle", "table", "chair", "water", "apple", "bread", "horse", "house",
+            "paper", "plate", "spoon", "knife", "shirt", "shoes", "socks", "pants",
+            "floor", "grass", "stone", "stick", "clock", "brush", "broom", "bucket",
+            "truck", "train", "plane", "wheel", "door", "fence", "river", "cloud",
+            "storm", "rainy", "sunny", "green", "black", "white", "brown", "seven",
+            "eight", "three", "first", "second", "third", "month", "today", "night",
+            "light", "heavy", "small", "large", "short", "thick", "clean", "dirty",
+            "happy", "angry", "sleep", "drink", "laugh", "smile", "think", "write",
+            "speak", "stand", "bring", "carry", "build", "start", "close", "begin",
+            "animal", "person", "people", "family", "mother", "father", "sister",
+            "brother", "friend", "school", "garden", "kitchen", "bedroom", "morning",
+            "evening", "summer", "winter", "spring", "autumn", "monday", "friday",
+            "sunday", "number", "letter", "pencil", "pillow", "blanket", "chicken",
+            "butter", "cheese", "pepper", "carrot", "potato", "tomato", "banana",
+            "orange", "yellow", "purple", "silver", "golden", "wooden", "plastic",
+            "cotton", "jacket", "pocket", "button", "collar", "sleeve", "finger",
+            "shoulder", "stomach", "tongue", "throat", "eyebrow", "forehead",
+            "general", "special", "regular", "natural", "central", "several",
+            "certain", "similar", "popular", "various", "serious", "obvious",
+            "curious", "nervous", "famous", "simple", "single", "double", "triple",
+            "middle", "bottom", "corner", "center", "circle", "square", "around",
+            "behind", "beside", "inside", "outside", "without", "between", "through",
+            "because", "however", "instead", "already", "nothing", "someone",
+            "another", "neither", "whether", "nothing", "anything", "everything",
+        }
+
+        wotd_bad_gloss = re.compile(
+            r"\b(testicle|penis|vagina|vulgar|fuck|shit|cunt|whore|asshole|genital|anus|"
+            r"scrotum|semen|dildo|erection|masturbat|clitoris|fellatio|orgasm|slut|bitch|"
+            r"pussy|dick|buttock|flatulat|urina|defecat|excrement|obsolete|archaic|"
+            r"dialectal|slang|derogatory|offensive|pejorative|informal|colloquial|dated|"
+            r"rare|historical|alternative spelling|alternative form|plural of|past tense of|"
+            r"present participle of|simple past|third-person singular|superlative of|"
+            r"comparative of|diminutive of|female equivalent of|initialism|acronym|"
+            r"abbreviation of|contraction of|clipping of|eye dialect|misspelling|"
+            r"letter of the|chemical element|a surname|a male given name|a female given name)\b",
+            re.I,
+        )
+        wotd_bad_etym = re.compile(
+            r"(\{\{|\[\[|unknown origin|uncertain origin|of obscure origin|\($)",
+            re.I,
+        )
+
+        # Gather scored candidates from freshly sanitized shards
+        wotd_candidates: list[tuple[int, str, str, str]] = []
+        for shard_path in shard_files:
+            with open(shard_path, "r", encoding="utf-8") as fh:
+                shard_data = json.load(fh)
+            for wid, dossier in shard_data.items():
+                row = idx_map.get(wid)
+                if not row:
+                    continue
+                word, ipa, origin, tier, rids, gloss = row[1], row[3], row[4], row[5], row[6], row[7] or ""
+                if not re.match(r"^[a-z]{5,15}$", word):
+                    continue
+                if word in plain_everyday and wid not in curated_track_words:
+                    continue
+                aud = dossier.get("audio") or {}
+                if not (aud.get("us") or aud.get("uk")):
+                    continue
+                if not ipa or ipa.startswith("["):
+                    continue
+                etym = (dossier.get("etymologyText") or "").strip()
+                if len(etym) < 75 or wotd_bad_etym.search(etym):
+                    continue
+                if len(gloss) < 20 or wotd_bad_gloss.search(gloss):
+                    continue
+                morphemes = dossier.get("morphemes") or []
+                lineage = dossier.get("lineage") or []
+                has_formula = wid in formulas
+                if not (wid in curated_track_words or has_formula or len(morphemes) >= 2 or len(rids) >= 1 or len(lineage) >= 3):
+                    continue
+
+                score = 0
+                if wid in curated_track_words:
+                    score += 36
+                if has_formula:
+                    score += 24
+                if len(morphemes) >= 2:
+                    score += 18
+                if len(rids) >= 1:
+                    score += 12 + min(len(rids), 3) * 4
+                if len(lineage) >= 3:
+                    score += min(len(lineage), 5) * 4
+                if len(dossier.get("senses") or []) >= 2:
+                    score += 5
+                if any((s.get("quotes") or []) for s in (dossier.get("senses") or [])):
+                    score += 10
+                if wid in attestations:
+                    score += 6
+                if tier == 1:
+                    score += 9
+                elif tier == 2:
+                    score += 4
+                if 7 <= len(word) <= 13:
+                    score += 6
+                if origin in ("Greek", "Arabic", "Sanskrit", "Norse"):
+                    score += 7
+                elif origin in ("Latin", "French"):
+                    score += 2
+                # Penalize routine transparent derivatives so WOTD stays evocative
+                if re.search(r"(ness|ings?|ments?|ers?|ors?|ed|ly|able|ible|less|ful|ish)$", word) and wid not in curated_track_words and not has_formula:
+                    score -= 18
+                # Penalize near-plain 5-letter common words not in curated sets
+                if len(word) <= 5 and wid not in curated_track_words and not has_formula:
+                    score -= 10
+
+                primary_root = rids[0] if rids else f"word:{wid}"
+                wotd_candidates.append((score, wid, origin, primary_root))
+
+        wotd_candidates.sort(key=lambda x: (-x[0], x[1]))
+
+        # Select top 1,096 (3 full years + leap day) with stem deduplication & per-root diversity cap
+        target_days = 1096
+        selected_pool: list[tuple[int, str, str, str]] = []
+        used_stems: set[str] = set()
+        root_counts: dict[str, int] = {}
+
+        for cand in wotd_candidates:
+            score, wid, origin, proot = cand
+            stem = wid[:5]
+            if stem in used_stems and wid not in curated_track_words:
+                continue
+            if not proot.startswith("word:") and root_counts.get(proot, 0) >= 4:
+                continue
+            selected_pool.append(cand)
+            used_stems.add(stem)
+            root_counts[proot] = root_counts.get(proot, 0) + 1
+            if len(selected_pool) >= target_days:
+                break
+
+        # Interleave deterministically so consecutive days rotate across origins & never repeat roots closely
+        # Keep top curated gems spread across all 3 years rather than front-loaded in month 1!
+        remaining = list(selected_pool)
+        # Partition into 3 balanced year bands by striding every 3rd ranked word so Year 1, 2, 3 all shine equally
+        ordered_daily: list[str] = []
+        recent_origins: list[str] = []
+        recent_roots: list[str] = []
+
+        # Deterministic interleaved selection: pick from a sliding window of the next 60 candidates
+        # preferring an origin different from the last 2 days and a root not seen in the last 25 days.
+        # First stride-shuffle the sorted pool so top gems distribute evenly across all 3 years.
+        buckets: list[list[tuple[int, str, str, str]]] = [[], [], [], [], [], []]
+        for i, item in enumerate(remaining):
+            buckets[i % len(buckets)].append(item)
+        strided: list[tuple[int, str, str, str]] = []
+        for b in buckets:
+            strided.extend(b)
+
+        pool_work = strided
+        while pool_work:
+            window = min(len(pool_work), 48)
+            best_i = 0
+            best_pen = 10**9
+            for i in range(window):
+                _, wid, origin, proot = pool_work[i]
+                pen = 0
+                if recent_origins and origin == recent_origins[-1]:
+                    pen += 50
+                elif origin in recent_origins[-2:]:
+                    pen += 15
+                if not proot.startswith("word:") and proot in recent_roots[-25:]:
+                    pen += 80
+                # Tiny tie-breaker preserving strided order
+                pen += i * 0.1
+                if pen < best_pen:
+                    best_pen = pen
+                    best_i = i
+                    if pen == 0:
+                        break
+            _, wid, origin, proot = pool_work.pop(best_i)
+            ordered_daily.append(wid)
+            recent_origins.append(origin)
+            recent_roots.append(proot)
+
+        if len(ordered_daily) >= 365:
+            collections_data["dailyPool"] = ordered_daily
+            with open(collections_path, "w", encoding="utf-8") as fh:
+                json.dump(collections_data, fh, separators=(",", ":"), ensure_ascii=False)
+            daily_summary = f", dailyPool ({len(ordered_daily)} words / 3 yrs)"
+
+    # Also build compact boot.json (~85 KB gz) for instant cellular first paint
+    manifest_path = os.path.join(data_dir, "manifest.json")
     boot_path = os.path.join(data_dir, "boot.json")
     boot_summary = ""
     if os.path.exists(manifest_path) and os.path.exists(collections_path) and os.path.exists(index_path):
@@ -1145,7 +1341,7 @@ def main() -> int:
             tier = row[5]
             if wid in priority_ids:
                 boot_index.append(row)
-            elif tier == 1 and extra_t1 < 350:
+            elif tier == 1 and extra_t1 < 150:
                 boot_index.append(row)
                 extra_t1 += 1
 
@@ -1166,7 +1362,7 @@ def main() -> int:
         f"Built enrichments & sanitized data: {len(attestations)} attestations ({os.path.getsize(att_path):,} B), "
         f"{len(by_root)} root cognate sets + {len(cognates_by_word)} word cognate sets ({os.path.getsize(cog_path):,} B), "
         f"{len(formulas)} word formulas ({os.path.getsize(for_path):,} B), "
-        f"stripped {len(stripped_h2el_words)} bogus *h₂el- links, normalized {cleaned_quotes} quote lists{boot_summary}"
+        f"stripped {len(stripped_h2el_words)} bogus *h₂el- links, normalized {cleaned_quotes} quote lists{daily_summary}{boot_summary}"
     )
     return 0
 

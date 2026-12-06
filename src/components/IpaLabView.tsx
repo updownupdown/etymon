@@ -10,6 +10,7 @@ import {
 import type { IndexEntry } from '../types/lexicon';
 import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { IPA_PHONEMES, lookupPhoneme, playWordPronunciation, type PhonemeInfo } from '../lib/ipaData';
+import { useHorizontalSwipe } from '../lib/useSwipe';
 import { AppModal } from './AppModal';
 
 interface IpaLabViewProps {
@@ -268,6 +269,28 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     const nextIdx = (idx + delta + IPA_PHONEMES.length) % IPA_PHONEMES.length;
     setInspectPhoneme(IPA_PHONEMES[nextIdx]);
   };
+
+  useEffect(() => {
+    if (!activeInspectorPhoneme) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+      // Only step on mobile when the phoneme sheet is open, or on desktop when no other modal is open
+      if (!isDesktop && !mobileModalOpen) return;
+      if (isDesktop && document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      stepPhoneme(e.key === 'ArrowRight' ? 1 : -1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const phonemeSwipe = useHorizontalSwipe({
+    enabled: Boolean(activeInspectorPhoneme),
+    onSwipeLeft: () => stepPhoneme(1),
+    onSwipeRight: () => stepPhoneme(-1),
+  });
 
   const renderSymbolBtn = (symbol: string) => {
     const p = lookupPhoneme(symbol);
@@ -633,7 +656,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
         chartCard
       )}
 
-      {/* MOBILE SOUND INSPECTOR MODAL (<960px only) */}
+      {/* MOBILE SOUND INSPECTOR MODAL (<960px only) — Swipe left/right to step sounds */}
       <AppModal
         open={!isDesktop && mobileModalOpen && Boolean(activeInspectorPhoneme)}
         onClose={() => setMobileModalOpen(false)}
@@ -641,7 +664,15 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
         headerContent={activeInspectorPhoneme ? renderInspectorHeader(activeInspectorPhoneme) : null}
       >
         {activeInspectorPhoneme && (
-          <div style={{ maxWidth: '640px', margin: '0 auto' }}>
+          <div
+            {...phonemeSwipe.bindings}
+            style={{
+              maxWidth: '640px',
+              margin: '0 auto',
+              transform: phonemeSwipe.offsetX ? `translateX(${phonemeSwipe.offsetX}px)` : undefined,
+              transition: phonemeSwipe.isDragging ? 'none' : 'transform 180ms var(--ease-smooth)',
+            }}
+          >
             {renderInspectorBody(activeInspectorPhoneme, true)}
           </div>
         )}

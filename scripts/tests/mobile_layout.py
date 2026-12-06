@@ -238,6 +238,56 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         elif not ups.nth(0).is_disabled() or ups.nth(1).is_disabled() or downs.nth(0).is_disabled() or not downs.nth(1).is_disabled():
             failures.append("[mobile-360] Century Sorter top/bottom reorder chevron disabled states incorrect")
 
+    # 7. Verify Root Tree Visual Explorer renders cleanly with zero overflow on 360px mobile
+    page.goto(f"{base_url}#root/ine-pro:*dwoh%E2%82%81", wait_until="networkidle")
+    page.wait_for_timeout(350)
+    tree_tab = page.locator("button[role='tab']", has_text="Tree").first
+    if not tree_tab.is_visible():
+        failures.append("[mobile-360] Root detail Tree view tab not visible")
+    else:
+        tree_tab.click()
+        page.wait_for_timeout(200)
+        if not page.locator(".root-tree-wrap").first.is_visible():
+            failures.append("[mobile-360] Root Tree Explorer did not render after clicking Tree tab")
+        check_no_overflow(page, "Root Tree (*dwoh1)", "mobile-360", failures)
+
+    # 8. Verify Search Modal polish: Bookmarked/Learning filters, substring <mark> highlight, and Recent Searches
+    page.locator("button[aria-label='Search words, roots, or IPA']").click()
+    page.wait_for_selector("[role='dialog'] input", timeout=5000)
+    if page.locator("[role='dialog'] button", has_text="Bookmarked").count() == 0:
+        failures.append("[mobile-360] Search modal missing Bookmarked filter chip")
+    if page.locator("[role='dialog'] button", has_text="Learning").count() == 0:
+        failures.append("[mobile-360] Search modal missing Learning filter chip")
+    search_input = page.locator("[role='dialog'] input").first
+    search_input.fill("spek")
+    page.wait_for_timeout(250)
+    if page.locator("[role='dialog'] mark.search-mark").count() == 0:
+        failures.append("[mobile-360] Search modal did not render <mark class='search-mark'> match highlight")
+    # Pick first matching result so "spek" is persisted to Recent Searches
+    page.locator("[role='dialog'] [data-search-idx='0']").first.click()
+    page.wait_for_timeout(250)
+    page.locator("button[aria-label='Search words, roots, or IPA']").click()
+    page.wait_for_selector("[role='dialog'] input", timeout=5000)
+    if page.locator("[role='dialog']", has_text="Recent Searches").count() == 0:
+        failures.append("[mobile-360] Search modal did not persist Recent Searches")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(150)
+
+    # 9. Verify desktop Enter key advances solved game (Word Forge)
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.goto(f"{base_url}#games/forge", wait_until="networkidle")
+    page.wait_for_timeout(350)
+    page.get_by_role("button", name="Reveal").click()
+    page.wait_for_timeout(200)
+    if page.get_by_role("button", name="Next", exact=True).count() == 0:
+        failures.append("[desktop-1280] Word Forge Next button not visible after Reveal")
+    else:
+        page.evaluate("document.activeElement?.blur()")
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(250)
+        if page.get_by_role("button", name="Reveal").count() == 0:
+            failures.append("[desktop-1280] Pressing Enter did not advance solved Word Forge puzzle")
+
 
 NO_VERTICAL_SCROLL_ROUTES = {
     "#practice",

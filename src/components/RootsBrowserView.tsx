@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Dices, GraduationCap, Search, Sparkles } from 'lucide-react';
+import { ChevronDown, Dices, GitFork, GraduationCap, LayoutGrid, Search, Sparkles } from 'lucide-react';
 import type { RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, type LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { PieNotationHelper } from './PieNotationHelper';
 import { OriginIconCircle, getOriginVisualStyle } from './OriginBadge';
+import { RootTreeExplorer } from './RootTreeExplorer';
 
 interface RootsBrowserViewProps {
   core: LexiconCore;
@@ -47,6 +48,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
   const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
   const [wordLimit, setWordLimit] = useState<number>(24);
   const [rootWordFilter, setRootWordFilter] = useState('');
+  const [detailViewMode, setDetailViewMode] = useState<'list' | 'tree'>('list');
 
   useEffect(() => {
     setSelectedBranchId('all');
@@ -115,13 +117,34 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
 
     return (
       <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.6rem' }}>
+          <div className="segmented-bar" role="tablist" aria-label="Root view mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={detailViewMode === 'list'}
+              className={`segmented-btn ${detailViewMode === 'list' ? 'active' : ''}`}
+              onClick={() => setDetailViewMode('list')}
+            >
+              <LayoutGrid size={14} /> List
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={detailViewMode === 'tree'}
+              className={`segmented-btn ${detailViewMode === 'tree' ? 'active' : ''}`}
+              onClick={() => setDetailViewMode('tree')}
+            >
+              <GitFork size={14} /> Tree
+            </button>
+          </div>
+
           <button className="btn btn-primary btn-sm" onClick={() => onPracticeRoot(activeRoot)}>
             <GraduationCap size={15} /> Practice this root
           </button>
         </div>
 
-        {/* Unified Compact Root Header + Branch Filter + Scannable Word Grid */}
+        {/* Unified Compact Root Header + Branch Filter + Scannable Word Grid / Visual Tree */}
         <div className="card" style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
@@ -162,9 +185,9 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
             <div className="progress-fill-amber" style={{ width: `${pctL}%` }} />
           </div>
 
-          {(validBranches.length > 1 || baseWordIds.length > 18) && (
+          {((detailViewMode === 'list' && validBranches.length > 1) || activeRoot.wordIds.length > 18) && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.6rem', paddingTop: '0.15rem' }}>
-              {validBranches.length > 1 && (
+              {detailViewMode === 'list' && validBranches.length > 1 ? (
                 <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                   <button
                     className={`chip ${selectedBranchId === 'all' ? 'chip-active' : 'chip-clickable'}`}
@@ -189,6 +212,10 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                     </button>
                   ))}
                 </div>
+              ) : (
+                <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                  Tap any branch to expand or collapse · tap a word to open
+                </span>
               )}
 
               {activeRoot.wordIds.length > 18 && (
@@ -210,7 +237,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                   <input
                     value={rootWordFilter}
                     onChange={(e) => setRootWordFilter(e.target.value)}
-                    placeholder="Search…"
+                    placeholder="Filter words…"
                     style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '0.84rem', width: '100%' }}
                   />
                 </div>
@@ -218,66 +245,78 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
             </div>
           )}
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(215px, 1fr))',
-              gap: '0.58rem',
-            }}
-          >
-            {displayedWordIds.slice(0, wordLimit).map((wid) => {
-              const idx = core.indexMap.get(wid);
-              if (!idx) return null;
-              const st = userWords[wid]?.status || 'undiscovered';
-              return (
-                <button
-                  key={wid}
-                  className="card-interactive"
-                  onClick={() => onSelectWord(wid)}
-                  style={{
-                    textAlign: 'left',
-                    padding: '0.68rem 0.85rem',
-                    borderRadius: 'var(--radius-md)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.18rem',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.38rem', minWidth: 0 }}>
-                      <span className={`status-dot ${st}`} />
-                      <span className="word-specimen" style={{ fontWeight: 600, fontSize: '1.12rem' }}>{idx.word}</span>
-                    </span>
-                    <span style={{ fontSize: '0.76rem', fontStyle: 'italic', color: 'var(--ink-muted)', flexShrink: 0 }}>
-                      {idx.pos}
-                    </span>
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '0.84rem',
-                      color: 'var(--ink-secondary)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {idx.shortGloss}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {wordLimit < displayedWordIds.length && (
-            <div style={{ textAlign: 'center', paddingTop: '0.2rem' }}>
-              <button
-                className="btn btn-secondary btn-sm"
-                onClick={() => setWordLimit((n) => n + 24)}
+          {detailViewMode === 'tree' ? (
+            <RootTreeExplorer
+              root={activeRoot}
+              core={core}
+              userWords={userWords}
+              filterQuery={rootWordFilter}
+              onSelectWord={onSelectWord}
+            />
+          ) : (
+            <>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(215px, 1fr))',
+                  gap: '0.58rem',
+                }}
               >
-                <ChevronDown size={15} />
-                Show more ({displayedWordIds.length - wordLimit} remaining)
-              </button>
-            </div>
+                {displayedWordIds.slice(0, wordLimit).map((wid) => {
+                  const idx = core.indexMap.get(wid);
+                  if (!idx) return null;
+                  const st = userWords[wid]?.status || 'undiscovered';
+                  return (
+                    <button
+                      key={wid}
+                      className="card-interactive"
+                      onClick={() => onSelectWord(wid)}
+                      style={{
+                        textAlign: 'left',
+                        padding: '0.68rem 0.85rem',
+                        borderRadius: 'var(--radius-md)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.18rem',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.38rem', minWidth: 0 }}>
+                          <span className={`status-dot ${st}`} />
+                          <span className="word-specimen" style={{ fontWeight: 600, fontSize: '1.12rem' }}>{idx.word}</span>
+                        </span>
+                        <span style={{ fontSize: '0.76rem', fontStyle: 'italic', color: 'var(--ink-muted)', flexShrink: 0 }}>
+                          {idx.pos}
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '0.84rem',
+                          color: 'var(--ink-secondary)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {idx.shortGloss}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {wordLimit < displayedWordIds.length && (
+                <div style={{ textAlign: 'center', paddingTop: '0.2rem' }}>
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setWordLimit((n) => n + 24)}
+                  >
+                    <ChevronDown size={15} />
+                    Show more ({displayedWordIds.length - wordLimit} remaining)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
 

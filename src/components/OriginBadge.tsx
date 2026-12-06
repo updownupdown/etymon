@@ -6,7 +6,7 @@ export function classifyOriginVisual(lang: string, langName: string): OriginVisu
   const l = lang.toLowerCase();
   const n = langName.toLowerCase();
   if (l === 'en') return 'english';
-  if (l === 'ine-pro' || l.endsWith('-pro')) {
+  if (l === 'ine-pro' || l.endsWith('-pro') || n.startsWith('proto-')) {
     if (l === 'gem-pro' || n.includes('germanic')) return 'germanic';
     return 'pie';
   }

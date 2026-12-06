@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, ChevronDown, ChevronUp, Clock, RefreshCw, RotateCcw } from 'lucide-react';
 import { loadAttestations, type LexiconCore } from '../lib/lexiconStore';
 import { StreakBadge } from './StreakBadge';
+import { useGameAdvance } from '../lib/useSwipe';
 
 interface DatedWord {
   id: string;
@@ -179,6 +180,8 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
     setStreak(0);
   };
 
+  const advanceSwipe = useGameAdvance(solved, handleNext);
+
   if (roundWords.length < 4) {
     return (
       <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
@@ -190,7 +193,15 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
   return (
     <div
       className="card"
-      style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}
+      {...advanceSwipe.bindings}
+      style={{
+        padding: '1.45rem 1.55rem',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.05rem',
+        transform: advanceSwipe.offsetX ? `translateX(${advanceSwipe.offsetX}px)` : undefined,
+        transition: advanceSwipe.isDragging ? 'none' : 'transform 180ms var(--ease-smooth)',
+      }}
     >
       {!hideHeader && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>

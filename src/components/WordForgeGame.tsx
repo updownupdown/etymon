@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Hammer, RefreshCw, RotateCcw } from 'lucide-react';
 import { StreakBadge } from './StreakBadge';
+import { useGameAdvance } from '../lib/useSwipe';
 
 type ForgeRole = 'prefix' | 'root' | 'suffix';
 
@@ -592,14 +593,19 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
     setStreak(0);
   };
 
+  const advanceSwipe = useGameAdvance(solved, handleNext);
+
   return (
     <div
       className="card"
+      {...advanceSwipe.bindings}
       style={{
         padding: '1.45rem 1.55rem',
         display: 'flex',
         flexDirection: 'column',
         gap: '1.05rem',
+        transform: advanceSwipe.offsetX ? `translateX(${advanceSwipe.offsetX}px)` : undefined,
+        transition: advanceSwipe.isDragging ? 'none' : 'transform 180ms var(--ease-smooth)',
       }}
     >
       {!hideHeader && (
