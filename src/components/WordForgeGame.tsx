@@ -646,18 +646,18 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
       {/* Larger Definition & LIT. Clue Banner (no redundant prompt heading) */}
       <div
         style={{
-          padding: '0.9rem 1.05rem',
+          padding: '0.72rem 0.95rem',
           borderRadius: 'var(--radius-md)',
           background: 'var(--bg-subtle)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '0.32rem',
+          gap: '0.26rem',
         }}
       >
-        <div style={{ fontSize: '1.18rem', fontWeight: 600, color: 'var(--ink-primary)', lineHeight: 1.4 }}>
+        <div style={{ fontSize: 'clamp(1.02rem, 3.2vw, 1.15rem)', fontWeight: 600, color: 'var(--ink-primary)', lineHeight: 1.35 }}>
           “{challenge.clue}”
         </div>
-        <div style={{ fontSize: '0.98rem', color: 'var(--ink-secondary)', lineHeight: 1.4 }}>
+        <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', lineHeight: 1.35 }}>
           <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', marginRight: '0.4rem' }}>
             LIT.
           </span>
@@ -696,7 +696,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
           style={{
             display: 'grid',
             gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
-            gap: '0.6rem',
+            gap: '0.5rem',
           }}
         >
           {columns.map((role) => {
@@ -705,7 +705,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
             const tiles = columnTiles[role];
 
             return (
-              <div key={role} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
+              <div key={role} style={{ display: 'flex', flexDirection: 'column', gap: '0.42rem', minWidth: 0 }}>
                 {/* Column Header Label */}
                 <div
                   style={{
@@ -726,8 +726,8 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
                   onClick={() => slotted && handleClearSlot(role)}
                   style={{
                     width: '100%',
-                    minHeight: '46px',
-                    padding: '0.45rem 0.5rem',
+                    minHeight: '42px',
+                    padding: '0.38rem 0.45rem',
                     borderRadius: 'var(--radius-md)',
                     border: `1.5px ${slotted ? 'solid' : 'dashed'} ${
                       isWrongFull ? 'var(--accent-amber)' : slotted ? tone.color : 'var(--border-strong)'
@@ -739,7 +739,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
                         : 'var(--bg-canvas)',
                     color: isWrongFull ? 'var(--accent-amber)' : slotted ? tone.color : 'var(--ink-muted)',
                     fontFamily: slotted ? 'var(--font-serif)' : 'var(--font-sans)',
-                    fontSize: slotted ? '1.18rem' : '0.82rem',
+                    fontSize: slotted ? '1.14rem' : '0.82rem',
                     fontWeight: 700,
                     cursor: slotted ? 'pointer' : 'default',
                     transition: 'all 140ms ease',
@@ -756,7 +756,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
                 </button>
 
                 {/* Column Fragment Cards (no redundant PREFIX/ROOT/SUFFIX micro-label inside cards) */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.38rem' }}>
                   {tiles.map((tile) => {
                     const isPicked = slotted?.id === tile.id;
                     return (
@@ -766,13 +766,13 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
                         onClick={() => handleTogglePiece(tile)}
                         style={{
                           width: '100%',
-                          minHeight: '68px',
+                          minHeight: '56px',
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'flex-start',
                           justifyContent: 'center',
-                          gap: '0.16rem',
-                          padding: '0.58rem 0.72rem',
+                          gap: '0.12rem',
+                          padding: '0.44rem 0.62rem',
                           borderRadius: 'var(--radius-md)',
                           background: isPicked ? 'var(--bg-inset)' : tone.bg,
                           border: `1.5px solid ${isPicked ? tone.color : 'transparent'}`,
@@ -781,10 +781,10 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
                           transition: 'opacity 140ms ease, border-color 140ms ease',
                         }}
                       >
-                        <span className="word-specimen" style={{ fontSize: '1.12rem', fontWeight: 700, color: tone.color, lineHeight: 1.15 }}>
+                        <span className="word-specimen" style={{ fontSize: '1.08rem', fontWeight: 700, color: tone.color, lineHeight: 1.15 }}>
                           {role === 'prefix' ? `${tile.text}-` : role === 'suffix' ? `-${tile.text}` : tile.text}
                         </span>
-                        <span style={{ fontSize: '0.82rem', color: 'var(--ink-secondary)', lineHeight: 1.28 }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)', lineHeight: 1.24 }}>
                           {tile.meaning}
                         </span>
                       </button>
