@@ -19,7 +19,7 @@ interface SearchModalProps {
 
 type LibraryScope = 'all' | 'bookmarked' | 'learning' | 'mastered';
 
-const RECENT_SEARCHES_KEY = 'etyma-recent-searches-v1';
+const RECENT_SEARCHES_KEY = 'etymon-recent-searches-v1';
 const MAX_RECENT_SEARCHES = 5;
 
 const ORIGINS: Array<OriginBucket | 'All'> = [

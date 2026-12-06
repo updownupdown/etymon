@@ -9,7 +9,7 @@ import type {
   UserWordRecord,
 } from '../types/user';
 
-interface EtymaDB extends DBSchema {
+interface EtymonDB extends DBSchema {
   words: {
     key: string;
     value: UserWordRecord;
@@ -24,8 +24,7 @@ interface EtymaDB extends DBSchema {
   };
 }
 
-// Keep existing IndexedDB name so saved words & FSRS progress carry over seamlessly on updownupdown.github.io
-const DB_NAME = 'etyma-user-db';
+const DB_NAME = 'etymon-user-db';
 const DB_VERSION = 1;
 
 export const DEFAULT_PREFS: UserPreferences = {
@@ -42,11 +41,11 @@ const scheduler = fsrs(
   })
 );
 
-let dbPromise: Promise<IDBPDatabase<EtymaDB>> | null = null;
+let dbPromise: Promise<IDBPDatabase<EtymonDB>> | null = null;
 
-function getDb(): Promise<IDBPDatabase<EtymaDB>> {
+function getDb(): Promise<IDBPDatabase<EtymonDB>> {
   if (!dbPromise) {
-    dbPromise = openDB<EtymaDB>(DB_NAME, DB_VERSION, {
+    dbPromise = openDB<EtymonDB>(DB_NAME, DB_VERSION, {
       upgrade(db) {
         if (!db.objectStoreNames.contains('words')) {
           db.createObjectStore('words', { keyPath: 'wordId' });

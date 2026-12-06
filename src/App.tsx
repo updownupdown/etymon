@@ -332,7 +332,7 @@ export function App() {
     if (effectiveDark) rootEl.setAttribute('data-theme', 'dark');
     else rootEl.removeAttribute('data-theme');
     try {
-      localStorage.setItem('etyma-theme', preferences.theme);
+      localStorage.setItem('etymon-theme', preferences.theme);
     } catch {
       // ignore
     }

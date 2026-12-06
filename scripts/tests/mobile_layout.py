@@ -317,8 +317,6 @@ def main() -> int:
                 html_text = fh.read()
             if "/etymon/assets/" in html_text:
                 base_path = "/etymon/"
-            elif "/etyma/assets/" in html_text:
-                base_path = "/etyma/"
         env = os.environ.copy()
         env["VITE_BASE_PATH"] = base_path
         base_url = f"http://localhost:{port}{base_path}"

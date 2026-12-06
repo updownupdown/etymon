@@ -24,7 +24,7 @@
     <script>
       (function () {
         try {
-          var pref = localStorage.getItem('etyma-theme') || 'system';
+          var pref = localStorage.getItem('etymon-theme') || 'system';
           var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           if (dark) document.documentElement.setAttribute('data-theme', 'dark');
         } catch (e) {}

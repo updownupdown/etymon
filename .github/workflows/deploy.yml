@@ -35,8 +35,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p public
-          if gh release download lexicon-latest -p lexicon-bundle.tar.gz -O lexicon-bundle.tar.gz 2>/dev/null || \
-             curl -fsSL "https://github.com/updownupdown/etyma/releases/download/lexicon-latest/lexicon-bundle.tar.gz" -o lexicon-bundle.tar.gz 2>/dev/null; then
+          if gh release download lexicon-latest -p lexicon-bundle.tar.gz -O lexicon-bundle.tar.gz 2>/dev/null; then
             echo "Unpacking lexicon-bundle.tar.gz..."
             tar -xzf lexicon-bundle.tar.gz -C public
             rm -f lexicon-bundle.tar.gz
