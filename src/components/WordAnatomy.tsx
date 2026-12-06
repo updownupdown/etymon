@@ -171,16 +171,25 @@ interface HighlightedQuoteProps {
   targetWord: string;
 }
 
+function normalizeArchaicQuoteText(raw: string): string {
+  return raw
+    .replace(/ſ/g, 's')
+    .replace(/\bvv(?=[aeiouhy])|(?<=[aeiou])vv\b|(?<=[a-z])vv(?=[a-z])/gi, (m) =>
+      m[0] === m[0].toUpperCase() ? 'W' : 'w'
+    );
+}
+
 /**
  * Renders a literary or example quote in Newsreader italic, highlighting every occurrence
  * of the target word (and common inflections) cleanly inline.
  */
 export const HighlightedQuote: React.FC<HighlightedQuoteProps> = ({ text, author, targetWord }) => {
+  const cleanText = normalizeArchaicQuoteText(text);
   const escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Match exact word or simple English inflections (stem + s/es/ed/ing/ly/er/est)
   const stem = escaped.length >= 5 ? escaped.replace(/[ey]$/, '') : escaped;
   const regex = new RegExp(`(\\b(?:${escaped}|${stem}(?:e?s|e?d|ing|ly|er|est|y|ies|ied))\\b)`, 'gi');
-  const segments = text.split(regex);
+  const segments = cleanText.split(regex);
 
   return (
     <figure style={{ margin: 0, display: 'block' }}>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -6,15 +6,23 @@ import {
   GraduationCap,
   Volume2,
 } from 'lucide-react';
-import type { KinshipPuzzle, WordDossier } from '../types/lexicon';
+import type { WordDossier } from '../types/lexicon';
 import type { DailyActivity, UserWordRecord } from '../types/user';
-import { getDailyWordId, getDayIndex, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
-import { getKinshipPuzzle } from '../lib/kinshipGenerator';
+import { getDailyWordId, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
 import { playWordPronunciation } from '../lib/ipaData';
 import { todayKey } from '../lib/userDb';
 import { KinshipPuzzleCard } from './KinshipPuzzleCard';
+import { WordForgeGame } from './WordForgeGame';
+import { CognateDetectiveGame } from './CognateDetectiveGame';
+import { DoubletMatchmakerGame } from './DoubletMatchmakerGame';
+import { IpaSprintGame } from './IpaSprintGame';
+import { CenturySorterGame } from './CenturySorterGame';
 import { ColoredWord, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
+
+const HOME_PROMO_GAMES = ['kinship', 'forge', 'cognates', 'doublets', 'century', 'ipa'] as const;
+type HomePromoGame = (typeof HOME_PROMO_GAMES)[number];
 
 interface TodayViewProps {
   core: LexiconCore;
@@ -23,7 +31,6 @@ interface TodayViewProps {
   streak: number;
   dueCount: number;
   dailyGoal: number;
-  solvedPuzzles: string[];
   recentWords: string[];
   ipaAccent: 'us' | 'uk';
   onSelectWord: (wordId: string) => void;
@@ -32,7 +39,6 @@ interface TodayViewProps {
   onOpenGames: () => void;
   onStartPractice: () => void;
   onSetKnowledgeLevel: (wordId: string, level: KnowledgeLevel) => void;
-  onPuzzleSolved: (puzzleId: string) => void;
 }
 
 export const TodayView: React.FC<TodayViewProps> = ({
@@ -42,7 +48,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
   streak,
   dueCount,
   dailyGoal,
-  solvedPuzzles,
   recentWords,
   ipaAccent,
   onSelectWord,
@@ -51,24 +56,27 @@ export const TodayView: React.FC<TodayViewProps> = ({
   onOpenGames,
   onStartPractice,
   onSetKnowledgeLevel,
-  onPuzzleSolved,
 }) => {
   const dailyWordId = getDailyWordId(core);
   const [dailyDossier, setDailyDossier] = useState<WordDossier | null>(null);
-  const [puzzleOffset, setPuzzleOffset] = useState(0);
   const [speakingDaily, setSpeakingDaily] = useState(false);
+
+  // Pick a random game to feature on Home each time the user lands here
+  const [featuredGame] = useState<HomePromoGame>(
+    () => HOME_PROMO_GAMES[Math.floor(Math.random() * HOME_PROMO_GAMES.length)]
+  );
+  const totalKinship = useMemo(() => Math.max(12, getAvailableKinshipCount(core)), [core]);
+  const [kinshipIdx, setKinshipIdx] = useState(() => Math.floor(Math.random() * 500));
 
   useEffect(() => {
     if (!dailyWordId) return;
     loadWordDossier(core, dailyWordId).then(setDailyDossier).catch(() => {});
   }, [core, dailyWordId]);
 
-  const activePuzzle: KinshipPuzzle | null = React.useMemo(() => {
-    const curatedCount = Math.max(1, core.collections.kinshipPuzzles.length);
-    const baseIdx = getDayIndex() % curatedCount;
-    if (puzzleOffset === 0) return getKinshipPuzzle(core, baseIdx);
-    return getKinshipPuzzle(core, baseIdx + puzzleOffset);
-  }, [core, puzzleOffset]);
+  const activeKinship = useMemo(
+    () => getKinshipPuzzle(core, kinshipIdx % totalKinship),
+    [core, kinshipIdx, totalKinship]
+  );
 
   const todayStats = activity[todayKey()] || { reviews: 0, wordsDiscovered: 0, puzzlesSolved: 0 };
   const goalPct = Math.min(100, Math.round((todayStats.reviews / Math.max(1, dailyGoal)) * 100));
@@ -232,20 +240,32 @@ export const TodayView: React.FC<TodayViewProps> = ({
         </div>
       </section>
 
-      {/* Daily Root Kinship Mini-Puzzle */}
-      {activePuzzle && (
+      {/* Random Featured Game Promotion (fresh random game on each landing + link to all games) */}
+      {featuredGame === 'kinship' && activeKinship && (
         <KinshipPuzzleCard
-          puzzle={activePuzzle}
-          solved={solvedPuzzles.includes(activePuzzle.id)}
-          onSolved={onPuzzleSolved}
-          onNextPuzzle={() => setPuzzleOffset((n) => n + 1)}
+          puzzle={activeKinship}
+          onNextPuzzle={() => setKinshipIdx((n) => n + 1 + Math.floor(Math.random() * 11))}
           onSelectWord={onSelectWord}
           onOpenGames={onOpenGames}
-          isDaily={puzzleOffset === 0}
         />
       )}
+      {featuredGame === 'forge' && (
+        <WordForgeGame onSelectWord={onSelectWord} onOpenGames={onOpenGames} />
+      )}
+      {featuredGame === 'cognates' && (
+        <CognateDetectiveGame onSelectWord={onSelectWord} onOpenGames={onOpenGames} />
+      )}
+      {featuredGame === 'doublets' && (
+        <DoubletMatchmakerGame onSelectWord={onSelectWord} onOpenGames={onOpenGames} />
+      )}
+      {featuredGame === 'century' && (
+        <CenturySorterGame core={core} onSelectWord={onSelectWord} onOpenGames={onOpenGames} />
+      )}
+      {featuredGame === 'ipa' && (
+        <IpaSprintGame core={core} ipaAccent={ipaAccent} onSelectWord={onSelectWord} onOpenGames={onOpenGames} />
+      )}
 
-      {/* Compact Featured Sets Promotion (full library lives in the dedicated Sets tab) */}
+      {/* Compact Featured Sets Promotion */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
           <h2 className="ui-heading" style={{ margin: 0, fontSize: '1.28rem' }}>

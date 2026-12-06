@@ -18,6 +18,7 @@ import { playWordPronunciation } from '../lib/ipaData';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
 import { OriginLineage, RootToken } from './LinguisticPrimitives';
+import { getOriginVisualStyle } from './OriginBadge';
 import { KnowledgeRingButton, type KnowledgeLevel } from './KnowledgeBadge';
 
 interface PracticeViewProps {
@@ -520,12 +521,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     style={{
                       padding: '0.5rem 1rem',
                       borderRadius: 'var(--radius-md)',
-                      background: 'var(--root-soft)',
+                      background: getOriginVisualStyle(activeDossier.lineage[0].lang, activeDossier.lineage[0].langName).bg,
                       marginTop: '0.15rem',
                     }}
                   >
                     <RootToken
                       form={activeDossier.lineage[0].form}
+                      lang={activeDossier.lineage[0].lang}
                       meaning={activeDossier.lineage[0].meaning}
                       langName={activeDossier.lineage[0].langName}
                       size="lg"
@@ -603,7 +605,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   {activeDossier.lineage[0] && (
                     <>
                       <span style={{ color: 'var(--border-strong)' }}>·</span>
-                      <span style={{ fontSize: '0.86rem', color: 'var(--root-accent)', fontWeight: 500 }}>
+                      <span
+                        style={{
+                          fontSize: '0.86rem',
+                          color: getOriginVisualStyle(activeDossier.lineage[0].lang, activeDossier.lineage[0].langName).color,
+                          fontWeight: 500,
+                        }}
+                      >
                         root <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 600 }}>{activeDossier.lineage[0].form}</span>
                         {activeDossier.lineage[0].meaning ? ` “${activeDossier.lineage[0].meaning}”` : ''}
                       </span>

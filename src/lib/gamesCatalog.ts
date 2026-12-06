@@ -1,0 +1,87 @@
+import type React from 'react';
+import {
+  AudioLines,
+  Clock,
+  Earth,
+  Grid2X2,
+  Hammer,
+  Link2,
+  Sparkles,
+} from 'lucide-react';
+
+export type GameId =
+  | 'kinship'
+  | 'forge'
+  | 'connections'
+  | 'cognates'
+  | 'century'
+  | 'doublets'
+  | 'ipa';
+
+export interface GameMeta {
+  id: GameId;
+  title: string;
+  tagline: string;
+  accent: string;
+  soft: string;
+  icon: React.ComponentType<{ size?: number }>;
+}
+
+export const GAMES_CATALOG: GameMeta[] = [
+  {
+    id: 'kinship',
+    title: 'Root Kinship',
+    tagline: 'Spot the 3 English cousins descended from a single ancient root.',
+    accent: 'var(--root-accent)',
+    soft: 'var(--root-soft)',
+    icon: Sparkles,
+  },
+  {
+    id: 'forge',
+    title: 'Word Forge',
+    tagline: 'Snap prefixes, roots, and suffixes together to forge the word behind a clue.',
+    accent: 'var(--accent)',
+    soft: 'var(--accent-soft)',
+    icon: Hammer,
+  },
+  {
+    id: 'connections',
+    title: 'Root Connections',
+    tagline: 'Group a 4×4 grid of 16 words into 4 hidden ancient root families.',
+    accent: 'var(--origin-pie)',
+    soft: 'var(--origin-pie-soft)',
+    icon: Grid2X2,
+  },
+  {
+    id: 'cognates',
+    title: 'Cognate Detective',
+    tagline: 'Catch the deceptive false friend hiding among living European cognates.',
+    accent: 'var(--origin-greek)',
+    soft: 'var(--origin-greek-soft)',
+    icon: Earth,
+  },
+  {
+    id: 'century',
+    title: 'Century Sorter',
+    tagline: 'Order four words from earliest to newest entry into the English language.',
+    accent: 'var(--set-accent)',
+    soft: 'var(--set-soft)',
+    icon: Clock,
+  },
+  {
+    id: 'doublets',
+    title: 'Doublet Matchmaker',
+    tagline: 'Pair etymological twins that took wildly different roads from one source.',
+    accent: 'var(--origin-latin)',
+    soft: 'var(--origin-latin-soft)',
+    icon: Link2,
+  },
+  {
+    id: 'ipa',
+    title: 'IPA Sound Sprint',
+    tagline: 'Read or listen to an IPA transcription and spot the matching word fast.',
+    accent: 'var(--ipa-accent)',
+    soft: 'var(--ipa-soft)',
+    icon: AudioLines,
+  },
+];

@@ -481,7 +481,6 @@ a:hover {
 
 .btn-primary:hover {
   background: var(--accent-hover);
-  transform: translateY(-1px);
 }
 
 .btn-secondary {
@@ -1025,7 +1024,7 @@ a:hover {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
+  border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;

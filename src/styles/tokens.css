@@ -161,16 +161,22 @@
 
   --origin-pie: #4FD1C5;
   --origin-pie-soft: rgba(79, 209, 197, 0.15);
+  --origin-pie-fill: #0F766E;
   --origin-greek: #38BDF8;
   --origin-greek-soft: rgba(56, 189, 248, 0.15);
+  --origin-greek-fill: #0E7490;
   --origin-latin: #8F9BFF;
   --origin-latin-soft: rgba(143, 155, 255, 0.16);
+  --origin-latin-fill: #3D4DB7;
   --origin-french: #7CB8E8;
   --origin-french-soft: rgba(124, 184, 232, 0.16);
+  --origin-french-fill: #33658A;
   --origin-germanic: #5CCF96;
   --origin-germanic-soft: rgba(92, 207, 150, 0.15);
+  --origin-germanic-fill: #1E7F5C;
   --origin-global: #5EEAD4;
   --origin-global-soft: rgba(94, 234, 212, 0.15);
+  --origin-global-fill: #2A6F73;
   --origin-norse: #77B4EB;
   --origin-arabic: #5EEAD4;
   --origin-sanskrit: #38BDF8;

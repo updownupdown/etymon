@@ -5,31 +5,14 @@ import type { UserWordRecord } from '../types/user';
 import { loadCognates, type CognateTuple, type CognatesData, type LexiconCore } from '../lib/lexiconStore';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { PieNotationHelper } from './PieNotationHelper';
+import { CountryFlag } from './CountryFlag';
 import {
   classifyOriginVisual,
+  getOriginVisualStyle,
   ORIGIN_VISUAL_STYLE,
   OriginGlyph,
   type OriginVisualKind,
 } from './OriginBadge';
-
-const COGNATE_FLAGS: Record<string, string> = {
-  FR: '🇫🇷',
-  ES: '🇪🇸',
-  IT: '🇮🇹',
-  PT: '🇵🇹',
-  DE: '🇩🇪',
-  NL: '🇳🇱',
-  EL: '🇬🇷',
-  SV: '🇸🇪',
-  NO: '🇳🇴',
-  DA: '🇩🇰',
-  IS: '🇮🇸',
-  GA: '🇮🇪',
-  CY: '🏴󠁧󠁢󠁷󠁬󠁳󠁿',
-  RU: '🇷🇺',
-  PL: '🇵🇱',
-  HI: '🇮🇳',
-};
 
 interface UnifiedEtymologyTimelineProps {
   core: LexiconCore;
@@ -225,8 +208,13 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
         continue;
       }
 
-      // Deduplicate identical consecutive lang+form
+      // Skip blank/unrenderable script rungs (e.g. raw Cuneiform with no transliteration)
       const cleanForm = sanitizeHistoricalForm(step.form);
+      if (!cleanForm) {
+        continue;
+      }
+
+      // Deduplicate identical consecutive lang+form
       if (
         mainSteps.some(
           (prev) => prev.lang === step.lang && sanitizeHistoricalForm(prev.form).toLowerCase() === cleanForm.toLowerCase()
@@ -368,7 +356,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
     [dossier, core]
   );
 
-  const livingCognates = useMemo<{ items: CognateTuple[]; viaRoot?: string }>(() => {
+  const livingCognates = useMemo<{ items: CognateTuple[]; viaRoot?: string; viaRootColor?: string }>(() => {
     if (!cognatesDb) return { items: [] };
     const direct = cognatesDb.byWord[dossier.id] || (baseDossier ? cognatesDb.byWord[baseDossier.id] : undefined);
     if (direct && direct.length >= 2) {
@@ -385,6 +373,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
         return {
           items: fromRoot,
           viaRoot: rootObj ? sanitizeHistoricalForm(rootObj.form) : undefined,
+          viaRootColor: rootObj ? getOriginVisualStyle(rootObj.lang, rootObj.langName).color : undefined,
         };
       }
     }
@@ -413,13 +402,12 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
         {/* Vertical track line connecting circles */}
         {!isLastInTrack && <span className="uet-line" aria-hidden="true" />}
 
-        {/* Origin-specific circular icon */}
+        {/* Solid white-on-dark borderless origin icon circle */}
         <span
           className="uet-circle"
           style={{
-            background: styleMeta.bg,
-            color: styleMeta.color,
-            borderColor: styleMeta.border,
+            background: styleMeta.fill,
+            color: styleMeta.circleInk,
           }}
           title={rung.langName}
         >
@@ -438,7 +426,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
               minWidth: 0,
             }}
           >
-            {/* Left: Form + PIE Helper */}
+            {/* Left: Form (ALWAYS colored by its origin family!) + PIE Helper */}
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem', flexWrap: 'wrap', minWidth: 0, flex: '1 1 auto' }}>
               {rung.root ? (
                 <button
@@ -468,7 +456,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                     fontSize: '1.14rem',
                     fontWeight: 600,
                     fontStyle: rung.lang === 'en' ? 'normal' : 'italic',
-                    color: 'var(--ink-primary)',
+                    color: styleMeta.color,
                     lineHeight: 1.25,
                   }}
                 >
@@ -601,9 +589,8 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             <span
               className="uet-circle"
               style={{
-                background: currentStyle.bg,
-                color: currentStyle.color,
-                borderColor: currentStyle.border,
+                background: currentStyle.fill,
+                color: currentStyle.circleInk,
               }}
               title="Modern English"
             >
@@ -767,7 +754,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
         </div>
       )}
 
-      {/* LIVING COGNATES ACROSS LANGUAGES (Earth Icon + Country Flags) */}
+      {/* LIVING COGNATES ACROSS LANGUAGES (Earth Icon + Custom Crisp SVG Flags) */}
       {livingCognates.items.length > 0 && (
         <div
           style={{
@@ -804,73 +791,52 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
             </span>
             {livingCognates.viaRoot && (
               <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-                via <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 600, color: 'var(--root-accent)' }}>{livingCognates.viaRoot}</span>
+                via{' '}
+                <span
+                  className="word-specimen"
+                  style={{ fontStyle: 'italic', fontWeight: 600, color: livingCognates.viaRootColor || 'var(--root-accent)' }}
+                >
+                  {livingCognates.viaRoot}
+                </span>
               </span>
             )}
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.42rem' }}>
-            {livingCognates.items.map(([code, langName, form, gloss], i) => {
-              const flag = COGNATE_FLAGS[code];
-              return (
-                <div
-                  key={`${code}-${form}-${i}`}
+            {livingCognates.items.map(([code, langName, form, gloss], i) => (
+              <div
+                key={`${code}-${form}-${i}`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.42rem',
+                  padding: '0.3rem 0.68rem',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border-subtle)',
+                  maxWidth: '100%',
+                }}
+                title={`${langName}: ${form}${gloss ? ` (“${gloss}”)` : ''}`}
+              >
+                <CountryFlag code={code} title={langName} />
+                <span
+                  className="word-specimen"
                   style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.38rem',
-                    padding: '0.3rem 0.68rem',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'var(--bg-subtle)',
-                    border: '1px solid var(--border-subtle)',
-                    maxWidth: '100%',
+                    fontSize: '0.98rem',
+                    fontWeight: 600,
+                    color: 'var(--ink-primary)',
+                    lineHeight: 1.15,
                   }}
-                  title={`${langName}: ${form}${gloss ? ` (“${gloss}”)` : ''}`}
                 >
-                  {flag ? (
-                    <span
-                      role="img"
-                      aria-label={langName}
-                      style={{ fontSize: '1.02rem', lineHeight: 1, flexShrink: 0 }}
-                    >
-                      {flag}
-                    </span>
-                  ) : (
-                    <span
-                      style={{
-                        fontSize: '0.66rem',
-                        fontWeight: 700,
-                        letterSpacing: '0.05em',
-                        padding: '0.12rem 0.34rem',
-                        borderRadius: '6px',
-                        background: 'var(--root-soft)',
-                        color: 'var(--root-accent)',
-                        lineHeight: 1.1,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {code}
-                    </span>
-                  )}
-                  <span
-                    className="word-specimen"
-                    style={{
-                      fontSize: '0.98rem',
-                      fontWeight: 600,
-                      color: 'var(--ink-primary)',
-                      lineHeight: 1.15,
-                    }}
-                  >
-                    {form}
+                  {form}
+                </span>
+                {gloss && (
+                  <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', lineHeight: 1.15 }}>
+                    “{gloss}”
                   </span>
-                  {gloss && (
-                    <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', lineHeight: 1.15 }}>
-                      “{gloss}”
-                    </span>
-                  )}
-                </div>
-              );
-            })}
+                )}
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -888,6 +854,12 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
  */
 function sanitizeAndSplitEtymology(raw: string): string[] {
   let text = raw
+    // Clean Cuneiform/Egyptian Hieroglyphs/Phoenician glyphs that render as tofu boxes, keeping transliteration
+    .replace(/[\u{12000}-\u{1467F}\u{10800}-\u{109FF}]+\s*\(([^,)]+),\s*([^)]+)\)/gu, '$1 ($2)')
+    .replace(/[\u{12000}-\u{1467F}\u{10800}-\u{109FF}]+/gu, '')
+    .normalize('NFD')
+    .replace(/\u0306/g, '')
+    .normalize('NFC')
     .replace(/\s+/g, ' ')
     .replace(/\bCognates\s+Cognate with\b/gi, 'Cognate with')
     .replace(/\bfurther possible etymology and cognates\s+/gi, '\n')

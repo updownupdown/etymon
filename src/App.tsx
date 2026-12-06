@@ -2,7 +2,6 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from
 import {
   AudioLines,
   BookOpen,
-  ChevronLeft,
   Gamepad2,
   GitBranch,
   GraduationCap,
@@ -40,9 +39,12 @@ import {
   type Grade,
 } from './lib/userDb';
 import { AppModal } from './components/AppModal';
+import { HeaderBreadcrumb, type BreadcrumbCrumb, type PageHistoryItem } from './components/HeaderBreadcrumb';
 import { TodayView } from './components/TodayView';
 import { WordDossierView } from './components/WordDossierView';
+import { sanitizeHistoricalForm } from './components/LinguisticPrimitives';
 import type { KnowledgeLevel } from './components/KnowledgeBadge';
+import { GAMES_CATALOG, type GameId } from './lib/gamesCatalog';
 
 // Code-split secondary heavy views so initial bundle loads cleanly on cellular
 const SearchModal = lazy(() =>
@@ -75,6 +77,13 @@ type ActiveModal = 'search' | 'settings' | null;
 type WordParent = 'home' | 'roots' | 'root' | 'sets' | 'collection' | 'practice' | 'ipa' | 'games';
 type PracticeParent = 'home' | 'collection' | 'root';
 
+interface StoredHistoryEntry {
+  id: string;
+  label: string;
+  section: PageHistoryItem['section'];
+  hash: string;
+}
+
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -104,6 +113,8 @@ function customSetToTrack(s: CustomSet): CuratedTrack {
   };
 }
 
+const VALID_GAME_IDS = new Set<string>(GAMES_CATALOG.map((g) => g.id));
+
 const ViewFallback: React.FC = () => (
   <div className="card" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.96rem' }}>
     Loading…
@@ -118,16 +129,17 @@ export function App() {
   const [activeWordId, setActiveWordId] = useState<string>('perspicacious');
   const [selectedRootId, setSelectedRootId] = useState<string | null>(null);
   const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
+  const [activeGameId, setActiveGameId] = useState<GameId | null>(null);
   const [practiceTrack, setPracticeTrack] = useState<CuratedTrack | null>(null);
   const [ipaFocusSymbol, setIpaFocusSymbol] = useState<string | null>(null);
 
   const [wordParent, setWordParent] = useState<WordParent>('home');
   const [practiceParent, setPracticeParent] = useState<PracticeParent>('home');
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [pageHistory, setPageHistory] = useState<StoredHistoryEntry[]>([]);
 
   const [userWords, setUserWords] = useState<Record<string, UserWordRecord>>({});
   const [activity, setActivity] = useState<Record<string, DailyActivity>>({});
-  const [solvedPuzzles, setSolvedPuzzles] = useState<string[]>([]);
   const [recentWords, setRecentWords] = useState<string[]>([]);
   const [customSets, setCustomSets] = useState<CustomSet[]>([]);
   const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFS);
@@ -149,7 +161,6 @@ export function App() {
     const state = await loadAllUserState();
     setUserWords(state.words);
     setActivity(state.activity);
-    setSolvedPuzzles(state.solvedPuzzles);
     setRecentWords(state.recentWords);
     setCustomSets(state.customSets);
     setPreferences(state.preferences);
@@ -214,15 +225,21 @@ export function App() {
         }
         setTab('practice');
         return;
+      } else if (hash.startsWith('games/')) {
+        const gid = decodeURIComponent(hash.slice(6));
+        setActiveGameId(VALID_GAME_IDS.has(gid) ? (gid as GameId) : null);
+        setTab('games');
+        return;
+      } else if (hash === 'games') {
+        setActiveGameId(null);
+        setTab('games');
+        return;
       } else if (hash === 'roots') {
         setSelectedRootId(null);
         setTab('roots');
         return;
       } else if (hash === 'sets' || hash === 'collections') {
         setTab('sets');
-        return;
-      } else if (hash === 'games') {
-        setTab('games');
         return;
       } else if (hash === 'ipa') {
         setTab('ipa');
@@ -261,9 +278,7 @@ export function App() {
                 setCore(fullCore);
               }
             })
-            .catch(() => {
-              // Keep bootCore active if background fetch is offline
-            });
+            .catch(() => {});
         }
       })
       .catch((err) => {
@@ -323,7 +338,6 @@ export function App() {
     }
   }, [effectiveDark, preferences.theme]);
 
-  // Silent global search shortcut (documented only in Settings)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -361,7 +375,7 @@ export function App() {
     setInstallPrompt(null);
   };
 
-  // Navigation Handlers — ALL instant auto-scroll to top
+  // Navigation Handlers
   const openWord = useCallback(
     (wordId: string) => {
       const wid = wordId.toLowerCase();
@@ -407,6 +421,17 @@ export function App() {
       setTab('collection');
       setActiveModal(null);
       recordPush(`collection/${encodeURIComponent(trackId)}`);
+      window.scrollTo(0, 0);
+    },
+    [recordPush]
+  );
+
+  const openGame = useCallback(
+    (gameId: GameId | null) => {
+      setActiveGameId(gameId);
+      setTab('games');
+      setActiveModal(null);
+      recordPush(gameId ? `games/${encodeURIComponent(gameId)}` : 'games');
       window.scrollTo(0, 0);
     },
     [recordPush]
@@ -473,6 +498,9 @@ export function App() {
       } else if (next === 'roots') {
         setSelectedRootId(null);
         recordPush('roots');
+      } else if (next === 'games') {
+        setActiveGameId(null);
+        recordPush('games');
       } else if (next === 'practice') {
         setPracticeTrack(null);
         setPracticeParent('home');
@@ -484,81 +512,6 @@ export function App() {
     },
     [recordPush]
   );
-
-  // Strict Hierarchical Up-a-Level Navigation
-  const handleGoUp = useCallback(() => {
-    setActiveModal(null);
-    if (tab === 'word') {
-      if (wordParent === 'collection' && selectedCollectionId) {
-        setTab('collection');
-        recordPush(`collection/${encodeURIComponent(selectedCollectionId)}`);
-      } else if (wordParent === 'sets') {
-        setTab('sets');
-        recordPush('sets');
-      } else if (wordParent === 'root' && selectedRootId) {
-        setTab('roots');
-        recordPush(`root/${encodeURIComponent(selectedRootId)}`);
-      } else if (wordParent === 'roots') {
-        setSelectedRootId(null);
-        setTab('roots');
-        recordPush('roots');
-      } else if (wordParent === 'practice') {
-        setTab('practice');
-        recordPush('practice');
-      } else if (wordParent === 'ipa') {
-        setTab('ipa');
-        recordPush('ipa');
-      } else if (wordParent === 'games') {
-        setTab('games');
-        recordPush('games');
-      } else {
-        setTab('home');
-        recordPush('');
-      }
-      window.scrollTo(0, 0);
-      return;
-    }
-
-    if (tab === 'roots' && selectedRootId) {
-      setSelectedRootId(null);
-      recordPush('roots');
-      window.scrollTo(0, 0);
-      return;
-    }
-
-    if (tab === 'collection') {
-      setTab('sets');
-      recordPush('sets');
-      window.scrollTo(0, 0);
-      return;
-    }
-
-    if (tab === 'practice' && practiceTrack) {
-      if (practiceParent === 'collection' && selectedCollectionId) {
-        setPracticeTrack(null);
-        setTab('collection');
-        recordPush(`collection/${encodeURIComponent(selectedCollectionId)}`);
-        window.scrollTo(0, 0);
-        return;
-      }
-      if (practiceParent === 'root' && selectedRootId) {
-        setPracticeTrack(null);
-        setTab('roots');
-        recordPush(`root/${encodeURIComponent(selectedRootId)}`);
-        window.scrollTo(0, 0);
-        return;
-      }
-      setPracticeTrack(null);
-      setPracticeParent('home');
-      recordPush('practice');
-      window.scrollTo(0, 0);
-      return;
-    }
-
-    setTab('home');
-    recordPush('');
-    window.scrollTo(0, 0);
-  }, [tab, wordParent, practiceParent, selectedCollectionId, selectedRootId, practiceTrack, recordPush]);
 
   // User Data Mutations
   const handleUpdatePreferences = useCallback((patch: Partial<UserPreferences>) => {
@@ -675,19 +628,6 @@ export function App() {
     [userWords]
   );
 
-  const handlePuzzleSolved = useCallback(
-    async (puzzleId: string) => {
-      if (solvedPuzzles.includes(puzzleId)) return;
-      const next = [...solvedPuzzles, puzzleId];
-      setSolvedPuzzles(next);
-      await saveMeta('solvedPuzzles', next);
-      const act = await recordActivityDelta({ puzzlesSolved: 1 });
-      setActivity((prev) => ({ ...prev, [act.date]: act }));
-      showToast('Root Kinship solved!');
-    },
-    [solvedPuzzles, showToast]
-  );
-
   const handleJumpToIpaLab = useCallback(
     (symbol: string) => {
       setIpaFocusSymbol(symbol);
@@ -704,6 +644,171 @@ export function App() {
   }, [userWords]);
 
   const streak = useMemo(() => computeStreak(activity), [activity]);
+
+  const activeCollection: CuratedTrack | null = useMemo(() => {
+    if (!core || !selectedCollectionId) return null;
+    if (selectedCollectionId.startsWith('custom:')) {
+      const rawId = selectedCollectionId.slice(7);
+      const found = customSets.find((s) => s.id === rawId);
+      if (found) return customSetToTrack(found);
+      if (rawId === 'saved') {
+        return customSetToTrack({ id: 'saved', title: 'Saved Words', wordIds: [], createdAt: 0 });
+      }
+      return null;
+    }
+    return core.collections.tracks.find((t) => t.id === selectedCollectionId) || null;
+  }, [core, selectedCollectionId, customSets]);
+
+  const activeRootObj = core && selectedRootId ? core.rootMap.get(selectedRootId) || null : null;
+  const activeGameMeta = activeGameId ? GAMES_CATALOG.find((g) => g.id === activeGameId) || null : null;
+
+  // Record up to 10 most recent unique visited pages for the header dropdown
+  useEffect(() => {
+    if (!core) return;
+    let entry: StoredHistoryEntry;
+    if (tab === 'home') {
+      entry = { id: 'home', label: 'Home', section: 'home', hash: '' };
+    } else if (tab === 'word') {
+      const wLabel = core.indexMap.get(activeWordId)?.word || activeWordId;
+      entry = { id: `word:${activeWordId}`, label: wLabel, section: 'word', hash: `word/${encodeURIComponent(activeWordId)}` };
+    } else if (tab === 'roots' && selectedRootId) {
+      const rLabel = activeRootObj ? sanitizeHistoricalForm(activeRootObj.form) : selectedRootId;
+      entry = { id: `root:${selectedRootId}`, label: rLabel, section: 'roots', hash: `root/${encodeURIComponent(selectedRootId)}` };
+    } else if (tab === 'roots') {
+      entry = { id: 'roots', label: 'Roots', section: 'roots', hash: 'roots' };
+    } else if (tab === 'collection' && activeCollection) {
+      entry = { id: `col:${activeCollection.id}`, label: activeCollection.title, section: 'collection', hash: `collection/${encodeURIComponent(activeCollection.id)}` };
+    } else if (tab === 'sets') {
+      entry = { id: 'sets', label: 'Sets', section: 'sets', hash: 'sets' };
+    } else if (tab === 'games' && activeGameMeta) {
+      entry = { id: `game:${activeGameMeta.id}`, label: activeGameMeta.title, section: 'games', hash: `games/${activeGameMeta.id}` };
+    } else if (tab === 'games') {
+      entry = { id: 'games', label: 'Games', section: 'games', hash: 'games' };
+    } else if (tab === 'practice') {
+      const pLabel = practiceTrack ? `Practice: ${practiceTrack.title}` : 'Practice';
+      entry = { id: `practice:${practiceTrack?.id || 'mix'}`, label: pLabel, section: 'practice', hash: 'practice' };
+    } else {
+      entry = { id: 'ipa', label: 'IPA Sound Guide', section: 'ipa', hash: 'ipa' };
+    }
+
+    setPageHistory((prev) => {
+      if (prev[0]?.id === entry.id) {
+        if (prev[0].label === entry.label) return prev;
+        return [entry, ...prev.slice(1)];
+      }
+      return [entry, ...prev.filter((p) => p.id !== entry.id)].slice(0, 10);
+    });
+  }, [core, tab, activeWordId, selectedRootId, activeRootObj, activeCollection, activeGameMeta, practiceTrack]);
+
+  // Build hierarchical breadcrumb trail for current page
+  const headerCrumbs = useMemo<BreadcrumbCrumb[]>(() => {
+    const homeCrumb: BreadcrumbCrumb = { label: 'Home', onClick: () => switchTab('home') };
+    if (tab === 'home') return [homeCrumb];
+    if (tab === 'roots') {
+      if (selectedRootId) {
+        return [
+          homeCrumb,
+          { label: 'Roots', onClick: () => switchTab('roots') },
+          { label: activeRootObj ? sanitizeHistoricalForm(activeRootObj.form) : selectedRootId },
+        ];
+      }
+      return [homeCrumb, { label: 'Roots' }];
+    }
+    if (tab === 'sets') return [homeCrumb, { label: 'Sets' }];
+    if (tab === 'collection') {
+      return [
+        homeCrumb,
+        { label: 'Sets', onClick: () => switchTab('sets') },
+        { label: activeCollection?.title || 'Set' },
+      ];
+    }
+    if (tab === 'games') {
+      if (activeGameMeta) {
+        return [
+          homeCrumb,
+          { label: 'Games', onClick: () => openGame(null) },
+          { label: activeGameMeta.title },
+        ];
+      }
+      return [homeCrumb, { label: 'Games' }];
+    }
+    if (tab === 'ipa') return [homeCrumb, { label: 'IPA' }];
+    if (tab === 'practice') {
+      if (practiceTrack) {
+        if (practiceParent === 'collection' && activeCollection) {
+          return [
+            homeCrumb,
+            { label: 'Sets', onClick: () => switchTab('sets') },
+            { label: activeCollection.title, onClick: () => openCollection(activeCollection.id) },
+            { label: 'Practice' },
+          ];
+        }
+        if (practiceParent === 'root' && selectedRootId) {
+          return [
+            homeCrumb,
+            { label: 'Roots', onClick: () => switchTab('roots') },
+            { label: activeRootObj ? sanitizeHistoricalForm(activeRootObj.form) : 'Root', onClick: () => openRoot(selectedRootId) },
+            { label: 'Practice' },
+          ];
+        }
+      }
+      return [homeCrumb, { label: 'Practice' }];
+    }
+    // tab === 'word'
+    const wordLabel = core?.indexMap.get(activeWordId)?.word || activeWordId;
+    if (wordParent === 'collection' && activeCollection) {
+      return [
+        homeCrumb,
+        { label: 'Sets', onClick: () => switchTab('sets') },
+        { label: activeCollection.title, onClick: () => openCollection(activeCollection.id) },
+        { label: wordLabel },
+      ];
+    }
+    if (wordParent === 'root' && selectedRootId) {
+      return [
+        homeCrumb,
+        { label: 'Roots', onClick: () => switchTab('roots') },
+        { label: activeRootObj ? sanitizeHistoricalForm(activeRootObj.form) : 'Root', onClick: () => openRoot(selectedRootId) },
+        { label: wordLabel },
+      ];
+    }
+    if (wordParent === 'roots') return [homeCrumb, { label: 'Roots', onClick: () => switchTab('roots') }, { label: wordLabel }];
+    if (wordParent === 'sets') return [homeCrumb, { label: 'Sets', onClick: () => switchTab('sets') }, { label: wordLabel }];
+    if (wordParent === 'games') return [homeCrumb, { label: 'Games', onClick: () => openGame(activeGameId) }, { label: wordLabel }];
+    if (wordParent === 'practice') return [homeCrumb, { label: 'Practice', onClick: () => switchTab('practice') }, { label: wordLabel }];
+    if (wordParent === 'ipa') return [homeCrumb, { label: 'IPA', onClick: () => switchTab('ipa') }, { label: wordLabel }];
+    return [homeCrumb, { label: wordLabel }];
+  }, [
+    tab,
+    selectedRootId,
+    activeRootObj,
+    activeCollection,
+    activeGameMeta,
+    activeGameId,
+    practiceTrack,
+    practiceParent,
+    wordParent,
+    activeWordId,
+    core,
+    switchTab,
+    openGame,
+    openCollection,
+    openRoot,
+  ]);
+
+  const historyItems = useMemo<PageHistoryItem[]>(() => {
+    return pageHistory.map((item) => ({
+      id: item.id,
+      label: item.label,
+      section: item.section,
+      onNavigate: () => {
+        if (!core) return;
+        recordPush(item.hash);
+        applyLocationHash(core);
+        window.scrollTo(0, 0);
+      },
+    }));
+  }, [pageHistory, core, recordPush, applyLocationHash]);
 
   if (loadError) {
     return (
@@ -735,28 +840,14 @@ export function App() {
     );
   }
 
-  const activeCollection: CuratedTrack | null = (() => {
-    if (!selectedCollectionId) return null;
-    if (selectedCollectionId.startsWith('custom:')) {
-      const rawId = selectedCollectionId.slice(7);
-      const found = customSets.find((s) => s.id === rawId);
-      if (found) return customSetToTrack(found);
-      if (rawId === 'saved') {
-        return customSetToTrack({ id: 'saved', title: 'Saved Words', wordIds: [], createdAt: 0 });
-      }
-      return null;
-    }
-    return core.collections.tracks.find((t) => t.id === selectedCollectionId) || null;
-  })();
-
   const activeCustomSetId =
     selectedCollectionId && selectedCollectionId.startsWith('custom:')
       ? selectedCollectionId.slice(7)
       : null;
 
-  const headerSectionTitle: string | null =
+  const headerSectionTitle: string =
     tab === 'home'
-      ? null
+      ? 'Etyma'
       : tab === 'roots'
         ? selectedRootId
           ? 'Root'
@@ -773,16 +864,15 @@ export function App() {
                   ? 'IPA'
                   : 'Word';
 
-  // 5-Tab Navigation: Roots · Practice · Sets · Games · IPA (Home reached via header)
+  // 5-Tab Navigation: Roots · Practice · Sets · Games · IPA (no number badge on Practice!)
   const navItems: {
     id: 'roots' | 'practice' | 'sets' | 'games' | 'ipa';
     label: string;
     icon: React.ComponentType<{ size?: number }>;
     accentColor: string;
-    badge?: number;
   }[] = [
     { id: 'roots', label: 'Roots', icon: GitBranch, accentColor: 'var(--root-accent)' },
-    { id: 'practice', label: 'Practice', icon: GraduationCap, accentColor: 'var(--accent)', badge: dueCount > 0 ? dueCount : undefined },
+    { id: 'practice', label: 'Practice', icon: GraduationCap, accentColor: 'var(--accent)' },
     { id: 'sets', label: 'Sets', icon: Layers, accentColor: 'var(--set-accent)' },
     { id: 'games', label: 'Games', icon: Gamepad2, accentColor: 'var(--accent)' },
     { id: 'ipa', label: 'IPA', icon: AudioLines, accentColor: 'var(--ipa-accent)' },
@@ -790,28 +880,17 @@ export function App() {
 
   return (
     <>
-      {/* Clean Top Header — Logo + Etyma on Home ONLY; Back + Section Name on all other pages */}
+      {/* Top Header: Home Icon + Section Name + Hierarchy & History Dropdown */}
       <header className="app-header">
         <div className="header-inner">
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem', minWidth: '116px' }}>
-            {tab === 'home' ? (
-              <div className="brand-btn" aria-label="Etyma">
-                <img src={`${BASE}favicon.svg`} alt="" className="brand-mark" />
-                <span className="brand-name">Etyma</span>
-              </div>
-            ) : (
-              <button
-                className="brand-btn"
-                onClick={handleGoUp}
-                aria-label="Go up a level"
-                title="Back"
-                style={{ gap: '0.22rem', marginLeft: '-0.3rem', padding: '0.2rem 0.35rem 0.2rem 0.15rem' }}
-              >
-                <ChevronLeft size={21} style={{ color: 'var(--ink-secondary)', flexShrink: 0 }} />
-                <span className="header-section-title">{headerSectionTitle}</span>
-              </button>
-            )}
-          </div>
+          <HeaderBreadcrumb
+            isHome={tab === 'home'}
+            baseUrl={BASE}
+            sectionTitle={headerSectionTitle}
+            crumbs={headerCrumbs}
+            history={historyItems}
+            onGoHome={() => switchTab('home')}
+          />
 
           {/* Desktop 5-Tab Primary Nav: Roots · Practice · Sets · Games · IPA */}
           <nav className="desktop-nav" aria-label="Main navigation">
@@ -827,7 +906,6 @@ export function App() {
                 >
                   <Icon size={16} />
                   <span>{item.label}</span>
-                  {item.badge !== undefined && <span className="nav-badge">{item.badge}</span>}
                 </button>
               );
             })}
@@ -868,16 +946,14 @@ export function App() {
             streak={streak}
             dueCount={dueCount}
             dailyGoal={preferences.dailyGoal}
-            solvedPuzzles={solvedPuzzles}
             recentWords={recentWords}
             ipaAccent={preferences.ipaAccent}
             onSelectWord={openWord}
             onOpenCollection={openCollection}
             onOpenAllSets={() => switchTab('sets')}
-            onOpenGames={() => switchTab('games')}
+            onOpenGames={() => openGame(null)}
             onStartPractice={() => switchTab('practice')}
             onSetKnowledgeLevel={handleSetKnowledgeLevel}
-            onPuzzleSolved={handlePuzzleSolved}
           />
         )}
 
@@ -931,9 +1007,11 @@ export function App() {
           {tab === 'games' && (
             <GamesView
               core={core}
-              solvedPuzzles={solvedPuzzles}
-              onPuzzleSolved={handlePuzzleSolved}
+              activeGameId={activeGameId}
+              ipaAccent={preferences.ipaAccent}
+              onSelectGame={openGame}
               onSelectWord={openWord}
+              onSelectRoot={(rid) => openRoot(rid)}
             />
           )}
 
@@ -990,14 +1068,13 @@ export function App() {
               >
                 <Icon size={20} />
                 <span>{item.label}</span>
-                {item.badge !== undefined && <span className="mobile-tab-dot">{item.badge}</span>}
               </button>
             );
           })}
         </div>
       </nav>
 
-      {/* Shared Full-Width Modals: Search · Settings (lazy-loaded on open) */}
+      {/* Shared Full-Width Modals: Search · Settings */}
       <Suspense fallback={null}>
         {activeModal === 'search' && (
           <SearchModal

@@ -21,26 +21,6 @@ import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
 import { UnifiedEtymologyTimeline } from './UnifiedEtymologyTimeline';
 
-const POS_ABBREV: Record<string, string> = {
-  adjective: 'adj.',
-  noun: 'n.',
-  verb: 'v.',
-  adverb: 'adv.',
-  preposition: 'prep.',
-  conjunction: 'conj.',
-  interjection: 'interj.',
-  pronoun: 'pron.',
-  determiner: 'det.',
-  article: 'art.',
-  numeral: 'num.',
-  particle: 'part.',
-};
-
-function formatPosAbbrev(pos: string): string {
-  const k = pos.trim().toLowerCase();
-  return POS_ABBREV[k] || k;
-}
-
 interface WordDossierViewProps {
   core: LexiconCore;
   wordId: string;
@@ -278,14 +258,6 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                 >
                   <Bookmark size={20} fill={isBookmarked ? 'currentColor' : 'none'} />
                 </button>
-                <button
-                  className="bare-icon-btn touch-icon-btn"
-                  onClick={onSurpriseMe}
-                  title="Random word"
-                  aria-label="Jump to random word"
-                >
-                  <Dices size={20} />
-                </button>
                 <KnowledgeBadge
                   record={record}
                   onChangeLevel={(lvl) => onSetKnowledgeLevel(dossier.id, lvl)}
@@ -347,7 +319,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               />
             )}
 
-            {/* Definitions & Highlighted Examples (Clean abbreviated muted POS + topic) */}
+            {/* Definitions & Highlighted Examples (Full POS + topic on own subtle line above flush-left definition) */}
             <section style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <div className="eyebrow">Definitions</div>
               <ol
@@ -356,14 +328,14 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                   paddingLeft: '1.35rem',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '0.9rem',
+                  gap: '0.95rem',
                   fontSize: '1.02rem',
                 }}
               >
                 {visibleSenses.map((s, idx) => {
                   const metaParts: string[] = [];
                   if (dossier.pos.length > 1 && s.pos) {
-                    metaParts.push(formatPosAbbrev(s.pos));
+                    metaParts.push(s.pos.trim().toLowerCase());
                   }
                   if (s.tags && s.tags.length > 0) {
                     for (const t of s.tags) metaParts.push(t.toLowerCase());
@@ -371,21 +343,22 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
 
                   return (
                     <li key={idx} style={{ paddingLeft: '0.2rem' }}>
+                      {metaParts.length > 0 && (
+                        <div
+                          style={{
+                            fontSize: '0.8rem',
+                            fontWeight: 500,
+                            fontStyle: 'italic',
+                            color: 'var(--ink-muted)',
+                            lineHeight: 1.3,
+                            marginBottom: '0.16rem',
+                          }}
+                        >
+                          {metaParts.join(' · ')}
+                        </div>
+                      )}
                       <div style={{ lineHeight: 1.58 }}>
-                        {metaParts.length > 0 && (
-                          <span
-                            style={{
-                              fontSize: '0.84rem',
-                              fontWeight: 500,
-                              fontStyle: 'italic',
-                              color: 'var(--ink-muted)',
-                              marginRight: '0.45rem',
-                            }}
-                          >
-                            {metaParts.join(' · ')}
-                          </span>
-                        )}
-                        <span>{s.gloss}</span>
+                        {s.gloss}
                       </div>
 
                       {s.examples && s.examples.length > 0 && !(idx === 0 && curatedQuote) && (
@@ -512,6 +485,31 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               onSelectRoot={onSelectRoot}
             />
           </div>
+        </div>
+      )}
+
+      {/* Subtle Plateless Random Word Trigger at Bottom of Page */}
+      {!loading && dossier && (
+        <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '0.35rem' }}>
+          <button
+            type="button"
+            onClick={onSurpriseMe}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              padding: '0.45rem 0.75rem',
+              fontSize: '0.88rem',
+              fontWeight: 500,
+              color: 'var(--ink-muted)',
+              transition: 'color 140ms ease',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--ink-primary)')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--ink-muted)')}
+          >
+            <Dices size={16} />
+            <span>Random word</span>
+          </button>
         </div>
       )}
 

@@ -46,14 +46,17 @@ export function classifyOriginVisual(lang: string, langName: string): OriginVisu
   return 'global';
 }
 
-export const ORIGIN_VISUAL_STYLE: Record<OriginVisualKind, { bg: string; color: string; border: string }> = {
-  pie: { bg: 'var(--origin-pie-soft)', color: 'var(--origin-pie)', border: 'var(--origin-pie)' },
-  latin: { bg: 'var(--origin-latin-soft)', color: 'var(--origin-latin)', border: 'var(--origin-latin)' },
-  greek: { bg: 'var(--origin-greek-soft)', color: 'var(--origin-greek)', border: 'var(--origin-greek)' },
-  french: { bg: 'var(--origin-french-soft)', color: 'var(--origin-french)', border: 'var(--origin-french)' },
-  germanic: { bg: 'var(--origin-germanic-soft)', color: 'var(--origin-germanic)', border: 'var(--origin-germanic)' },
-  global: { bg: 'var(--origin-global-soft)', color: 'var(--origin-global)', border: 'var(--origin-global)' },
-  english: { bg: 'var(--accent)', color: 'var(--accent-ink)', border: 'var(--accent)' },
+export const ORIGIN_VISUAL_STYLE: Record<
+  OriginVisualKind,
+  { bg: string; fill: string; circleInk: string; color: string }
+> = {
+  pie: { bg: 'var(--origin-pie-soft)', fill: 'var(--origin-pie-fill, var(--origin-pie))', circleInk: '#FFFFFF', color: 'var(--origin-pie)' },
+  latin: { bg: 'var(--origin-latin-soft)', fill: 'var(--origin-latin-fill, var(--origin-latin))', circleInk: '#FFFFFF', color: 'var(--origin-latin)' },
+  greek: { bg: 'var(--origin-greek-soft)', fill: 'var(--origin-greek-fill, var(--origin-greek))', circleInk: '#FFFFFF', color: 'var(--origin-greek)' },
+  french: { bg: 'var(--origin-french-soft)', fill: 'var(--origin-french-fill, var(--origin-french))', circleInk: '#FFFFFF', color: 'var(--origin-french)' },
+  germanic: { bg: 'var(--origin-germanic-soft)', fill: 'var(--origin-germanic-fill, var(--origin-germanic))', circleInk: '#FFFFFF', color: 'var(--origin-germanic)' },
+  global: { bg: 'var(--origin-global-soft)', fill: 'var(--origin-global-fill, var(--origin-global))', circleInk: '#FFFFFF', color: 'var(--origin-global)' },
+  english: { bg: 'var(--accent-soft)', fill: 'var(--origin-latin-fill, var(--accent))', circleInk: '#FFFFFF', color: 'var(--accent)' },
 };
 
 export function getOriginVisualStyle(lang: string, langName: string) {
@@ -87,18 +90,13 @@ export const OriginGlyph: React.FC<{ kind: OriginVisualKind; size?: number }> = 
         </svg>
       );
     case 'french':
-      // Polished heraldic Fleur-de-lis (central spear petal, symmetric curving outer petals, tie band, triple base)
+      // Polished heraldic Fleur-de-lis
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          {/* Central spear petal */}
           <path d="M12 2.4c-1.55 2.4-2.35 4.85-2.35 7.4 0 2.25.85 3.9 2.35 5.1 1.5-1.2 2.35-2.85 2.35-5.1 0-2.55-.8-5-2.35-7.4z" />
-          {/* Left curving petal */}
           <path d="M9.6 13.7C6.8 13.4 4.5 11.7 4.4 9.1c-.05-1.45.9-2.45 2.15-2.45 1.1 0 1.9.75 1.9 1.75 0 .6-.35 1.05-.85 1.2.55.6 1.25 1.1 2.2 1.45z" />
-          {/* Right curving petal */}
           <path d="M14.4 13.7c2.8-.3 5.1-2 5.2-4.6.05-1.45-.9-2.45-2.15-2.45-1.1 0-1.9.75-1.9 1.75 0 .6.35 1.05.85 1.2-.55.6-1.25 1.1-2.2 1.45z" />
-          {/* Horizontal heraldic band */}
           <rect x="6.6" y="14.5" width="10.8" height="2" rx="1" />
-          {/* Flared triple base */}
           <path d="M12 16.3l-1.9 4.9c.7.4 1.3.6 1.9.6s1.2-.2 1.9-.6L12 16.3z" />
           <path d="M9.7 16.5c-.4 1.5-1.35 2.65-2.8 3.25l1.15 1.2c1.45-.75 2.4-2.15 2.75-4.45z" />
           <path d="M14.3 16.5c.4 1.5 1.35 2.65 2.8 3.25l-1.15 1.2c-1.45-.75-2.4-2.15-2.75-4.45z" />
@@ -153,9 +151,9 @@ export const OriginIconCircle: React.FC<OriginIconCircleProps> = ({
         width: `${size}px`,
         height: `${size}px`,
         borderRadius: '50%',
-        border: `1.5px solid ${styleMeta.border}`,
-        background: styleMeta.bg,
-        color: styleMeta.color,
+        border: 'none',
+        background: styleMeta.fill,
+        color: styleMeta.circleInk,
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',

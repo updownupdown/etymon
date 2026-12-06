@@ -4,7 +4,7 @@ import type { IndexEntry, OriginBucket, RootEntry } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { foldDiacritics, searchLexicon, type LexiconCore } from '../lib/lexiconStore';
 import { AppModal } from './AppModal';
-import { OriginIconCircle } from './OriginBadge';
+import { OriginIconCircle, getOriginVisualStyle } from './OriginBadge';
 
 interface SearchModalProps {
   open: boolean;
@@ -218,7 +218,15 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   <div style={{ minWidth: 0 }}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                       <OriginIconCircle lang={r.lang} langName={r.langName} size={26} iconSize={15} />
-                      <span className="word-specimen" style={{ fontWeight: 700, fontStyle: 'italic', fontSize: '1.1rem', color: 'var(--root-accent)' }}>
+                      <span
+                        className="word-specimen"
+                        style={{
+                          fontWeight: 700,
+                          fontStyle: 'italic',
+                          fontSize: '1.1rem',
+                          color: getOriginVisualStyle(r.lang, r.langName).color,
+                        }}
+                      >
                         {r.form}
                       </span>
                       <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>

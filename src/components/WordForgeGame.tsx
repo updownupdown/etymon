@@ -1,18 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Check, Flame, Hammer, RefreshCw, RotateCcw } from 'lucide-react';
-import type { MorphemeKind } from '../lib/morphemes';
+import { ArrowRight, ArrowUpRight, Check, Flame, Hammer, RefreshCw, RotateCcw } from 'lucide-react';
+
+type ForgeRole = 'prefix' | 'root' | 'suffix';
 
 interface ForgePiece {
   id: string;
   text: string;
   meaning: string;
-  kind: MorphemeKind;
+  kind: ForgeRole;
 }
 
 interface ForgeChallenge {
   word: string;
   clue: string;
   literal: string;
+  // Every challenge strictly has unique roles (no duplicate prefix/root/suffix) so tiles auto-slot in any tap order!
   solution: ForgePiece[];
   decoys: ForgePiece[];
 }
@@ -43,8 +45,9 @@ const FORGE_CHALLENGES: ForgeChallenge[] = [
     ],
     decoys: [
       { id: 'retro', text: 'retro', meaning: 'backward', kind: 'prefix' },
-      { id: 'dict', text: 'dict', meaning: 'to speak', kind: 'root' },
       { id: 'trans', text: 'trans', meaning: 'across', kind: 'prefix' },
+      { id: 'dict', text: 'dict', meaning: 'to speak', kind: 'root' },
+      { id: 'fer', text: 'fer', meaning: 'to carry', kind: 'root' },
     ],
   },
   {
@@ -162,6 +165,7 @@ const FORGE_CHALLENGES: ForgeChallenge[] = [
     ],
     decoys: [
       { id: 'para', text: 'para', meaning: 'beside', kind: 'prefix' },
+      { id: 'dia', text: 'dia', meaning: 'through', kind: 'prefix' },
       { id: 'gnos', text: 'gnos', meaning: 'knowledge', kind: 'root' },
       { id: 'trop', text: 'trop', meaning: 'turn', kind: 'root' },
     ],
@@ -227,21 +231,6 @@ const FORGE_CHALLENGES: ForgeChallenge[] = [
     ],
   },
   {
-    word: 'nostalgia',
-    clue: 'A wistful, bittersweet longing for the past',
-    literal: 'ache for homecoming',
-    solution: [
-      { id: 'nost', text: 'nost', meaning: 'homecoming', kind: 'root' },
-      { id: 'alg', text: 'alg', meaning: 'pain, ache', kind: 'root' },
-      { id: 'ia', text: 'ia', meaning: 'condition', kind: 'suffix' },
-    ],
-    decoys: [
-      { id: 'chron', text: 'chron', meaning: 'time', kind: 'root' },
-      { id: 'path', text: 'path', meaning: 'feeling', kind: 'root' },
-      { id: 'ism', text: 'ism', meaning: 'doctrine', kind: 'suffix' },
-    ],
-  },
-  {
     word: 'pellucid',
     clue: 'Translucently clear in light, style, or meaning',
     literal: 'shining right through',
@@ -296,8 +285,9 @@ const FORGE_CHALLENGES: ForgeChallenge[] = [
     ],
     decoys: [
       { id: 'con', text: 'con', meaning: 'together', kind: 'prefix' },
-      { id: 'sider', text: 'sider', meaning: 'constellation', kind: 'root' },
       { id: 'cata', text: 'cata', meaning: 'down', kind: 'prefix' },
+      { id: 'sider', text: 'sider', meaning: 'constellation', kind: 'root' },
+      { id: 'chron', text: 'chron', meaning: 'time', kind: 'root' },
     ],
   },
   {
@@ -370,17 +360,47 @@ const FORGE_CHALLENGES: ForgeChallenge[] = [
     ],
     decoys: [
       { id: 'pre', text: 'pre', meaning: 'before', kind: 'prefix' },
-      { id: 'loqu', text: 'loqu', meaning: 'to talk', kind: 'root' },
       { id: 'contra', text: 'contra', meaning: 'against', kind: 'prefix' },
+      { id: 'loqu', text: 'loqu', meaning: 'to talk', kind: 'root' },
+      { id: 'spect', text: 'spect', meaning: 'to look', kind: 'root' },
+    ],
+  },
+  {
+    word: 'catalyst',
+    clue: 'Something that sparks swift change or reaction',
+    literal: 'loosening down completely',
+    solution: [
+      { id: 'cata', text: 'cata', meaning: 'down, completely', kind: 'prefix' },
+      { id: 'ly', text: 'ly', meaning: 'to loosen, dissolve', kind: 'root' },
+      { id: 'st', text: 'st', meaning: 'agent noun', kind: 'suffix' },
+    ],
+    decoys: [
+      { id: 'ana', text: 'ana', meaning: 'up, back', kind: 'prefix' },
+      { id: 'trop', text: 'trop', meaning: 'turn', kind: 'root' },
+      { id: 'ic', text: 'ic', meaning: 'pertaining to', kind: 'suffix' },
+    ],
+  },
+  {
+    word: 'resplendent',
+    clue: 'Dazzlingly rich, radiant, and impressive in appearance',
+    literal: 'shining back brightly',
+    solution: [
+      { id: 're', text: 're', meaning: 'back, intensively', kind: 'prefix' },
+      { id: 'splend', text: 'splend', meaning: 'to shine, glitter', kind: 'root' },
+      { id: 'ent', text: 'ent', meaning: 'having the quality of', kind: 'suffix' },
+    ],
+    decoys: [
+      { id: 'de', text: 'de', meaning: 'down, away', kind: 'prefix' },
+      { id: 'van', text: 'van', meaning: 'empty, vanish', kind: 'root' },
+      { id: 'al', text: 'al', meaning: 'relating to', kind: 'suffix' },
     ],
   },
 ];
 
-const KIND_TONE: Record<MorphemeKind, { bg: string; color: string; label: string }> = {
+const ROLE_TONE: Record<ForgeRole, { bg: string; color: string; label: string }> = {
   prefix: { bg: 'var(--morph-prefix-bg)', color: 'var(--morph-prefix-ink)', label: 'PREFIX' },
   root: { bg: 'var(--morph-root-bg)', color: 'var(--morph-root-ink)', label: 'ROOT' },
   suffix: { bg: 'var(--morph-suffix-bg)', color: 'var(--morph-suffix-ink)', label: 'SUFFIX' },
-  connector: { bg: 'var(--bg-subtle)', color: 'var(--ink-muted)', label: 'LINK' },
 };
 
 function seededShuffle<T>(items: T[], seed: string): T[] {
@@ -400,61 +420,81 @@ function seededShuffle<T>(items: T[], seed: string): T[] {
 
 interface WordForgeGameProps {
   onSelectWord: (wordId: string) => void;
-  onWordForged?: () => void;
+  onOpenGames?: () => void;
 }
 
-export const WordForgeGame: React.FC<WordForgeGameProps> = ({ onSelectWord, onWordForged }) => {
-  const [index, setIndex] = useState(() => new Date().getDate() % FORGE_CHALLENGES.length);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+export const WordForgeGame: React.FC<WordForgeGameProps> = ({ onSelectWord, onOpenGames }) => {
+  const [index, setIndex] = useState(() => Math.floor(Math.random() * FORGE_CHALLENGES.length));
+  const [slots, setSlots] = useState<Partial<Record<ForgeRole, ForgePiece>>>({});
   const [solved, setSolved] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [streak, setStreak] = useState(0);
 
   const challenge = FORGE_CHALLENGES[index % FORGE_CHALLENGES.length];
+  const columns = useMemo<ForgeRole[]>(() => challenge.solution.map((s) => s.kind), [challenge]);
 
-  const allTiles = useMemo(
-    () => seededShuffle([...challenge.solution, ...challenge.decoys], `${challenge.word}:${index}`),
-    [challenge, index]
-  );
+  const columnTiles = useMemo(() => {
+    const map: Record<ForgeRole, ForgePiece[]> = { prefix: [], root: [], suffix: [] };
+    for (const p of [...challenge.solution, ...challenge.decoys]) {
+      map[p.kind].push(p);
+    }
+    for (const role of columns) {
+      map[role] = seededShuffle(map[role], `${challenge.word}:${role}:${index}`);
+    }
+    return map;
+  }, [challenge, columns, index]);
 
-  const tileMap = useMemo(() => {
-    const m = new Map<string, ForgePiece>();
-    for (const t of allTiles) m.set(t.id, t);
-    return m;
-  }, [allTiles]);
+  const filledCount = columns.filter((r) => Boolean(slots[r])).length;
+  const forgedWord = columns.map((r) => slots[r]?.text || '').join('');
+  const isWrongFull = !solved && filledCount === columns.length && forgedWord !== challenge.word;
 
-  const selectedPieces = selectedIds.map((id) => tileMap.get(id)).filter((p): p is ForgePiece => Boolean(p));
-  const forgedWord = selectedPieces.map((p) => p.text).join('');
-  const targetCount = challenge.solution.length;
-  const isWrongFull = !solved && selectedIds.length === targetCount && forgedWord !== challenge.word;
-
-  const handleToggleTile = (tileId: string) => {
+  const handleTogglePiece = (piece: ForgePiece) => {
     if (solved) return;
-    setSelectedIds((prev) => {
-      if (prev.includes(tileId)) {
-        return prev.filter((x) => x !== tileId);
+    setSlots((prev) => {
+      const next = { ...prev };
+      if (next[piece.kind]?.id === piece.id) {
+        delete next[piece.kind];
+      } else {
+        next[piece.kind] = piece;
       }
-      if (prev.length >= targetCount) return prev;
-      const next = [...prev, tileId];
-      const nextWord = next.map((id) => tileMap.get(id)?.text || '').join('');
-      if (next.length === targetCount && nextWord === challenge.word) {
-        setSolved(true);
-        setStreak((s) => s + 1);
-        onWordForged?.();
+
+      const allFilled = columns.every((r) => Boolean(next[r]));
+      if (allFilled) {
+        const candidate = columns.map((r) => next[r]!.text).join('');
+        if (candidate === challenge.word) {
+          setSolved(true);
+          setStreak((s) => s + 1);
+        }
       }
       return next;
     });
   };
 
+  const handleClearSlot = (role: ForgeRole) => {
+    if (solved) return;
+    setSlots((prev) => {
+      const next = { ...prev };
+      delete next[role];
+      return next;
+    });
+  };
+
   const handleNext = () => {
-    setIndex((i) => (i + 1) % FORGE_CHALLENGES.length);
-    setSelectedIds([]);
+    setIndex((cur) => {
+      if (FORGE_CHALLENGES.length <= 1) return 0;
+      let next = Math.floor(Math.random() * FORGE_CHALLENGES.length);
+      if (next === cur) next = (cur + 1) % FORGE_CHALLENGES.length;
+      return next;
+    });
+    setSlots({});
     setSolved(false);
     setRevealed(false);
   };
 
   const handleReveal = () => {
-    setSelectedIds(challenge.solution.map((p) => p.id));
+    const solvedSlots: Partial<Record<ForgeRole, ForgePiece>> = {};
+    for (const p of challenge.solution) solvedSlots[p.kind] = p;
+    setSlots(solvedSlots);
     setSolved(true);
     setRevealed(true);
     setStreak(0);
@@ -494,182 +534,202 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({ onSelectWord, onWo
           )}
         </div>
 
-        <button
-          className="bare-icon-btn"
-          onClick={handleNext}
-          aria-label="Next word forge"
-          title="Skip to another word"
-          style={{ padding: '0.32rem' }}
-        >
-          <RefreshCw size={17} />
-        </button>
-      </div>
-
-      {/* Clue Banner */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-        <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
-          Forge the {targetCount}-part word for:
-        </h3>
-        <div
-          style={{
-            padding: '0.8rem 1rem',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--bg-subtle)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.2rem',
-          }}
-        >
-          <div style={{ fontSize: '1.04rem', fontWeight: 600, color: 'var(--ink-primary)', lineHeight: 1.4 }}>
-            “{challenge.clue}”
-          </div>
-          <div style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', marginRight: '0.35rem' }}>
-              LIT.
-            </span>
-            <span className="word-specimen" style={{ fontStyle: 'italic' }}>
-              “{challenge.literal}”
-            </span>
-          </div>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+          {onOpenGames && (
+            <button
+              onClick={onOpenGames}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.25rem',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                color: 'var(--accent)',
+              }}
+            >
+              All games <ArrowRight size={14} />
+            </button>
+          )}
+          <button
+            className="bare-icon-btn"
+            onClick={handleNext}
+            aria-label="New word forge"
+            title="New random word"
+            style={{ padding: '0.32rem' }}
+          >
+            <RefreshCw size={17} />
+          </button>
         </div>
       </div>
 
-      {/* Anvil Slots */}
+      {/* Larger Definition & LIT. Clue Banner (no redundant prompt heading) */}
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '0.45rem',
-          flexWrap: 'wrap',
-          minHeight: '58px',
-          padding: '0.7rem 0.9rem',
+          padding: '0.9rem 1.05rem',
           borderRadius: 'var(--radius-md)',
-          border: `1.5px dashed ${
-            solved
-              ? 'var(--accent-sage)'
-              : isWrongFull
-                ? 'var(--accent-amber)'
-                : 'var(--border-strong)'
-          }`,
-          background: solved
-            ? 'var(--accent-sage-soft)'
-            : isWrongFull
-              ? 'var(--accent-amber-soft)'
-              : 'var(--bg-canvas)',
-          transition: 'all 160ms ease',
+          background: 'var(--bg-subtle)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.32rem',
         }}
       >
-        {solved ? (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}>
-            <Check size={20} style={{ color: 'var(--accent-sage)' }} />
-            <span className="display-word" style={{ fontSize: 'clamp(1.65rem, 5vw, 2.1rem)', letterSpacing: '-0.015em' }}>
-              {challenge.solution.map((p, idx) => (
-                <span key={`${p.id}-${idx}`} style={{ color: KIND_TONE[p.kind].color }}>
-                  {p.text}
-                </span>
-              ))}
-            </span>
-          </div>
-        ) : (
-          Array.from({ length: targetCount }).map((_, slotIdx) => {
-            const piece = selectedPieces[slotIdx];
-            const expectedKind = challenge.solution[slotIdx].kind;
-            const tone = KIND_TONE[piece ? piece.kind : expectedKind];
-            return (
-              <button
-                key={slotIdx}
-                type="button"
-                disabled={!piece}
-                onClick={() => piece && handleToggleTile(piece.id)}
-                style={{
-                  minWidth: '82px',
-                  padding: '0.42rem 0.85rem',
-                  borderRadius: 'var(--radius-sm)',
-                  border: `1.5px ${piece ? 'solid' : 'dashed'} ${
-                    isWrongFull ? 'var(--accent-amber)' : piece ? tone.color : 'var(--border-strong)'
-                  }`,
-                  background: piece ? 'var(--bg-surface)' : 'transparent',
-                  color: piece ? tone.color : 'var(--ink-muted)',
-                  fontFamily: piece ? 'var(--font-serif)' : 'var(--font-sans)',
-                  fontSize: piece ? '1.16rem' : '0.72rem',
-                  fontWeight: 700,
-                  letterSpacing: piece ? '0' : '0.07em',
-                  cursor: piece ? 'pointer' : 'default',
-                }}
-              >
-                {piece ? piece.text : tone.label}
-              </button>
-            );
-          })
-        )}
+        <div style={{ fontSize: '1.18rem', fontWeight: 600, color: 'var(--ink-primary)', lineHeight: 1.4 }}>
+          “{challenge.clue}”
+        </div>
+        <div style={{ fontSize: '0.98rem', color: 'var(--ink-secondary)', lineHeight: 1.4 }}>
+          <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', marginRight: '0.4rem' }}>
+            LIT.
+          </span>
+          <span className="word-specimen" style={{ fontStyle: 'italic' }}>
+            “{challenge.literal}”
+          </span>
+        </div>
       </div>
 
-      {/* Morpheme Tile Tray */}
-      {!solved && (
+      {/* Solved Banner OR Column-Aligned Anvil Slots + Role Columns */}
+      {solved ? (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.55rem',
+            padding: '0.9rem 1rem',
+            borderRadius: 'var(--radius-md)',
+            border: '1.5px solid var(--accent-sage)',
+            background: 'var(--accent-sage-soft)',
+          }}
+        >
+          <Check size={20} style={{ color: 'var(--accent-sage)' }} />
+          <span className="display-word" style={{ fontSize: 'clamp(1.75rem, 5.2vw, 2.2rem)', letterSpacing: '-0.015em' }}>
+            {challenge.solution.map((p, idx) => (
+              <span key={`${p.id}-${idx}`} style={{ color: ROLE_TONE[p.kind].color }}>
+                {p.text}
+              </span>
+            ))}
+          </span>
+        </div>
+      ) : (
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 148px), 1fr))',
-            gap: '0.55rem',
+            gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
+            gap: '0.6rem',
           }}
         >
-          {allTiles.map((tile) => {
-            const isPicked = selectedIds.includes(tile.id);
-            const tone = KIND_TONE[tile.kind];
+          {columns.map((role) => {
+            const tone = ROLE_TONE[role];
+            const slotted = slots[role];
+            const tiles = columnTiles[role];
+
             return (
-              <button
-                key={tile.id}
-                type="button"
-                onClick={() => handleToggleTile(tile.id)}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  gap: '0.18rem',
-                  padding: '0.62rem 0.82rem',
-                  borderRadius: 'var(--radius-md)',
-                  background: isPicked ? 'var(--bg-inset)' : tone.bg,
-                  border: `1.5px solid ${isPicked ? tone.color : 'transparent'}`,
-                  opacity: isPicked ? 0.55 : 1,
-                  textAlign: 'left',
-                  transition: 'opacity 140ms ease, border-color 140ms ease',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '0.4rem' }}>
-                  <span className="word-specimen" style={{ fontSize: '1.14rem', fontWeight: 700, color: tone.color }}>
-                    {tile.kind === 'prefix' ? `${tile.text}-` : tile.kind === 'suffix' ? `-${tile.text}` : tile.text}
-                  </span>
-                  <span style={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.07em', color: tone.color, opacity: 0.85 }}>
-                    {tone.label}
-                  </span>
+              <div key={role} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
+                {/* Column Header Label */}
+                <div
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    color: tone.color,
+                    textAlign: 'center',
+                  }}
+                >
+                  {tone.label}
                 </div>
-                <span style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.25 }}>
-                  {tile.meaning}
-                </span>
-              </button>
+
+                {/* Dashed Anvil Drop Slot — Exact Same Width as Column Below */}
+                <button
+                  type="button"
+                  disabled={!slotted}
+                  onClick={() => slotted && handleClearSlot(role)}
+                  style={{
+                    width: '100%',
+                    minHeight: '46px',
+                    padding: '0.45rem 0.5rem',
+                    borderRadius: 'var(--radius-md)',
+                    border: `1.5px ${slotted ? 'solid' : 'dashed'} ${
+                      isWrongFull ? 'var(--accent-amber)' : slotted ? tone.color : 'var(--border-strong)'
+                    }`,
+                    background: isWrongFull
+                      ? 'var(--accent-amber-soft)'
+                      : slotted
+                        ? 'var(--bg-surface)'
+                        : 'var(--bg-canvas)',
+                    color: isWrongFull ? 'var(--accent-amber)' : slotted ? tone.color : 'var(--ink-muted)',
+                    fontFamily: slotted ? 'var(--font-serif)' : 'var(--font-sans)',
+                    fontSize: slotted ? '1.18rem' : '0.82rem',
+                    fontWeight: 700,
+                    cursor: slotted ? 'pointer' : 'default',
+                    transition: 'all 140ms ease',
+                  }}
+                  title={slotted ? `Remove ${slotted.text}` : undefined}
+                >
+                  {slotted
+                    ? role === 'prefix'
+                      ? `${slotted.text}-`
+                      : role === 'suffix'
+                        ? `-${slotted.text}`
+                        : slotted.text
+                    : '—'}
+                </button>
+
+                {/* Column Fragment Cards (no redundant PREFIX/ROOT/SUFFIX micro-label inside cards) */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                  {tiles.map((tile) => {
+                    const isPicked = slotted?.id === tile.id;
+                    return (
+                      <button
+                        key={tile.id}
+                        type="button"
+                        onClick={() => handleTogglePiece(tile)}
+                        style={{
+                          width: '100%',
+                          minHeight: '68px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'flex-start',
+                          justifyContent: 'center',
+                          gap: '0.16rem',
+                          padding: '0.58rem 0.72rem',
+                          borderRadius: 'var(--radius-md)',
+                          background: isPicked ? 'var(--bg-inset)' : tone.bg,
+                          border: `1.5px solid ${isPicked ? tone.color : 'transparent'}`,
+                          opacity: isPicked ? 0.55 : 1,
+                          textAlign: 'left',
+                          transition: 'opacity 140ms ease, border-color 140ms ease',
+                        }}
+                      >
+                        <span className="word-specimen" style={{ fontSize: '1.12rem', fontWeight: 700, color: tone.color, lineHeight: 1.15 }}>
+                          {role === 'prefix' ? `${tile.text}-` : role === 'suffix' ? `-${tile.text}` : tile.text}
+                        </span>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--ink-secondary)', lineHeight: 1.28 }}>
+                          {tile.meaning}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
         </div>
       )}
 
-      {/* Footer Feedback */}
+      {/* Footer Actions */}
       {!solved ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', minHeight: '24px' }}>
           {isWrongFull ? (
-            <span style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
-              “{forgedWord}” isn’t quite right — tap a slot above to swap
+            <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
+              “{forgedWord}” isn’t quite right — swap any piece above
             </span>
           ) : (
-            <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
-              Tap tiles in order ({selectedIds.length} of {targetCount})
-            </span>
+            <span />
           )}
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem' }}>
-            {selectedIds.length > 0 && (
+            {filledCount > 0 && (
               <button
                 type="button"
-                onClick={() => setSelectedIds([])}
+                onClick={() => setSlots({})}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--ink-secondary)' }}
               >
                 <RotateCcw size={13} /> Clear

@@ -116,15 +116,6 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
     return (
       <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.05rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <button
-            className="bare-icon-btn"
-            onClick={onRandomRoot}
-            title="Random root"
-            aria-label="Jump to random root"
-            style={{ padding: '0.45rem' }}
-          >
-            <Dices size={20} />
-          </button>
           <button className="btn btn-primary btn-sm" onClick={() => onPracticeRoot(activeRoot)}>
             <GraduationCap size={15} /> Practice this root
           </button>
@@ -288,6 +279,28 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
               </button>
             </div>
           )}
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '0.25rem' }}>
+          <button
+            type="button"
+            onClick={onRandomRoot}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              padding: '0.45rem 0.75rem',
+              fontSize: '0.88rem',
+              fontWeight: 500,
+              color: 'var(--ink-muted)',
+              transition: 'color 140ms ease',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--ink-primary)')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--ink-muted)')}
+          >
+            <Dices size={16} />
+            <span>Random root</span>
+          </button>
         </div>
       </div>
     );
@@ -477,7 +490,7 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', display: 'flex', justifyContent: 'space-between' }}>
                     <span>{mastered + learning} of {r.wordIds.length} explored</span>
-                    <span style={{ color: 'var(--root-accent)', fontWeight: 600 }}>Explore →</span>
+                    <span style={{ color: getOriginVisualStyle(r.lang, r.langName).color, fontWeight: 600 }}>Explore →</span>
                   </div>
                 </div>
               </div>

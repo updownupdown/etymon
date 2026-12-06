@@ -1,14 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  BookOpen,
   ChevronLeft,
   ChevronRight,
-  Flame,
-  GraduationCap,
   Grid3X3,
   List,
   MapPin,
-  RefreshCw,
   Volume2,
 } from 'lucide-react';
 import type { IndexEntry } from '../types/lexicon';
@@ -23,7 +19,6 @@ interface IpaLabViewProps {
   onSelectWord: (wordId: string) => void;
 }
 
-type IpaTopMode = 'learn' | 'drill';
 type ChartViewMode = 'groups' | 'mouth' | 'list';
 
 const VOWEL_MAP_ROWS: { height: string; front: string[]; central: string[]; back: string[] }[] = [
@@ -137,19 +132,12 @@ function splitWordByPhoneme(word: string, symbol: string, relativePos: number): 
   };
 }
 
-function countSyllables(ipa: string): number {
-  const dots = (ipa.match(/\./g) || []).length;
-  const stresses = (ipa.match(/[ˈˌ]/g) || []).length;
-  return Math.max(1, dots + 1, stresses);
-}
-
 export const IpaLabView: React.FC<IpaLabViewProps> = ({
   core,
   initialSymbol = null,
   ipaAccent,
   onSelectWord,
 }) => {
-  const [topMode, setTopMode] = useState<IpaTopMode>('learn');
   const [chartMode, setChartMode] = useState<ChartViewMode>('groups');
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 960px)').matches : true
@@ -162,13 +150,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     return null;
   });
   const [mobileModalOpen, setMobileModalOpen] = useState<boolean>(Boolean(initialSymbol));
-
-  // Drill state
-  const [quizSeed, setQuizSeed] = useState(0);
-  const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
-  const [advanceDelayMs, setAdvanceDelayMs] = useState<number>(950);
-  const [drillStreak, setDrillStreak] = useState(0);
-  const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 960px)');
@@ -189,7 +170,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
       const found = lookupPhoneme(initialSymbol);
       if (found) {
         setInspectPhoneme(found);
-        setTopMode('learn');
         if (!window.matchMedia('(min-width: 960px)').matches) {
           setMobileModalOpen(true);
         }
@@ -203,12 +183,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
       setMobileModalOpen(true);
     }
   };
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-    };
-  }, []);
 
   const activeInspectorPhoneme = inspectPhoneme || (isDesktop ? lookupPhoneme('θ') || IPA_PHONEMES[0] : null);
 
@@ -258,91 +232,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     }
     return rows;
   }, [core, activeInspectorPhoneme]);
-
-  const ipaQuiz = useMemo(() => {
-    const pool = core.collections.dailyPool
-      .map((id) => core.indexMap.get(id))
-      .filter((e): e is IndexEntry => Boolean(e && e.ipa && e.word.length >= 4 && e.word.length <= 13));
-    if (pool.length < 4) return null;
-
-    const target = pool[(quizSeed * 19 + 7) % pool.length];
-    const targetSyllables = countSyllables(target.ipa);
-    const firstChar = target.id[0];
-    const lastTwo = target.id.slice(-2);
-
-    const scored: { entry: IndexEntry; score: number }[] = [];
-    for (let i = 0; i < core.index.length; i++) {
-      const cand = core.index[i];
-      if (cand.id === target.id || !cand.ipa) continue;
-      if (Math.abs(cand.word.length - target.word.length) > 2) continue;
-      if (cand.id.slice(0, 5) === target.id.slice(0, 5)) continue;
-
-      let score = 0;
-      if (cand.id[0] === firstChar) score += 5;
-      if (cand.id.slice(-2) === lastTwo) score += 4;
-      if (countSyllables(cand.ipa) === targetSyllables) score += 4;
-      if (cand.word.length === target.word.length) score += 3;
-      if (cand.pos === target.pos) score += 2;
-      if (score >= 9) {
-        scored.push({ entry: cand, score });
-        if (scored.length >= 40) break;
-      }
-    }
-
-    scored.sort((a, b) => b.score - a.score);
-    const distractors: IndexEntry[] = [];
-    for (let i = 0; i < scored.length && distractors.length < 3; i++) {
-      const pick = scored[(i + quizSeed * 3) % scored.length].entry;
-      if (!distractors.some((d) => d.id === pick.id)) {
-        distractors.push(pick);
-      }
-    }
-    let fb = 1;
-    while (distractors.length < 3) {
-      const cand = pool[(quizSeed * 19 + 7 + fb * 13) % pool.length];
-      if (cand.id !== target.id && !distractors.some((d) => d.id === cand.id)) {
-        distractors.push(cand);
-      }
-      fb++;
-    }
-
-    const options = [target, ...distractors].sort(
-      (a, b) =>
-        ((a.id.charCodeAt(1 % a.id.length) + quizSeed * 7) % 17) -
-        ((b.id.charCodeAt(1 % b.id.length) + quizSeed * 7) % 17)
-    );
-    return { target, options };
-  }, [core, quizSeed]);
-
-  const advanceDrill = () => {
-    if (timerRef.current) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    setQuizSeed((s) => s + 1);
-    setQuizAnswer(null);
-  };
-
-  const handleDrillPick = (pickedId: string) => {
-    if (!ipaQuiz) return;
-    if (quizAnswer) {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-      onSelectWord(pickedId);
-      return;
-    }
-
-    const isCorrect = pickedId === ipaQuiz.target.id;
-    const delayMs = isCorrect ? 950 : 2000;
-    setAdvanceDelayMs(delayMs);
-    setQuizAnswer(pickedId);
-    setDrillStreak((s) => (isCorrect ? s + 1 : 0));
-
-    timerRef.current = window.setTimeout(() => {
-      setQuizSeed((s) => s + 1);
-      setQuizAnswer(null);
-      timerRef.current = null;
-    }, delayMs);
-  };
 
   const stepPhoneme = (delta: -1 | 1) => {
     if (!activeInspectorPhoneme) return;
@@ -651,86 +540,70 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
 
   return (
     <div
-      className={topMode === 'drill' ? 'view-enter ipa-drill-stage' : 'view-enter'}
+      className="view-enter"
       style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}
     >
-      {/* Consistent-Height Toggles Row: Learn/Drill + Chart Layout */}
+      {/* Simplified Header Row: Title + Chart Layout Toggle */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <div className="segmented-bar" role="tablist" aria-label="IPA mode">
-          <button
-            role="tab"
-            aria-selected={topMode === 'learn'}
-            className={`segmented-btn ${topMode === 'learn' ? 'active' : ''}`}
-            onClick={() => setTopMode('learn')}
-          >
-            <BookOpen size={15} /> Learn
-          </button>
-          <button
-            role="tab"
-            aria-selected={topMode === 'drill'}
-            className={`segmented-btn ${topMode === 'drill' ? 'active' : ''}`}
-            onClick={() => setTopMode('drill')}
-          >
-            <GraduationCap size={15} /> Drill
-          </button>
+        <div>
+          <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.65rem' }}>
+            IPA Sound Guide
+          </h1>
         </div>
 
-        {topMode === 'learn' && (
-          <div className="segmented-bar" role="tablist" aria-label="IPA chart layout">
-            <button
-              role="tab"
-              aria-selected={chartMode === 'groups'}
-              className={`segmented-btn ${chartMode === 'groups' ? 'active' : ''}`}
-              onClick={() => setChartMode('groups')}
-            >
-              <Grid3X3 size={15} /> Groups
-            </button>
-            <button
-              role="tab"
-              aria-selected={chartMode === 'mouth'}
-              className={`segmented-btn ${chartMode === 'mouth' ? 'active' : ''}`}
-              onClick={() => setChartMode('mouth')}
-            >
-              <MapPin size={15} /> Mouth
-            </button>
-            <button
-              role="tab"
-              aria-selected={chartMode === 'list'}
-              className={`segmented-btn ${chartMode === 'list' ? 'active' : ''}`}
-              onClick={() => setChartMode('list')}
-            >
-              <List size={15} /> List
-            </button>
-          </div>
-        )}
+        <div className="segmented-bar" role="tablist" aria-label="IPA chart layout">
+          <button
+            role="tab"
+            aria-selected={chartMode === 'groups'}
+            className={`segmented-btn ${chartMode === 'groups' ? 'active' : ''}`}
+            onClick={() => setChartMode('groups')}
+          >
+            <Grid3X3 size={15} /> Groups
+          </button>
+          <button
+            role="tab"
+            aria-selected={chartMode === 'mouth'}
+            className={`segmented-btn ${chartMode === 'mouth' ? 'active' : ''}`}
+            onClick={() => setChartMode('mouth')}
+          >
+            <MapPin size={15} /> Mouth
+          </button>
+          <button
+            role="tab"
+            aria-selected={chartMode === 'list'}
+            className={`segmented-btn ${chartMode === 'list' ? 'active' : ''}`}
+            onClick={() => setChartMode('list')}
+          >
+            <List size={15} /> List
+          </button>
+        </div>
       </div>
 
-      {/* LEARN MODE: Desktop (>=960px) Side-by-Side Chart + Sticky Sound Inspector; Mobile (<960px) Full-Width Chart + Modal */}
-      {topMode === 'learn' &&
-        (isDesktop ? (
-          <div className="ipa-desktop-split">
-            {chartCard}
-            {activeInspectorPhoneme && (
-              <aside
-                className="card"
-                aria-label={`Sound details for ${activeInspectorPhoneme.symbol}`}
-                style={{
-                  padding: '1.35rem 1.45rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '1rem',
-                  position: 'sticky',
-                  top: '4.9rem',
-                }}
-              >
-                {renderInspectorHeader(activeInspectorPhoneme)}
-                {renderInspectorBody(activeInspectorPhoneme, false)}
-              </aside>
-            )}
-          </div>
-        ) : (
-          chartCard
-        ))}
+      {/* Desktop (>=960px) Side-by-Side Chart + Sticky Sound Inspector; Mobile (<960px) Full-Width Chart + Modal */}
+      {isDesktop ? (
+        <div className="ipa-desktop-split">
+          {chartCard}
+          {activeInspectorPhoneme && (
+            <aside
+              className="card"
+              aria-label={`Sound details for ${activeInspectorPhoneme.symbol}`}
+              style={{
+                padding: '1.35rem 1.45rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1rem',
+                position: 'sticky',
+                top: '4.9rem',
+              }}
+            >
+              {renderInspectorHeader(activeInspectorPhoneme)}
+              {renderInspectorBody(activeInspectorPhoneme, false)}
+            </aside>
+          )}
+        </div>
+      ) : (
+        chartCard
+      )}
 
       {/* MOBILE SOUND INSPECTOR MODAL (<960px only) */}
       <AppModal
@@ -745,114 +618,6 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
           </div>
         )}
       </AppModal>
-
-      {/* DRILL MODE — Vertically Centered with Equal Space Above & Below */}
-      {topMode === 'drill' && ipaQuiz && (
-        <div className="ipa-drill-wrap">
-          <div style={{ maxWidth: '620px', width: '100%', margin: '0 auto' }}>
-            <div className="card" style={{ padding: '1.5rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '28px' }}>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', height: '28px' }}>
-                  <span className="eyebrow" style={{ color: 'var(--ipa-accent)', lineHeight: 1 }}>IPA Drill</span>
-                  <span
-                    aria-live="polite"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.22rem',
-                      fontSize: '0.88rem',
-                      fontWeight: 700,
-                      color: 'var(--accent-amber)',
-                      lineHeight: 1,
-                      visibility: drillStreak >= 1 ? 'visible' : 'hidden',
-                    }}
-                  >
-                    <Flame size={15} />
-                    <span>{drillStreak}</span>
-                  </span>
-                </div>
-
-                <button className="bare-icon-btn" onClick={advanceDrill} title="Skip" aria-label="Skip drill">
-                  <RefreshCw size={16} />
-                </button>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.55rem', padding: '0.5rem 0', flexWrap: 'wrap' }}>
-                <span className="mono-ipa" style={{ fontSize: 'clamp(1.75rem, 4.5vw, 2.25rem)', fontWeight: 600, color: 'var(--ipa-accent)' }}>
-                  {ipaQuiz.target.ipa}
-                </span>
-                <button
-                  className="bare-icon-btn"
-                  onClick={() => playWordPronunciation(ipaQuiz.target.word, undefined, ipaAccent)}
-                  aria-label="Hear pronunciation hint"
-                >
-                  <Volume2 size={21} />
-                </button>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
-                {ipaQuiz.options.map((opt) => {
-                  const picked = quizAnswer === opt.id;
-                  const isTarget = opt.id === ipaQuiz.target.id;
-                  let bg = 'var(--bg-subtle)';
-                  let border = 'var(--border-subtle)';
-                  let color = 'var(--ink-primary)';
-                  let sweepColor = 'transparent';
-
-                  if (quizAnswer) {
-                    if (isTarget) {
-                      bg = 'var(--accent-sage-soft)';
-                      border = 'var(--accent-sage)';
-                      color = 'var(--accent-sage)';
-                      sweepColor = 'rgba(35, 132, 90, 0.2)';
-                    } else if (picked) {
-                      bg = 'var(--accent-crimson-soft)';
-                      border = 'var(--accent-crimson)';
-                      color = 'var(--accent-crimson)';
-                      sweepColor = 'rgba(194, 59, 67, 0.18)';
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={`${quizSeed}-${opt.id}`}
-                      onClick={() => handleDrillPick(opt.id)}
-                      className="word-specimen"
-                      style={{
-                        position: 'relative',
-                        overflow: 'hidden',
-                        padding: '0.9rem 0.9rem',
-                        borderRadius: 'var(--radius-md)',
-                        background: bg,
-                        border: `1.5px solid ${border}`,
-                        color,
-                        fontSize: '1.24rem',
-                        fontWeight: 600,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        transition: 'border-color 140ms ease, color 140ms ease, background 140ms ease',
-                      }}
-                    >
-                      {picked && (
-                        <span
-                          className="drill-progress-fill"
-                          style={{
-                            background: sweepColor,
-                            animationDuration: `${advanceDelayMs}ms`,
-                          }}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span style={{ position: 'relative', zIndex: 1 }}>{opt.word}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -43,10 +43,20 @@ ROUTES = [
     ("#word/popular", "Word: popular"),
     ("#word/skeletal", "Word: skeletal"),
     ("#word/laryngeal", "Word: laryngeal"),
+    ("#word/particularity", "Word: particularity"),
+    ("#word/polymerization", "Word: polymerization"),
+    ("#word/canal", "Word: canal"),
     ("#roots", "Roots browser"),
     ("#practice", "Practice"),
     ("#sets", "Sets"),
-    ("#games", "Games"),
+    ("#games", "Games lobby"),
+    ("#games/kinship", "Game: Root Kinship"),
+    ("#games/forge", "Game: Word Forge"),
+    ("#games/connections", "Game: Root Connections"),
+    ("#games/cognates", "Game: Cognate Detective"),
+    ("#games/century", "Game: Century Sorter"),
+    ("#games/doublets", "Game: Doublet Matchmaker"),
+    ("#games/ipa", "Game: IPA Sound Sprint"),
     ("#ipa", "IPA Guide"),
 ]
 
@@ -185,6 +195,22 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
     ipa_btn.click()
     page.wait_for_timeout(200)
     check_no_overflow(page, "Word: facially (IPA expanded)", "mobile-360", failures)
+
+    # 4. Verify HeaderBreadcrumb dropdown opens cleanly inside 360px viewport and closes on click outside
+    crumb_btn = page.locator("button[aria-label='Navigation path and history']").first
+    crumb_btn.click()
+    page.wait_for_timeout(150)
+    crumb_menu = page.locator("div[role='dialog'][aria-label='Page hierarchy and recent history']").first
+    if not crumb_menu.is_visible():
+        failures.append("[mobile-360] Header breadcrumb dropdown failed to open")
+    else:
+        cbox = crumb_menu.bounding_box()
+        if not cbox or cbox["x"] < 4 or cbox["x"] + cbox["width"] > 360 - 4:
+            failures.append(f"[mobile-360] Header breadcrumb dropdown overflows viewport: {cbox}")
+        page.mouse.click(340, 24)
+        page.wait_for_timeout(150)
+        if crumb_menu.is_visible():
+            failures.append("[mobile-360] Header breadcrumb dropdown did not close when clicking outside")
 
 
 def main() -> int:

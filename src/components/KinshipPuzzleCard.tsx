@@ -1,15 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check, Compass, RefreshCw, Sparkles } from 'lucide-react';
 import type { KinshipPuzzle } from '../types/lexicon';
+import { getOriginVisualStyle } from './OriginBadge';
 
 interface KinshipPuzzleCardProps {
   puzzle: KinshipPuzzle;
-  solved: boolean;
-  onSolved: (puzzleId: string) => void;
   onNextPuzzle: () => void;
   onSelectWord: (wordId: string) => void;
   onOpenGames?: () => void;
-  isDaily?: boolean;
 }
 
 function deterministicShuffle(items: string[], seed: string): string[] {
@@ -29,12 +27,9 @@ function deterministicShuffle(items: string[], seed: string): string[] {
 
 export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
   puzzle,
-  solved,
-  onSolved,
   onNextPuzzle,
   onSelectWord,
   onOpenGames,
-  isDaily = true,
 }) => {
   const [picked, setPicked] = useState<string[]>([]);
   const [completed, setCompleted] = useState(false);
@@ -45,7 +40,6 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
     [puzzle]
   );
 
-  // Reset local state when puzzle changes
   React.useEffect(() => {
     setPicked([]);
     setCompleted(false);
@@ -53,6 +47,7 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
   }, [puzzle.id]);
 
   const kinSet = useMemo(() => new Set(puzzle.kinWords), [puzzle.kinWords]);
+  const originStyle = getOriginVisualStyle('', puzzle.rootLang);
 
   const togglePick = (w: string) => {
     if (completed) return;
@@ -65,10 +60,8 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
         return prev;
       }
       const next = [...prev, w];
-      // Auto-check as soon as 3 words are selected — no separate Check button needed!
       if (next.length === 3 && next.every((item) => kinSet.has(item))) {
         setCompleted(true);
-        onSolved(puzzle.id);
       }
       return next;
     });
@@ -94,25 +87,10 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-          <Sparkles size={14} style={{ color: 'var(--root-accent)' }} />
-          <span className="eyebrow" style={{ color: 'var(--root-accent)' }}>
-            {isDaily ? 'Daily Root Kinship' : 'Root Kinship'}
+          <Sparkles size={14} style={{ color: originStyle.color }} />
+          <span className="eyebrow" style={{ color: originStyle.color }}>
+            Root Kinship
           </span>
-          {solved && (
-            <span
-              className="chip"
-              style={{
-                background: 'var(--accent-sage-soft)',
-                color: 'var(--accent-sage)',
-                borderColor: 'transparent',
-                padding: '0.1rem 0.5rem',
-                fontSize: '0.7rem',
-                fontWeight: 700,
-              }}
-            >
-              Solved ✓
-            </span>
-          )}
         </div>
 
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
@@ -128,14 +106,14 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
                 color: 'var(--accent)',
               }}
             >
-              More games <ArrowRight size={14} />
+              All games <ArrowRight size={14} />
             </button>
           )}
           <button
             className="bare-icon-btn"
             onClick={onNextPuzzle}
-            aria-label="Shuffle puzzle"
-            title="Try another puzzle"
+            aria-label="New puzzle"
+            title="New random puzzle"
             style={{ padding: '0.32rem' }}
           >
             <RefreshCw size={17} />
@@ -155,13 +133,13 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
             gap: '0.2rem',
             padding: '0.75rem 1rem',
             borderRadius: 'var(--radius-md)',
-            background: 'var(--root-soft)',
+            background: originStyle.bg,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', flexWrap: 'wrap' }}>
             <span
               className="word-specimen"
-              style={{ color: 'var(--root-accent)', fontSize: '1.5rem', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.15 }}
+              style={{ color: originStyle.color, fontSize: '1.5rem', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.15 }}
             >
               {puzzle.rootForm}
             </span>
@@ -245,7 +223,7 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
             </>
           ) : (
             <span style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
-              Tap 3 words ({picked.length} of 3 selected)
+              {picked.length} of 3 selected
             </span>
           )}
         </div>

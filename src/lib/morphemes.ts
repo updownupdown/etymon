@@ -165,6 +165,18 @@ const PREFIXES: AffixDef[] = [
   { form: 'ir', meaning: 'not', minRem: 4, strict: true },
   { form: 'ob', meaning: 'against, toward', minRem: 4, strict: true },
   { form: 're', meaning: 'again, back', minRem: 4, strict: true },
+  { form: 'vaso', meaning: 'vessel, duct', minRem: 3 },
+  { form: 'glyco', meaning: 'sweet, sugar', minRem: 3 },
+  { form: 'haemo', meaning: 'blood', minRem: 3 },
+  { form: 'chromo', meaning: 'color', minRem: 3 },
+  { form: 'helio', meaning: 'sun', minRem: 3 },
+  { form: 'litho', meaning: 'stone', minRem: 3 },
+  { form: 'hepato', meaning: 'liver', minRem: 3 },
+  { form: 'nephro', meaning: 'kidney', minRem: 3 },
+  { form: 'pulmo', meaning: 'lung', minRem: 3 },
+  { form: 'entero', meaning: 'intestine', minRem: 3 },
+  { form: 'myo', meaning: 'muscle', minRem: 3 },
+  { form: 'zoo', meaning: 'animal, living being', minRem: 3 },
   { form: 'un', meaning: 'not, reverse', minRem: 3 },
 ];
 
@@ -172,6 +184,7 @@ const SUFFIXES: AffixDef[] = [
   { form: 'acious', meaning: 'inclined to, full of', minRem: 3 },
   { form: 'itious', meaning: 'characterized by', minRem: 3 },
   { form: 'atious', meaning: 'tending toward', minRem: 3 },
+  { form: 'icity', meaning: 'state or quality of', minRem: 3 },
   { form: 'sexual', meaning: 'relating to sex or attraction', minRem: 3 },
   { form: 'sphere', meaning: 'globe, realm', minRem: 3 },
   { form: 'stasis', meaning: 'standing, stability', minRem: 3 },
@@ -238,6 +251,10 @@ const SUFFIXES: AffixDef[] = [
   { form: 'dom', meaning: 'realm, state, condition', minRem: 3 },
   { form: 'nym', meaning: 'name, word', minRem: 3 },
   { form: 'gen', meaning: 'that which produces', minRem: 3 },
+  { form: 'ine', meaning: 'of or resembling', minRem: 3, strict: true },
+  { form: 'ite', meaning: 'native, follower, or mineral of', minRem: 3, strict: true },
+  { form: 'ian', meaning: 'belonging to, specialist in', minRem: 3, strict: true },
+  { form: 'ean', meaning: 'belonging to, relating to', minRem: 3, strict: true },
   { form: 'ier', meaning: 'one associated with', minRem: 3, strict: true },
   { form: 'eer', meaning: 'one concerned with', minRem: 3, strict: true },
   { form: 'ant', meaning: 'performing or being', minRem: 3, strict: true },
@@ -250,8 +267,11 @@ const SUFFIXES: AffixDef[] = [
   { form: 'ure', meaning: 'act, process, result', minRem: 3, strict: true },
   { form: 'ing', meaning: 'action, process, or quality of', minRem: 3 },
   { form: 'age', meaning: 'collection, act, or state', minRem: 3, strict: true },
+  { form: 'ion', meaning: 'act, process, or state of', minRem: 3, strict: true },
+  { form: 'man', meaning: 'person, practitioner', minRem: 3, strict: true },
   { form: 'al', meaning: 'relating to', minRem: 4, strict: true },
   { form: 'ic', meaning: 'pertaining to', minRem: 4, strict: true },
+  { form: 'in', meaning: 'chemical or substance derived from', minRem: 4, strict: true },
   { form: 'ly', meaning: 'in a manner of', minRem: 4 },
   { form: 'ed', meaning: 'having, characterized by', minRem: 4, strict: true },
   { form: 'er', meaning: 'one who, or more', minRem: 4, strict: true },
@@ -611,7 +631,9 @@ function isCompatibleStem(stem: string, a: string): boolean {
   if (a.endsWith('e') && stem === a.slice(0, -1)) return true;
   if (a.endsWith('y') && stem === `${a.slice(0, -1)}i`) return true;
   if (stem.length === a.length + 1 && stem.startsWith(a) && stem[stem.length - 1] === a[a.length - 1]) return true;
-  if (a.endsWith('le') && stem === a.slice(0, -2)) return true;
+  if (a.endsWith('le') && (stem === a.slice(0, -2) || stem === `${a.slice(0, -2)}il`)) return true;
+  // Latinate -ate -> -at (compensate + -ory -> compensat + ory)
+  if (a.endsWith('ate') && stem === a.slice(0, -1)) return true;
   // Classical noun stem stripping: -on, -um, -us, -is, -os, -a, -es, -en (e.g. skeleton -> skelet)
   const stripped = a.replace(/(?:on|um|us|is|os|es|en|a)$/, '');
   if (stripped.length >= 3 && (stem === stripped || stem === `${stripped}e` || stem === `${stripped}i` || stem === `${stripped}o`)) {
@@ -635,36 +657,44 @@ function isCompatibleStem(stem: string, a: string): boolean {
  * structured `morphemes` was not emitted, e.g.:
  *   "From satisfy + -ing." -> ["satisfy", "-ing"]
  *   "From skeleton + -al." -> ["skeleton", "-al"]
- *   "From astro- + physics." -> ["astro-", "physics"]
+ *   "By surface analysis, compatible + -ity." -> ["compatible", "-ity"]
+ *   "From French banalité, from banal, equivalent to banal + -ity." -> ["banal", "-ity"]
  * Only accepts splits whose spelling actually reconciles with the English word.
  */
 function extractProseMorphemesFromEtymology(word: string, etymologyText: string | undefined): string[] | null {
   if (!etymologyText) return null;
-  const m = etymologyText.match(
-    /(?:^|\.\s+)(?:(?:Derived|Formed)\s+from|From|Equivalent to)\s+(?:(?:New|Late|Medieval)\s+Latin\s+)?([a-zA-Z]+-?)\s*\+\s*(-?[a-zA-Z]+)(?=[\s.,;)(]|$)/i
-  );
-  if (!m) return null;
-  const rawA = m[1].toLowerCase();
-  const rawB = m[2].toLowerCase();
-  const a = rawA.replace(/-/g, '');
-  const b = rawB.replace(/-/g, '');
-  if (a.length < 2 || b.length < 1) return null;
+  const patterns = [
+    /(?:^|[.;]\s+)(?:(?:Derived|Formed)\s+from|From|Equivalent to)\s+(?:(?:New|Late|Medieval)\s+Latin\s+|Middle\s+English\s+)?([a-zA-Z]+-?)(?:\s*\([^)]{1,60}\))?\s*\+\s*(-?[a-zA-Z]+)(?=[\s.,;)(]|$)/i,
+    /\bBy\s+surface\s+analysis,\s+([a-zA-Z]+-?)(?:\s*\([^)]{1,60}\))?\s*\+\s*(-?[a-zA-Z]+)(?=[\s.,;)(]|$)/i,
+    /,\s*equivalent\s+to\s+([a-zA-Z]+-?)(?:\s*\([^)]{1,60}\))?\s*\+\s*(-?[a-zA-Z]+)(?=[\s.,;)(]|$)/i,
+  ];
 
-  // Reject prose noise like "arms + possibly"
-  if (!rawA.endsWith('-') && !rawB.startsWith('-')) {
-    return a + b === word ? [rawA, rawB] : null;
-  }
+  for (const rx of patterns) {
+    const m = etymologyText.match(rx);
+    if (!m) continue;
+    const rawA = m[1].toLowerCase();
+    const rawB = m[2].toLowerCase();
+    const a = rawA.replace(/-/g, '');
+    const b = rawB.replace(/-/g, '');
+    if (a.length < 2 || b.length < 1) continue;
 
-  // Verify prefix split: word starts with a and remainder matches b (or near-match)
-  if (rawA.endsWith('-') && word.startsWith(a) && word.length - a.length >= 3) {
-    return [rawA, rawB];
-  }
+    // Reject prose noise like "arms + possibly"
+    if (!rawA.endsWith('-') && !rawB.startsWith('-')) {
+      if (a + b === word) return [rawA, rawB];
+      continue;
+    }
 
-  // Verify suffix split: word ends with b and stem is compatible with a
-  if (rawB.startsWith('-') && word.endsWith(b) && word.length - b.length >= 3) {
-    const stem = word.slice(0, word.length - b.length);
-    if (isCompatibleStem(stem, a)) {
+    // Verify prefix split: word starts with a and remainder matches b (or near-match)
+    if (rawA.endsWith('-') && word.startsWith(a) && word.length - a.length >= 3) {
       return [rawA, rawB];
+    }
+
+    // Verify suffix split: word ends with b and stem is compatible with a
+    if (rawB.startsWith('-') && word.endsWith(b) && word.length - b.length >= 3) {
+      const stem = word.slice(0, word.length - b.length);
+      if (isCompatibleStem(stem, a)) {
+        return [rawA, rawB];
+      }
     }
   }
 
@@ -938,8 +968,14 @@ function adaptBasePartsToCore(baseParts: MorphemePart[], core: string): Morpheme
   return [...baseParts.slice(0, -1), { ...last, text: newLastText }];
 }
 
+const OBSCURE_SENSE_TAGS = new Set(['obsolete', 'archaic', 'dialectal', 'historical', 'dated', 'rare', 'slang']);
+
 function conciseBaseSense(baseDossier: WordDossier): string | undefined {
-  const raw = baseDossier.senses?.[0]?.gloss;
+  const senses = baseDossier.senses || [];
+  const preferred =
+    senses.find((s) => !(s.tags || []).some((t) => OBSCURE_SENSE_TAGS.has(t.toLowerCase()))) ||
+    senses[0];
+  const raw = preferred?.gloss;
   if (!raw) return undefined;
   let s = raw
     .replace(/\([^)]*\)/g, '')

@@ -1,0 +1,434 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowRight, Check, Earth, Flame, RefreshCw } from 'lucide-react';
+import { CountryFlag } from './CountryFlag';
+
+interface CognateOption {
+  code: string;
+  lang: string;
+  word: string;
+  trueMeaning: string;
+  isFalseFriend: boolean;
+}
+
+interface CognateChallenge {
+  id: string;
+  english: string;
+  englishHint: string;
+  options: CognateOption[];
+  explanation: string;
+}
+
+const CHALLENGES: CognateChallenge[] = [
+  {
+    id: 'gift',
+    english: 'gift',
+    englishHint: 'a present freely given',
+    options: [
+      { code: 'NL', lang: 'Dutch', word: 'gift', trueMeaning: 'donation, gift', isFalseFriend: false },
+      { code: 'SV', lang: 'Swedish', word: 'gåva', trueMeaning: 'gift, present', isFalseFriend: false },
+      { code: 'DA', lang: 'Danish', word: 'gave', trueMeaning: 'gift, present', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'Gift', trueMeaning: 'poison', isFalseFriend: true },
+    ],
+    explanation: 'German “Gift” shifted from “something given” (a dose) to specifically mean “poison” — though it shares the same Proto-Germanic root *gebaną (“to give”)!',
+  },
+  {
+    id: 'embarrassed',
+    english: 'embarrassed',
+    englishHint: 'feeling self-conscious or ashamed',
+    options: [
+      { code: 'FR', lang: 'French', word: 'embarrassé', trueMeaning: 'embarrassed, awkward', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'imbarazzato', trueMeaning: 'embarrassed', isFalseFriend: false },
+      { code: 'PT', lang: 'Portuguese', word: 'embaraçado', trueMeaning: 'embarrassed, tangled', isFalseFriend: false },
+      { code: 'ES', lang: 'Spanish', word: 'embarazada', trueMeaning: 'pregnant', isFalseFriend: true },
+    ],
+    explanation: 'Spanish “embarazada” means “pregnant” (historically “encumbered”), whereas French, Italian, and Portuguese match English “embarrassed”.',
+  },
+  {
+    id: 'library',
+    english: 'library',
+    englishHint: 'a place to borrow books',
+    options: [
+      { code: 'FR', lang: 'French', word: 'bibliothèque', trueMeaning: 'library', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'Bibliothek', trueMeaning: 'library', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'biblioteca', trueMeaning: 'library', isFalseFriend: false },
+      { code: 'ES', lang: 'Spanish', word: 'librería', trueMeaning: 'bookstore (shop)', isFalseFriend: true },
+    ],
+    explanation: 'Spanish “librería” (like French “librairie”) is a bookstore where you buy books, NOT a lending library (“biblioteca”).',
+  },
+  {
+    id: 'actually',
+    english: 'actually',
+    englishHint: 'in truth, in reality',
+    options: [
+      { code: 'DE', lang: 'German', word: 'eigentlich', trueMeaning: 'actually, really', isFalseFriend: false },
+      { code: 'NL', lang: 'Dutch', word: 'eigenlijk', trueMeaning: 'actually, really', isFalseFriend: false },
+      { code: 'SV', lang: 'Swedish', word: 'egentligen', trueMeaning: 'actually', isFalseFriend: false },
+      { code: 'FR', lang: 'French', word: 'actuellement', trueMeaning: 'currently, right now', isFalseFriend: true },
+    ],
+    explanation: 'French “actuellement” (and Spanish “actualmente” / German “aktuell”) means “currently, at the moment” — not “in fact”!',
+  },
+  {
+    id: 'sensible',
+    english: 'sensible',
+    englishHint: 'practical, level-headed, wise',
+    options: [
+      { code: 'DE', lang: 'German', word: 'vernünftig', trueMeaning: 'sensible, reasonable', isFalseFriend: false },
+      { code: 'NL', lang: 'Dutch', word: 'verstandig', trueMeaning: 'sensible, prudent', isFalseFriend: false },
+      { code: 'SV', lang: 'Swedish', word: 'förnuftig', trueMeaning: 'sensible, rational', isFalseFriend: false },
+      { code: 'FR', lang: 'French', word: 'sensible', trueMeaning: 'sensitive, easily hurt', isFalseFriend: true },
+    ],
+    explanation: 'French “sensible” (and Spanish/German “sensible/sensibel”) means “sensitive” — English split the two meanings into “sensible” vs. “sensitive”.',
+  },
+  {
+    id: 'fabric',
+    english: 'fabric',
+    englishHint: 'woven cloth or textile',
+    options: [
+      { code: 'FR', lang: 'French', word: 'tissu', trueMeaning: 'fabric, cloth', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'tessuto', trueMeaning: 'fabric, textile', isFalseFriend: false },
+      { code: 'ES', lang: 'Spanish', word: 'tejido', trueMeaning: 'fabric, weave', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'Fabrik', trueMeaning: 'factory', isFalseFriend: true },
+    ],
+    explanation: 'German “Fabrik” (like French “fabrique” and Spanish “fábrica”) kept Latin fabrica’s meaning of “workshop / factory”, while English narrowed it to cloth.',
+  },
+  {
+    id: 'eventually',
+    english: 'eventually',
+    englishHint: 'in the end, finally',
+    options: [
+      { code: 'FR', lang: 'French', word: 'finalement', trueMeaning: 'finally, eventually', isFalseFriend: false },
+      { code: 'ES', lang: 'Spanish', word: 'finalmente', trueMeaning: 'eventually, finally', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'alla fine', trueMeaning: 'in the end, eventually', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'eventuell', trueMeaning: 'possibly, maybe', isFalseFriend: true },
+    ],
+    explanation: 'German “eventuell” (and French “éventuellement”) means “possibly / perhaps” — never “in the end”!',
+  },
+  {
+    id: 'sympathetic',
+    english: 'sympathetic',
+    englishHint: 'compassionate, feeling pity or concern',
+    options: [
+      { code: 'DE', lang: 'German', word: 'mitfühlend', trueMeaning: 'compassionate, sympathetic', isFalseFriend: false },
+      { code: 'NL', lang: 'Dutch', word: 'meelevend', trueMeaning: 'sympathetic, caring', isFalseFriend: false },
+      { code: 'FR', lang: 'French', word: 'compatissant', trueMeaning: 'compassionate, sympathetic', isFalseFriend: false },
+      { code: 'ES', lang: 'Spanish', word: 'simpático', trueMeaning: 'nice, likeable, friendly', isFalseFriend: true },
+    ],
+    explanation: 'Spanish “simpático” (and French “sympathique” / Italian “simpatico”) means “likeable, charming, friendly” rather than feeling sorrow for someone.',
+  },
+  {
+    id: 'become',
+    english: 'become',
+    englishHint: 'to grow or turn into',
+    options: [
+      { code: 'FR', lang: 'French', word: 'devenir', trueMeaning: 'to become', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'diventare', trueMeaning: 'to become', isFalseFriend: false },
+      { code: 'NL', lang: 'Dutch', word: 'worden', trueMeaning: 'to become', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'bekommen', trueMeaning: 'to receive, get', isFalseFriend: true },
+    ],
+    explanation: 'German “bekommen” means “to get / receive” (causing the famous traveler slip “I become a steak”!), whereas German for “become” is “werden”.',
+  },
+  {
+    id: 'bald',
+    english: 'bald',
+    englishHint: 'lacking hair on the head',
+    options: [
+      { code: 'FR', lang: 'French', word: 'chauve', trueMeaning: 'bald', isFalseFriend: false },
+      { code: 'ES', lang: 'Spanish', word: 'calvo', trueMeaning: 'bald', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'calvo', trueMeaning: 'bald', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'bald', trueMeaning: 'soon', isFalseFriend: true },
+    ],
+    explanation: 'German “bald” means “soon” (cognate with English “bold” — quick, eager!), not hairless (“kahl” / “glatzköpfig”).',
+  },
+  {
+    id: 'pretend',
+    english: 'pretend',
+    englishHint: 'to make believe or act as if',
+    options: [
+      { code: 'ES', lang: 'Spanish', word: 'fingir', trueMeaning: 'to pretend, feign', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'fingere', trueMeaning: 'to pretend', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'vortäuschen', trueMeaning: 'to pretend, feign', isFalseFriend: false },
+      { code: 'FR', lang: 'French', word: 'prétendre', trueMeaning: 'to claim, assert', isFalseFriend: true },
+    ],
+    explanation: 'French “prétendre” means “to claim or maintain” (closer to Latin praetendere, “stretch forth”), rather than playfully making believe.',
+  },
+  {
+    id: 'mist',
+    english: 'mist',
+    englishHint: 'light fog or fine water droplets',
+    options: [
+      { code: 'NL', lang: 'Dutch', word: 'mist', trueMeaning: 'fog, mist', isFalseFriend: false },
+      { code: 'FR', lang: 'French', word: 'brume', trueMeaning: 'mist, haze', isFalseFriend: false },
+      { code: 'ES', lang: 'Spanish', word: 'niebla', trueMeaning: 'mist, fog', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'Mist', trueMeaning: 'manure, rubbish', isFalseFriend: true },
+    ],
+    explanation: 'German “Mist” means “manure, dung, or nonsense” — completely unrelated to Dutch and English “mist” (fine fog)!',
+  },
+  {
+    id: 'brave',
+    english: 'brave',
+    englishHint: 'courageous, fearless in danger',
+    options: [
+      { code: 'FR', lang: 'French', word: 'courageux', trueMeaning: 'brave, courageous', isFalseFriend: false },
+      { code: 'ES', lang: 'Spanish', word: 'valiente', trueMeaning: 'brave, valiant', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'coraggioso', trueMeaning: 'brave, courageous', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'brav', trueMeaning: 'well-behaved, obedient', isFalseFriend: true },
+    ],
+    explanation: 'German “brav” means “good, obedient, well-behaved” (used for children or dogs), not fearless in battle (“mutig / tapfer”).',
+  },
+  {
+    id: 'attend',
+    english: 'attend',
+    englishHint: 'to be present at an event',
+    options: [
+      { code: 'ES', lang: 'Spanish', word: 'asistir', trueMeaning: 'to attend an event', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'teilnehmen', trueMeaning: 'to attend, take part', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'partecipare', trueMeaning: 'to attend, participate', isFalseFriend: false },
+      { code: 'FR', lang: 'French', word: 'attendre', trueMeaning: 'to wait for', isFalseFriend: true },
+    ],
+    explanation: 'French “attendre” means “to wait” (both descend from Latin attendere, “to stretch one’s mind toward” — waiting vs. paying attention!).',
+  },
+  {
+    id: 'deception',
+    english: 'deception',
+    englishHint: 'trickery, deliberate misleading',
+    options: [
+      { code: 'ES', lang: 'Spanish', word: 'engaño', trueMeaning: 'deception, trick', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'Täuschung', trueMeaning: 'deception, illusion', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'inganno', trueMeaning: 'deception, fraud', isFalseFriend: false },
+      { code: 'FR', lang: 'French', word: 'déception', trueMeaning: 'disappointment', isFalseFriend: true },
+    ],
+    explanation: 'French “déception” (and Spanish “decepción”) means “disappointment”, not deceit or fraud (“tromperie”).',
+  },
+  {
+    id: 'chef',
+    english: 'chef',
+    englishHint: 'a professional head cook',
+    options: [
+      { code: 'ES', lang: 'Spanish', word: 'cocinero', trueMeaning: 'cook, chef', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'cuoco', trueMeaning: 'cook, chef', isFalseFriend: false },
+      { code: 'EL', lang: 'Greek', word: 'μάγειρας', trueMeaning: 'cook, chef', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'Chef', trueMeaning: 'boss, manager (any field)', isFalseFriend: true },
+    ],
+    explanation: 'German “Chef” (borrowed from French chef, “head / chief”) simply means “boss” in any office — English kept only the culinary “chef de cuisine” sense!',
+  },
+  {
+    id: 'preservative',
+    english: 'preservative',
+    englishHint: 'substance keeping food fresh',
+    options: [
+      { code: 'DE', lang: 'German', word: 'Konservierungsmittel', trueMeaning: 'food preservative', isFalseFriend: false },
+      { code: 'ES', lang: 'Spanish', word: 'conservante', trueMeaning: 'food preservative', isFalseFriend: false },
+      { code: 'IT', lang: 'Italian', word: 'conservante', trueMeaning: 'food preservative', isFalseFriend: false },
+      { code: 'FR', lang: 'French', word: 'préservatif', trueMeaning: 'condom', isFalseFriend: true },
+    ],
+    explanation: 'French “préservatif” (and Spanish “preservativo”) means “condom” — food preservatives are “conservateurs”!',
+  },
+  {
+    id: 'fast',
+    english: 'fast',
+    englishHint: 'moving quickly, swift',
+    options: [
+      { code: 'NL', lang: 'Dutch', word: 'snel', trueMeaning: 'fast, quick', isFalseFriend: false },
+      { code: 'FR', lang: 'French', word: 'rapide', trueMeaning: 'fast, rapid', isFalseFriend: false },
+      { code: 'ES', lang: 'Spanish', word: 'rápido', trueMeaning: 'fast, quick', isFalseFriend: false },
+      { code: 'DE', lang: 'German', word: 'fast', trueMeaning: 'almost, nearly', isFalseFriend: true },
+    ],
+    explanation: 'German “fast” means “almost / nearly” (evolved from “firmly, very close to”), whereas English “fast” shifted from “firmly” to “vigorously / swiftly”.',
+  },
+];
+
+function seededShuffle<T>(items: T[], seed: number): T[] {
+  const arr = [...items];
+  let s = seed || 1;
+  for (let i = arr.length - 1; i > 0; i--) {
+    s = (Math.imul(s ^ (s >>> 15), 2246822507) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+interface CognateDetectiveGameProps {
+  onSelectWord: (wordId: string) => void;
+  onOpenGames?: () => void;
+}
+
+export const CognateDetectiveGame: React.FC<CognateDetectiveGameProps> = ({
+  onSelectWord,
+  onOpenGames,
+}) => {
+  const [idx, setIdx] = useState(() => Math.floor(Math.random() * CHALLENGES.length));
+  const [wrongClicks, setWrongClicks] = useState<string[]>([]);
+  const [solved, setSolved] = useState(false);
+  const [streak, setStreak] = useState(0);
+
+  const challenge = CHALLENGES[idx % CHALLENGES.length];
+  const options = useMemo(() => seededShuffle(challenge.options, idx * 31 + 17), [challenge, idx]);
+
+  const handlePick = (opt: CognateOption) => {
+    if (solved) return;
+    if (opt.isFalseFriend) {
+      setSolved(true);
+      setStreak((s) => (wrongClicks.length === 0 ? s + 1 : 1));
+    } else if (!wrongClicks.includes(opt.code + opt.word)) {
+      setWrongClicks((prev) => [...prev, opt.code + opt.word]);
+      setStreak(0);
+    }
+  };
+
+  const handleNext = () => {
+    setIdx((cur) => {
+      let next = Math.floor(Math.random() * CHALLENGES.length);
+      if (next === cur) next = (cur + 1) % CHALLENGES.length;
+      return next;
+    });
+    setWrongClicks([]);
+    setSolved(false);
+  };
+
+  return (
+    <div
+      className={`card ${solved ? 'celebrate' : ''}`}
+      style={{ padding: '1.35rem 1.45rem', display: 'flex', flexDirection: 'column', gap: '1.05rem' }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+          <Earth size={15} style={{ color: 'var(--origin-greek)' }} />
+          <span className="eyebrow" style={{ color: 'var(--origin-greek)' }}>Cognate Detective</span>
+          {streak >= 1 && (
+            <span
+              className="chip"
+              style={{
+                background: 'var(--accent-amber-soft)',
+                color: 'var(--accent-amber)',
+                borderColor: 'transparent',
+                padding: '0.1rem 0.5rem',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+              }}
+            >
+              <Flame size={12} /> {streak}
+            </span>
+          )}
+        </div>
+
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+          {onOpenGames && (
+            <button
+              onClick={onOpenGames}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.82rem', fontWeight: 600, color: 'var(--accent)' }}
+            >
+              All games <ArrowRight size={14} />
+            </button>
+          )}
+          <button className="bare-icon-btn" onClick={handleNext} aria-label="Next cognate puzzle" title="New puzzle">
+            <RefreshCw size={17} />
+          </button>
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+        <h3 className="ui-heading" style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>
+          Spot the false friend — which word does NOT match:
+        </h3>
+        <div
+          style={{
+            padding: '0.8rem 1rem',
+            borderRadius: 'var(--radius-md)',
+            background: 'var(--bg-subtle)',
+            display: 'flex',
+            alignItems: 'baseline',
+            gap: '0.6rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => onSelectWord(challenge.english)}
+            className="word-specimen"
+            style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--ink-primary)', padding: 0 }}
+          >
+            {challenge.english}
+          </button>
+          <span style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', fontStyle: 'italic' }}>
+            “{challenge.englishHint}”
+          </span>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '0.65rem' }}>
+        {options.map((opt) => {
+          const key = opt.code + opt.word;
+          const wasWrong = wrongClicks.includes(key);
+          const isWinner = solved && opt.isFalseFriend;
+
+          let bg = 'var(--bg-subtle)';
+          let border = 'var(--border-subtle)';
+          let color = 'var(--ink-primary)';
+
+          if (isWinner) {
+            bg = 'var(--accent-sage-soft)';
+            border = 'var(--accent-sage)';
+            color = 'var(--accent-sage)';
+          } else if (wasWrong) {
+            bg = 'var(--accent-amber-soft)';
+            border = 'var(--accent-amber)';
+            color = 'var(--accent-amber)';
+          }
+
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => handlePick(opt)}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: '0.25rem',
+                padding: '0.78rem 0.95rem',
+                borderRadius: 'var(--radius-md)',
+                background: bg,
+                border: `1.5px solid ${border}`,
+                textAlign: 'left',
+                transition: 'all 140ms ease',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '0.45rem' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <CountryFlag code={opt.code} title={opt.lang} />
+                  <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--ink-muted)' }}>{opt.lang}</span>
+                </span>
+                {isWinner && <Check size={16} style={{ color: 'var(--accent-sage)' }} />}
+              </div>
+              <span className="word-specimen" style={{ fontSize: '1.25rem', fontWeight: 600, color }}>
+                {opt.word}
+              </span>
+              {(solved || wasWrong) && (
+                <span style={{ fontSize: '0.82rem', color: isWinner ? 'var(--accent-sage)' : 'var(--ink-secondary)' }}>
+                  “{opt.trueMeaning}”
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {solved && (
+        <div className="view-enter card-subtle" style={{ padding: '0.95rem 1.1rem', display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+          <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--accent-sage)' }}>
+            Caught the false friend!
+          </div>
+          <p style={{ margin: 0, fontSize: '0.93rem', color: 'var(--ink-secondary)', lineHeight: 1.56 }}>
+            {challenge.explanation}
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button className="btn btn-secondary btn-sm" onClick={handleNext}>
+              Next Round →
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

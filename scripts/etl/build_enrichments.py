@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from typing import Any
 
 # Curated verified first-attestation labels for flagship showcase & curated vocabulary
@@ -378,7 +379,72 @@ CURATED_ROOT_COGNATES: dict[str, list[list[str]]] = {
         ["DE", "German", "nein", "no"],
         ["RU", "Russian", "не (ne)", "not"],
     ],
+    "ine-pro:*pleh₁-": [
+        ["FR", "French", "plein", "full"],
+        ["ES", "Spanish", "lleno", "full"],
+        ["IT", "Italian", "pieno", "full"],
+        ["DE", "German", "voll", "full"],
+        ["EL", "Greek", "πλήρης (plíris)", "full, complete"],
+    ],
+    "ine-pro:*h₁en": [
+        ["FR", "French", "en", "in, into"],
+        ["ES", "Spanish", "en", "in, on"],
+        ["IT", "Italian", "in", "in"],
+        ["DE", "German", "in", "in"],
+        ["EL", "Greek", "εν- (en-)", "in, within"],
+    ],
+    "ine-pro:*ped-": [
+        ["FR", "French", "pied", "foot"],
+        ["ES", "Spanish", "pie", "foot"],
+        ["IT", "Italian", "piede", "foot"],
+        ["DE", "German", "Fuß", "foot"],
+        ["EL", "Greek", "πόδι (pódi)", "foot"],
+    ],
+    "ine-pro:*lewh₁-": [
+        ["FR", "French", "résoudre", "to solve, loosen"],
+        ["ES", "Spanish", "resolver", "to resolve"],
+        ["DE", "German", "los", "loose, free"],
+        ["EL", "Greek", "λύση (lýsi)", "solution, loosening"],
+    ],
+    "ine-pro:*up": [
+        ["FR", "French", "sur", "over, upon"],
+        ["ES", "Spanish", "sobre", "above, over"],
+        ["DE", "German", "auf / über", "up, over"],
+        ["EL", "Greek", "υπέρ (ypér)", "over, beyond"],
+    ],
+    "ine-pro:*smer-": [
+        ["FR", "French", "mérite", "merit, share"],
+        ["ES", "Spanish", "mérito", "merit"],
+        ["IT", "Italian", "merito", "merit"],
+        ["EL", "Greek", "μέρος (méros)", "part, share"],
+    ],
+    "ine-pro:*(s)mer-": [
+        ["FR", "French", "mérite", "merit, share"],
+        ["ES", "Spanish", "mérito", "merit"],
+        ["IT", "Italian", "merito", "merit"],
+        ["EL", "Greek", "μέρος (méros)", "part, share"],
+    ],
 }
+
+# Verified root meaning overrides for roots whose Wiktionary export lacked a gloss or had duplicates
+ROOT_MEANING_FIXES: dict[str, str] = {
+    "ine-pro:*ke": "here, this",
+    "ine-pro:*up": "up, over, from below",
+    "ine-pro:*lewh₁-": "to loosen, divide, untie",
+    "ine-pro:*smer-": "to assign, allot, share",
+    "ine-pro:*(s)mer-": "to assign, allot, share",
+    "ine-pro:*h₂eg-": "to drive, draw, lead",
+    "ine-pro:*h₂el-": "to grow, nourish",
+}
+
+# Greek precomposed vrachy/macron -> plain Greek vowels so Newsreader renders crisp polytonic accents
+GREEK_LENGTH_MAP = str.maketrans({
+    "\u1fb0": "α", "\u1fb1": "α", "\u1fb8": "Α", "\u1fb9": "Α",
+    "\u1fd0": "ι", "\u1fd1": "ι", "\u1fd8": "Ι", "\u1fd9": "Ι",
+    "\u1fe0": "υ", "\u1fe1": "υ", "\u1fe8": "Υ", "\u1fe9": "Υ",
+})
+
+ARCHAIC_VV_RX = re.compile(r"\bvv(?=[aeiouhy])|(?<=[aeiou])vv\b|(?<=[a-z])vv(?=[a-z])", re.I)
 
 # Living languages to extract cleanly from Wiktionary "Cognate with ..." lines
 LIVING_LANGS: list[tuple[str, str, str]] = [
@@ -725,6 +791,53 @@ def extract_auto_formula(word_id: str, dossier: dict[str, Any]) -> list[str] | N
     return [f"{g1} + {g2}", short_modern]
 
 
+def clean_greek_diacritics(text: str) -> str:
+    if not text:
+        return text
+    # Remove detached combining breve (U+0306) and precomposed Latin/Greek breve vowels (ŭ, ĭ, ᾰ, etc.),
+    # then NFC-recompose so polytonic accents sit crisply on Greek & transliterated letters.
+    out = text.translate(GREEK_LENGTH_MAP)
+    out = unicodedata.normalize("NFD", out)
+    out = out.replace("\u0306", "")
+    # Strip combining macron on Greek letters only (keep Latin macrons like ā, ē, ī, ō, ū intact)
+    out = re.sub(r"([\u0370-\u03ff\u1f00-\u1fff])\u0304", r"\1", out)
+    return unicodedata.normalize("NFC", out)
+
+
+def normalize_archaic_quote(text: str) -> str:
+    if not text:
+        return text
+    # Replace archaic long-s (ſ -> s) and Early Modern double-v (vv -> w, e.g. vvhereof -> whereof, novv -> now)
+    out = text.replace("ſ", "s")
+    if "vv" in out or "VV" in out or "Vv" in out:
+        def _rep_vv(m: re.Match[str]) -> str:
+            s = m.group(0)
+            return "W" if s[0].isupper() else "w"
+        out = ARCHAIC_VV_RX.sub(_rep_vv, out)
+    return out
+
+
+def is_archaic_quote(text: str) -> bool:
+    return ("ſ" in text) or bool(ARCHAIC_VV_RX.search(text))
+
+
+def clean_root_meaning(root_id: str, meaning: str) -> str:
+    if root_id in ROOT_MEANING_FIXES:
+        return ROOT_MEANING_FIXES[root_id]
+    if not meaning:
+        return meaning
+    # Deduplicate repeated semicolon clauses like "here; here"
+    parts = [p.strip() for p in meaning.split(";") if p.strip()]
+    seen: set[str] = set()
+    uniq: list[str] = []
+    for p in parts:
+        k = p.lower()
+        if k not in seen:
+            seen.add(k)
+            uniq.append(p)
+    return "; ".join(uniq)
+
+
 def main() -> int:
     data_dir = sys.argv[1] if len(sys.argv) > 1 else "public/data"
     shards_dir = os.path.join(data_dir, "shards")
@@ -737,6 +850,8 @@ def main() -> int:
     cognates_by_word: dict[str, list[list[str]]] = {}
     formulas: dict[str, list[str]] = {}
     root_agg: dict[str, dict[str, list[str]]] = {}
+    stripped_h2el_words: set[str] = set()
+    cleaned_quotes = 0
 
     # Seed root_agg with curated verified living cognates first
     for rid, items in CURATED_ROOT_COGNATES.items():
@@ -745,7 +860,59 @@ def main() -> int:
     for sf in shard_files:
         with open(sf, "r", encoding="utf-8") as fh:
             shard = json.load(fh)
+        shard_dirty = False
+
         for wid, dossier in shard.items():
+            # 1. Strip bogus *h₂el- ("to nourish") suffix pollution caused by Latin -ālis (*h₂élis)
+            lineage = dossier.get("lineage") or []
+            has_bogus_h2elis = any(
+                "h₂élis" in (st.get("form") or "") or "h2elis" in (st.get("form") or "").lower()
+                for st in lineage
+            )
+            if has_bogus_h2elis:
+                root_ids = dossier.get("rootIds") or []
+                if "ine-pro:*h₂el-" in root_ids:
+                    dossier["rootIds"] = [r for r in root_ids if r != "ine-pro:*h₂el-"]
+                    stripped_h2el_words.add(wid)
+                    shard_dirty = True
+                new_lineage = [
+                    st for st in lineage
+                    if not (
+                        (st.get("lang") == "ine-pro" and (st.get("form") or "").startswith("*h₂el"))
+                        or "h₂élis" in (st.get("form") or "")
+                    )
+                ]
+                if len(new_lineage) != len(lineage):
+                    dossier["lineage"] = new_lineage
+                    lineage = new_lineage
+                    shard_dirty = True
+
+            # 2. Clean detached Greek vrachy/breve accents in lineage forms
+            for st in lineage:
+                raw_f = st.get("form") or ""
+                clean_f = clean_greek_diacritics(raw_f)
+                if clean_f != raw_f:
+                    st["form"] = clean_f
+                    shard_dirty = True
+
+            # 3. Prefer modern example quotes over archaic Early Modern quotes and normalize long-s / vv
+            for sense in dossier.get("senses") or []:
+                exs = sense.get("examples")
+                if not exs:
+                    continue
+                if len(exs) > 1:
+                    modern = [e for e in exs if not is_archaic_quote(e)]
+                    archaic = [e for e in exs if is_archaic_quote(e)]
+                    reordered = modern + archaic
+                    if reordered != exs:
+                        exs = reordered
+                        shard_dirty = True
+                norm_exs = [normalize_archaic_quote(e) for e in exs]
+                if norm_exs != sense.get("examples"):
+                    sense["examples"] = norm_exs
+                    cleaned_quotes += 1
+                    shard_dirty = True
+
             att = extract_attestation(wid, dossier)
             if att:
                 attestations[wid] = att
@@ -757,14 +924,49 @@ def main() -> int:
             cogs = extract_living_cognates(dossier.get("etymologyText") or "")
             if cogs:
                 cognates_by_word[wid] = cogs
-                # Also aggregate clean living cognates onto uncurated root families
-                for rid in dossier.get("rootIds") or []:
-                    if rid in CURATED_ROOT_COGNATES:
-                        continue
-                    bucket = root_agg.setdefault(rid, {})
-                    for item in cogs:
-                        if item[0] not in bucket and len(bucket) < 5:
-                            bucket[item[0]] = item
+                # Only aggregate uncurated cognates onto single-root words so compounds never contaminate unrelated roots
+                rids = dossier.get("rootIds") or []
+                if len(rids) == 1:
+                    rid = rids[0]
+                    if rid not in CURATED_ROOT_COGNATES:
+                        bucket = root_agg.setdefault(rid, {})
+                        for item in cogs:
+                            if item[0] not in bucket and len(bucket) < 5:
+                                bucket[item[0]] = item
+
+        if shard_dirty:
+            with open(sf, "w", encoding="utf-8") as fh:
+                json.dump(shard, fh, separators=(",", ":"), ensure_ascii=False)
+
+    # Sanitize roots.json in-place (clean Greek vrachy diacritics, fix duplicate/missing meanings, strip *h₂el- false positives)
+    roots_path = os.path.join(data_dir, "roots.json")
+    if os.path.exists(roots_path):
+        with open(roots_path, "r", encoding="utf-8") as fh:
+            roots_data = json.load(fh)
+        for r in roots_data:
+            r["form"] = clean_greek_diacritics(r.get("form") or "")
+            r["meaning"] = clean_root_meaning(r["id"], r.get("meaning") or "")
+            for b in r.get("branches") or []:
+                b["form"] = clean_greek_diacritics(b.get("form") or "")
+            if r["id"] == "ine-pro:*h₂el-" and stripped_h2el_words:
+                r["wordIds"] = [w for w in (r.get("wordIds") or []) if w not in stripped_h2el_words]
+                r["totalWords"] = len(r["wordIds"])
+                for b in r.get("branches") or []:
+                    b["wordIds"] = [w for w in (b.get("wordIds") or []) if w not in stripped_h2el_words]
+        roots_data.sort(key=lambda r: r.get("totalWords", 0), reverse=True)
+        with open(roots_path, "w", encoding="utf-8") as fh:
+            json.dump(roots_data, fh, separators=(",", ":"), ensure_ascii=False)
+
+    # Sanitize index.json in-place so *h₂el- rootIds stay consistent with shards & roots.json
+    index_path = os.path.join(data_dir, "index.json")
+    if os.path.exists(index_path) and stripped_h2el_words:
+        with open(index_path, "r", encoding="utf-8") as fh:
+            raw_idx = json.load(fh)
+        for row in raw_idx:
+            if row[0] in stripped_h2el_words and "ine-pro:*h₂el-" in row[6]:
+                row[6] = [rid for rid in row[6] if rid != "ine-pro:*h₂el-"]
+        with open(index_path, "w", encoding="utf-8") as fh:
+            json.dump(raw_idx, fh, separators=(",", ":"), ensure_ascii=False)
 
     # Sort cognates cleanly by language display priority
     lang_priority = {"FR": 1, "ES": 2, "IT": 3, "PT": 4, "DE": 5, "NL": 6, "EL": 7, "SV": 8, "NO": 9, "DA": 10}
@@ -785,10 +987,9 @@ def main() -> int:
     with open(for_path, "w", encoding="utf-8") as fh:
         json.dump(formulas, fh, separators=(",", ":"), ensure_ascii=False)
 
-    # Also build compact boot.json (~45 KB gz) for instant cellular first paint
+    # Also build compact boot.json (~55 KB gz) for instant cellular first paint
     manifest_path = os.path.join(data_dir, "manifest.json")
     collections_path = os.path.join(data_dir, "collections.json")
-    index_path = os.path.join(data_dir, "index.json")
     boot_path = os.path.join(data_dir, "boot.json")
     boot_summary = ""
     if os.path.exists(manifest_path) and os.path.exists(collections_path) and os.path.exists(index_path):
@@ -831,9 +1032,10 @@ def main() -> int:
         boot_summary = f", boot.json ({len(boot_index)} words, {os.path.getsize(boot_path):,} B)"
 
     print(
-        f"Built enrichments: {len(attestations)} attestations ({os.path.getsize(att_path):,} B), "
+        f"Built enrichments & sanitized data: {len(attestations)} attestations ({os.path.getsize(att_path):,} B), "
         f"{len(by_root)} root cognate sets + {len(cognates_by_word)} word cognate sets ({os.path.getsize(cog_path):,} B), "
-        f"{len(formulas)} word formulas ({os.path.getsize(for_path):,} B){boot_summary}"
+        f"{len(formulas)} word formulas ({os.path.getsize(for_path):,} B), "
+        f"stripped {len(stripped_h2el_words)} bogus *h₂el- links, normalized {cleaned_quotes} quote lists{boot_summary}"
     )
     return 0
 
