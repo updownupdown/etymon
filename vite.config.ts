@@ -14,8 +14,8 @@ export default defineConfig(({ mode }) => {
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Etyma — English Etymology, IPA & Vocabulary Atlas',
-        short_name: 'Etyma',
+        name: 'Etymon — English Etymology, IPA & Vocabulary Atlas',
+        short_name: 'Etymon',
         description: 'Explore English word roots, interactive etymology constellations, IPA pronunciation, and FSRS spaced repetition.',
         theme_color: '#F6F7F9',
         background_color: '#F6F7F9',
@@ -50,7 +50,7 @@ export default defineConfig(({ mode }) => {
             urlPattern: /\/data\/(manifest|boot|index|roots|collections|attestations|cognates|formulas)\.json$/,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'etyma-core-data-v2',
+              cacheName: 'etymon-core-data-v1',
               expiration: {
                 maxEntries: 16,
                 maxAgeSeconds: 60 * 60 * 24 * 30
@@ -61,7 +61,7 @@ export default defineConfig(({ mode }) => {
             urlPattern: /\/data\/shards\/.*\.json$/,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'etyma-lexicon-shards-v2',
+              cacheName: 'etymon-lexicon-shards-v1',
               expiration: {
                 maxEntries: 128,
                 maxAgeSeconds: 60 * 60 * 24 * 60
@@ -72,7 +72,7 @@ export default defineConfig(({ mode }) => {
             urlPattern: /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/transcoded\/.*\.mp3$/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'etyma-audio-on-demand-v1',
+              cacheName: 'etymon-audio-on-demand-v1',
               expiration: {
                 maxEntries: 120,
                 maxAgeSeconds: 60 * 60 * 24 * 7

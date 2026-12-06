@@ -1,4 +1,4 @@
-name: Deploy Etyma PWA to GitHub Pages
+name: Deploy Etymon PWA to GitHub Pages
 
 on:
   push:
@@ -47,7 +47,7 @@ jobs:
           python3 scripts/etl/build_enrichments.py public/data
           ls -lh public/data/manifest.json public/data/attestations.json public/data/cognates.json public/data/formulas.json
 
-      - name: Build Etyma PWA
+      - name: Build Etymon PWA
         env:
           VITE_BASE_PATH: '/${{ github.event.repository.name }}/'
         run: npm run build

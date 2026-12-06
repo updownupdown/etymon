@@ -110,9 +110,9 @@ export const HeaderBreadcrumb: React.FC<HeaderBreadcrumbProps> = ({
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', minWidth: '116px' }}>
       {isHome ? (
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-          <div className="brand-btn" aria-label="Etyma">
+          <div className="brand-btn" aria-label="Etymon">
             <img src={`${baseUrl}favicon.svg`} alt="" className="brand-mark" />
-            <span className="brand-name">Etyma</span>
+            <span className="brand-name">Etymon</span>
           </div>
           {history.length > 1 && (
             <button

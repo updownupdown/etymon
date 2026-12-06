@@ -154,7 +154,7 @@ export function getAvailableKinshipCount(core: LexiconCore): number {
 
 /**
  * Generates an infinite stream of Root Kinship challenges combining the curated starter puzzles
- * with procedurally synthesized puzzles from Etyma's full PIE / Latin / Greek root graph.
+ * with procedurally synthesized puzzles from Etymon's full PIE / Latin / Greek root graph.
  */
 export function getKinshipPuzzle(core: LexiconCore, stepIndex: number): KinshipPuzzle | null {
   const curated = core.collections.kinshipPuzzles;

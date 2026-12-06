@@ -332,7 +332,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
             Word Games
           </h1>
           <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', marginTop: '0.28rem' }}>
-            Seven quick etymology &amp; phonetics puzzles powered by Etyma’s lexicon.
+            Seven quick etymology &amp; phonetics puzzles powered by Etymon’s lexicon.
           </div>
         </div>
 

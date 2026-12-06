@@ -1,4 +1,4 @@
-# Etyma
+# Etymon
 
 An installable Progressive Web App (PWA) for deeply exploring the English language—vocabulary, etymology constellations, IPA pronunciation, and spaced-repetition mastery—built from pre-compiled English Wiktionary data and deployed statically to GitHub Pages.
 
@@ -24,7 +24,7 @@ npm run dev
 ## GitHub Actions & Deployment
 
 1. **[`.github/workflows/data-refresh.yml`](.github/workflows/data-refresh.yml)** runs monthly (or manually via *Run workflow*) to compile the latest Kaikki.org Wiktionary dump into `lexicon-bundle.tar.gz` and publish it to the `lexicon-latest` GitHub Release.
-2. **[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)** runs on every push to `main`, fetches `lexicon-bundle.tar.gz` (or builds fresh if absent), builds the Vite PWA with `VITE_BASE_PATH=/etyma/`, and deploys to GitHub Pages.
+2. **[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)** runs on every push to `main`, fetches `lexicon-bundle.tar.gz` (or builds fresh if absent), builds the Vite PWA with `VITE_BASE_PATH=/etymon/`, and deploys to GitHub Pages.
 
 ## Data License & Attribution
 

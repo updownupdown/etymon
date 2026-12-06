@@ -360,7 +360,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     <AppModal
       open={open}
       onClose={onClose}
-      ariaLabel="Search Etyma"
+      ariaLabel="Search Etymon"
       headerContent={searchHeader}
       bodyPadding="0"
     >

@@ -103,7 +103,7 @@ export function loadLexiconCore(): Promise<LexiconCore> {
       ]);
 
       if (!manifestRes.ok || !indexRes.ok || !rootsRes.ok || !collectionsRes.ok) {
-        throw new Error('Failed to load Etyma lexicon dataset. Make sure public/data/ is built.');
+        throw new Error('Failed to load Etymon lexicon dataset. Make sure public/data/ is built.');
       }
 
       const [manifest, rawIndex, roots, collections] = (await Promise.all([
@@ -306,8 +306,8 @@ export async function downloadFullOfflinePack(
   let succeeded = 0;
   onProgress(0, total);
 
-  const shardCacheStore = typeof caches !== 'undefined' ? await caches.open('etyma-lexicon-shards-v1') : null;
-  const coreCacheStore = typeof caches !== 'undefined' ? await caches.open('etyma-core-data-v1') : null;
+  const shardCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-lexicon-shards-v1') : null;
+  const coreCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-core-data-v1') : null;
 
   // Also cache Tier B enrichment files so offline dossiers include attestations, cognates & word formulas
   if (coreCacheStore) {
@@ -357,7 +357,7 @@ export async function downloadFullOfflinePack(
 export async function getCachedShardCount(manifest: LexiconManifest): Promise<number> {
   if (typeof caches === 'undefined') return shardCache.size;
   try {
-    const cache = await caches.open('etyma-lexicon-shards-v1');
+    const cache = await caches.open('etymon-lexicon-shards-v1');
     const keys = await cache.keys();
     return Math.min(manifest.shardCount, keys.length);
   } catch {

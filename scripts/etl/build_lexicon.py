@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Etyma Wiktionary ETL Pipeline
+Etymon Wiktionary ETL Pipeline
 =============================
 Streams pre-extracted English Wiktionary JSONL.gz from Kaikki.org (Wiktextract)
 and compiles a lean, structured, sharded static lexicon for GitHub Pages + PWA.
@@ -591,7 +591,7 @@ def download_kaikki(cache_path: Path) -> Path:
 
     print(f"[ETL] Downloading {KAIKKI_EN_URL} -> {cache_path} ...")
     tmp = cache_path.with_suffix(".tmp")
-    req = urllib.request.Request(KAIKKI_EN_URL, headers={"User-Agent": "Etyma-ETL/1.0 (+https://github.com/updownupdown/etyma)"})
+    req = urllib.request.Request(KAIKKI_EN_URL, headers={"User-Agent": "Etymon-ETL/1.0 (+https://github.com/updownupdown/etymon)"})
     with urllib.request.urlopen(req, timeout=120) as resp, open(tmp, "wb") as out:
         total = int(resp.headers.get("Content-Length") or 0)
         done = 0
@@ -1171,7 +1171,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build Etyma static lexicon from Kaikki.org Wiktionary dump")
+    parser = argparse.ArgumentParser(description="Build Etymon static lexicon from Kaikki.org Wiktionary dump")
     parser.add_argument("--mode", choices=["full", "seed"], default="full")
     parser.add_argument("--out", type=Path, default=Path("public/data"))
     parser.add_argument("--max-words", type=int, default=28000)

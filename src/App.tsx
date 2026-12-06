@@ -370,7 +370,7 @@ export function App() {
     await installPrompt.prompt();
     const { outcome } = await installPrompt.userChoice;
     if (outcome === 'accepted') {
-      showToast('Etyma installed as an app!');
+      showToast('Etymon installed as an app!');
     }
     setInstallPrompt(null);
   };
@@ -813,7 +813,7 @@ export function App() {
   if (loadError) {
     return (
       <div style={{ maxWidth: '520px', margin: '15vh auto', padding: '2rem', textAlign: 'center' }} className="card">
-        <h1 className="ui-heading">Could not load Etyma lexicon</h1>
+        <h1 className="ui-heading">Could not load Etymon lexicon</h1>
         <p style={{ color: 'var(--ink-secondary)' }}>{loadError}</p>
       </div>
     );
@@ -831,8 +831,8 @@ export function App() {
           gap: '0.85rem',
         }}
       >
-        <img src={`${BASE}favicon.svg`} alt="Etyma" style={{ width: 50, height: 50, borderRadius: 12 }} />
-        <div className="ui-heading" style={{ fontSize: '1.55rem' }}>Etyma</div>
+        <img src={`${BASE}favicon.svg`} alt="Etymon" style={{ width: 50, height: 50, borderRadius: 12 }} />
+        <div className="ui-heading" style={{ fontSize: '1.55rem' }}>Etymon</div>
         <div style={{ fontSize: '0.94rem', color: 'var(--ink-muted)' }}>
           Loading lexicon…
         </div>
@@ -847,7 +847,7 @@ export function App() {
 
   const headerSectionTitle: string =
     tab === 'home'
-      ? 'Etyma'
+      ? 'Etymon'
       : tab === 'roots'
         ? selectedRootId
           ? 'Root'

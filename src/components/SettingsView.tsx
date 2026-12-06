@@ -118,10 +118,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `etyma-backup-${todayKey()}.json`;
+    a.download = `etymon-backup-${todayKey()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    onToast('Exported your Etyma backup JSON.');
+    onToast('Exported your Etymon backup JSON.');
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -133,7 +133,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       onImportComplete();
       onToast('Backup restored successfully!');
     } catch {
-      onToast('Could not import file — make sure it is a valid Etyma JSON backup.');
+      onToast('Could not import file — make sure it is a valid Etymon JSON backup.');
     } finally {
       e.target.value = '';
     }
@@ -202,17 +202,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div style={{ maxWidth: '500px' }}>
           <div className="eyebrow" style={{ color: 'var(--accent)' }}>Install App</div>
           <div style={{ fontWeight: 600, fontSize: '1.02rem', marginTop: '0.2rem' }}>
-            Install Etyma on your device
+            Install Etymon on your device
           </div>
           <p style={{ margin: '0.22rem 0 0', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
             {canInstallPwa
-              ? 'Launch Etyma full-screen from your home screen or desktop dock with offline support.'
-              : 'Use your browser’s “Install App” or “Add to Home Screen” menu to install Etyma as a standalone PWA.'}
+              ? 'Launch Etymon full-screen from your home screen or desktop dock with offline support.'
+              : 'Use your browser’s “Install App” or “Add to Home Screen” menu to install Etymon as a standalone PWA.'}
           </p>
         </div>
         {canInstallPwa && (
           <button className="btn btn-primary btn-sm" onClick={onInstallPwa}>
-            <Smartphone size={15} /> Install Etyma
+            <Smartphone size={15} /> Install Etymon
           </button>
         )}
       </div>

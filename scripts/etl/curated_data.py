@@ -1,4 +1,4 @@
-"""Curated linguistic metadata, root glosses, doublets, tracks, and puzzles for Etyma."""
+"""Curated linguistic metadata, root glosses, doublets, tracks, and puzzles for Etymon."""
 
 LANG_NAMES = {
     "ine-pro": "Proto-Indo-European",

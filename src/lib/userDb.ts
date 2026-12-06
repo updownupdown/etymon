@@ -24,6 +24,7 @@ interface EtymaDB extends DBSchema {
   };
 }
 
+// Keep existing IndexedDB name so saved words & FSRS progress carry over seamlessly on updownupdown.github.io
 const DB_NAME = 'etyma-user-db';
 const DB_VERSION = 1;
 
@@ -330,7 +331,7 @@ export async function exportUserBackup(): Promise<UserExportPayload> {
 
 export async function importUserBackup(payload: UserExportPayload): Promise<void> {
   if (!payload || payload.schemaVersion !== 1 || !Array.isArray(payload.words)) {
-    throw new Error('Invalid Etyma backup file.');
+    throw new Error('Invalid Etymon backup file.');
   }
   const db = await getDb();
   const tx = db.transaction(['words', 'activity', 'meta'], 'readwrite');

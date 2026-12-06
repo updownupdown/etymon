@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Automated mobile-first responsive layout & regression test suite for Etyma.
+Automated mobile-first responsive layout & regression test suite for Etymon.
 
 Verifies across narrow Android (360x800), iPhone (390x844), and Desktop (1280x800):
   1. Zero page-level horizontal overflow on every route (Home, Word dossiers including
@@ -315,7 +315,9 @@ def main() -> int:
         if os.path.exists(index_html):
             with open(index_html, "r", encoding="utf-8") as fh:
                 html_text = fh.read()
-            if "/etyma/assets/" in html_text:
+            if "/etymon/assets/" in html_text:
+                base_path = "/etymon/"
+            elif "/etyma/assets/" in html_text:
                 base_path = "/etyma/"
         env = os.environ.copy()
         env["VITE_BASE_PATH"] = base_path
