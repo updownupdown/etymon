@@ -431,15 +431,91 @@ CURATED_ROOT_COGNATES: dict[str, list[list[str]]] = {
         ["IT", "Italian", "merito", "merit"],
         ["EL", "Greek", "μέρος (méros)", "part, share"],
     ],
+    "ine-pro:*krey-": [
+        ["FR", "French", "cribler", "to sift, screen"],
+        ["ES", "Spanish", "criterio", "criterion"],
+        ["DE", "German", "rein", "pure, sifted"],
+        ["EL", "Greek", "κρίνω (kríno)", "to judge, separate"],
+    ],
+    "ine-pro:*terh₂-": [
+        ["FR", "French", "traverser", "to cross"],
+        ["ES", "Spanish", "través", "across"],
+        ["DE", "German", "durch", "through"],
+        ["HI", "Hindi", "अवतार (avatār)", "crossing down, avatar"],
+    ],
+    "ine-pro:*mey- (change)": [
+        ["FR", "French", "muer", "to molt, change"],
+        ["ES", "Spanish", "mudar", "to change, move"],
+        ["IT", "Italian", "mutare", "to change"],
+        ["DE", "German", "gemein", "common, shared"],
+    ],
+    "ine-pro:*gʷreh₂-": [
+        ["FR", "French", "grave", "serious, heavy"],
+        ["ES", "Spanish", "grave", "heavy, serious"],
+        ["IT", "Italian", "greve", "heavy"],
+        ["EL", "Greek", "βαρύς (varýs)", "heavy"],
+        ["HI", "Hindi", "गुरु (guru)", "weighty, teacher"],
+    ],
+    "ine-pro:*h₁ey-": [
+        ["FR", "French", "ir-", "to go (fut. irai)"],
+        ["ES", "Spanish", "ir", "to go"],
+        ["IT", "Italian", "ire", "to go"],
+        ["RU", "Russian", "идти (idtí)", "to go, walk"],
+    ],
+    "ine-pro:*bʰeydʰ-": [
+        ["FR", "French", "foi", "faith, trust"],
+        ["ES", "Spanish", "fe", "faith"],
+        ["IT", "Italian", "fede", "faith, trust"],
+        ["DE", "German", "bitten", "to ask, entreat"],
+        ["EL", "Greek", "πείθω (peítho)", "to persuade"],
+    ],
+    "ine-pro:*deh₃-": [
+        ["FR", "French", "donner", "to give"],
+        ["ES", "Spanish", "dar", "to give"],
+        ["IT", "Italian", "dare", "to give"],
+        ["EL", "Greek", "δίδω (dído)", "to give"],
+        ["RU", "Russian", "дать (dat')", "to give"],
+    ],
+    "ine-pro:*h₃ed-": [
+        ["FR", "French", "dent", "tooth"],
+        ["ES", "Spanish", "diente", "tooth"],
+        ["IT", "Italian", "dente", "tooth"],
+        ["DE", "German", "Zahn", "tooth"],
+        ["EL", "Greek", "δόντι (dónti)", "tooth"],
+    ],
+    "ine-pro:*h₁ep-": [
+        ["FR", "French", "œuvre", "work, opus"],
+        ["ES", "Spanish", "obra", "work"],
+        ["IT", "Italian", "opera", "work"],
+        ["DE", "German", "üben", "to practice"],
+    ],
+    "ine-pro:*de": [
+        ["FR", "French", "de", "of, from"],
+        ["ES", "Spanish", "de", "of, from"],
+        ["IT", "Italian", "di / da", "of, from"],
+        ["DE", "German", "zu", "to, toward"],
+    ],
+    "gem-pro:*un-": [
+        ["DE", "German", "un-", "not, un-"],
+        ["NL", "Dutch", "on-", "not, un-"],
+        ["SV", "Swedish", "o-", "not, un-"],
+        ["DA", "Danish", "u-", "not, un-"],
+    ],
+    "gem-pro:*uber": [
+        ["DE", "German", "über", "over, above"],
+        ["NL", "Dutch", "over", "over"],
+        ["SV", "Swedish", "över", "over"],
+        ["DA", "Danish", "over", "over"],
+    ],
 }
 
-# Verified root meaning overrides for roots whose Wiktionary export lacked a gloss or had duplicates
+# Verified root meaning overrides for homonym PIE roots & roots whose Wiktionary export lacked a gloss
 ROOT_MEANING_FIXES: dict[str, str] = {
     "ine-pro:*ke": "here, this",
     "ine-pro:*up": "up, over, from below",
     "ine-pro:*lewh₁-": "to loosen, divide, untie",
-    "ine-pro:*smer-": "to assign, allot, share",
-    "ine-pro:*(s)mer-": "to assign, allot, share",
+    "ine-pro:*smer-": "to remember, care for; allot",
+    "ine-pro:*(s)mer-": "to remember, care for; allot",
     "ine-pro:*h₂eg-": "to drive, draw, lead",
     "ine-pro:*h₂el-": "to grow, nourish",
     "itc-pro:*wre-": "back, again",
@@ -448,7 +524,33 @@ ROOT_MEANING_FIXES: dict[str, str] = {
     "ine-pro:*h₂ep": "off, away",
     "ine-pro:*h₁ep-": "to take, seize; work",
     "ine-pro:*keh₂p-": "to grasp, seize",
-    "ine-pro:*mon-": "neck, projection; warn",
+    "ine-pro:*mon-": "man, person",
+    "ine-pro:*deh₃-": "to give",
+    "ine-pro:*peh₃-": "to drink",
+    "ine-pro:*h₃ekʷ-": "to see; eye",
+    "ine-pro:*delh₁-": "to split, cut, hurt",
+    "ine-pro:*h₂erg-": "white, shining, silver",
+    "ine-pro:*h₂engʰ-": "narrow, tight, constricted",
+    "ine-pro:*bʰewgʰ-": "to bend, curve",
+    "ine-pro:*negʷ-": "naked, bare",
+    "ine-pro:*meh₂-": "good, timely, seasonable",
+    "ine-pro:*h₁ers-": "to wander, stray, flow",
+    "ine-pro:*h₁rewdʰ-": "red, ruddy",
+    "ine-pro:*h₂ey-": "vital force, life, age",
+    "ine-pro:*mer-": "to die, disappear",
+    "ine-pro:*ker-": "to grow; horn, head",
+    "ine-pro:*seh₁-": "to sow, plant",
+    "ine-pro:*kley-": "to lean, slope, incline",
+    "ine-pro:*mel-": "strong, great, many; soft",
+    "ine-pro:*sel-": "to jump, leap",
+    "ine-pro:*bʰewg-": "to flee; to enjoy, use",
+    "ine-pro:*dewh₂-": "to fit, prepare, be able",
+    "ine-pro:*gʰeh₁bʰ-": "to grab, take, have",
+    "ine-pro:*bʰeg-": "to bend, curve, break; ridge",
+    "ine-pro:*kerh₃-der": "to burn, glow (charcoal)",
+    "ine-pro:*dem-": "to build; house, household",
+    "ine-pro:*krep-": "body, form",
+    "ine-pro:*wes-": "to clothe, wear; to dwell",
     "gem-pro:*missaz": "amiss, wrong, divergent",
     "ine-pro:*per-der": "forward, through, across",
     "la:inter": "between, among",
@@ -466,7 +568,6 @@ ROOT_MEANING_FIXES: dict[str, str] = {
     "itc-pro:*en": "in, into",
     "ine-pro:*bʰeg-der": "back, curve",
     "ine-pro:*mey-der": "small, diminish",
-    "ine-pro:*kerh₃-der": "horn, head, top",
     "gem-pro:*anda-": "against, opposite, un-",
     "grc:αντι (anti)": "against, opposite",
     "la:seco": "to cut, divide",
@@ -499,7 +600,7 @@ ROOT_MEANING_FIXES: dict[str, str] = {
     "ine-pro:*(s)meh₂-": "to beckon, gesture, signal",
     "ine-pro:*(s)kreybʰ-": "to scratch, incise, write",
     "ine-pro:*h₂yew-": "vital force, right, law",
-    "ine-pro:*yew-": "to blend, bind, law",
+    "ine-pro:*yew-": "grain, barley; to bind",
     "ine-pro:*keyh₂-": "to set in motion, stir",
     "grc:μονος (monos)": "alone, single, one",
     "grc:υπερ (huper)": "over, above, beyond",
@@ -536,6 +637,114 @@ ROOT_MEANING_FIXES: dict[str, str] = {
     "la:statu": "standing, position, state",
     "ar:كحل (kuhl)": "antimony powder, kohl",
     "fro:siute": "following, retinue, suit",
+    # Remaining 4–6 word roots rescued for ~100% >=4w coverage
+    "ine-pro:*(h)reh₁-": "to count, reckon, think",
+    "ine-pro:*(s)kend-": "to shine, glow, gleam",
+    "ine-pro:*(s)leg-": "to be slack, languid",
+    "ine-pro:*gʰrey-": "to smear, rub, anoint",
+    "ine-pro:*h₁wers-": "to rain, wet, bedew",
+    "ine-pro:*kʷetwor": "four",
+    "ine-pro:*s(w)e": "oneself, apart",
+    "ine-pro:*treb-der": "dwelling, settlement; attend to",
+    "gem-pro:*bindana": "to bind, tie",
+    "gem-pro:*boks": "beech tablet, book",
+    "gem-pro:*domaz": "judgment, law, state (-dom)",
+    "gem-pro:*selbaz": "self, same",
+    "gem-pro:*windaz": "wind",
+    "grc:γιγνωσκω (gignosko)": "to come to know, perceive",
+    "grc:γλυκυς (glukus)": "sweet",
+    "grc:ζωος (zoos)": "alive, living",
+    "grc:κεντρον (kentron)": "sharp point, center",
+    "grc:μακρος (makros)": "long, large",
+    "grc:μικρο- (mikro-)": "small, minute",
+    "grc:μικρος (mikros)": "small, little",
+    "grc:φαος (phaos)": "light, daylight",
+    "grc:ψευδω (pseudo)": "to lie, deceive, falsify",
+    "grc:ιακωβ (iakob)": "Jacob, James",
+    "la:ammon": "Ammon (salt of Ammon)",
+    "la:acidu": "sour, sharp, acidic",
+    "la:stabili": "firm, steadfast, stable",
+    "ar:لبان جاوي (luban jawiyy)": "Javanese frankincense (benzoin)",
+    "fro:esmovoir": "to stir up, move emotionally",
+    "la-med:alcohol": "fine powder; distilled essence",
+    "es:caribe": "Carib people",
+    "ine-pro:*(s)merd-": "to bite, sting, hurt",
+    "ine-pro:*(s)peyk-": "speckled bird, magpie",
+    "ine-pro:*bʰeh₂gosder": "beech tree",
+    "ine-pro:*bʰrewhg-": "to enjoy, use; agricultural produce",
+    "ine-pro:*deks-": "right (hand), skillful",
+    "ine-pro:*h₁ndom": "within, inside",
+    "ine-pro:*h₂ner": "man, vital force, vigor",
+    "ine-pro:*h₂egeti": "to drive, lead, act",
+    "ine-pro:*peys-": "to crush, pound, grind",
+    "ine-pro:*samdʰos": "sand",
+    "ine-pro:*klewh-der": "to hear; famous",
+    "gem-pro:*budaga": "body, trunk",
+    "gem-pro:*dwergaz": "dwarf",
+    "gem-pro:*samþuz /*samftuz": "soft, gentle, smooth",
+    "grc:βακτηρια (bakteria)": "staff, cane, rod",
+    "grc:κρι- (kri-)": "to separate, judge, decide",
+    "grc:αντι- (anti-)": "against, opposite",
+    "la:denarius": "containing ten; silver coin",
+    "la:generalis": "of a kind, general",
+    "la:metior": "to measure, mete out",
+    "la:electrum": "amber",
+    "ar:جاوي (jawiyy)": "Javanese (benzoin resin)",
+    "ang:dweorg": "dwarf",
+    "fro:richard": "Richard (strong in rule)",
+    "fro:date": "date, given time",
+    "itc-pro:*trans": "across, beyond",
+    "ine-pro:*h₃negʰ-": "nail, claw, hoof",
+    "ine-pro:*keyt-": "bright, gleaming; quality (-hood)",
+    "ine-pro:*leyh-": "to pour, level, balance",
+    "ine-pro:*linom": "flax, linen, thread",
+    "ine-pro:*pleh₃(w)-": "to flow, flood, wash",
+    "ine-pro:*sweh₂gʰ-": "to resound, echo",
+    "ine-pro:*terp-": "to satisfy, enjoy, thrive",
+    "ine-pro:*trem-": "to tremble, shake",
+    "ine-pro:*wreh₂ds": "root, branch",
+    "ine-pro:*yewhs": "broth, juice, ferment",
+    "ine-pro:*gʰes-": "hand",
+    "gem-pro:*groniz": "green, growing",
+    "gem-pro:*kattuz": "cat",
+    "gem-pro:*lizana": "to track, learn, know",
+    "gem-pro:*mako": "fitting mate, match",
+    "gem-pro:*samdaz": "sand",
+    "gem-pro:*slidana": "to slide, slip",
+    "gem-pro:*wardaz": "turned toward (-ward)",
+    "grc:αυ (au)": "again, anew, self",
+    "grc:γλυκερος (glukeros)": "sweet",
+    "grc:ιον (ion)": "going; violet",
+    "grc:υδρο- (hudro-)": "water",
+    "grc:ανδρος (andros)": "of a man",
+    "la:iacobusslbor": "Jacob, James",
+    "la:aestheticus": "perceptive, sensitive",
+    "la:apio": "to fasten, join, fit",
+    "la:arguo": "to make clear, prove, argue",
+    "la:basis": "pedestal, base, step",
+    "la:comoedia": "comedy, revel-song",
+    "la:ego": "I, oneself",
+    "la:exceptio": "exception, taking out",
+    "la:foedus": "treaty, league, covenant",
+    "la:nanus": "dwarf",
+    "la:populari": "of the people, popular",
+    "la:praesens": "present, at hand",
+    "la:removeo": "to move back, remove",
+    "la:spatiuml": "space, room, expanse",
+    "ar:الكيمياء (al-kimiyaʔ)": "alchemy, chemistry",
+    "ang:*dogga": "hound, dog",
+    "ang:webb": "woven fabric, web",
+    "ang:widu": "wood, tree, forest",
+    "ang:æfter": "after, behind",
+    "fro:ausent": "absent, away",
+    "fro:paste": "dough, paste",
+    "fro:romanz": "vernacular tale, romance",
+    "fr:attaquerdeverb": "to attack, engage",
+    "fr:phenyle": "shining (coal-tar phenyl)",
+    "it:melarancia": "bitter orange",
+    "enm:dogge": "dog, mastiff",
+    "non:baggibor": "bag, pack, bundle",
+    "fro:baguebor": "bundle, baggage",
 }
 
 # Greek precomposed vrachy/macron -> plain Greek vowels so Newsreader renders crisp polytonic accents
@@ -909,10 +1118,28 @@ FORMULA_COMPOUND_RX = re.compile(
 )
 
 
+FORMULA_LITERAL_RX = re.compile(r"\bliterally\s+[“\"']([^”\"'()]{4,44})[”\"']", re.I)
+
 DANGLING_STOPWORDS_RX = re.compile(
     r"[,;:\s]+(?:\b(?:of|in|to|for|with|by|from|and|or|the|a|an|on|at|as|into|upon|about|that|which|whose)\b\s*)*$",
     re.I,
 )
+
+
+def _format_short_modern_gloss(gloss: str) -> str | None:
+    gloss = (gloss or "").strip()
+    if not gloss or len(gloss) < 8:
+        return None
+    short_modern = gloss.split(";")[0].split(".")[0].strip()
+    if len(short_modern) > 74:
+        cut = short_modern[:70].rsplit(" ", 1)[0]
+        cut = DANGLING_STOPWORDS_RX.sub("", cut).strip()
+        short_modern = cut + "…"
+    else:
+        short_modern = short_modern.rstrip(",;:")
+    if short_modern and not (len(short_modern) > 1 and short_modern[0].isupper() and short_modern[1].isupper()):
+        short_modern = short_modern[0].lower() + short_modern[1:]
+    return short_modern
 
 
 def extract_auto_formula(word_id: str, dossier: dict[str, Any]) -> list[str] | None:
@@ -923,31 +1150,36 @@ def extract_auto_formula(word_id: str, dossier: dict[str, Any]) -> list[str] | N
     senses = dossier.get("senses") or []
     if not etym or not senses:
         return None
-    m = FORMULA_COMPOUND_RX.search(etym)
-    if not m:
-        return None
-    g1 = m.group(1).split(";")[0].split(",")[0].strip().strip("-").strip().lower()
-    g2 = m.group(2).split(";")[0].split(",")[0].strip().strip("-").strip().lower()
-    if not g1 or not g2 or len(g1) > 22 or len(g2) > 22:
-        return None
-    # Skip meta-linguistic labels like "-al" or "adjective"
-    if "suffix" in g2 or "prefix" in g1 or "diminutive" in g2:
+
+    short_modern = _format_short_modern_gloss(senses[0].get("gloss") or "")
+    if not short_modern:
         return None
 
-    gloss = (senses[0].get("gloss") or "").strip()
-    if not gloss or len(gloss) < 8:
-        return None
-    # Keep a crisp, readable modern summary clause without mid-phrase dangling articles/commas
-    short_modern = gloss.split(";")[0].split(".")[0].strip()
-    if len(short_modern) > 74:
-        cut = short_modern[:70].rsplit(" ", 1)[0]
-        cut = DANGLING_STOPWORDS_RX.sub("", cut).strip()
-        short_modern = cut + "…"
-    else:
-        short_modern = short_modern.rstrip(",;:")
-    if short_modern and not (len(short_modern) > 1 and short_modern[0].isupper() and short_modern[1].isupper()):
-        short_modern = short_modern[0].lower() + short_modern[1:]
-    return [f"{g1} + {g2}", short_modern]
+    m = FORMULA_COMPOUND_RX.search(etym)
+    if m:
+        g1 = m.group(1).split(";")[0].split(",")[0].strip().strip("-").strip().lower()
+        g2 = m.group(2).split(";")[0].split(",")[0].strip().strip("-").strip().lower()
+        if g1 and g2 and len(g1) <= 22 and len(g2) <= 22:
+            if "suffix" not in g2 and "prefix" not in g1 and "diminutive" not in g2:
+                return [f"{g1} + {g2}", short_modern]
+
+    # Also harvest explicit first-sentence `literally "..."` glosses before any displaced/compare clause
+    first_sent = etym.split(". ")[0]
+    first_sent = re.split(r"\b(?:displaced|replacing|superseded|compare|cognate)\b", first_sent, flags=re.I)[0]
+    ml = FORMULA_LITERAL_RX.search(first_sent)
+    if ml and re.match(r"^[a-z]{4,16}$", word_id):
+        lit = ml.group(1).strip().rstrip(".,;:").strip()
+        if (
+            4 <= len(lit) <= 42
+            and lit.lower() != word_id.lower()
+            and not lit.lower().startswith(word_id[:5].lower())
+            and not short_modern.lower().startswith(lit.lower())
+        ):
+            if lit and not (len(lit) > 1 and lit[0].isupper() and lit[1].isupper()):
+                lit = lit[0].lower() + lit[1:]
+            return [lit, short_modern]
+
+    return None
 
 
 def clean_greek_diacritics(text: str) -> str:
@@ -981,9 +1213,20 @@ def is_archaic_quote(text: str) -> bool:
 
 
 GLUED_ETYMON_TAG_RX = re.compile(
-    r"(?<=[\-\)])(?:redup|back-form|slbor|ubor|lbor|influ|calq|bor|inh|der|nom|aff|cmp|vr)\.?$",
+    r"(?:(?<=[\-\)])(?:redup|back-form|deverb|slbor|ubor|lbor|influ|calq|bor|inh|der|nom|aff|cmp|vr)|(?:deverb|slbor|ubor|lbor))\.$|"
+    r"(?<=[\-\)])(?:redup|back-form|deverb|slbor|ubor|lbor|influ|calq|bor|inh|der|nom|aff|cmp|vr)$|"
+    r"(?:deverb|slbor|ubor|lbor)$",
     re.I,
 )
+DIRECT_FORM_OVERRIDES = {
+    "carbōneml": "carbōnem",
+    "spatiuml": "spatium",
+    "acidu": "acidus",
+    "stabili": "stabilis",
+    "*bʰeh₂ǵosder": "*bʰeh₂ǵos",
+    "baggibor": "baggi",
+    "baguebor": "bague",
+}
 PIE_VERB_HINTS = {
     "change", "fare", "bear", "think", "turn", "beat", "grow", "bind", "stay",
     "cut", "shine", "flow", "swell", "weave", "strike", "reach", "spread",
@@ -995,8 +1238,8 @@ PIE_VERB_HINTS = {
 def sanitize_root_display_form(lang: str, form: str) -> tuple[str, str]:
     """Returns (clean_form, extracted_paren_sense_if_any)."""
     f = clean_greek_diacritics(form or "").strip()
-    if f == "carbōneml":
-        f = "carbōnem"
+    if f in DIRECT_FORM_OVERRIDES:
+        f = DIRECT_FORM_OVERRIDES[f]
     f = GLUED_ETYMON_TAG_RX.sub("", f).strip()
     paren_hint = ""
     pm = re.search(r"\s*\(([^()]{1,35})\)\s*$", f)
@@ -1112,24 +1355,27 @@ def main() -> int:
     cognates_by_word: dict[str, list[list[str]]] = {}
     formulas: dict[str, list[str]] = {}
     root_agg: dict[str, dict[str, list[str]]] = {}
-    stripped_h2el_words: set[str] = set()
+    stripped_root_words: dict[str, set[str]] = {
+        "ine-pro:*h₂el-": set(),
+        "ine-pro:*h₃ed-": set(),
+        "ine-pro:*lewh₁-": set(),
+        "gem-pro:*leusana": set(),
+    }
     promoted_primary_ipa: dict[str, str] = {}
+    shard_doublets_raw: dict[str, tuple[list[str], list[dict[str, Any]], bool]] = {}
     cleaned_quotes = 0
 
     BOGUS_ROOT_IDS = {"fro:oh"}
     INLINE_ETYM_GLOSS_RX = re.compile(
-        r"([*\w\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFFʰʷʸʲ₁₂₃-]+)"
+        r"([*\w\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF\u0600-\u06FFʰʷʸʲ₁₂₃-]+)"
         r"(?:,\s*[^(“\"'\n]{1,28})?\s*\((?:[^()“”\"']{0,32},\s*)?[“\"']([^”\"'()]{2,75})[”\"']\)"
     )
 
     def _fold_key(s: str) -> str:
-        return (
-            unicodedata.normalize("NFD", s or "")
-            .encode("ascii", "ignore")
-            .decode("ascii")
-            .lower()
-            .strip()
-        )
+        # Strip only combining diacritics (Mn) while preserving PIE ʰʷʲ₁₂₃ and Greek/Arabic letters!
+        nfd = unicodedata.normalize("NFD", s or "")
+        stripped = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
+        return unicodedata.normalize("NFC", stripped).lower().strip()
 
     form_gloss_votes: dict[tuple[str, str], Counter[str]] = {}
     any_form_gloss_votes: dict[str, Counter[str]] = {}
@@ -1163,17 +1409,21 @@ def main() -> int:
                 dossier["rootIds"] = [r for r in (dossier.get("rootIds") or []) if r not in BOGUS_ROOT_IDS]
                 shard_dirty = True
 
-            # 1. Strip bogus *h₂el- ("to nourish") suffix pollution caused by Latin -ālis (*h₂élis)
+            # 1. Strip bogus suffix pollution:
+            #    - Latin -ālis (*h₂élis) polluting ine-pro:*h₂el- ("to nourish")
+            #    - Latin -ōsus (*-o-h₃d-s) polluting ine-pro:*h₃ed- ("to bite")
+            #    - English -less (-lēas) polluting ine-pro:*lewh₁- ("to loosen") & gem-pro:*leusana ("to lose")
             lineage = dossier.get("lineage") or []
+            root_ids = list(dossier.get("rootIds") or [])
+
             has_bogus_h2elis = any(
                 "h₂élis" in (st.get("form") or "") or "h2elis" in (st.get("form") or "").lower()
                 for st in lineage
             )
             if has_bogus_h2elis:
-                root_ids = dossier.get("rootIds") or []
                 if "ine-pro:*h₂el-" in root_ids:
-                    dossier["rootIds"] = [r for r in root_ids if r != "ine-pro:*h₂el-"]
-                    stripped_h2el_words.add(wid)
+                    root_ids = [r for r in root_ids if r != "ine-pro:*h₂el-"]
+                    stripped_root_words["ine-pro:*h₂el-"].add(wid)
                     shard_dirty = True
                 new_lineage = [
                     st for st in lineage
@@ -1186,6 +1436,21 @@ def main() -> int:
                     dossier["lineage"] = new_lineage
                     lineage = new_lineage
                     shard_dirty = True
+
+            if "ine-pro:*h₃ed-" in root_ids and wid.endswith("ous") and wid not in ("odious",):
+                root_ids = [r for r in root_ids if r != "ine-pro:*h₃ed-"]
+                stripped_root_words["ine-pro:*h₃ed-"].add(wid)
+                shard_dirty = True
+
+            if (wid.endswith("less") or wid.endswith("lessly") or wid.endswith("lessness")) and not wid.startswith("less"):
+                for lrid in ("ine-pro:*lewh₁-", "gem-pro:*leusana"):
+                    if lrid in root_ids:
+                        root_ids = [r for r in root_ids if r != lrid]
+                        stripped_root_words[lrid].add(wid)
+                        shard_dirty = True
+
+            if root_ids != (dossier.get("rootIds") or []):
+                dossier["rootIds"] = root_ids
 
             # 2. Clean detached Greek vrachy/breve accents in lineage forms & harvest lineage glosses
             for st in lineage:
@@ -1327,6 +1592,12 @@ def main() -> int:
             if formula:
                 formulas[wid] = formula
 
+            dbl_list = [x.strip().lower() for x in (dossier.get("doublets") or []) if isinstance(x, str) and x.strip()]
+            if dbl_list:
+                aud_d = dossier.get("audio") or {}
+                has_aud = bool(aud_d.get("us") or aud_d.get("uk"))
+                shard_doublets_raw[wid] = (dbl_list, dossier.get("lineage") or [], has_aud)
+
             cogs = extract_living_cognates(dossier.get("etymologyText") or "")
             if cogs:
                 cognates_by_word[wid] = cogs
@@ -1344,8 +1615,9 @@ def main() -> int:
             with open(sf, "w", encoding="utf-8") as fh:
                 json.dump(shard, fh, separators=(",", ":"), ensure_ascii=False)
 
-    # Sanitize roots.json in-place (clean forms, rescue missing root & branch meanings, strip *h₂el- & fro:oh false positives)
+    # Sanitize roots.json in-place (clean forms, rescue missing root & branch meanings, strip suffix-polluted links)
     roots_path = os.path.join(data_dir, "roots.json")
+    roots_by_id: dict[str, dict[str, Any]] = {}
     if os.path.exists(roots_path):
         with open(roots_path, "r", encoding="utf-8") as fh:
             roots_data = json.load(fh)
@@ -1376,36 +1648,42 @@ def main() -> int:
                     if bvotes:
                         b["meaning"] = bvotes.most_common(1)[0][0]
 
-            if r["id"] == "ine-pro:*h₂el-" and stripped_h2el_words:
-                r["wordIds"] = [w for w in (r.get("wordIds") or []) if w not in stripped_h2el_words]
+            stripped_set = stripped_root_words.get(r["id"])
+            if stripped_set:
+                r["wordIds"] = [w for w in (r.get("wordIds") or []) if w not in stripped_set]
                 r["totalWords"] = len(r["wordIds"])
                 for b in r.get("branches") or []:
-                    b["wordIds"] = [w for w in (b.get("wordIds") or []) if w not in stripped_h2el_words]
+                    b["wordIds"] = [w for w in (b.get("wordIds") or []) if w not in stripped_set]
+                r["branches"] = [b for b in (r.get("branches") or []) if b.get("wordIds")]
+            roots_by_id[r["id"]] = r
+        roots_data = [r for r in roots_data if r.get("totalWords", 0) >= 2]
         roots_data.sort(key=lambda r: r.get("totalWords", 0), reverse=True)
         with open(roots_path, "w", encoding="utf-8") as fh:
             json.dump(roots_data, fh, separators=(",", ":"), ensure_ascii=False)
 
     # Sanitize index.json in-place so IPA strings & rootIds stay 100% consistent with shards & roots.json
     index_path = os.path.join(data_dir, "index.json")
+    raw_idx_rows: list[list[Any]] = []
     if os.path.exists(index_path):
         with open(index_path, "r", encoding="utf-8") as fh:
-            raw_idx = json.load(fh)
+            raw_idx_rows = json.load(fh)
         idx_dirty = False
-        for row in raw_idx:
+        for row in raw_idx_rows:
             wid = row[0]
             target_ipa = promoted_primary_ipa.get(wid) or (sanitize_ipa(row[3], wid) if row[3] else "")
             if target_ipa and target_ipa != row[3]:
                 row[3] = target_ipa
                 idx_dirty = True
-            if any(b in row[6] for b in BOGUS_ROOT_IDS):
-                row[6] = [rid for rid in row[6] if rid not in BOGUS_ROOT_IDS]
-                idx_dirty = True
-            if stripped_h2el_words and wid in stripped_h2el_words and "ine-pro:*h₂el-" in row[6]:
-                row[6] = [rid for rid in row[6] if rid != "ine-pro:*h₂el-"]
+            new_rids = [
+                rid for rid in row[6]
+                if rid not in BOGUS_ROOT_IDS and wid not in stripped_root_words.get(rid, set())
+            ]
+            if new_rids != row[6]:
+                row[6] = new_rids
                 idx_dirty = True
         if idx_dirty:
             with open(index_path, "w", encoding="utf-8") as fh:
-                json.dump(raw_idx, fh, separators=(",", ":"), ensure_ascii=False)
+                json.dump(raw_idx_rows, fh, separators=(",", ":"), ensure_ascii=False)
 
     # Sort cognates cleanly by language display priority
     lang_priority = {"FR": 1, "ES": 2, "IT": 3, "PT": 4, "DE": 5, "NL": 6, "EL": 7, "SV": 8, "NO": 9, "DA": 10}
@@ -1418,6 +1696,7 @@ def main() -> int:
     att_path = os.path.join(data_dir, "attestations.json")
     cog_path = os.path.join(data_dir, "cognates.json")
     for_path = os.path.join(data_dir, "formulas.json")
+    dbl_path = os.path.join(data_dir, "doublets.json")
 
     with open(att_path, "w", encoding="utf-8") as fh:
         json.dump(attestations, fh, separators=(",", ":"), ensure_ascii=False)
@@ -1425,6 +1704,193 @@ def main() -> int:
         json.dump({"byRoot": by_root, "byWord": cognates_by_word}, fh, separators=(",", ":"), ensure_ascii=False)
     with open(for_path, "w", encoding="utf-8") as fh:
         json.dump(formulas, fh, separators=(",", ":"), ensure_ascii=False)
+
+    # Build expanded ~1,000+ pair verified etymological doublets dataset (curated + verified Wiktionary doublets)
+    curated_dbl_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "curated_doublets.json")
+    merged_doublets: list[dict[str, str]] = []
+    seen_dbl_pairs: set[str] = set()
+    word_dbl_counts: Counter[str] = Counter()
+    idx_lookup = {row[0]: row for row in raw_idx_rows}
+
+    if os.path.exists(curated_dbl_path):
+        with open(curated_dbl_path, "r", encoding="utf-8") as fh:
+            for item in json.load(fh):
+                l_w = item["left"].lower()
+                r_w = item["right"].lower()
+                if l_w in idx_lookup and r_w in idx_lookup and l_w != r_w:
+                    pkey = "|".join(sorted((l_w, r_w)))
+                    if pkey not in seen_dbl_pairs:
+                        seen_dbl_pairs.add(pkey)
+                        word_dbl_counts[l_w] += 1
+                        word_dbl_counts[r_w] += 1
+                        merged_doublets.append(item)
+
+    dbl_bad_word_rx = re.compile(
+        r"^(?:fuck|fucker|fucking|fucked|motherfucker|shit|shitty|bullshit|cunt|cock|dick|pussy|twat|"
+        r"whore|slut|bitch|asshole|arsehole|bastard|piss|wank|dildo|semen|penis|vagina|anus|rape|rapist|"
+        r"nigger|nigga|negro|faggot|fag|kike|spic|wetback|chink|gook|coon|tranny|retard|retarded)$",
+        re.I,
+    )
+    dbl_bad_gloss_rx = re.compile(
+        r"\b(?:vulgar|profanity|slur|derogatory|pejorative|offensive|obsolete|archaic|dialectal|"
+        r"eye dialect|misspelling|alternative form|alternative spelling|plural of|surname|given name|"
+        r"acronym|initialism)\b",
+        re.I,
+    )
+    us_uk_subs = [
+        (re.compile(r"our$"), "or"),
+        (re.compile(r"re$"), "er"),
+        (re.compile(r"ise$"), "ize"),
+        (re.compile(r"isation$"), "ization"),
+        (re.compile(r"ogue$"), "og"),
+        (re.compile(r"ae"), "e"),
+        (re.compile(r"oe"), "e"),
+        (re.compile(r"ll"), "l"),
+        (re.compile(r"y$"), "ie"),
+    ]
+
+    def _is_trivial_doublet(a: str, b: str) -> bool:
+        if a.startswith(b) or b.startswith(a) or a.endswith(b) or b.endswith(a):
+            return True
+        if a[:5] == b[:5]:
+            return True
+        if abs(len(a) - len(b)) <= 1 and a[:4] == b[:4]:
+            return True
+        for rx_s, rep_s in us_uk_subs:
+            if rx_s.sub(rep_s, a) == b or rx_s.sub(rep_s, b) == a:
+                return True
+        return False
+
+    def _short_dbl_gloss(g: str) -> str:
+        s = re.sub(r"^\([^()]{1,28}\)\s*", "", (g or "").strip())
+        s = s.split(";")[0].split(". ")[0].strip().rstrip(".,;:")
+        if len(s) > 48:
+            s = s[:45].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+        if s and not (len(s) > 1 and s[0].isupper() and s[1].isupper()):
+            s = s[0].lower() + s[1:]
+        return s
+
+    harvested_dbls: list[tuple[int, dict[str, str]]] = []
+    cand_seen: set[str] = set(seen_dbl_pairs)
+    for wid, (dbl_targets, lin_a, aud_a) in shard_doublets_raw.items():
+        row_a = idx_lookup.get(wid)
+        if not row_a or not re.match(r"^[a-z]{3,14}$", wid):
+            continue
+        if dbl_bad_word_rx.match(wid) or dbl_bad_gloss_rx.search(row_a[7] or ""):
+            continue
+        tier_a = row_a[5]
+        if tier_a > 2 and not (aud_a and len(wid) >= 5):
+            continue
+
+        for b in dbl_targets:
+            pkey = "|".join(sorted((wid, b)))
+            if wid == b or pkey in cand_seen:
+                continue
+            row_b = idx_lookup.get(b)
+            if not row_b or not re.match(r"^[a-z]{3,14}$", b):
+                continue
+            if dbl_bad_word_rx.match(b) or dbl_bad_gloss_rx.search(row_b[7] or ""):
+                continue
+            raw_b = shard_doublets_raw.get(b)
+            aud_b = raw_b[2] if raw_b else False
+            tier_b = row_b[5]
+            if tier_b > 2 and not (aud_b and len(b) >= 5):
+                continue
+            if tier_a + tier_b > 4:
+                continue
+            if _is_trivial_doublet(wid, b):
+                continue
+
+            if wid in ("gram", "riff", "tyre", "dahi", "case") or b in ("gram", "riff", "tyre", "dahi", "case"):
+                continue
+
+            # Require shared primary Etymology-1 rootId OR reciprocal doublet with a shared lineage step!
+            shared_rids = [r for r in (row_a[6] or []) if r in (row_b[6] or [])]
+            reciprocal = bool(raw_b and wid in raw_b[0])
+
+            chosen_r = None
+            for srid in shared_rids:
+                robj = roots_by_id.get(srid)
+                if robj and robj.get("meaning") and not re.search(r"\broot$", robj["meaning"], re.I):
+                    chosen_r = robj
+                    break
+            if not chosen_r and reciprocal and lin_a and raw_b and raw_b[1]:
+                lb_by_form = {st.get("form"): st for st in raw_b[1] if st.get("form")}
+                for sta in lin_a:
+                    fa = sta.get("form")
+                    if fa and fa in lb_by_form:
+                        stb = lb_by_form[fa]
+                        lm = (sta.get("meaning") or stb.get("meaning") or "").strip()
+                        if not lm:
+                            fk_l = _fold_key(fa)
+                            l_votes = any_form_gloss_votes.get(fk_l)
+                            if l_votes:
+                                lm = l_votes.most_common(1)[0][0]
+                        if lm and not re.search(r"\broot$", lm, re.I):
+                            chosen_r = {
+                                "form": fa,
+                                "meaning": lm,
+                                "langName": sta.get("langName") or stb.get("langName") or "Shared root",
+                            }
+                            break
+            if not chosen_r:
+                continue
+
+            left_w, right_w = (wid, b) if wid < b else (b, wid)
+            left_row, right_row = (row_a, row_b) if wid < b else (row_b, row_a)
+            lg = _short_dbl_gloss(left_row[7] or "")
+            rg = _short_dbl_gloss(right_row[7] or "")
+            if len(lg) < 3 or len(rg) < 3 or lg.lower() == rg.lower():
+                continue
+
+            cand_seen.add(pkey)
+            sc = (
+                (20 if reciprocal else 0)
+                + (18 if tier_a == 1 else 10 if tier_a == 2 else 3)
+                + (18 if tier_b == 1 else 10 if tier_b == 2 else 3)
+                + (10 if left_w[0] != right_w[0] else 0)
+                + (4 if aud_a else 0)
+                + (4 if aud_b else 0)
+            )
+            orig_l = left_row[4] or ""
+            orig_r = right_row[4] or ""
+            if orig_l and orig_r and orig_l != orig_r and orig_l != "Other" and orig_r != "Other":
+                note_text = (
+                    f"Both descend from {chosen_r['langName']} {chosen_r['form']} (“{chosen_r['meaning']}”): "
+                    f"“{left_w}” ({lg}) via {orig_l} and “{right_w}” ({rg}) via {orig_r}."
+                )
+            else:
+                note_text = (
+                    f"Etymological twins from {chosen_r['langName']} {chosen_r['form']} (“{chosen_r['meaning']}”): "
+                    f"“{left_w}” ({lg}) and “{right_w}” ({rg})."
+                )
+
+            harvested_dbls.append(
+                (
+                    sc,
+                    {
+                        "left": left_w,
+                        "right": right_w,
+                        "source": chosen_r["form"],
+                        "sourceLang": chosen_r["langName"],
+                        "note": note_text,
+                    },
+                )
+            )
+
+    harvested_dbls.sort(key=lambda x: (-x[0], x[1]["left"], x[1]["right"]))
+    for _, item in harvested_dbls:
+        lw, rw = item["left"], item["right"]
+        if word_dbl_counts[lw] >= 4 or word_dbl_counts[rw] >= 4:
+            continue
+        word_dbl_counts[lw] += 1
+        word_dbl_counts[rw] += 1
+        merged_doublets.append(item)
+        if len(merged_doublets) >= 1050:
+            break
+
+    with open(dbl_path, "w", encoding="utf-8") as fh:
+        json.dump(merged_doublets, fh, separators=(",", ":"), ensure_ascii=False)
 
     # Curate a 3-year (1,096-word, including leap day) high-quality Word of the Day pool
     collections_path = os.path.join(data_dir, "collections.json")
@@ -1666,11 +2132,13 @@ def main() -> int:
             )
         boot_summary = f", boot.json ({len(boot_index)} words, {os.path.getsize(boot_path):,} B)"
 
+    total_stripped = sum(len(v) for v in stripped_root_words.values())
     print(
         f"Built enrichments & sanitized data: {len(attestations)} attestations ({os.path.getsize(att_path):,} B), "
         f"{len(by_root)} root cognate sets + {len(cognates_by_word)} word cognate sets ({os.path.getsize(cog_path):,} B), "
         f"{len(formulas)} word formulas ({os.path.getsize(for_path):,} B), "
-        f"stripped {len(stripped_h2el_words)} bogus *h₂el- links, normalized {cleaned_quotes} quote lists{daily_summary}{boot_summary}"
+        f"{len(merged_doublets)} doublet pairs ({os.path.getsize(dbl_path):,} B), "
+        f"stripped {total_stripped} bogus suffix-root links, normalized {cleaned_quotes} quote lists{daily_summary}{boot_summary}"
     )
     return 0
 

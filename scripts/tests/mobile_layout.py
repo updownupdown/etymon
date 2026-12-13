@@ -341,7 +341,10 @@ def main() -> int:
     proc = None
     base_url = args.url
     if not base_url:
-        port = 4195
+        import socket
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
         base_path = "/"
         index_html = os.path.join(os.getcwd(), "dist", "index.html")
         if os.path.exists(index_html):

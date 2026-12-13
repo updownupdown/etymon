@@ -47,12 +47,16 @@ function pickDiverseKin(root: RootEntry, core: LexiconCore, seed: number): Index
 
   const chosen: IndexEntry[] = [];
   const usedStems = new Set<string>();
+  const usedEndings = new Set<string>();
 
   for (const cand of ordered) {
     const stem4 = cand.word.slice(0, 4);
+    const end4 = cand.word.length >= 6 ? cand.word.slice(-4) : '';
     if (usedStems.has(stem4)) continue;
+    if (end4 && usedEndings.has(end4)) continue;
     chosen.push(cand);
     usedStems.add(stem4);
+    if (end4) usedEndings.add(end4);
     if (chosen.length === 3) return chosen;
   }
 

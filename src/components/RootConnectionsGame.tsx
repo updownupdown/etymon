@@ -64,10 +64,13 @@ function tryPickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGro
 
     const picked: string[] = [];
     const stems = new Set<string>();
+    const endings = new Set<string>();
     const groupSecondaryRoots = new Map<string, number>();
     for (const c of cands) {
       const st = c.word.slice(0, 3);
+      const en = c.word.length >= 6 ? c.word.slice(-4) : '';
       if (stems.has(st)) continue;
+      if (en && endings.has(en)) continue;
       // Prevent 3+ words across the board from secretly sharing a 5th secondary root (e.g. -logy)
       const causesAmbiguousFifthRoot = c.rootIds.some(
         (rid) =>
@@ -77,6 +80,7 @@ function tryPickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGro
       if (causesAmbiguousFifthRoot) continue;
       picked.push(c.id);
       stems.add(st);
+      if (en) endings.add(en);
       for (const rid of c.rootIds) {
         if (rid !== r.id) {
           groupSecondaryRoots.set(rid, (groupSecondaryRoots.get(rid) || 0) + 1);

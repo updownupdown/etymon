@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Link2, RefreshCw } from 'lucide-react';
 import type { GameStageStatus } from '../lib/gameControls';
-import { DOUBLET_PAIRS, type DoubletPair } from '../lib/doubletsData';
+import { STARTER_DOUBLETS, type DoubletPair } from '../lib/doubletsData';
+import { loadDoublets } from '../lib/lexiconStore';
 import { useGameAdvance } from '../lib/useSwipe';
 
 const PAIR_COLORS = ['#0D766E', '#4349C4', '#0284C7', '#2A7E3B'];
@@ -16,15 +17,19 @@ function shuffleDeck(items: DoubletPair[]): DoubletPair[] {
 }
 
 /** Deal 4 pairs with 8 completely distinct words from a non-repeating shuffled deck */
-function dealFourDistinct(deckRef: React.MutableRefObject<DoubletPair[]>): DoubletPair[] {
+function dealFourDistinct(
+  deckRef: React.MutableRefObject<DoubletPair[]>,
+  sourceRef: React.MutableRefObject<DoubletPair[]>
+): DoubletPair[] {
   const chosen: DoubletPair[] = [];
   const usedWords = new Set<string>();
+  const source = sourceRef.current.length >= 8 ? sourceRef.current : STARTER_DOUBLETS;
   let guard = 0;
 
-  while (chosen.length < 4 && guard < DOUBLET_PAIRS.length * 2) {
+  while (chosen.length < 4 && guard < source.length * 2 + 16) {
     guard++;
     if (deckRef.current.length === 0) {
-      deckRef.current = shuffleDeck(DOUBLET_PAIRS);
+      deckRef.current = shuffleDeck(source);
     }
     const cand = deckRef.current.pop()!;
     const lKey = cand.left.toLowerCase();
@@ -52,6 +57,7 @@ interface DoubletMatchmakerGameProps {
   hideHeader?: boolean;
   stickyFooter?: boolean;
   resetSignal?: number;
+  clearSignal?: number;
   revealSignal?: number;
   onStatusChange?: (status: GameStageStatus) => void;
 }
@@ -62,11 +68,13 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   hideHeader = false,
   stickyFooter = false,
   resetSignal = 0,
+  clearSignal = 0,
   revealSignal = 0,
   onStatusChange,
 }) => {
-  const deckRef = useRef<DoubletPair[]>(shuffleDeck(DOUBLET_PAIRS));
-  const [pairs, setPairs] = useState<DoubletPair[]>(() => dealFourDistinct(deckRef));
+  const sourceRef = useRef<DoubletPair[]>(STARTER_DOUBLETS);
+  const deckRef = useRef<DoubletPair[]>(shuffleDeck(STARTER_DOUBLETS));
+  const [pairs, setPairs] = useState<DoubletPair[]>(() => dealFourDistinct(deckRef, sourceRef));
   const [roundId, setRoundId] = useState(1);
   const [pickedLeft, setPickedLeft] = useState<string | null>(null);
   const [pickedRight, setPickedRight] = useState<string | null>(null);
@@ -80,7 +88,25 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   const leftRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const rightRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const lastResetRef = useRef(resetSignal);
+  const lastClearRef = useRef(clearSignal);
   const lastRevealRef = useRef(revealSignal);
+  const hasInteractedRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadDoublets().then((fullList) => {
+      if (cancelled || fullList.length < 8) return;
+      sourceRef.current = fullList;
+      deckRef.current = shuffleDeck(fullList);
+      if (!hasInteractedRef.current) {
+        setPairs(dealFourDistinct(deckRef, sourceRef));
+        setRoundId((r) => r + 1);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const rightOrder = useMemo(() => {
     const arr = [...pairs];
@@ -134,7 +160,8 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   const allMatched = matchedLefts.length === pairs.length;
 
   const handleNext = useCallback(() => {
-    setPairs(dealFourDistinct(deckRef));
+    hasInteractedRef.current = true;
+    setPairs(dealFourDistinct(deckRef, sourceRef));
     setRoundId((r) => r + 1);
     setPickedLeft(null);
     setPickedRight(null);
@@ -144,6 +171,7 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   }, []);
 
   const handleReveal = useCallback(() => {
+    hasInteractedRef.current = true;
     setMatchedLefts(pairs.map((p) => p.left));
     setPickedLeft(null);
     setPickedRight(null);
@@ -159,21 +187,37 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   }, [resetSignal, handleNext]);
 
   useEffect(() => {
+    if (clearSignal !== lastClearRef.current) {
+      lastClearRef.current = clearSignal;
+      if (!allMatched) {
+        setPickedLeft(null);
+        setPickedRight(null);
+        setMatchedLefts([]);
+        setWrongPair(null);
+      }
+    }
+  }, [clearSignal, allMatched]);
+
+  useEffect(() => {
     if (revealSignal !== lastRevealRef.current) {
       lastRevealRef.current = revealSignal;
       if (!allMatched) handleReveal();
     }
   }, [revealSignal, allMatched, handleReveal]);
 
+  const hasProgress = Boolean(pickedLeft || pickedRight || matchedLefts.length > 0);
+
   useEffect(() => {
     onStatusChange?.({
+      canClear: !allMatched && hasProgress,
       canReveal: !allMatched,
       solved: allMatched,
       onNext: handleNext,
     });
-  }, [onStatusChange, allMatched, handleNext]);
+  }, [onStatusChange, allMatched, hasProgress, handleNext]);
 
   const evaluatePair = (l: string, r: string) => {
+    hasInteractedRef.current = true;
     const match = pairs.find((p) => p.left === l && p.right === r);
     if (match) {
       setMatchedLefts((prev) => [...prev, l]);

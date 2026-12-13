@@ -47,12 +47,12 @@ export default defineConfig(({ mode }) => {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: /\/data\/(manifest|boot|index|roots|collections|attestations|cognates|formulas)\.json$/,
+            urlPattern: /\/data\/(manifest|boot|index|roots|collections|attestations|cognates|formulas|doublets)\.json$/,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'etymon-core-data-v1',
               expiration: {
-                maxEntries: 16,
+                maxEntries: 20,
                 maxAgeSeconds: 60 * 60 * 24 * 30
               }
             }

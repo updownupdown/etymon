@@ -397,6 +397,1243 @@ const FORGE_CHALLENGES: ForgeChallenge[] = [
       { id: 'al', text: 'al', meaning: 'relating to', kind: 'suffix' },
     ],
   },
+  {
+    word: 'omnipotent',
+    clue: 'Having unlimited power and authority',
+    literal: 'all-powerful',
+    solution: [
+      { id: 'omni', text: 'omni', meaning: 'all, every', kind: 'prefix' },
+      { id: 'pot', text: 'pot', meaning: 'powerful, able', kind: 'root' },
+      { id: 'ent', text: 'ent', meaning: 'being, having', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'sci', text: 'sci', meaning: 'to know', kind: 'root' }],
+  },
+  {
+    word: 'omniscient',
+    clue: 'Knowing everything at once',
+    literal: 'all-knowing',
+    solution: [
+      { id: 'omni', text: 'omni', meaning: 'all, every', kind: 'prefix' },
+      { id: 'sci', text: 'sci', meaning: 'to know', kind: 'root' },
+      { id: 'ent', text: 'ent', meaning: 'being, having', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'vor', text: 'vor', meaning: 'to devour', kind: 'root' }],
+  },
+  {
+    word: 'omnivorous',
+    clue: 'Eating all kinds of food — or eagerly taking in everything',
+    literal: 'devouring everything',
+    solution: [
+      { id: 'omni', text: 'omni', meaning: 'all, every', kind: 'prefix' },
+      { id: 'vor', text: 'vor', meaning: 'to devour, swallow', kind: 'root' },
+      { id: 'ous', text: 'ous', meaning: 'characterized by', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'pot', text: 'pot', meaning: 'powerful', kind: 'root' }],
+  },
+  {
+    word: 'benevolent',
+    clue: 'Kind-hearted, generous, and wishing good for others',
+    literal: 'wishing well',
+    solution: [
+      { id: 'bene', text: 'bene', meaning: 'well, good', kind: 'prefix' },
+      { id: 'vol', text: 'vol', meaning: 'to wish, will', kind: 'root' },
+      { id: 'ent', text: 'ent', meaning: 'inclined to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'male', text: 'male', meaning: 'badly, ill', kind: 'prefix' }],
+  },
+  {
+    word: 'malevolent',
+    clue: 'Harboring ill will or wishing harm to others',
+    literal: 'wishing ill',
+    solution: [
+      { id: 'male', text: 'male', meaning: 'badly, ill', kind: 'prefix' },
+      { id: 'vol', text: 'vol', meaning: 'to wish, will', kind: 'root' },
+      { id: 'ent', text: 'ent', meaning: 'inclined to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'bene', text: 'bene', meaning: 'well, good', kind: 'prefix' }],
+  },
+  {
+    word: 'magnanimous',
+    clue: 'Generous and forgiving, especially toward a rival',
+    literal: 'great-souled',
+    solution: [
+      { id: 'magn', text: 'magn', meaning: 'great, large', kind: 'prefix' },
+      { id: 'anim', text: 'anim', meaning: 'spirit, soul, mind', kind: 'root' },
+      { id: 'ous', text: 'ous', meaning: 'full of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'pusill', text: 'pusill', meaning: 'tiny, petty', kind: 'prefix' }],
+  },
+  {
+    word: 'pusillanimous',
+    clue: 'Timid, cowardly, and lacking courage of spirit',
+    literal: 'tiny-souled',
+    solution: [
+      { id: 'pusill', text: 'pusill', meaning: 'very small, petty', kind: 'prefix' },
+      { id: 'anim', text: 'anim', meaning: 'spirit, courage', kind: 'root' },
+      { id: 'ous', text: 'ous', meaning: 'characterized by', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'magn', text: 'magn', meaning: 'great', kind: 'prefix' }],
+  },
+  {
+    word: 'unanimous',
+    clue: 'In complete agreement without a single dissent',
+    literal: 'of one mind',
+    solution: [
+      { id: 'un', text: 'un', meaning: 'one (Latin ūnus)', kind: 'prefix' },
+      { id: 'anim', text: 'anim', meaning: 'mind, spirit', kind: 'root' },
+      { id: 'ous', text: 'ous', meaning: 'sharing', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'bi', text: 'bi', meaning: 'two', kind: 'prefix' }],
+  },
+  {
+    word: 'circumference',
+    clue: 'The outer boundary distance around a circle',
+    literal: 'carrying around',
+    solution: [
+      { id: 'circum', text: 'circum', meaning: 'around', kind: 'prefix' },
+      { id: 'fer', text: 'fer', meaning: 'to carry, bear', kind: 'root' },
+      { id: 'ence', text: 'ence', meaning: 'state or measure', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'loqu', text: 'loqu', meaning: 'to speak', kind: 'root' }],
+  },
+  {
+    word: 'circumlocution',
+    clue: 'Talking around a point using many indirect words',
+    literal: 'speaking around',
+    solution: [
+      { id: 'circum', text: 'circum', meaning: 'around', kind: 'prefix' },
+      { id: 'locut', text: 'locut', meaning: 'to speak', kind: 'root' },
+      { id: 'ion', text: 'ion', meaning: 'act of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'navig', text: 'navig', meaning: 'to steer a ship', kind: 'root' }],
+  },
+  {
+    word: 'circumnavigate',
+    clue: 'To sail or travel completely around the globe',
+    literal: 'steering a ship around',
+    solution: [
+      { id: 'circum', text: 'circum', meaning: 'around', kind: 'prefix' },
+      { id: 'navig', text: 'navig', meaning: 'to sail, steer a ship', kind: 'root' },
+      { id: 'ate', text: 'ate', meaning: 'to perform', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'scrib', text: 'scrib', meaning: 'to draw, write', kind: 'root' }],
+  },
+  {
+    word: 'subterranean',
+    clue: 'Existing or occurring beneath the earth’s surface',
+    literal: 'under the earth',
+    solution: [
+      { id: 'sub', text: 'sub', meaning: 'under, beneath', kind: 'prefix' },
+      { id: 'terr', text: 'terr', meaning: 'earth, land', kind: 'root' },
+      { id: 'anean', text: 'anean', meaning: 'belonging to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'super', text: 'super', meaning: 'above', kind: 'prefix' }],
+  },
+  {
+    word: 'extraterrestrial',
+    clue: 'Originating beyond the planet Earth',
+    literal: 'outside the earth',
+    solution: [
+      { id: 'extra', text: 'extra', meaning: 'outside, beyond', kind: 'prefix' },
+      { id: 'terrestr', text: 'terrestr', meaning: 'earthly, of Earth', kind: 'root' },
+      { id: 'ial', text: 'ial', meaning: 'relating to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'intra', text: 'intra', meaning: 'within', kind: 'prefix' }],
+  },
+  {
+    word: 'transcribe',
+    clue: 'To put spoken thoughts or sounds into written form',
+    literal: 'writing across',
+    solution: [
+      { id: 'tran', text: 'tran', meaning: 'across, over', kind: 'prefix' },
+      { id: 'scribe', text: 'scribe', meaning: 'to write', kind: 'root' },
+    ],
+    decoys: [{ id: 'pro', text: 'pro', meaning: 'publicly before', kind: 'prefix' }],
+  },
+  {
+    word: 'proscribe',
+    clue: 'To officially forbid, outlaw, or condemn',
+    literal: 'writing up publicly on a tablet',
+    solution: [
+      { id: 'pro', text: 'pro', meaning: 'in front, publicly', kind: 'prefix' },
+      { id: 'scribe', text: 'scribe', meaning: 'to write', kind: 'root' },
+    ],
+    decoys: [{ id: 'circum', text: 'circum', meaning: 'around', kind: 'prefix' }],
+  },
+  {
+    word: 'circumscribe',
+    clue: 'To draw a boundary around and strictly limit',
+    literal: 'drawing a line around',
+    solution: [
+      { id: 'circum', text: 'circum', meaning: 'around', kind: 'prefix' },
+      { id: 'scribe', text: 'scribe', meaning: 'to draw, write', kind: 'root' },
+    ],
+    decoys: [{ id: 'con', text: 'con', meaning: 'together', kind: 'prefix' }],
+  },
+  {
+    word: 'manuscript',
+    clue: 'A book or document written before printing',
+    literal: 'written by hand',
+    solution: [
+      { id: 'manu', text: 'manu', meaning: 'by hand', kind: 'prefix' },
+      { id: 'script', text: 'script', meaning: 'written', kind: 'root' },
+    ],
+    decoys: [{ id: 'post', text: 'post', meaning: 'after', kind: 'prefix' }],
+  },
+  {
+    word: 'postscript',
+    clue: 'An extra note added at the end of a letter (P.S.)',
+    literal: 'written afterward',
+    solution: [
+      { id: 'post', text: 'post', meaning: 'after, behind', kind: 'prefix' },
+      { id: 'script', text: 'script', meaning: 'written', kind: 'root' },
+    ],
+    decoys: [{ id: 'pre', text: 'pre', meaning: 'before', kind: 'prefix' }],
+  },
+  {
+    word: 'contradiction',
+    clue: 'A statement asserting the exact opposite',
+    literal: 'speaking against',
+    solution: [
+      { id: 'contra', text: 'contra', meaning: 'against, opposite', kind: 'prefix' },
+      { id: 'dict', text: 'dict', meaning: 'to say, speak', kind: 'root' },
+      { id: 'ion', text: 'ion', meaning: 'act or state', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'pre', text: 'pre', meaning: 'beforehand', kind: 'prefix' }],
+  },
+  {
+    word: 'prediction',
+    clue: 'A statement about what will happen in the future',
+    literal: 'saying beforehand',
+    solution: [
+      { id: 'pre', text: 'pre', meaning: 'beforehand', kind: 'prefix' },
+      { id: 'dict', text: 'dict', meaning: 'to say, declare', kind: 'root' },
+      { id: 'ion', text: 'ion', meaning: 'act of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'inter', text: 'inter', meaning: 'between', kind: 'prefix' }],
+  },
+  {
+    word: 'jurisdiction',
+    clue: 'Official authority to interpret and apply the law',
+    literal: 'speaking the law',
+    solution: [
+      { id: 'juris', text: 'juris', meaning: 'of law, right', kind: 'prefix' },
+      { id: 'dict', text: 'dict', meaning: 'speaking, declaring', kind: 'root' },
+      { id: 'ion', text: 'ion', meaning: 'authority', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'vale', text: 'vale', meaning: 'farewell', kind: 'prefix' }],
+  },
+  {
+    word: 'valediction',
+    clue: 'A formal farewell speech at graduation or parting',
+    literal: 'saying farewell',
+    solution: [
+      { id: 'vale', text: 'vale', meaning: 'be well, farewell', kind: 'prefix' },
+      { id: 'dict', text: 'dict', meaning: 'saying', kind: 'root' },
+      { id: 'ion', text: 'ion', meaning: 'act of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'bene', text: 'bene', meaning: 'well, good', kind: 'prefix' }],
+  },
+  {
+    word: 'retrospect',
+    clue: 'A review or contemplation of past events',
+    literal: 'looking backward',
+    solution: [
+      { id: 'retro', text: 'retro', meaning: 'backward, behind', kind: 'prefix' },
+      { id: 'spect', text: 'spect', meaning: 'to look', kind: 'root' },
+    ],
+    decoys: [{ id: 'pro', text: 'pro', meaning: 'forward', kind: 'prefix' }],
+  },
+  {
+    word: 'conspicuous',
+    clue: 'Standing out clearly and immediately attracting notice',
+    literal: 'openly in sight',
+    solution: [
+      { id: 'con', text: 'con', meaning: 'intensively, wholly', kind: 'prefix' },
+      { id: 'spicu', text: 'spicu', meaning: 'open to view, seen', kind: 'root' },
+      { id: 'ous', text: 'ous', meaning: 'characterized by', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'au', text: 'au', meaning: 'bird (avis)', kind: 'prefix' }],
+  },
+  {
+    word: 'auspicious',
+    clue: 'Conducive to success; favorable and promising',
+    literal: 'watching birds for good omens',
+    solution: [
+      { id: 'au', text: 'au', meaning: 'bird (Latin avis)', kind: 'prefix' },
+      { id: 'spic', text: 'spic', meaning: 'to watch, observe', kind: 'root' },
+      { id: 'ious', text: 'ious', meaning: 'marked by', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'per', text: 'per', meaning: 'through', kind: 'prefix' }],
+  },
+  {
+    word: 'sympathy',
+    clue: 'Shared sorrow or compassion for another’s hardship',
+    literal: 'feeling together with',
+    solution: [
+      { id: 'sym', text: 'sym', meaning: 'together, with', kind: 'prefix' },
+      { id: 'path', text: 'path', meaning: 'feeling, suffering', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'state of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'anti', text: 'anti', meaning: 'against', kind: 'prefix' }],
+  },
+  {
+    word: 'empathy',
+    clue: 'Stepping imaginatively inside another person’s feelings',
+    literal: 'feeling inside',
+    solution: [
+      { id: 'em', text: 'em', meaning: 'in, into', kind: 'prefix' },
+      { id: 'path', text: 'path', meaning: 'feeling, emotion', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'capacity', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'a', text: 'a', meaning: 'without', kind: 'prefix' }],
+  },
+  {
+    word: 'apathy',
+    clue: 'Complete lack of interest, emotion, or concern',
+    literal: 'without feeling',
+    solution: [
+      { id: 'a', text: 'a', meaning: 'without, not', kind: 'prefix' },
+      { id: 'path', text: 'path', meaning: 'feeling, passion', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'condition', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'sym', text: 'sym', meaning: 'together', kind: 'prefix' }],
+  },
+  {
+    word: 'antipathy',
+    clue: 'A deep-seated, instinctive dislike or aversion',
+    literal: 'feeling against',
+    solution: [
+      { id: 'anti', text: 'anti', meaning: 'against, opposite', kind: 'prefix' },
+      { id: 'path', text: 'path', meaning: 'feeling', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'state of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'em', text: 'em', meaning: 'within', kind: 'prefix' }],
+  },
+  {
+    word: 'synchronize',
+    clue: 'To cause events or clocks to happen at the exact same time',
+    literal: 'making same-timed',
+    solution: [
+      { id: 'syn', text: 'syn', meaning: 'together, same', kind: 'prefix' },
+      { id: 'chron', text: 'chron', meaning: 'time', kind: 'root' },
+      { id: 'ize', text: 'ize', meaning: 'to make', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'ana', text: 'ana', meaning: 'backward', kind: 'prefix' }],
+  },
+  {
+    word: 'monochrome',
+    clue: 'Rendered in shades of a single color',
+    literal: 'single color',
+    solution: [
+      { id: 'mono', text: 'mono', meaning: 'one, single', kind: 'prefix' },
+      { id: 'chrome', text: 'chrome', meaning: 'color', kind: 'root' },
+    ],
+    decoys: [{ id: 'poly', text: 'poly', meaning: 'many', kind: 'prefix' }],
+  },
+  {
+    word: 'autonomy',
+    clue: 'Freedom to govern oneself independently',
+    literal: 'making one’s own laws',
+    solution: [
+      { id: 'auto', text: 'auto', meaning: 'self, own', kind: 'prefix' },
+      { id: 'nom', text: 'nom', meaning: 'law, custom', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'state of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'astro', text: 'astro', meaning: 'star', kind: 'prefix' }],
+  },
+  {
+    word: 'astronomy',
+    clue: 'Scientific study of stars, planets, and outer space',
+    literal: 'arranging the laws of the stars',
+    solution: [
+      { id: 'astro', text: 'astro', meaning: 'star, celestial body', kind: 'prefix' },
+      { id: 'nom', text: 'nom', meaning: 'law, arrangement', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'study of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'gastro', text: 'gastro', meaning: 'stomach', kind: 'prefix' }],
+  },
+  {
+    word: 'gastronomy',
+    clue: 'The art and science of fine cooking and eating',
+    literal: 'laws of the stomach',
+    solution: [
+      { id: 'gastro', text: 'gastro', meaning: 'stomach, belly', kind: 'prefix' },
+      { id: 'nom', text: 'nom', meaning: 'law, custom', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'art of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'agro', text: 'agro', meaning: 'field, soil', kind: 'prefix' }],
+  },
+  {
+    word: 'democracy',
+    clue: 'Government in which supreme power rests with citizens',
+    literal: 'rule by the people',
+    solution: [
+      { id: 'demo', text: 'demo', meaning: 'the people', kind: 'prefix' },
+      { id: 'cracy', text: 'cracy', meaning: 'rule, power', kind: 'root' },
+    ],
+    decoys: [{ id: 'pluto', text: 'pluto', meaning: 'wealth', kind: 'prefix' }],
+  },
+  {
+    word: 'plutocracy',
+    clue: 'Society governed or dominated by the ultra-wealthy',
+    literal: 'rule by wealth',
+    solution: [
+      { id: 'pluto', text: 'pluto', meaning: 'wealth, riches', kind: 'prefix' },
+      { id: 'cracy', text: 'cracy', meaning: 'rule, power', kind: 'root' },
+    ],
+    decoys: [{ id: 'aristo', text: 'aristo', meaning: 'best, noblest', kind: 'prefix' }],
+  },
+  {
+    word: 'aristocracy',
+    clue: 'Hereditary ruling class of nobles',
+    literal: 'rule of the best-born',
+    solution: [
+      { id: 'aristo', text: 'aristo', meaning: 'best, noblest', kind: 'prefix' },
+      { id: 'cracy', text: 'cracy', meaning: 'rule, government', kind: 'root' },
+    ],
+    decoys: [{ id: 'auto', text: 'auto', meaning: 'self alone', kind: 'prefix' }],
+  },
+  {
+    word: 'oligarchy',
+    clue: 'Power concentrated in the hands of a small clique',
+    literal: 'rule by the few',
+    solution: [
+      { id: 'olig', text: 'olig', meaning: 'few, small group', kind: 'prefix' },
+      { id: 'archy', text: 'archy', meaning: 'rule, leadership', kind: 'root' },
+    ],
+    decoys: [{ id: 'mon', text: 'mon', meaning: 'single, one', kind: 'prefix' }],
+  },
+  {
+    word: 'anarchy',
+    clue: 'Absence of government or overarching authority',
+    literal: 'without a ruler',
+    solution: [
+      { id: 'an', text: 'an', meaning: 'without, not', kind: 'prefix' },
+      { id: 'arch', text: 'arch', meaning: 'ruler, chief', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'condition', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'hier', text: 'hier', meaning: 'sacred', kind: 'prefix' }],
+  },
+  {
+    word: 'calligraphy',
+    clue: 'Decorative, artistic handwriting with brush or pen',
+    literal: 'beautiful writing',
+    solution: [
+      { id: 'calli', text: 'calli', meaning: 'beautiful', kind: 'prefix' },
+      { id: 'graph', text: 'graph', meaning: 'writing, drawing', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'art of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'ortho', text: 'ortho', meaning: 'straight, correct', kind: 'prefix' }],
+  },
+  {
+    word: 'orthography',
+    clue: 'The conventional spelling system of a language',
+    literal: 'correct writing',
+    solution: [
+      { id: 'ortho', text: 'ortho', meaning: 'straight, correct', kind: 'prefix' },
+      { id: 'graph', text: 'graph', meaning: 'writing', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'system of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'choreo', text: 'choreo', meaning: 'dance', kind: 'prefix' }],
+  },
+  {
+    word: 'choreography',
+    clue: 'Designing sequences of movements and steps for dance',
+    literal: 'writing a dance',
+    solution: [
+      { id: 'choreo', text: 'choreo', meaning: 'choral dance', kind: 'prefix' },
+      { id: 'graph', text: 'graph', meaning: 'writing, notation', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'art of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'bio', text: 'bio', meaning: 'life', kind: 'prefix' }],
+  },
+  {
+    word: 'cacophony',
+    clue: 'A harsh, jarring clash of discordant sounds',
+    literal: 'bad sound',
+    solution: [
+      { id: 'caco', text: 'caco', meaning: 'bad, harsh, ugly', kind: 'prefix' },
+      { id: 'phon', text: 'phon', meaning: 'sound, voice', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'state of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'eu', text: 'eu', meaning: 'pleasant, good', kind: 'prefix' }],
+  },
+  {
+    word: 'euphony',
+    clue: 'Pleasing, harmonious smoothness of sound in words',
+    literal: 'sweet sound',
+    solution: [
+      { id: 'eu', text: 'eu', meaning: 'good, pleasing', kind: 'prefix' },
+      { id: 'phon', text: 'phon', meaning: 'sound, voice', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'quality of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'caco', text: 'caco', meaning: 'harsh, bad', kind: 'prefix' }],
+  },
+  {
+    word: 'symphony',
+    clue: 'An elaborate orchestral work blending many instruments',
+    literal: 'sounding together in harmony',
+    solution: [
+      { id: 'sym', text: 'sym', meaning: 'together', kind: 'prefix' },
+      { id: 'phon', text: 'phon', meaning: 'sound, voice', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'composition', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'poly', text: 'poly', meaning: 'many', kind: 'prefix' }],
+  },
+  {
+    word: 'telescope',
+    clue: 'Optical instrument making distant stars appear near',
+    literal: 'far-watcher',
+    solution: [
+      { id: 'tele', text: 'tele', meaning: 'far off, distant', kind: 'prefix' },
+      { id: 'scope', text: 'scope', meaning: 'to look, observe', kind: 'root' },
+    ],
+    decoys: [{ id: 'micro', text: 'micro', meaning: 'tiny', kind: 'prefix' }],
+  },
+  {
+    word: 'microscope',
+    clue: 'Optical instrument revealing tiny cells invisible to the eye',
+    literal: 'small-watcher',
+    solution: [
+      { id: 'micro', text: 'micro', meaning: 'very small', kind: 'prefix' },
+      { id: 'scope', text: 'scope', meaning: 'to look, examine', kind: 'root' },
+    ],
+    decoys: [{ id: 'stetho', text: 'stetho', meaning: 'chest', kind: 'prefix' }],
+  },
+  {
+    word: 'stethoscope',
+    clue: 'Doctor’s instrument for listening to heart and lungs',
+    literal: 'chest-inspector',
+    solution: [
+      { id: 'stetho', text: 'stetho', meaning: 'chest, breast', kind: 'prefix' },
+      { id: 'scope', text: 'scope', meaning: 'to examine', kind: 'root' },
+    ],
+    decoys: [{ id: 'horo', text: 'horo', meaning: 'hour, season', kind: 'prefix' }],
+  },
+  {
+    word: 'metamorphosis',
+    clue: 'A dramatic transformation in form or character',
+    literal: 'changing beyond form',
+    solution: [
+      { id: 'meta', text: 'meta', meaning: 'across, change', kind: 'prefix' },
+      { id: 'morph', text: 'morph', meaning: 'form, shape', kind: 'root' },
+      { id: 'osis', text: 'osis', meaning: 'process of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'iso', text: 'iso', meaning: 'equal', kind: 'prefix' }],
+  },
+  {
+    word: 'amorphous',
+    clue: 'Shapeless and lacking a clear structure or boundary',
+    literal: 'without form',
+    solution: [
+      { id: 'a', text: 'a', meaning: 'without, lacking', kind: 'prefix' },
+      { id: 'morph', text: 'morph', meaning: 'form, shape', kind: 'root' },
+      { id: 'ous', text: 'ous', meaning: 'having', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'iso', text: 'iso', meaning: 'equal, same', kind: 'prefix' }],
+  },
+  {
+    word: 'anthropomorphic',
+    clue: 'Attributing human traits or emotions to non-human things',
+    literal: 'human-shaped',
+    solution: [
+      { id: 'anthropo', text: 'anthropo', meaning: 'human', kind: 'prefix' },
+      { id: 'morph', text: 'morph', meaning: 'form, shape', kind: 'root' },
+      { id: 'ic', text: 'ic', meaning: 'pertaining to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'iso', text: 'iso', meaning: 'equal', kind: 'prefix' }],
+  },
+  {
+    word: 'philanthropy',
+    clue: 'Generous effort to promote human welfare',
+    literal: 'love of humankind',
+    solution: [
+      { id: 'phil', text: 'phil', meaning: 'loving, fond of', kind: 'prefix' },
+      { id: 'anthrop', text: 'anthrop', meaning: 'humankind', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'practice of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'bibli', text: 'bibli', meaning: 'book', kind: 'root' }],
+  },
+  {
+    word: 'philosophy',
+    clue: 'Pursuit of fundamental questions about knowledge and life',
+    literal: 'love of wisdom',
+    solution: [
+      { id: 'philo', text: 'philo', meaning: 'loving', kind: 'prefix' },
+      { id: 'soph', text: 'soph', meaning: 'wisdom', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'pursuit of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'xeno', text: 'xeno', meaning: 'stranger', kind: 'prefix' }],
+  },
+  {
+    word: 'bibliophile',
+    clue: 'Someone who collects and deeply loves books',
+    literal: 'book-lover',
+    solution: [
+      { id: 'biblio', text: 'biblio', meaning: 'book', kind: 'prefix' },
+      { id: 'phile', text: 'phile', meaning: 'lover of', kind: 'root' },
+    ],
+    decoys: [{ id: 'xeno', text: 'xeno', meaning: 'foreign', kind: 'prefix' }],
+  },
+  {
+    word: 'xenophobia',
+    clue: 'Fear or hostility toward strangers or foreigners',
+    literal: 'fear of strangers',
+    solution: [
+      { id: 'xeno', text: 'xeno', meaning: 'stranger, guest', kind: 'prefix' },
+      { id: 'phob', text: 'phob', meaning: 'fear, dread', kind: 'root' },
+      { id: 'ia', text: 'ia', meaning: 'condition', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'agora', text: 'agora', meaning: 'open marketplace', kind: 'prefix' }],
+  },
+  {
+    word: 'agoraphobia',
+    clue: 'Anxiety triggered by open or crowded public spaces',
+    literal: 'dread of the open marketplace',
+    solution: [
+      { id: 'agora', text: 'agora', meaning: 'public marketplace', kind: 'prefix' },
+      { id: 'phob', text: 'phob', meaning: 'fear, dread', kind: 'root' },
+      { id: 'ia', text: 'ia', meaning: 'condition', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'claustro', text: 'claustro', meaning: 'closed bolt', kind: 'prefix' }],
+  },
+  {
+    word: 'claustrophobia',
+    clue: 'Intense fear of confined or locked spaces',
+    literal: 'dread of bolted enclosures',
+    solution: [
+      { id: 'claustro', text: 'claustro', meaning: 'closed space, bolt', kind: 'prefix' },
+      { id: 'phob', text: 'phob', meaning: 'fear, dread', kind: 'root' },
+      { id: 'ia', text: 'ia', meaning: 'condition', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'hydro', text: 'hydro', meaning: 'water', kind: 'prefix' }],
+  },
+  {
+    word: 'aqueduct',
+    clue: 'A bridged channel built to carry flowing water',
+    literal: 'water-conduit',
+    solution: [
+      { id: 'aque', text: 'aque', meaning: 'water', kind: 'prefix' },
+      { id: 'duct', text: 'duct', meaning: 'leading, channel', kind: 'root' },
+    ],
+    decoys: [{ id: 'via', text: 'via', meaning: 'road', kind: 'prefix' }],
+  },
+  {
+    word: 'viaduct',
+    clue: 'A long multi-arched bridge carrying a road or railway',
+    literal: 'road-carrier',
+    solution: [
+      { id: 'via', text: 'via', meaning: 'road, way', kind: 'prefix' },
+      { id: 'duct', text: 'duct', meaning: 'leading, span', kind: 'root' },
+    ],
+    decoys: [{ id: 'aque', text: 'aque', meaning: 'water', kind: 'prefix' }],
+  },
+  {
+    word: 'circumvent',
+    clue: 'To find a clever way around an obstacle or rule',
+    literal: 'coming around',
+    solution: [
+      { id: 'circum', text: 'circum', meaning: 'around', kind: 'prefix' },
+      { id: 'vent', text: 'vent', meaning: 'to come', kind: 'root' },
+    ],
+    decoys: [{ id: 'inter', text: 'inter', meaning: 'between', kind: 'prefix' }],
+  },
+  {
+    word: 'intervene',
+    clue: 'To step in between parties to prevent or alter an outcome',
+    literal: 'coming between',
+    solution: [
+      { id: 'inter', text: 'inter', meaning: 'between', kind: 'prefix' },
+      { id: 'vene', text: 'vene', meaning: 'to come', kind: 'root' },
+    ],
+    decoys: [{ id: 'contra', text: 'contra', meaning: 'against', kind: 'prefix' }],
+  },
+  {
+    word: 'contravene',
+    clue: 'To violate or act directly against a law or treaty',
+    literal: 'coming against',
+    solution: [
+      { id: 'contra', text: 'contra', meaning: 'against', kind: 'prefix' },
+      { id: 'vene', text: 'vene', meaning: 'to come, go', kind: 'root' },
+    ],
+    decoys: [{ id: 'con', text: 'con', meaning: 'together', kind: 'prefix' }],
+  },
+  {
+    word: 'digress',
+    clue: 'To wander temporarily away from the main topic',
+    literal: 'stepping aside',
+    solution: [
+      { id: 'di', text: 'di', meaning: 'apart, aside', kind: 'prefix' },
+      { id: 'gress', text: 'gress', meaning: 'to step, walk', kind: 'root' },
+    ],
+    decoys: [{ id: 'trans', text: 'trans', meaning: 'across', kind: 'prefix' }],
+  },
+  {
+    word: 'transgress',
+    clue: 'To cross beyond moral or legal boundaries',
+    literal: 'stepping across',
+    solution: [
+      { id: 'trans', text: 'trans', meaning: 'across, beyond', kind: 'prefix' },
+      { id: 'gress', text: 'gress', meaning: 'to step', kind: 'root' },
+    ],
+    decoys: [{ id: 're', text: 're', meaning: 'backward', kind: 'prefix' }],
+  },
+  {
+    word: 'dispel',
+    clue: 'To scatter doubts, gloom, or myths until they vanish',
+    literal: 'driving apart',
+    solution: [
+      { id: 'dis', text: 'dis', meaning: 'apart, away', kind: 'prefix' },
+      { id: 'pel', text: 'pel', meaning: 'to drive, push', kind: 'root' },
+    ],
+    decoys: [{ id: 'com', text: 'com', meaning: 'together', kind: 'prefix' }],
+  },
+  {
+    word: 'compel',
+    clue: 'To force or irresistibly urge someone to act',
+    literal: 'driving together',
+    solution: [
+      { id: 'com', text: 'com', meaning: 'together, forcefully', kind: 'prefix' },
+      { id: 'pel', text: 'pel', meaning: 'to drive', kind: 'root' },
+    ],
+    decoys: [{ id: 'ex', text: 'ex', meaning: 'out', kind: 'prefix' }],
+  },
+  {
+    word: 'protract',
+    clue: 'To draw out or prolong in time',
+    literal: 'dragging forward',
+    solution: [
+      { id: 'pro', text: 'pro', meaning: 'forward, forth', kind: 'prefix' },
+      { id: 'tract', text: 'tract', meaning: 'to pull, draw', kind: 'root' },
+    ],
+    decoys: [{ id: 're', text: 're', meaning: 'back', kind: 'prefix' }],
+  },
+  {
+    word: 'retract',
+    clue: 'To pull back or formally withdraw a statement',
+    literal: 'drawing back',
+    solution: [
+      { id: 're', text: 're', meaning: 'back', kind: 'prefix' },
+      { id: 'tract', text: 'tract', meaning: 'to pull, draw', kind: 'root' },
+    ],
+    decoys: [{ id: 'ex', text: 'ex', meaning: 'out of', kind: 'prefix' }],
+  },
+  {
+    word: 'interrupt',
+    clue: 'To break into an ongoing speech or process',
+    literal: 'breaking between',
+    solution: [
+      { id: 'inter', text: 'inter', meaning: 'between', kind: 'prefix' },
+      { id: 'rupt', text: 'rupt', meaning: 'to break, burst', kind: 'root' },
+    ],
+    decoys: [{ id: 'e', text: 'e', meaning: 'out', kind: 'prefix' }],
+  },
+  {
+    word: 'bankrupt',
+    clue: 'Insolvent and unable to pay one’s debts',
+    literal: 'broken moneylender’s bench',
+    solution: [
+      { id: 'bank', text: 'bank', meaning: 'moneychanger’s bench', kind: 'prefix' },
+      { id: 'rupt', text: 'rupt', meaning: 'broken', kind: 'root' },
+    ],
+    decoys: [{ id: 'ab', text: 'ab', meaning: 'off, away', kind: 'prefix' }],
+  },
+  {
+    word: 'belligerent',
+    clue: 'Hostile, aggressive, and eager to fight',
+    literal: 'waging war',
+    solution: [
+      { id: 'belli', text: 'belli', meaning: 'war (Latin bellum)', kind: 'prefix' },
+      { id: 'ger', text: 'ger', meaning: 'to wage, carry on', kind: 'root' },
+      { id: 'ent', text: 'ent', meaning: 'acting as', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'paci', text: 'paci', meaning: 'peace', kind: 'prefix' }],
+  },
+  {
+    word: 'antebellum',
+    clue: 'Belonging to the period before a war',
+    literal: 'before the war',
+    solution: [
+      { id: 'ante', text: 'ante', meaning: 'before', kind: 'prefix' },
+      { id: 'bell', text: 'bell', meaning: 'war', kind: 'root' },
+      { id: 'um', text: 'um', meaning: 'Latin neuter ending', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'post', text: 'post', meaning: 'after', kind: 'prefix' }],
+  },
+  {
+    word: 'convivial',
+    clue: 'Warm, festive, and fond of good company and feasting',
+    literal: 'living and feasting together',
+    solution: [
+      { id: 'con', text: 'con', meaning: 'together, with', kind: 'prefix' },
+      { id: 'viv', text: 'viv', meaning: 'to live', kind: 'root' },
+      { id: 'ial', text: 'ial', meaning: 'pertaining to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'sur', text: 'sur', meaning: 'over, beyond', kind: 'prefix' }],
+  },
+  {
+    word: 'immortal',
+    clue: 'Living forever and exempt from death',
+    literal: 'not subject to death',
+    solution: [
+      { id: 'im', text: 'im', meaning: 'not', kind: 'prefix' },
+      { id: 'mort', text: 'mort', meaning: 'death', kind: 'root' },
+      { id: 'al', text: 'al', meaning: 'subject to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'viv', text: 'viv', meaning: 'life', kind: 'root' }],
+  },
+  {
+    word: 'translucent',
+    clue: 'Allowing light to shine diffusely through',
+    literal: 'shining across',
+    solution: [
+      { id: 'trans', text: 'trans', meaning: 'across, through', kind: 'prefix' },
+      { id: 'luc', text: 'luc', meaning: 'to shine, light', kind: 'root' },
+      { id: 'ent', text: 'ent', meaning: 'allowing', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'e', text: 'e', meaning: 'out', kind: 'prefix' }],
+  },
+  {
+    word: 'elucidate',
+    clue: 'To make a complex idea clear and easy to grasp',
+    literal: 'bringing out into the light',
+    solution: [
+      { id: 'e', text: 'e', meaning: 'out, forth', kind: 'prefix' },
+      { id: 'lucid', text: 'lucid', meaning: 'bright, clear', kind: 'root' },
+      { id: 'ate', text: 'ate', meaning: 'to make', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'ob', text: 'ob', meaning: 'over, dark', kind: 'prefix' }],
+  },
+  {
+    word: 'dissonance',
+    clue: 'Clashing lack of harmony among sounds or ideas',
+    literal: 'sounding apart',
+    solution: [
+      { id: 'dis', text: 'dis', meaning: 'apart, clashing', kind: 'prefix' },
+      { id: 'son', text: 'son', meaning: 'sound', kind: 'root' },
+      { id: 'ance', text: 'ance', meaning: 'state of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'con', text: 'con', meaning: 'together', kind: 'prefix' }],
+  },
+  {
+    word: 'resonant',
+    clue: 'Deep, clear, and continuing to ring or echo',
+    literal: 'sounding back again',
+    solution: [
+      { id: 're', text: 're', meaning: 'back, again', kind: 'prefix' },
+      { id: 'son', text: 'son', meaning: 'to sound', kind: 'root' },
+      { id: 'ant', text: 'ant', meaning: 'being', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'uni', text: 'uni', meaning: 'one', kind: 'prefix' }],
+  },
+  {
+    word: 'incredulous',
+    clue: 'Unwilling or unable to believe something',
+    literal: 'not believing',
+    solution: [
+      { id: 'in', text: 'in', meaning: 'not', kind: 'prefix' },
+      { id: 'credul', text: 'credul', meaning: 'believing, trusting', kind: 'root' },
+      { id: 'ous', text: 'ous', meaning: 'inclined to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'mut', text: 'mut', meaning: 'to change', kind: 'root' }],
+  },
+  {
+    word: 'immutable',
+    clue: 'Unchanging over time and impossible to alter',
+    literal: 'unable to be changed',
+    solution: [
+      { id: 'im', text: 'im', meaning: 'not', kind: 'prefix' },
+      { id: 'mut', text: 'mut', meaning: 'to change', kind: 'root' },
+      { id: 'able', text: 'able', meaning: 'capable of being', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'trans', text: 'trans', meaning: 'across', kind: 'prefix' }],
+  },
+  {
+    word: 'invincible',
+    clue: 'Too powerful to be defeated or overcome',
+    literal: 'unable to be conquered',
+    solution: [
+      { id: 'in', text: 'in', meaning: 'not', kind: 'prefix' },
+      { id: 'vinc', text: 'vinc', meaning: 'to conquer', kind: 'root' },
+      { id: 'ible', text: 'ible', meaning: 'capable of being', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'fall', text: 'fall', meaning: 'to deceive, err', kind: 'root' }],
+  },
+  {
+    word: 'infallible',
+    clue: 'Incapable of making mistakes or being wrong',
+    literal: 'unable to be deceived',
+    solution: [
+      { id: 'in', text: 'in', meaning: 'not', kind: 'prefix' },
+      { id: 'fall', text: 'fall', meaning: 'to err, deceive', kind: 'root' },
+      { id: 'ible', text: 'ible', meaning: 'liable to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'vinc', text: 'vinc', meaning: 'to conquer', kind: 'root' }],
+  },
+  {
+    word: 'insomnia',
+    clue: 'Habitual inability to fall or stay asleep',
+    literal: 'sleeplessness',
+    solution: [
+      { id: 'in', text: 'in', meaning: 'without, not', kind: 'prefix' },
+      { id: 'somn', text: 'somn', meaning: 'sleep', kind: 'root' },
+      { id: 'ia', text: 'ia', meaning: 'state of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'ambul', text: 'ambul', meaning: 'to walk', kind: 'root' }],
+  },
+  {
+    word: 'somnambulist',
+    clue: 'Someone who walks about while asleep',
+    literal: 'sleep-walker',
+    solution: [
+      { id: 'somn', text: 'somn', meaning: 'sleep', kind: 'prefix' },
+      { id: 'ambul', text: 'ambul', meaning: 'to walk', kind: 'root' },
+      { id: 'ist', text: 'ist', meaning: 'one who', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'noct', text: 'noct', meaning: 'night', kind: 'prefix' }],
+  },
+  {
+    word: 'preamble',
+    clue: 'An introductory statement before a constitution or statute',
+    literal: 'walking in front',
+    solution: [
+      { id: 'pre', text: 'pre', meaning: 'before, in front', kind: 'prefix' },
+      { id: 'amble', text: 'amble', meaning: 'to walk', kind: 'root' },
+    ],
+    decoys: [{ id: 'post', text: 'post', meaning: 'after', kind: 'prefix' }],
+  },
+  {
+    word: 'ambiguous',
+    clue: 'Open to more than one interpretation; unclear',
+    literal: 'driving in both directions',
+    solution: [
+      { id: 'ambi', text: 'ambi', meaning: 'both ways', kind: 'prefix' },
+      { id: 'gu', text: 'gu', meaning: 'to drive, lead (agere)', kind: 'root' },
+      { id: 'ous', text: 'ous', meaning: 'tending to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'prod', text: 'prod', meaning: 'forth', kind: 'prefix' }],
+  },
+  {
+    word: 'prodigal',
+    clue: 'Recklessly wasteful and extravagant with resources',
+    literal: 'driving forth lavishly',
+    solution: [
+      { id: 'prod', text: 'prod', meaning: 'forth, away', kind: 'prefix' },
+      { id: 'ig', text: 'ig', meaning: 'to drive (agere)', kind: 'root' },
+      { id: 'al', text: 'al', meaning: 'inclined to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'co', text: 'co', meaning: 'together', kind: 'prefix' }],
+  },
+  {
+    word: 'superfluous',
+    clue: 'More than enough; unnecessary and excessive',
+    literal: 'overflowing the brim',
+    solution: [
+      { id: 'super', text: 'super', meaning: 'over, above', kind: 'prefix' },
+      { id: 'flu', text: 'flu', meaning: 'to flow', kind: 'root' },
+      { id: 'ous', text: 'ous', meaning: 'full of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'con', text: 'con', meaning: 'together', kind: 'prefix' }],
+  },
+  {
+    word: 'confluence',
+    clue: 'A flowing together of rivers, ideas, or crowds',
+    literal: 'flowing together',
+    solution: [
+      { id: 'con', text: 'con', meaning: 'together', kind: 'prefix' },
+      { id: 'flu', text: 'flu', meaning: 'to flow', kind: 'root' },
+      { id: 'ence', text: 'ence', meaning: 'act or place of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'af', text: 'af', meaning: 'toward', kind: 'prefix' }],
+  },
+  {
+    word: 'incoherent',
+    clue: 'Disjointed, muddled, and failing to hold together logically',
+    literal: 'not sticking together',
+    solution: [
+      { id: 'in', text: 'in', meaning: 'not', kind: 'prefix' },
+      { id: 'coher', text: 'coher', meaning: 'to cling together', kind: 'root' },
+      { id: 'ent', text: 'ent', meaning: 'being', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'ad', text: 'ad', meaning: 'toward', kind: 'prefix' }],
+  },
+  {
+    word: 'transcend',
+    clue: 'To rise above or go beyond ordinary limits',
+    literal: 'climbing across',
+    solution: [
+      { id: 'tran', text: 'tran', meaning: 'across, beyond', kind: 'prefix' },
+      { id: 'scend', text: 'scend', meaning: 'to climb', kind: 'root' },
+    ],
+    decoys: [{ id: 'de', text: 'de', meaning: 'down', kind: 'prefix' }],
+  },
+  {
+    word: 'precocious',
+    clue: 'Developing abilities or maturity unusually early',
+    literal: 'ripened beforehand in the sun',
+    solution: [
+      { id: 'pre', text: 'pre', meaning: 'before, early', kind: 'prefix' },
+      { id: 'coc', text: 'coc', meaning: 'to cook, ripen', kind: 'root' },
+      { id: 'ious', text: 'ious', meaning: 'characterized by', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'con', text: 'con', meaning: 'together', kind: 'prefix' }],
+  },
+  {
+    word: 'interlude',
+    clue: 'An intervening pause or performance between acts',
+    literal: 'play between',
+    solution: [
+      { id: 'inter', text: 'inter', meaning: 'between', kind: 'prefix' },
+      { id: 'lude', text: 'lude', meaning: 'play, game (lūdus)', kind: 'root' },
+    ],
+    decoys: [{ id: 'pre', text: 'pre', meaning: 'before', kind: 'prefix' }],
+  },
+  {
+    word: 'prelude',
+    clue: 'An introductory piece or event leading to something larger',
+    literal: 'playing beforehand',
+    solution: [
+      { id: 'pre', text: 'pre', meaning: 'beforehand', kind: 'prefix' },
+      { id: 'lude', text: 'lude', meaning: 'to play', kind: 'root' },
+    ],
+    decoys: [{ id: 'de', text: 'de', meaning: 'deceptively', kind: 'prefix' }],
+  },
+  {
+    word: 'neologism',
+    clue: 'A newly coined word or expression entering a language',
+    literal: 'new word-expression',
+    solution: [
+      { id: 'neo', text: 'neo', meaning: 'new', kind: 'prefix' },
+      { id: 'log', text: 'log', meaning: 'word, speech', kind: 'root' },
+      { id: 'ism', text: 'ism', meaning: 'usage or coinage', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'epi', text: 'epi', meaning: 'after, upon', kind: 'prefix' }],
+  },
+  {
+    word: 'eulogy',
+    clue: 'A speech praising someone who has recently died',
+    literal: 'speaking well of',
+    solution: [
+      { id: 'eu', text: 'eu', meaning: 'well, good', kind: 'prefix' },
+      { id: 'log', text: 'log', meaning: 'speech, words', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'act of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'apo', text: 'apo', meaning: 'away from', kind: 'prefix' }],
+  },
+  {
+    word: 'protagonist',
+    clue: 'The central character driving a drama or story',
+    literal: 'first actor in the contest',
+    solution: [
+      { id: 'prot', text: 'prot', meaning: 'first, chief', kind: 'prefix' },
+      { id: 'agon', text: 'agon', meaning: 'contest, struggle', kind: 'root' },
+      { id: 'ist', text: 'ist', meaning: 'combatant, actor', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'ant', text: 'ant', meaning: 'against', kind: 'prefix' }],
+  },
+  {
+    word: 'antagonist',
+    clue: 'An active adversary or opponent in a conflict',
+    literal: 'one struggling against',
+    solution: [
+      { id: 'ant', text: 'ant', meaning: 'against', kind: 'prefix' },
+      { id: 'agon', text: 'agon', meaning: 'contest, struggle', kind: 'root' },
+      { id: 'ist', text: 'ist', meaning: 'one who', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'prot', text: 'prot', meaning: 'first', kind: 'prefix' }],
+  },
+  {
+    word: 'pseudonym',
+    clue: 'A fictitious pen name adopted by an author',
+    literal: 'false name',
+    solution: [
+      { id: 'pseud', text: 'pseud', meaning: 'false, feigned', kind: 'prefix' },
+      { id: 'onym', text: 'onym', meaning: 'name', kind: 'root' },
+    ],
+    decoys: [{ id: 'syn', text: 'syn', meaning: 'same, together', kind: 'prefix' }],
+  },
+  {
+    word: 'anonymous',
+    clue: 'Bearing no name or unacknowledged in authorship',
+    literal: 'without a name',
+    solution: [
+      { id: 'an', text: 'an', meaning: 'without, not', kind: 'prefix' },
+      { id: 'onym', text: 'onym', meaning: 'name', kind: 'root' },
+      { id: 'ous', text: 'ous', meaning: 'having', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'syn', text: 'syn', meaning: 'together', kind: 'prefix' }],
+  },
+  {
+    word: 'paradox',
+    clue: 'A statement that seems self-contradictory yet reveals a truth',
+    literal: 'contrary to expectation',
+    solution: [
+      { id: 'para', text: 'para', meaning: 'contrary to, beyond', kind: 'prefix' },
+      { id: 'dox', text: 'dox', meaning: 'opinion, belief', kind: 'root' },
+    ],
+    decoys: [{ id: 'ortho', text: 'ortho', meaning: 'straight, right', kind: 'prefix' }],
+  },
+  {
+    word: 'orthodox',
+    clue: 'Adhering to traditional, established doctrine',
+    literal: 'straight opinion',
+    solution: [
+      { id: 'ortho', text: 'ortho', meaning: 'straight, true', kind: 'prefix' },
+      { id: 'dox', text: 'dox', meaning: 'opinion, belief', kind: 'root' },
+    ],
+    decoys: [{ id: 'hetero', text: 'hetero', meaning: 'other, different', kind: 'prefix' }],
+  },
+  {
+    word: 'heterodox',
+    clue: 'Departing from accepted standards or orthodox beliefs',
+    literal: 'other opinion',
+    solution: [
+      { id: 'hetero', text: 'hetero', meaning: 'other, different', kind: 'prefix' },
+      { id: 'dox', text: 'dox', meaning: 'opinion, teaching', kind: 'root' },
+    ],
+    decoys: [{ id: 'ortho', text: 'ortho', meaning: 'straight, right', kind: 'prefix' }],
+  },
+  {
+    word: 'pandemic',
+    clue: 'An outbreak prevalent across a whole country or the world',
+    literal: 'affecting all the people',
+    solution: [
+      { id: 'pan', text: 'pan', meaning: 'all, every', kind: 'prefix' },
+      { id: 'dem', text: 'dem', meaning: 'people', kind: 'root' },
+      { id: 'ic', text: 'ic', meaning: 'pertaining to', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'epi', text: 'epi', meaning: 'upon, among', kind: 'prefix' }],
+  },
+  {
+    word: 'pandemonium',
+    clue: 'Wild, noisy uproar and utter chaos',
+    literal: 'palace of all the demons',
+    solution: [
+      { id: 'pan', text: 'pan', meaning: 'all', kind: 'prefix' },
+      { id: 'demon', text: 'demon', meaning: 'spirit, demon', kind: 'root' },
+      { id: 'ium', text: 'ium', meaning: 'place or hall', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'mono', text: 'mono', meaning: 'one', kind: 'prefix' }],
+  },
+  {
+    word: 'euphemism',
+    clue: 'A mild expression substituted for something blunt or harsh',
+    literal: 'speaking with fair words',
+    solution: [
+      { id: 'eu', text: 'eu', meaning: 'good, auspicious', kind: 'prefix' },
+      { id: 'phem', text: 'phem', meaning: 'to speak', kind: 'root' },
+      { id: 'ism', text: 'ism', meaning: 'expression', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'blas', text: 'blas', meaning: 'injurious', kind: 'prefix' }],
+  },
+  {
+    word: 'synergy',
+    clue: 'Combined action yielding a greater effect than separate efforts',
+    literal: 'working together',
+    solution: [
+      { id: 'syn', text: 'syn', meaning: 'together', kind: 'prefix' },
+      { id: 'erg', text: 'erg', meaning: 'work, action', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'process', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'leth', text: 'leth', meaning: 'forgetfulness', kind: 'prefix' }],
+  },
+  {
+    word: 'antithesis',
+    clue: 'The direct opposite or rhetorical contrast of ideas',
+    literal: 'placing against',
+    solution: [
+      { id: 'anti', text: 'anti', meaning: 'against, opposite', kind: 'prefix' },
+      { id: 'thes', text: 'thes', meaning: 'placing, proposition', kind: 'root' },
+      { id: 'is', text: 'is', meaning: 'act or state', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'hypo', text: 'hypo', meaning: 'under', kind: 'prefix' }],
+  },
+  {
+    word: 'hypothesis',
+    clue: 'A proposed starting explanation to be tested by evidence',
+    literal: 'placing underneath as a foundation',
+    solution: [
+      { id: 'hypo', text: 'hypo', meaning: 'under, beneath', kind: 'prefix' },
+      { id: 'thes', text: 'thes', meaning: 'placing', kind: 'root' },
+      { id: 'is', text: 'is', meaning: 'foundation', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'syn', text: 'syn', meaning: 'together', kind: 'prefix' }],
+  },
+  {
+    word: 'synthesis',
+    clue: 'Combining separate elements into a coherent whole',
+    literal: 'putting together',
+    solution: [
+      { id: 'syn', text: 'syn', meaning: 'together', kind: 'prefix' },
+      { id: 'thes', text: 'thes', meaning: 'placing, putting', kind: 'root' },
+      { id: 'is', text: 'is', meaning: 'process', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'anti', text: 'anti', meaning: 'against', kind: 'prefix' }],
+  },
+  {
+    word: 'perimeter',
+    clue: 'The continuous outer boundary length of a shape',
+    literal: 'measuring around',
+    solution: [
+      { id: 'peri', text: 'peri', meaning: 'around', kind: 'prefix' },
+      { id: 'meter', text: 'meter', meaning: 'measure', kind: 'root' },
+    ],
+    decoys: [{ id: 'baro', text: 'baro', meaning: 'weight, pressure', kind: 'prefix' }],
+  },
+  {
+    word: 'barometer',
+    clue: 'Instrument measuring atmospheric pressure to forecast weather',
+    literal: 'weight-measurer',
+    solution: [
+      { id: 'baro', text: 'baro', meaning: 'weight, pressure', kind: 'prefix' },
+      { id: 'meter', text: 'meter', meaning: 'measure', kind: 'root' },
+    ],
+    decoys: [{ id: 'thermo', text: 'thermo', meaning: 'heat', kind: 'prefix' }],
+  },
+  {
+    word: 'symmetry',
+    clue: 'Balanced, harmonious proportion between halves',
+    literal: 'measuring together',
+    solution: [
+      { id: 'sym', text: 'sym', meaning: 'together, alike', kind: 'prefix' },
+      { id: 'metr', text: 'metr', meaning: 'measure', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'quality of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'peri', text: 'peri', meaning: 'around', kind: 'prefix' }],
+  },
+  {
+    word: 'epidermis',
+    clue: 'The protective outer cellular layer of skin',
+    literal: 'upon the skin',
+    solution: [
+      { id: 'epi', text: 'epi', meaning: 'upon, outer', kind: 'prefix' },
+      { id: 'derm', text: 'derm', meaning: 'skin, hide', kind: 'root' },
+      { id: 'is', text: 'is', meaning: 'layer', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'hypo', text: 'hypo', meaning: 'under', kind: 'prefix' }],
+  },
+  {
+    word: 'pachyderm',
+    clue: 'A thick-skinned mammal such as an elephant or rhinoceros',
+    literal: 'thick-skinned',
+    solution: [
+      { id: 'pachy', text: 'pachy', meaning: 'thick', kind: 'prefix' },
+      { id: 'derm', text: 'derm', meaning: 'skin, hide', kind: 'root' },
+    ],
+    decoys: [{ id: 'epi', text: 'epi', meaning: 'upon', kind: 'prefix' }],
+  },
+  {
+    word: 'taxidermy',
+    clue: 'Preparing and mounting animal skins in lifelike form',
+    literal: 'arranging skin',
+    solution: [
+      { id: 'taxi', text: 'taxi', meaning: 'arrangement, order', kind: 'prefix' },
+      { id: 'derm', text: 'derm', meaning: 'skin', kind: 'root' },
+      { id: 'y', text: 'y', meaning: 'craft of', kind: 'suffix' },
+    ],
+    decoys: [{ id: 'nom', text: 'nom', meaning: 'law', kind: 'root' }],
+  },
 ];
 
 const ROLE_TONE: Record<ForgeRole, { bg: string; color: string; label: string }> = {
@@ -473,6 +1710,15 @@ function seededShuffle<T>(items: T[], seed: string): T[] {
   return arr;
 }
 
+function buildShuffledIndices(n: number): number[] {
+  const arr = Array.from({ length: n }, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 interface WordForgeGameProps {
   onSelectWord: (wordId: string) => void;
   onOpenGames?: () => void;
@@ -494,7 +1740,8 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
   revealSignal = 0,
   onStatusChange,
 }) => {
-  const [index, setIndex] = useState(() => Math.floor(Math.random() * FORGE_CHALLENGES.length));
+  const deckRef = React.useRef<number[]>(buildShuffledIndices(FORGE_CHALLENGES.length));
+  const [index, setIndex] = useState<number>(() => deckRef.current.pop() ?? 0);
   const [slots, setSlots] = useState<Partial<Record<ForgeRole, ForgePiece>>>({});
   const [solved, setSolved] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -508,9 +1755,16 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
 
   const handleNext = React.useCallback(() => {
     setIndex((cur) => {
-      if (FORGE_CHALLENGES.length <= 1) return 0;
-      let next = Math.floor(Math.random() * FORGE_CHALLENGES.length);
-      if (next === cur) next = (cur + 1) % FORGE_CHALLENGES.length;
+      if (deckRef.current.length === 0) {
+        deckRef.current = buildShuffledIndices(FORGE_CHALLENGES.length);
+      }
+      let next = deckRef.current.pop() ?? 0;
+      if (next === cur && FORGE_CHALLENGES.length > 1) {
+        if (deckRef.current.length === 0) {
+          deckRef.current = buildShuffledIndices(FORGE_CHALLENGES.length);
+        }
+        next = deckRef.current.pop() ?? ((cur + 1) % FORGE_CHALLENGES.length);
+      }
       return next;
     });
     setSlots({});

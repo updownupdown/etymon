@@ -356,6 +356,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
             <DoubletMatchmakerGame
               onSelectWord={onSelectWord}
               resetSignal={resetSignal}
+              clearSignal={clearSignal}
               revealSignal={revealSignal}
               onStatusChange={handleGameStatus}
               hideHeader

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -15,15 +15,28 @@ import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenera
 import { GAMES_CATALOG, type GameId } from '../lib/gamesCatalog';
 import type { GameStageStatus } from '../lib/gameControls';
 import { playWordPronunciation } from '../lib/ipaData';
-import { KinshipPuzzleCard } from './KinshipPuzzleCard';
-import { WordForgeGame } from './WordForgeGame';
-import { CognateDetectiveGame } from './CognateDetectiveGame';
-import { DoubletMatchmakerGame } from './DoubletMatchmakerGame';
-import { IpaSprintGame } from './IpaSprintGame';
-import { CenturySorterGame } from './CenturySorterGame';
 import { ColoredWord, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
 import { LoadingSpinner } from './LoadingSpinner';
+
+const KinshipPuzzleCard = lazy(() =>
+  import('./KinshipPuzzleCard').then((m) => ({ default: m.KinshipPuzzleCard }))
+);
+const WordForgeGame = lazy(() =>
+  import('./WordForgeGame').then((m) => ({ default: m.WordForgeGame }))
+);
+const CognateDetectiveGame = lazy(() =>
+  import('./CognateDetectiveGame').then((m) => ({ default: m.CognateDetectiveGame }))
+);
+const DoubletMatchmakerGame = lazy(() =>
+  import('./DoubletMatchmakerGame').then((m) => ({ default: m.DoubletMatchmakerGame }))
+);
+const IpaSprintGame = lazy(() =>
+  import('./IpaSprintGame').then((m) => ({ default: m.IpaSprintGame }))
+);
+const CenturySorterGame = lazy(() =>
+  import('./CenturySorterGame').then((m) => ({ default: m.CenturySorterGame }))
+);
 
 const HOME_PROMO_GAMES: GameId[] = ['kinship', 'forge', 'cognates', 'doublets', 'century', 'ipa'];
 
@@ -303,65 +316,74 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </div>
         </div>
 
-        {featuredGame === 'kinship' && activeKinship && (
-          <KinshipPuzzleCard
-            puzzle={activeKinship}
-            onNextPuzzle={() => setKinshipIdx((n) => n + 1 + Math.floor(Math.random() * 11))}
-            onSelectWord={onSelectWord}
-            clearSignal={gameClearSignal}
-            revealSignal={gameRevealSignal}
-            onStatusChange={handleGameStatus}
-            hideHeader
-          />
-        )}
-        {featuredGame === 'forge' && (
-          <WordForgeGame
-            onSelectWord={onSelectWord}
-            resetSignal={gameResetSignal}
-            clearSignal={gameClearSignal}
-            revealSignal={gameRevealSignal}
-            onStatusChange={handleGameStatus}
-            hideHeader
-          />
-        )}
-        {featuredGame === 'cognates' && (
-          <CognateDetectiveGame
-            onSelectWord={onSelectWord}
-            resetSignal={gameResetSignal}
-            revealSignal={gameRevealSignal}
-            onStatusChange={handleGameStatus}
-            hideHeader
-          />
-        )}
-        {featuredGame === 'doublets' && (
-          <DoubletMatchmakerGame
-            onSelectWord={onSelectWord}
-            resetSignal={gameResetSignal}
-            revealSignal={gameRevealSignal}
-            onStatusChange={handleGameStatus}
-            hideHeader
-          />
-        )}
-        {featuredGame === 'century' && (
-          <CenturySorterGame
-            core={core}
-            onSelectWord={onSelectWord}
-            resetSignal={gameResetSignal}
-            revealSignal={gameRevealSignal}
-            onStatusChange={handleGameStatus}
-            hideHeader
-          />
-        )}
-        {featuredGame === 'ipa' && (
-          <IpaSprintGame
-            core={core}
-            ipaAccent={ipaAccent}
-            onSelectWord={onSelectWord}
-            resetSignal={gameResetSignal}
-            onStatusChange={handleGameStatus}
-            hideHeader
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="card" style={{ padding: '1.6rem' }}>
+              <LoadingSpinner size={28} minHeight="180px" label="Loading puzzle" />
+            </div>
+          }
+        >
+          {featuredGame === 'kinship' && activeKinship && (
+            <KinshipPuzzleCard
+              puzzle={activeKinship}
+              onNextPuzzle={() => setKinshipIdx((n) => n + 1 + Math.floor(Math.random() * 11))}
+              onSelectWord={onSelectWord}
+              clearSignal={gameClearSignal}
+              revealSignal={gameRevealSignal}
+              onStatusChange={handleGameStatus}
+              hideHeader
+            />
+          )}
+          {featuredGame === 'forge' && (
+            <WordForgeGame
+              onSelectWord={onSelectWord}
+              resetSignal={gameResetSignal}
+              clearSignal={gameClearSignal}
+              revealSignal={gameRevealSignal}
+              onStatusChange={handleGameStatus}
+              hideHeader
+            />
+          )}
+          {featuredGame === 'cognates' && (
+            <CognateDetectiveGame
+              onSelectWord={onSelectWord}
+              resetSignal={gameResetSignal}
+              revealSignal={gameRevealSignal}
+              onStatusChange={handleGameStatus}
+              hideHeader
+            />
+          )}
+          {featuredGame === 'doublets' && (
+            <DoubletMatchmakerGame
+              onSelectWord={onSelectWord}
+              resetSignal={gameResetSignal}
+              clearSignal={gameClearSignal}
+              revealSignal={gameRevealSignal}
+              onStatusChange={handleGameStatus}
+              hideHeader
+            />
+          )}
+          {featuredGame === 'century' && (
+            <CenturySorterGame
+              core={core}
+              onSelectWord={onSelectWord}
+              resetSignal={gameResetSignal}
+              revealSignal={gameRevealSignal}
+              onStatusChange={handleGameStatus}
+              hideHeader
+            />
+          )}
+          {featuredGame === 'ipa' && (
+            <IpaSprintGame
+              core={core}
+              ipaAccent={ipaAccent}
+              onSelectWord={onSelectWord}
+              resetSignal={gameResetSignal}
+              onStatusChange={handleGameStatus}
+              hideHeader
+            />
+          )}
+        </Suspense>
       </section>
 
       {/* Featured Sets Section (Consistent Heading Above Cards, No Set Count Number) */}

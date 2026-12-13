@@ -212,10 +212,13 @@ export function loadCognates(): Promise<CognatesData> {
   return cognatesPromise;
 }
 
+import type { DoubletPair } from './doubletsData';
+
 /** Compact tuple: [literalPhrase, modernSense] */
 export type WordFormulaTuple = [string, string];
 
 let formulasPromise: Promise<Record<string, WordFormulaTuple>> | null = null;
+let doubletsPromise: Promise<DoubletPair[]> | null = null;
 
 export function loadFormulas(): Promise<Record<string, WordFormulaTuple>> {
   if (!formulasPromise) {
@@ -230,6 +233,22 @@ export function loadFormulas(): Promise<Record<string, WordFormulaTuple>> {
       });
   }
   return formulasPromise;
+}
+
+export function loadDoublets(): Promise<DoubletPair[]> {
+  if (!doubletsPromise) {
+    doubletsPromise = fetch(dataUrl('doublets.json'))
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const list = (await res.json()) as DoubletPair[];
+        return Array.isArray(list) && list.length >= 8 ? list : [];
+      })
+      .catch(() => {
+        doubletsPromise = null;
+        return [];
+      });
+  }
+  return doubletsPromise;
 }
 
 export function searchLexicon(
@@ -332,10 +351,10 @@ export async function downloadFullOfflinePack(
   const shardCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-lexicon-shards-v1') : null;
   const coreCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-core-data-v1') : null;
 
-  // Also cache Tier B enrichment files so offline dossiers include attestations, cognates & word formulas
+  // Also cache Tier B enrichment files so offline dossiers & games include attestations, cognates, formulas & doublets
   if (coreCacheStore) {
     await Promise.all(
-      ['attestations.json', 'cognates.json', 'formulas.json'].map(async (fname) => {
+      ['attestations.json', 'cognates.json', 'formulas.json', 'doublets.json'].map(async (fname) => {
         const url = dataUrl(fname);
         try {
           const res = await fetch(url);
@@ -362,7 +381,7 @@ export async function downloadFullOfflinePack(
             await shardCacheStore.put(url, res.clone());
           }
           const json = (await res.json()) as Record<string, WordDossier>;
-          shardCache.set(sk, json);
+          shardCache.set(sk, Object.assign(Object.create(null) as Record<string, WordDossier>, json));
           succeeded += 1;
         }
       } catch {
