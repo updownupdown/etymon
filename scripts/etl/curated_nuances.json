@@ -1,0 +1,5334 @@
+[
+  {
+    "id": "perspicacious-perspicuous",
+    "words": [
+      {
+        "word": "perspicacious",
+        "note": "keenly perceptive and insightful (describing a mind)"
+      },
+      {
+        "word": "perspicuous",
+        "note": "clearly expressed and easy to understand (describing writing or speech)"
+      }
+    ]
+  },
+  {
+    "id": "venal-venial",
+    "words": [
+      {
+        "word": "venal",
+        "note": "open to bribery; corrupt (from Latin vēnum, “sale”)"
+      },
+      {
+        "word": "venial",
+        "note": "minor and easily forgiven (from Latin venia, “pardon”)"
+      }
+    ]
+  },
+  {
+    "id": "empathy-sympathy",
+    "words": [
+      {
+        "word": "empathy",
+        "note": "feeling directly inside another person’s emotional state"
+      },
+      {
+        "word": "sympathy",
+        "note": "feeling compassion or sorrow alongside someone else"
+      }
+    ]
+  },
+  {
+    "id": "cavalier-nonchalant",
+    "words": [
+      {
+        "word": "cavalier",
+        "note": "dismissively offhand toward something serious"
+      },
+      {
+        "word": "nonchalant",
+        "note": "casually calm and unconcerned without arrogance"
+      }
+    ]
+  },
+  {
+    "id": "flout-flaunt",
+    "words": [
+      {
+        "word": "flout",
+        "note": "to openly defy or mock a rule or convention"
+      },
+      {
+        "word": "flaunt",
+        "note": "to display ostentatiously to attract notice"
+      }
+    ]
+  },
+  {
+    "id": "affect-effect",
+    "words": [
+      {
+        "word": "affect",
+        "note": "usually a verb meaning to influence or alter"
+      },
+      {
+        "word": "effect",
+        "note": "usually a noun meaning a result (or verb: to bring about)"
+      }
+    ]
+  },
+  {
+    "id": "elicit-illicit",
+    "words": [
+      {
+        "word": "elicit",
+        "note": "to draw out a response, truth, or reaction"
+      },
+      {
+        "word": "illicit",
+        "note": "forbidden by law, rules, or custom"
+      }
+    ]
+  },
+  {
+    "id": "tortuous-torturous",
+    "words": [
+      {
+        "word": "tortuous",
+        "note": "full of twists, turns, or winding complexity"
+      },
+      {
+        "word": "torturous",
+        "note": "causing extreme pain, agony, or suffering"
+      }
+    ]
+  },
+  {
+    "id": "ingenuous-disingenuous-ingenious",
+    "words": [
+      {
+        "word": "ingenuous",
+        "note": "innocent, candid, and unsuspicious"
+      },
+      {
+        "word": "disingenuous",
+        "note": "insincere; pretending to know less than one does"
+      },
+      {
+        "word": "ingenious",
+        "note": "clever, inventive, and brilliantly resourceful"
+      }
+    ]
+  },
+  {
+    "id": "proscribe-prescribe",
+    "words": [
+      {
+        "word": "proscribe",
+        "note": "to officially forbid, outlaw, or condemn"
+      },
+      {
+        "word": "prescribe",
+        "note": "to recommend or authorize a remedy or rule"
+      }
+    ]
+  },
+  {
+    "id": "mendacious-meretricious",
+    "words": [
+      {
+        "word": "mendacious",
+        "note": "untruthful and given to lying"
+      },
+      {
+        "word": "meretricious",
+        "note": "flashily attractive on the surface yet cheap or hollow"
+      }
+    ]
+  },
+  {
+    "id": "reticent-reluctant",
+    "words": [
+      {
+        "word": "reticent",
+        "note": "reserved and inclined to keep silent"
+      },
+      {
+        "word": "reluctant",
+        "note": "unwilling or hesitant to act"
+      }
+    ]
+  },
+  {
+    "id": "tenuous-tentative",
+    "words": [
+      {
+        "word": "tenuous",
+        "note": "very weak, slender, or insubstantial"
+      },
+      {
+        "word": "tentative",
+        "note": "provisional, uncertain, and subject to change"
+      }
+    ]
+  },
+  {
+    "id": "credulous-credible",
+    "words": [
+      {
+        "word": "credulous",
+        "note": "overly ready to believe things without proof"
+      },
+      {
+        "word": "credible",
+        "note": "trustworthy and convincing enough to be believed"
+      }
+    ]
+  },
+  {
+    "id": "epigram-epitaph-epigraph",
+    "words": [
+      {
+        "word": "epigram",
+        "note": "a brief, witty, pointed remark or poem"
+      },
+      {
+        "word": "epitaph",
+        "note": "an inscription honoring someone on a tomb"
+      },
+      {
+        "word": "epigraph",
+        "note": "a short quotation set at the start of a book or chapter"
+      }
+    ]
+  },
+  {
+    "id": "allude-elude",
+    "words": [
+      {
+        "word": "allude",
+        "note": "to refer indirectly or hint at something"
+      },
+      {
+        "word": "elude",
+        "note": "to escape from or evade capture or understanding"
+      }
+    ]
+  },
+  {
+    "id": "amoral-immoral",
+    "words": [
+      {
+        "word": "amoral",
+        "note": "outside morality altogether; unconcerned with right or wrong"
+      },
+      {
+        "word": "immoral",
+        "note": "actively violating moral principles"
+      }
+    ]
+  },
+  {
+    "id": "appraise-apprise",
+    "words": [
+      {
+        "word": "appraise",
+        "note": "to assess the value, quality, or worth of something"
+      },
+      {
+        "word": "apprise",
+        "note": "to inform or notify someone of news"
+      }
+    ]
+  },
+  {
+    "id": "censor-censure",
+    "words": [
+      {
+        "word": "censor",
+        "note": "to suppress or remove objectionable material"
+      },
+      {
+        "word": "censure",
+        "note": "to express stern formal disapproval or rebuke"
+      }
+    ]
+  },
+  {
+    "id": "discrete-discreet",
+    "words": [
+      {
+        "word": "discrete",
+        "note": "individually separate and distinct"
+      },
+      {
+        "word": "discreet",
+        "note": "careful, tactful, and mindful of privacy"
+      }
+    ]
+  },
+  {
+    "id": "exacerbate-exasperate",
+    "words": [
+      {
+        "word": "exacerbate",
+        "note": "to make an existing problem or pain worse"
+      },
+      {
+        "word": "exasperate",
+        "note": "to irritate or frustrate someone intensely"
+      }
+    ]
+  },
+  {
+    "id": "fortuitous-fortunate",
+    "words": [
+      {
+        "word": "fortuitous",
+        "note": "happening by sheer chance (often happily so)"
+      },
+      {
+        "word": "fortunate",
+        "note": "blessed with good luck or favorable outcomes"
+      }
+    ]
+  },
+  {
+    "id": "imply-infer",
+    "words": [
+      {
+        "word": "imply",
+        "note": "to suggest indirectly (what the speaker does)"
+      },
+      {
+        "word": "infer",
+        "note": "to deduce from evidence (what the listener does)"
+      }
+    ]
+  },
+  {
+    "id": "loath-loathe",
+    "words": [
+      {
+        "word": "loath",
+        "note": "adjective meaning reluctant or unwilling"
+      },
+      {
+        "word": "loathe",
+        "note": "verb meaning to feel intense disgust or hatred"
+      }
+    ]
+  },
+  {
+    "id": "luxuriant-luxurious",
+    "words": [
+      {
+        "word": "luxuriant",
+        "note": "lush, abundant, and richly growing"
+      },
+      {
+        "word": "luxurious",
+        "note": "opulent, sumptuous, and richly comfortable"
+      }
+    ]
+  },
+  {
+    "id": "mitigate-militate",
+    "words": [
+      {
+        "word": "mitigate",
+        "note": "to soften, lessen, or reduce severity"
+      },
+      {
+        "word": "militate",
+        "note": "to act as a strong force against (usually “militate against”)"
+      }
+    ]
+  },
+  {
+    "id": "officious-official",
+    "words": [
+      {
+        "word": "officious",
+        "note": "intrusively pushy in offering unwanted advice or authority"
+      },
+      {
+        "word": "official",
+        "note": "formally authorized or relating to a public office"
+      }
+    ]
+  },
+  {
+    "id": "palate-palette",
+    "words": [
+      {
+        "word": "palate",
+        "note": "the roof of the mouth or a person’s sense of taste"
+      },
+      {
+        "word": "palette",
+        "note": "an artist’s mixing board or range of colors"
+      }
+    ]
+  },
+  {
+    "id": "penultimate-ultimate",
+    "words": [
+      {
+        "word": "penultimate",
+        "note": "second to last (Latin paene “almost” + ultimus “last”)"
+      },
+      {
+        "word": "ultimate",
+        "note": "final, furthest, or greatest"
+      }
+    ]
+  },
+  {
+    "id": "precipitate-precipitous",
+    "words": [
+      {
+        "word": "precipitate",
+        "note": "rashly hasty, or to trigger suddenly"
+      },
+      {
+        "word": "precipitous",
+        "note": "dangerously steep like a cliff"
+      }
+    ]
+  },
+  {
+    "id": "presumptuous-presumptive",
+    "words": [
+      {
+        "word": "presumptuous",
+        "note": "overstepping bounds with bold arrogance"
+      },
+      {
+        "word": "presumptive",
+        "note": "assumed by reasonable expectation (e.g., heir presumptive)"
+      }
+    ]
+  },
+  {
+    "id": "refute-rebut",
+    "words": [
+      {
+        "word": "refute",
+        "note": "to decisively prove a claim false"
+      },
+      {
+        "word": "rebut",
+        "note": "to offer counterarguments disputing a claim"
+      }
+    ]
+  },
+  {
+    "id": "specious-spurious",
+    "words": [
+      {
+        "word": "specious",
+        "note": "superficially plausible yet subtly fallacious"
+      },
+      {
+        "word": "spurious",
+        "note": "fake, forged, or lacking genuine validity"
+      }
+    ]
+  },
+  {
+    "id": "turgid-turbid",
+    "words": [
+      {
+        "word": "turgid",
+        "note": "swollen, or pompously overinflated in style"
+      },
+      {
+        "word": "turbid",
+        "note": "cloudy, muddy, or stirred up with sediment"
+      }
+    ]
+  },
+  {
+    "id": "voracious-veracious",
+    "words": [
+      {
+        "word": "voracious",
+        "note": "ravenous; devouring eagerly in huge quantities"
+      },
+      {
+        "word": "veracious",
+        "note": "truthful, accurate, and habitually honest"
+      }
+    ]
+  },
+  {
+    "id": "simple-simplistic",
+    "words": [
+      {
+        "word": "simple",
+        "note": "plain, clear, and uncomplicated (neutral or positive)"
+      },
+      {
+        "word": "simplistic",
+        "note": "oversimplified to the point of ignoring real complexity"
+      }
+    ]
+  },
+  {
+    "id": "adverse-averse",
+    "words": [
+      {
+        "word": "adverse",
+        "note": "hostile, harmful, or unfavorable (describing conditions or effects)"
+      },
+      {
+        "word": "averse",
+        "note": "strongly disinclined or opposed (describing a person’s attitude)"
+      }
+    ]
+  },
+  {
+    "id": "allusion-illusion-delusion",
+    "words": [
+      {
+        "word": "allusion",
+        "note": "an indirect or passing reference to literature, history, or art"
+      },
+      {
+        "word": "illusion",
+        "note": "a deceptive sensory appearance or false perception"
+      },
+      {
+        "word": "delusion",
+        "note": "a fixed false belief maintained despite clear evidence"
+      }
+    ]
+  },
+  {
+    "id": "ambiguous-ambivalent",
+    "words": [
+      {
+        "word": "ambiguous",
+        "note": "open to more than one interpretation; unclear in meaning"
+      },
+      {
+        "word": "ambivalent",
+        "note": "pulled in two directions by mixed or conflicting feelings"
+      }
+    ]
+  },
+  {
+    "id": "amend-emend",
+    "words": [
+      {
+        "word": "amend",
+        "note": "to formally revise, modify, or improve a text or law"
+      },
+      {
+        "word": "emend",
+        "note": "to correct errors in a scholarly text or manuscript"
+      }
+    ]
+  },
+  {
+    "id": "amiable-amicable",
+    "words": [
+      {
+        "word": "amiable",
+        "note": "warm, friendly, and pleasant in personal disposition"
+      },
+      {
+        "word": "amicable",
+        "note": "characterized by goodwill and absence of strife between parties"
+      }
+    ]
+  },
+  {
+    "id": "anecdote-antidote",
+    "words": [
+      {
+        "word": "anecdote",
+        "note": "a short, amusing or telling real-life incident (Greek “unpublished”)"
+      },
+      {
+        "word": "antidote",
+        "note": "a remedy that counteracts a poison or harm (Greek “given against”)"
+      }
+    ]
+  },
+  {
+    "id": "apposite-opposite",
+    "words": [
+      {
+        "word": "apposite",
+        "note": "strikingly apt, fitting, and pertinent to the point"
+      },
+      {
+        "word": "opposite",
+        "note": "situated across from or wholly contrary in nature"
+      }
+    ]
+  },
+  {
+    "id": "ascetic-aesthetic",
+    "words": [
+      {
+        "word": "ascetic",
+        "note": "practicing strict self-denial and austerity"
+      },
+      {
+        "word": "aesthetic",
+        "note": "concerned with beauty, art, and sensory appreciation"
+      }
+    ]
+  },
+  {
+    "id": "assent-ascent",
+    "words": [
+      {
+        "word": "assent",
+        "note": "to express thoughtful agreement or official approval"
+      },
+      {
+        "word": "ascent",
+        "note": "an upward climb, rise, or slope"
+      }
+    ]
+  },
+  {
+    "id": "assure-ensure-insure",
+    "words": [
+      {
+        "word": "assure",
+        "note": "to tell someone confidently so as to remove doubt"
+      },
+      {
+        "word": "ensure",
+        "note": "to make certain that an outcome happens"
+      },
+      {
+        "word": "insure",
+        "note": "to protect financially against risk or loss"
+      }
+    ]
+  },
+  {
+    "id": "astute-sagacious",
+    "words": [
+      {
+        "word": "astute",
+        "note": "shrewd at sizing up people, situations, and practical advantage"
+      },
+      {
+        "word": "sagacious",
+        "note": "deeply wise, farsighted, and sound in judgment"
+      }
+    ]
+  },
+  {
+    "id": "augur-auger",
+    "words": [
+      {
+        "word": "augur",
+        "note": "to foreshow or bode a future outcome (from Roman bird-diviners)"
+      },
+      {
+        "word": "auger",
+        "note": "a spiral boring tool used to drill holes"
+      }
+    ]
+  },
+  {
+    "id": "aural-oral",
+    "words": [
+      {
+        "word": "aural",
+        "note": "relating to the ear or sense of hearing"
+      },
+      {
+        "word": "oral",
+        "note": "spoken aloud or relating to the mouth"
+      }
+    ]
+  },
+  {
+    "id": "avocation-vocation",
+    "words": [
+      {
+        "word": "avocation",
+        "note": "a hobby or passion pursued alongside one’s main work"
+      },
+      {
+        "word": "vocation",
+        "note": "a primary calling, profession, or life’s work"
+      }
+    ]
+  },
+  {
+    "id": "bauble-babble",
+    "words": [
+      {
+        "word": "bauble",
+        "note": "a showy trinket of little real worth"
+      },
+      {
+        "word": "babble",
+        "note": "rapid, indistinct, or foolish chatter"
+      }
+    ]
+  },
+  {
+    "id": "banal-trite",
+    "words": [
+      {
+        "word": "banal",
+        "note": "drearily predictable and lacking originality (once “communal feudal use”)"
+      },
+      {
+        "word": "trite",
+        "note": "worn thin by constant repetition (Latin trītus, “rubbed down”)"
+      }
+    ]
+  },
+  {
+    "id": "barbaric-barbarous",
+    "words": [
+      {
+        "word": "barbaric",
+        "note": "cruelly brutal or savagely uncivilized"
+      },
+      {
+        "word": "barbarous",
+        "note": "harshly unrefined, coarse, or inhumanely cruel"
+      }
+    ]
+  },
+  {
+    "id": "bazaar-bizarre",
+    "words": [
+      {
+        "word": "bazaar",
+        "note": "a marketplace of stalls and shops (from Persian bāzār)"
+      },
+      {
+        "word": "bizarre",
+        "note": "strikingly strange, eccentric, or unexpected"
+      }
+    ]
+  },
+  {
+    "id": "bellicose-belligerent",
+    "words": [
+      {
+        "word": "bellicose",
+        "note": "temperamentally eager to fight or wage war"
+      },
+      {
+        "word": "belligerent",
+        "note": "actively engaged in hostilities or aggressively confrontational"
+      }
+    ]
+  },
+  {
+    "id": "benign-beneficent",
+    "words": [
+      {
+        "word": "benign",
+        "note": "gentle, kindly, or harmless in effect"
+      },
+      {
+        "word": "beneficent",
+        "note": "actively doing good and producing real benefit"
+      }
+    ]
+  },
+  {
+    "id": "biannual-biennial",
+    "words": [
+      {
+        "word": "biannual",
+        "note": "occurring twice each year (semiannual)"
+      },
+      {
+        "word": "biennial",
+        "note": "occurring once every two years"
+      }
+    ]
+  },
+  {
+    "id": "blatant-flagrant",
+    "words": [
+      {
+        "word": "blatant",
+        "note": "loudly, brazenly obvious without any attempt to hide"
+      },
+      {
+        "word": "flagrant",
+        "note": "shockingly offensive against law or morality (literally “blazing”)"
+      }
+    ]
+  },
+  {
+    "id": "breach-breech",
+    "words": [
+      {
+        "word": "breach",
+        "note": "a broken rule, gap in a wall, or rupture in relations"
+      },
+      {
+        "word": "breech",
+        "note": "the rear part of a gun barrel or lower garment"
+      }
+    ]
+  },
+  {
+    "id": "bridal-bridle",
+    "words": [
+      {
+        "word": "bridal",
+        "note": "relating to a bride or wedding"
+      },
+      {
+        "word": "bridle",
+        "note": "headgear used to guide a horse, or to restrain"
+      }
+    ]
+  },
+  {
+    "id": "cache-cachet",
+    "words": [
+      {
+        "word": "cache",
+        "note": "a hidden store of supplies or fast memory"
+      },
+      {
+        "word": "cachet",
+        "note": "prestige, distinction, or an authenticating seal"
+      }
+    ]
+  },
+  {
+    "id": "calumny-obloquy",
+    "words": [
+      {
+        "word": "calumny",
+        "note": "deliberate false slander fabricated to ruin a reputation"
+      },
+      {
+        "word": "obloquy",
+        "note": "strong public condemnation or verbal abuse"
+      }
+    ]
+  },
+  {
+    "id": "canon-cannon",
+    "words": [
+      {
+        "word": "canon",
+        "note": "an authoritative body of works, rules, or principles"
+      },
+      {
+        "word": "cannon",
+        "note": "a heavy mounted artillery gun"
+      }
+    ]
+  },
+  {
+    "id": "canvas-canvass",
+    "words": [
+      {
+        "word": "canvas",
+        "note": "heavy woven cloth used for sails, tents, and paintings"
+      },
+      {
+        "word": "canvass",
+        "note": "to solicit votes, opinions, or inspect thoroughly"
+      }
+    ]
+  },
+  {
+    "id": "capital-capitol",
+    "words": [
+      {
+        "word": "capital",
+        "note": "chief city, accumulated wealth, or upper-case letter"
+      },
+      {
+        "word": "capitol",
+        "note": "a building in which a legislative body meets"
+      }
+    ]
+  },
+  {
+    "id": "carat-caret",
+    "words": [
+      {
+        "word": "carat",
+        "note": "a unit of gemstone weight (from Arabic qīrāṭ, “carob seed”)"
+      },
+      {
+        "word": "caret",
+        "note": "a wedge mark (^) showing where text should be inserted"
+      }
+    ]
+  },
+  {
+    "id": "castigate-chastise",
+    "words": [
+      {
+        "word": "castigate",
+        "note": "to reprimand severely in order to correct"
+      },
+      {
+        "word": "chastise",
+        "note": "to scold or discipline sharply for wrongdoing"
+      }
+    ]
+  },
+  {
+    "id": "casual-causal",
+    "words": [
+      {
+        "word": "casual",
+        "note": "relaxed, informal, or happening by chance"
+      },
+      {
+        "word": "causal",
+        "note": "relating to or acting as a cause"
+      }
+    ]
+  },
+  {
+    "id": "catholic-eclectic",
+    "words": [
+      {
+        "word": "catholic",
+        "note": "universal, broad-minded, and all-embracing in taste (Greek “on the whole”)"
+      },
+      {
+        "word": "eclectic",
+        "note": "selecting the best elements from diverse sources"
+      }
+    ]
+  },
+  {
+    "id": "cede-secede",
+    "words": [
+      {
+        "word": "cede",
+        "note": "to formally surrender territory, power, or rights"
+      },
+      {
+        "word": "secede",
+        "note": "to withdraw formally from a federation or union"
+      }
+    ]
+  },
+  {
+    "id": "cereal-serial",
+    "words": [
+      {
+        "word": "cereal",
+        "note": "edible grain or breakfast food (named after Ceres, goddess of harvest)"
+      },
+      {
+        "word": "serial",
+        "note": "arranged in a sequence or published in installments"
+      }
+    ]
+  },
+  {
+    "id": "chafe-chaff",
+    "words": [
+      {
+        "word": "chafe",
+        "note": "to rub sore by friction, or feel irritated under restraint"
+      },
+      {
+        "word": "chaff",
+        "note": "grain husks separated by winnowing, or light teasing"
+      }
+    ]
+  },
+  {
+    "id": "childish-childlike",
+    "words": [
+      {
+        "word": "childish",
+        "note": "immature, petulant, and silly in an adult"
+      },
+      {
+        "word": "childlike",
+        "note": "possessing the fresh wonder, trust, or candor of a child"
+      }
+    ]
+  },
+  {
+    "id": "choral-coral",
+    "words": [
+      {
+        "word": "choral",
+        "note": "sung by or written for a choir"
+      },
+      {
+        "word": "coral",
+        "note": "marine reef skeletons formed by polyps"
+      }
+    ]
+  },
+  {
+    "id": "chord-cord",
+    "words": [
+      {
+        "word": "chord",
+        "note": "three or more musical notes sounded together, or a geometric line segment"
+      },
+      {
+        "word": "cord",
+        "note": "twisted rope, string, or anatomical strand (vocal cords)"
+      }
+    ]
+  },
+  {
+    "id": "chronic-acute",
+    "words": [
+      {
+        "word": "chronic",
+        "note": "persisting over a long time or constantly recurring (Greek khronos)"
+      },
+      {
+        "word": "acute",
+        "note": "sharp, sudden, and intense in onset (Latin acūtus, “sharpened”)"
+      }
+    ]
+  },
+  {
+    "id": "cite-site-sight",
+    "words": [
+      {
+        "word": "cite",
+        "note": "to quote as evidence or summon officially"
+      },
+      {
+        "word": "site",
+        "note": "a physical location or web address"
+      },
+      {
+        "word": "sight",
+        "note": "vision or something seen"
+      }
+    ]
+  },
+  {
+    "id": "classic-classical",
+    "words": [
+      {
+        "word": "classic",
+        "note": "serving as a timeless model of excellence in its class"
+      },
+      {
+        "word": "classical",
+        "note": "relating to ancient Greece and Rome or established formal traditions"
+      }
+    ]
+  },
+  {
+    "id": "clench-clinch",
+    "words": [
+      {
+        "word": "clench",
+        "note": "to close tightly together, such as teeth or a fist"
+      },
+      {
+        "word": "clinch",
+        "note": "to settle decisively or secure a hold"
+      }
+    ]
+  },
+  {
+    "id": "coarse-course",
+    "words": [
+      {
+        "word": "coarse",
+        "note": "rough in texture, crude, or unrefined"
+      },
+      {
+        "word": "course",
+        "note": "a path, direction, series of lessons, or part of a meal"
+      }
+    ]
+  },
+  {
+    "id": "coherent-cohesive",
+    "words": [
+      {
+        "word": "coherent",
+        "note": "logically consistent and holding together clearly"
+      },
+      {
+        "word": "cohesive",
+        "note": "united and sticking closely together as a group"
+      }
+    ]
+  },
+  {
+    "id": "collaborate-corroborate",
+    "words": [
+      {
+        "word": "collaborate",
+        "note": "to work jointly on a shared creative or intellectual effort"
+      },
+      {
+        "word": "corroborate",
+        "note": "to confirm or strengthen a statement with independent evidence"
+      }
+    ]
+  },
+  {
+    "id": "collusion-collision",
+    "words": [
+      {
+        "word": "collusion",
+        "note": "secret, unlawful cooperation to deceive others"
+      },
+      {
+        "word": "collision",
+        "note": "a violent crash or direct clash of forces"
+      }
+    ]
+  },
+  {
+    "id": "commend-recommend",
+    "words": [
+      {
+        "word": "commend",
+        "note": "to praise formally or entrust to someone’s care"
+      },
+      {
+        "word": "recommend",
+        "note": "to endorse as suitable or advise a course of action"
+      }
+    ]
+  },
+  {
+    "id": "common-mutual",
+    "words": [
+      {
+        "word": "common",
+        "note": "shared by many or occurring frequently"
+      },
+      {
+        "word": "mutual",
+        "note": "felt or done reciprocally by each party toward the other"
+      }
+    ]
+  },
+  {
+    "id": "compel-impel",
+    "words": [
+      {
+        "word": "compel",
+        "note": "to force irresistibly by pressure, duty, or necessity"
+      },
+      {
+        "word": "impel",
+        "note": "to urge forward from within by moral or emotional drive"
+      }
+    ]
+  },
+  {
+    "id": "complement-compliment",
+    "words": [
+      {
+        "word": "complement",
+        "note": "something that completes or brings to perfection"
+      },
+      {
+        "word": "compliment",
+        "note": "an expression of praise or polite admiration"
+      }
+    ]
+  },
+  {
+    "id": "compose-comprise",
+    "words": [
+      {
+        "word": "compose",
+        "note": "to create, arrange, or calm oneself (active)"
+      },
+      {
+        "word": "comprise",
+        "note": "to include or consist of as the whole (“the book comprises ten chapters”)"
+      }
+    ]
+  },
+  {
+    "id": "compunction-remorse",
+    "words": [
+      {
+        "word": "compunction",
+        "note": "a sharp twinge of guilt or moral scruple"
+      },
+      {
+        "word": "remorse",
+        "note": "deep, gnawing sorrow for a serious wrong (literally “biting again”)"
+      }
+    ]
+  },
+  {
+    "id": "concise-succinct-pithy",
+    "words": [
+      {
+        "word": "concise",
+        "note": "expressing much in few words by cutting away excess"
+      },
+      {
+        "word": "succinct",
+        "note": "tightly girded and compact in expression"
+      },
+      {
+        "word": "pithy",
+        "note": "terse yet packed with vigorous substance and wit"
+      }
+    ]
+  },
+  {
+    "id": "concomitant-concurrent",
+    "words": [
+      {
+        "word": "concomitant",
+        "note": "naturally accompanying or occurring alongside something"
+      },
+      {
+        "word": "concurrent",
+        "note": "happening or running at the exact same time"
+      }
+    ]
+  },
+  {
+    "id": "condemn-condone",
+    "words": [
+      {
+        "word": "condemn",
+        "note": "to declare strongly wrong or sentence judicially"
+      },
+      {
+        "word": "condone",
+        "note": "to overlook, pardon, or tacitly accept wrongdoing"
+      }
+    ]
+  },
+  {
+    "id": "confidant-confident",
+    "words": [
+      {
+        "word": "confidant",
+        "note": "a trusted friend to whom one reveals private matters"
+      },
+      {
+        "word": "confident",
+        "note": "self-assured and certain"
+      }
+    ]
+  },
+  {
+    "id": "congenial-congenital",
+    "words": [
+      {
+        "word": "congenial",
+        "note": "pleasantly suited to one’s tastes and temperament"
+      },
+      {
+        "word": "congenital",
+        "note": "present from birth"
+      }
+    ]
+  },
+  {
+    "id": "connote-denote",
+    "words": [
+      {
+        "word": "connote",
+        "note": "to carry secondary emotional or cultural associations"
+      },
+      {
+        "word": "denote",
+        "note": "to state or signify the literal, explicit meaning"
+      }
+    ]
+  },
+  {
+    "id": "conscience-conscious",
+    "words": [
+      {
+        "word": "conscience",
+        "note": "an inner moral sense of right and wrong"
+      },
+      {
+        "word": "conscious",
+        "note": "awake, aware, and attentive to one’s surroundings"
+      }
+    ]
+  },
+  {
+    "id": "consequential-consequent",
+    "words": [
+      {
+        "word": "consequential",
+        "note": "having significant downstream effects or importance"
+      },
+      {
+        "word": "consequent",
+        "note": "following logically or naturally as a result"
+      }
+    ]
+  },
+  {
+    "id": "console-solace",
+    "words": [
+      {
+        "word": "console",
+        "note": "to comfort someone in grief or disappointment"
+      },
+      {
+        "word": "solace",
+        "note": "quiet comfort or relief amid sorrow"
+      }
+    ]
+  },
+  {
+    "id": "contagious-infectious",
+    "words": [
+      {
+        "word": "contagious",
+        "note": "spread by direct or indirect contact between people"
+      },
+      {
+        "word": "infectious",
+        "note": "caused by pathogens or spreading rapidly like laughter"
+      }
+    ]
+  },
+  {
+    "id": "contemptible-contemptuous",
+    "words": [
+      {
+        "word": "contemptible",
+        "note": "deserving scorn and disdain (base behavior)"
+      },
+      {
+        "word": "contemptuous",
+        "note": "feeling or expressing scorn toward others"
+      }
+    ]
+  },
+  {
+    "id": "continual-continuous",
+    "words": [
+      {
+        "word": "continual",
+        "note": "recurring repeatedly with pauses in between"
+      },
+      {
+        "word": "continuous",
+        "note": "unbroken and uninterrupted in space or time"
+      }
+    ]
+  },
+  {
+    "id": "convince-persuade",
+    "words": [
+      {
+        "word": "convince",
+        "note": "to persuade someone to believe the truth of a claim"
+      },
+      {
+        "word": "persuade",
+        "note": "to move someone to take a specific action"
+      }
+    ]
+  },
+  {
+    "id": "corporal-corporeal",
+    "words": [
+      {
+        "word": "corporal",
+        "note": "relating to the physical body, or a noncommissioned military rank"
+      },
+      {
+        "word": "corporeal",
+        "note": "having tangible bodily form rather than spiritual"
+      }
+    ]
+  },
+  {
+    "id": "corps-corpse-core",
+    "words": [
+      {
+        "word": "corps",
+        "note": "an organized military or diplomatic body (silent p and s)"
+      },
+      {
+        "word": "corpse",
+        "note": "a dead body"
+      },
+      {
+        "word": "core",
+        "note": "the central innermost part (Latin cor, “heart”)"
+      }
+    ]
+  },
+  {
+    "id": "council-counsel",
+    "words": [
+      {
+        "word": "council",
+        "note": "an advisory, municipal, or deliberative assembly"
+      },
+      {
+        "word": "counsel",
+        "note": "advice given, or a lawyer conducting a case"
+      }
+    ]
+  },
+  {
+    "id": "coy-demure",
+    "words": [
+      {
+        "word": "coy",
+        "note": "playfully or artfully shy and reluctant to commit"
+      },
+      {
+        "word": "demure",
+        "note": "quietly modest, reserved, and composed"
+      }
+    ]
+  },
+  {
+    "id": "crafty-cunning",
+    "words": [
+      {
+        "word": "crafty",
+        "note": "clever at achieving aims through indirect trickery"
+      },
+      {
+        "word": "cunning",
+        "note": "skillfully sly and resourceful in deception (from Old English cunnan, “to know”)"
+      }
+    ]
+  },
+  {
+    "id": "criterion-phenomenon",
+    "words": [
+      {
+        "word": "criterion",
+        "note": "a single standard or benchmark for judgment"
+      },
+      {
+        "word": "phenomenon",
+        "note": "a single observable fact or remarkable occurrence"
+      }
+    ]
+  },
+  {
+    "id": "cynical-skeptical",
+    "words": [
+      {
+        "word": "cynical",
+        "note": "distrustful of human sincerity, assuming selfish motives"
+      },
+      {
+        "word": "skeptical",
+        "note": "questioning claims until solid evidence is shown"
+      }
+    ]
+  },
+  {
+    "id": "dais-lectern",
+    "words": [
+      {
+        "word": "dais",
+        "note": "a low raised platform at the end of a hall"
+      },
+      {
+        "word": "lectern",
+        "note": "a slanted stand holding notes for a speaker"
+      }
+    ]
+  },
+  {
+    "id": "deadly-mortal",
+    "words": [
+      {
+        "word": "deadly",
+        "note": "capable of causing or likely to cause death"
+      },
+      {
+        "word": "mortal",
+        "note": "subject to eventual death, or fatal"
+      }
+    ]
+  },
+  {
+    "id": "debar-disbar",
+    "words": [
+      {
+        "word": "debar",
+        "note": "to exclude officially from a right, profession, or place"
+      },
+      {
+        "word": "disbar",
+        "note": "to expel a lawyer from the legal profession"
+      }
+    ]
+  },
+  {
+    "id": "decimate-annihilate",
+    "words": [
+      {
+        "word": "decimate",
+        "note": "historically to kill one in ten; broadly to destroy a large proportion"
+      },
+      {
+        "word": "annihilate",
+        "note": "to reduce completely to nothing (Latin nihil)"
+      }
+    ]
+  },
+  {
+    "id": "deduce-induce",
+    "words": [
+      {
+        "word": "deduce",
+        "note": "to reach a necessary conclusion from general premises"
+      },
+      {
+        "word": "induce",
+        "note": "to bring about, or generalize a rule from observed cases"
+      }
+    ]
+  },
+  {
+    "id": "defuse-diffuse",
+    "words": [
+      {
+        "word": "defuse",
+        "note": "to remove the fuse from an explosive or calm a tense crisis"
+      },
+      {
+        "word": "diffuse",
+        "note": "to spread widely and thinly in many directions"
+      }
+    ]
+  },
+  {
+    "id": "defective-deficient",
+    "words": [
+      {
+        "word": "defective",
+        "note": "having an imperfection or fault in function"
+      },
+      {
+        "word": "deficient",
+        "note": "lacking a necessary amount or essential element"
+      }
+    ]
+  },
+  {
+    "id": "definite-definitive",
+    "words": [
+      {
+        "word": "definite",
+        "note": "clearly defined, certain, and exact"
+      },
+      {
+        "word": "definitive",
+        "note": "authoritative, conclusive, and settling the matter"
+      }
+    ]
+  },
+  {
+    "id": "deprecate-depreciate",
+    "words": [
+      {
+        "word": "deprecate",
+        "note": "to express earnest disapproval of (originally “pray against”)"
+      },
+      {
+        "word": "depreciate",
+        "note": "to diminish in monetary value over time"
+      }
+    ]
+  },
+  {
+    "id": "desert-dessert",
+    "words": [
+      {
+        "word": "desert",
+        "note": "an arid wasteland, or a deserved reward (“just deserts”)"
+      },
+      {
+        "word": "dessert",
+        "note": "the sweet course served at the end of a meal"
+      }
+    ]
+  },
+  {
+    "id": "detract-distract",
+    "words": [
+      {
+        "word": "detract",
+        "note": "to take away from the worth or reputation of something"
+      },
+      {
+        "word": "distract",
+        "note": "to draw attention away in different directions"
+      }
+    ]
+  },
+  {
+    "id": "device-devise",
+    "words": [
+      {
+        "word": "device",
+        "note": "a tool, contrivance, or literary technique (noun)"
+      },
+      {
+        "word": "devise",
+        "note": "to plan, invent, or work out thoughtfully (verb)"
+      }
+    ]
+  },
+  {
+    "id": "dilemma-quandary",
+    "words": [
+      {
+        "word": "dilemma",
+        "note": "a difficult choice between two equally unwelcome alternatives"
+      },
+      {
+        "word": "quandary",
+        "note": "a state of perplexity over what to do next"
+      }
+    ]
+  },
+  {
+    "id": "disassemble-dissemble",
+    "words": [
+      {
+        "word": "disassemble",
+        "note": "to take apart a mechanism piece by piece"
+      },
+      {
+        "word": "dissemble",
+        "note": "to conceal one’s true motives behind a false pretense"
+      }
+    ]
+  },
+  {
+    "id": "discomfit-discomfort",
+    "words": [
+      {
+        "word": "discomfit",
+        "note": "to throw into awkward confusion or thwart"
+      },
+      {
+        "word": "discomfort",
+        "note": "mild physical pain or mental unease"
+      }
+    ]
+  },
+  {
+    "id": "discover-invent",
+    "words": [
+      {
+        "word": "discover",
+        "note": "to find something that already existed unseen"
+      },
+      {
+        "word": "invent",
+        "note": "to create a new device, process, or work for the first time"
+      }
+    ]
+  },
+  {
+    "id": "disparate-desperate",
+    "words": [
+      {
+        "word": "disparate",
+        "note": "fundamentally different in kind and hard to compare"
+      },
+      {
+        "word": "desperate",
+        "note": "driven by extreme urgency or loss of hope"
+      }
+    ]
+  },
+  {
+    "id": "dispassionate-impassive",
+    "words": [
+      {
+        "word": "dispassionate",
+        "note": "calmly rational and unswayed by personal emotion"
+      },
+      {
+        "word": "impassive",
+        "note": "showing no outward facial expression or feeling"
+      }
+    ]
+  },
+  {
+    "id": "dissect-bisect",
+    "words": [
+      {
+        "word": "dissect",
+        "note": "to cut apart carefully to examine internal structure"
+      },
+      {
+        "word": "bisect",
+        "note": "to divide into two equal halves"
+      }
+    ]
+  },
+  {
+    "id": "dissociate-disassociate",
+    "words": [
+      {
+        "word": "dissociate",
+        "note": "to disconnect or separate mentally or chemically"
+      },
+      {
+        "word": "disassociate",
+        "note": "to sever association with a group or idea"
+      }
+    ]
+  },
+  {
+    "id": "distinct-distinctive",
+    "words": [
+      {
+        "word": "distinct",
+        "note": "clearly recognizable and separate from others"
+      },
+      {
+        "word": "distinctive",
+        "note": "serving as a characteristic mark that sets something apart"
+      }
+    ]
+  },
+  {
+    "id": "dogmatic-doctrinaire",
+    "words": [
+      {
+        "word": "dogmatic",
+        "note": "asserting opinions arrogantly as unquestionable truth"
+      },
+      {
+        "word": "doctrinaire",
+        "note": "rigidly applying abstract theory regardless of practical reality"
+      }
+    ]
+  },
+  {
+    "id": "dual-duel",
+    "words": [
+      {
+        "word": "dual",
+        "note": "consisting of two parts or aspects"
+      },
+      {
+        "word": "duel",
+        "note": "a formal contest between two opponents"
+      }
+    ]
+  },
+  {
+    "id": "dubious-doubtful",
+    "words": [
+      {
+        "word": "dubious",
+        "note": "hesitating in doubt, or open to suspicion"
+      },
+      {
+        "word": "doubtful",
+        "note": "unlikely or feeling uncertainty about an outcome"
+      }
+    ]
+  },
+  {
+    "id": "earthy-earthly",
+    "words": [
+      {
+        "word": "earthy",
+        "note": "heartily direct, natural, and unpretentious"
+      },
+      {
+        "word": "earthly",
+        "note": "relating to life in this physical world (“no earthly reason”)"
+      }
+    ]
+  },
+  {
+    "id": "economic-economical",
+    "words": [
+      {
+        "word": "economic",
+        "note": "relating to the economy or science of economics"
+      },
+      {
+        "word": "economical",
+        "note": "thrifty and avoiding waste of money or effort"
+      }
+    ]
+  },
+  {
+    "id": "eerie-uncanny",
+    "words": [
+      {
+        "word": "eerie",
+        "note": "strangely unsettling in a ghostly or mysterious way"
+      },
+      {
+        "word": "uncanny",
+        "note": "so weirdly familiar or accurate that it feels beyond explanation"
+      }
+    ]
+  },
+  {
+    "id": "effective-effectual-efficacious",
+    "words": [
+      {
+        "word": "effective",
+        "note": "producing the intended result successfully"
+      },
+      {
+        "word": "effectual",
+        "note": "legally valid or adequate to accomplish a purpose"
+      },
+      {
+        "word": "efficacious",
+        "note": "capable of producing a desired cure or effect (of medicines or policies)"
+      }
+    ]
+  },
+  {
+    "id": "effete-elite",
+    "words": [
+      {
+        "word": "effete",
+        "note": "spent of vitality, overrefined, or decadent (literally “worn out by bearing”)"
+      },
+      {
+        "word": "elite",
+        "note": "a select group superior in skill, status, or power"
+      }
+    ]
+  },
+  {
+    "id": "elemental-elementary",
+    "words": [
+      {
+        "word": "elemental",
+        "note": "like a raw force of nature; primal and powerful"
+      },
+      {
+        "word": "elementary",
+        "note": "basic, introductory, and straightforward"
+      }
+    ]
+  },
+  {
+    "id": "eligible-illegible",
+    "words": [
+      {
+        "word": "eligible",
+        "note": "qualified and entitled to be chosen"
+      },
+      {
+        "word": "illegible",
+        "note": "too poorly written or faded to be read"
+      }
+    ]
+  },
+  {
+    "id": "emendation-amendment",
+    "words": [
+      {
+        "word": "emendation",
+        "note": "a scholarly correction of a corrupted text"
+      },
+      {
+        "word": "amendment",
+        "note": "a formal revision added to a constitution, bill, or contract"
+      }
+    ]
+  },
+  {
+    "id": "endemic-epidemic-pandemic",
+    "words": [
+      {
+        "word": "endemic",
+        "note": "native to or persistently present within a particular place"
+      },
+      {
+        "word": "epidemic",
+        "note": "spreading rapidly through a community at one time"
+      },
+      {
+        "word": "pandemic",
+        "note": "spreading across countries or the entire world"
+      }
+    ]
+  },
+  {
+    "id": "envelop-envelope",
+    "words": [
+      {
+        "word": "envelop",
+        "note": "to wrap, surround, or cover completely (verb)"
+      },
+      {
+        "word": "envelope",
+        "note": "a folded paper wrapper for a letter (noun)"
+      }
+    ]
+  },
+  {
+    "id": "envy-jealousy",
+    "words": [
+      {
+        "word": "envy",
+        "note": "longing discontent over another’s advantages or possessions"
+      },
+      {
+        "word": "jealousy",
+        "note": "fear of losing someone’s affection or status to a rival"
+      }
+    ]
+  },
+  {
+    "id": "ephemeral-evanescent",
+    "words": [
+      {
+        "word": "ephemeral",
+        "note": "lasting for only a day or a fleeting moment (Greek ephēmeros)"
+      },
+      {
+        "word": "evanescent",
+        "note": "vanishing like vapor while one watches"
+      }
+    ]
+  },
+  {
+    "id": "equivocal-univocal",
+    "words": [
+      {
+        "word": "equivocal",
+        "note": "deliberately open to double meaning in order to mislead"
+      },
+      {
+        "word": "univocal",
+        "note": "having a single unmistakable meaning"
+      }
+    ]
+  },
+  {
+    "id": "errant-arrant",
+    "words": [
+      {
+        "word": "errant",
+        "note": "wandering in search of adventure, or straying from proper standards"
+      },
+      {
+        "word": "arrant",
+        "note": "utter, thoroughgoing, and notorious (“arrant nonsense”)"
+      }
+    ]
+  },
+  {
+    "id": "erudite-pedantic",
+    "words": [
+      {
+        "word": "erudite",
+        "note": "possessing deep, wide-ranging bookish scholarship"
+      },
+      {
+        "word": "pedantic",
+        "note": "obsessed with showing off minor rules and trivial learning"
+      }
+    ]
+  },
+  {
+    "id": "esoteric-exoteric",
+    "words": [
+      {
+        "word": "esoteric",
+        "note": "intended for or understood by only a small initiated circle"
+      },
+      {
+        "word": "exoteric",
+        "note": "accessible to the general public outside an inner circle"
+      }
+    ]
+  },
+  {
+    "id": "eulogy-elegy",
+    "words": [
+      {
+        "word": "eulogy",
+        "note": "a speech praising someone, especially after death"
+      },
+      {
+        "word": "elegy",
+        "note": "a mournful, meditative poem lamenting the dead"
+      }
+    ]
+  },
+  {
+    "id": "evoke-invoke",
+    "words": [
+      {
+        "word": "evoke",
+        "note": "to call forth memories, feelings, or imagery"
+      },
+      {
+        "word": "invoke",
+        "note": "to appeal to an authority, law, or deity for support"
+      }
+    ]
+  },
+  {
+    "id": "exalt-exult",
+    "words": [
+      {
+        "word": "exalt",
+        "note": "to raise high in rank, honor, or praise"
+      },
+      {
+        "word": "exult",
+        "note": "to rejoice triumphantly (literally “leap up”)"
+      }
+    ]
+  },
+  {
+    "id": "exhaustive-exhausting",
+    "words": [
+      {
+        "word": "exhaustive",
+        "note": "thoroughly covering every detail without omission"
+      },
+      {
+        "word": "exhausting",
+        "note": "draining one’s physical or mental energy"
+      }
+    ]
+  },
+  {
+    "id": "exotic-quixotic",
+    "words": [
+      {
+        "word": "exotic",
+        "note": "strikingly foreign or unusual (Greek exōtikos, “from outside”)"
+      },
+      {
+        "word": "quixotic",
+        "note": "nobly idealistic yet wildly impractical (after Don Quixote)"
+      }
+    ]
+  },
+  {
+    "id": "expedient-expeditious",
+    "words": [
+      {
+        "word": "expedient",
+        "note": "convenient and practical for an immediate goal, even if opportunistic"
+      },
+      {
+        "word": "expeditious",
+        "note": "prompt, speedy, and efficient"
+      }
+    ]
+  },
+  {
+    "id": "explicit-implicit",
+    "words": [
+      {
+        "word": "explicit",
+        "note": "stated plainly and leaving nothing merely implied (literally “unfolded”)"
+      },
+      {
+        "word": "implicit",
+        "note": "understood indirectly without being stated outright (literally “folded in”)"
+      }
+    ]
+  },
+  {
+    "id": "extant-extinct",
+    "words": [
+      {
+        "word": "extant",
+        "note": "still surviving and in existence today"
+      },
+      {
+        "word": "extinct",
+        "note": "no longer in existence; quenched"
+      }
+    ]
+  },
+  {
+    "id": "extrinsic-intrinsic",
+    "words": [
+      {
+        "word": "extrinsic",
+        "note": "coming from outside rather than built into a thing’s nature"
+      },
+      {
+        "word": "intrinsic",
+        "note": "belonging naturally to the essential core of something"
+      }
+    ]
+  },
+  {
+    "id": "facetious-factitious-fictitious",
+    "words": [
+      {
+        "word": "facetious",
+        "note": "treating serious matters with misplaced joking"
+      },
+      {
+        "word": "factitious",
+        "note": "artificially manufactured rather than genuine or natural"
+      },
+      {
+        "word": "fictitious",
+        "note": "imaginary, invented, or untrue"
+      }
+    ]
+  },
+  {
+    "id": "facility-felicity",
+    "words": [
+      {
+        "word": "facility",
+        "note": "ease of skill in performance, or a building built for a purpose"
+      },
+      {
+        "word": "felicity",
+        "note": "apt grace of expression, or intense happiness"
+      }
+    ]
+  },
+  {
+    "id": "fain-feign",
+    "words": [
+      {
+        "word": "fain",
+        "note": "gladly or willing under the circumstances (archaic/poetic)"
+      },
+      {
+        "word": "feign",
+        "note": "to pretend or simulate falsely"
+      }
+    ]
+  },
+  {
+    "id": "faint-feint",
+    "words": [
+      {
+        "word": "faint",
+        "note": "barely perceptible, or to lose consciousness briefly"
+      },
+      {
+        "word": "feint",
+        "note": "a deceptive mock attack meant to divert an opponent"
+      }
+    ]
+  },
+  {
+    "id": "fastidious-punctilious",
+    "words": [
+      {
+        "word": "fastidious",
+        "note": "very attentive to precision, cleanliness, and fine detail"
+      },
+      {
+        "word": "punctilious",
+        "note": "strictly observant of every small rule of etiquette or ceremony"
+      }
+    ]
+  },
+  {
+    "id": "faun-fawn",
+    "words": [
+      {
+        "word": "faun",
+        "note": "a Roman woodland deity with goat horns and hooves"
+      },
+      {
+        "word": "fawn",
+        "note": "a young deer, or to court favor through servile flattery"
+      }
+    ]
+  },
+  {
+    "id": "faze-phase",
+    "words": [
+      {
+        "word": "faze",
+        "note": "to disturb, rattle, or disconcert someone"
+      },
+      {
+        "word": "phase",
+        "note": "a distinct stage in a cycle or process"
+      }
+    ]
+  },
+  {
+    "id": "feasible-plausible",
+    "words": [
+      {
+        "word": "feasible",
+        "note": "capable of being carried out practically"
+      },
+      {
+        "word": "plausible",
+        "note": "seeming reasonable or believable on the surface"
+      }
+    ]
+  },
+  {
+    "id": "fervid-fervent",
+    "words": [
+      {
+        "word": "fervid",
+        "note": "burning with intense passion or zeal"
+      },
+      {
+        "word": "fervent",
+        "note": "deeply sincere, warm, and earnest in feeling"
+      }
+    ]
+  },
+  {
+    "id": "fewer-less",
+    "words": [
+      {
+        "word": "fewer",
+        "note": "a smaller number of countable items"
+      },
+      {
+        "word": "less",
+        "note": "a smaller amount of an uncountable quantity or degree"
+      }
+    ]
+  },
+  {
+    "id": "flair-flare",
+    "words": [
+      {
+        "word": "flair",
+        "note": "instinctive talent and stylish panache"
+      },
+      {
+        "word": "flare",
+        "note": "a sudden burst of flame, anger, or widening shape"
+      }
+    ]
+  },
+  {
+    "id": "flounder-founder",
+    "words": [
+      {
+        "word": "flounder",
+        "note": "to struggle clumsily in mud, water, or confusion"
+      },
+      {
+        "word": "founder",
+        "note": "to fill with water and sink, or collapse utterly"
+      }
+    ]
+  },
+  {
+    "id": "foreword-preface",
+    "words": [
+      {
+        "word": "foreword",
+        "note": "an introductory note at the front of a book (often by another writer)"
+      },
+      {
+        "word": "preface",
+        "note": "the author’s own introductory statement explaining a book"
+      }
+    ]
+  },
+  {
+    "id": "foul-fowl",
+    "words": [
+      {
+        "word": "foul",
+        "note": "offensive, dirty, or against the rules of play"
+      },
+      {
+        "word": "fowl",
+        "note": "a domestic or wild bird such as a hen or duck"
+      }
+    ]
+  },
+  {
+    "id": "frugal-parsimonious",
+    "words": [
+      {
+        "word": "frugal",
+        "note": "wisely sparing with resources and avoiding waste"
+      },
+      {
+        "word": "parsimonious",
+        "note": "excessively stingy and unwilling to spend"
+      }
+    ]
+  },
+  {
+    "id": "fulsome-thorough",
+    "words": [
+      {
+        "word": "fulsome",
+        "note": "excessively flattering or cloyingly overdone"
+      },
+      {
+        "word": "thorough",
+        "note": "complete and attentive to every detail"
+      }
+    ]
+  },
+  {
+    "id": "gait-gate",
+    "words": [
+      {
+        "word": "gait",
+        "note": "a person’s or animal’s manner of walking or running"
+      },
+      {
+        "word": "gate",
+        "note": "a hinged barrier across an opening"
+      }
+    ]
+  },
+  {
+    "id": "gambit-gamut",
+    "words": [
+      {
+        "word": "gambit",
+        "note": "a calculated opening move that risks something for advantage"
+      },
+      {
+        "word": "gamut",
+        "note": "the complete range or scope of something"
+      }
+    ]
+  },
+  {
+    "id": "garble-mumble",
+    "words": [
+      {
+        "word": "garble",
+        "note": "to scramble a message so its meaning becomes distorted (originally “sift spices”)"
+      },
+      {
+        "word": "mumble",
+        "note": "to speak quietly and indistinctly"
+      }
+    ]
+  },
+  {
+    "id": "garrulous-loquacious-verbose",
+    "words": [
+      {
+        "word": "garrulous",
+        "note": "pointlessly chatty about trivial matters"
+      },
+      {
+        "word": "loquacious",
+        "note": "fond of talking fluently and at length"
+      },
+      {
+        "word": "verbose",
+        "note": "using far more words than necessary"
+      }
+    ]
+  },
+  {
+    "id": "gild-guild",
+    "words": [
+      {
+        "word": "gild",
+        "note": "to coat thinly with gold leaf or make seem brighter"
+      },
+      {
+        "word": "guild",
+        "note": "a medieval association of artisans or merchants"
+      }
+    ]
+  },
+  {
+    "id": "gourmet-gourmand",
+    "words": [
+      {
+        "word": "gourmet",
+        "note": "a discerning connoisseur of fine food and drink"
+      },
+      {
+        "word": "gourmand",
+        "note": "someone who takes hearty, abundant pleasure in eating"
+      }
+    ]
+  },
+  {
+    "id": "graceful-gracious",
+    "words": [
+      {
+        "word": "graceful",
+        "note": "moving with smooth elegance and poise"
+      },
+      {
+        "word": "gracious",
+        "note": "courteous, kind, and generous toward guests or equals"
+      }
+    ]
+  },
+  {
+    "id": "grisly-grizzly",
+    "words": [
+      {
+        "word": "grisly",
+        "note": "inspiring horror and revulsion; gruesome"
+      },
+      {
+        "word": "grizzly",
+        "note": "gray-streaked in hair, or the North American brown bear"
+      }
+    ]
+  },
+  {
+    "id": "guerrilla-gorilla",
+    "words": [
+      {
+        "word": "guerrilla",
+        "note": "an irregular fighter using raids and ambushes (Spanish “little war”)"
+      },
+      {
+        "word": "gorilla",
+        "note": "the largest great ape, native to African forests"
+      }
+    ]
+  },
+  {
+    "id": "hail-hale",
+    "words": [
+      {
+        "word": "hail",
+        "note": "frozen rain pellets, or to greet and acclaim loudly"
+      },
+      {
+        "word": "hale",
+        "note": "vigorously healthy and sound (“hale and hearty”)"
+      }
+    ]
+  },
+  {
+    "id": "hanger-hangar",
+    "words": [
+      {
+        "word": "hanger",
+        "note": "a shaped frame for hanging clothes"
+      },
+      {
+        "word": "hangar",
+        "note": "a large shelter for housing aircraft"
+      }
+    ]
+  },
+  {
+    "id": "hardy-hearty",
+    "words": [
+      {
+        "word": "hardy",
+        "note": "robust and able to endure cold, hardship, or fatigue"
+      },
+      {
+        "word": "hearty",
+        "note": "warmly enthusiastic, nourishing, and vigorous"
+      }
+    ]
+  },
+  {
+    "id": "historic-historical",
+    "words": [
+      {
+        "word": "historic",
+        "note": "famous and landmark in shaping history"
+      },
+      {
+        "word": "historical",
+        "note": "relating to the past or the study of history"
+      }
+    ]
+  },
+  {
+    "id": "hoard-horde",
+    "words": [
+      {
+        "word": "hoard",
+        "note": "a hidden accumulation of treasure or supplies"
+      },
+      {
+        "word": "horde",
+        "note": "a large, moving crowd or nomadic throng (from Turkic ordū, “camp”)"
+      }
+    ]
+  },
+  {
+    "id": "hubris-nemesis",
+    "words": [
+      {
+        "word": "hubris",
+        "note": "overweening pride that invites downfall"
+      },
+      {
+        "word": "nemesis",
+        "note": "an inescapable agent of retribution or rival"
+      }
+    ]
+  },
+  {
+    "id": "humble-humiliate",
+    "words": [
+      {
+        "word": "humble",
+        "note": "modest and unpretentious in estimate of oneself"
+      },
+      {
+        "word": "humiliate",
+        "note": "to wound someone’s dignity publicly"
+      }
+    ]
+  },
+  {
+    "id": "hyperbole-litotes",
+    "words": [
+      {
+        "word": "hyperbole",
+        "note": "deliberate extravagant exaggeration for rhetorical effect"
+      },
+      {
+        "word": "litotes",
+        "note": "ironic understatement affirming something by denying its opposite (“not bad”)"
+      }
+    ]
+  },
+  {
+    "id": "iconoclast-maverick",
+    "words": [
+      {
+        "word": "iconoclast",
+        "note": "one who attacks cherished traditions or orthodoxies (literally “image-breaker”)"
+      },
+      {
+        "word": "maverick",
+        "note": "an independent spirit who refuses to follow the herd"
+      }
+    ]
+  },
+  {
+    "id": "idle-idol-idyll",
+    "words": [
+      {
+        "word": "idle",
+        "note": "not working, inactive, or without basis"
+      },
+      {
+        "word": "idol",
+        "note": "an image worshipped as divine or an object of devotion"
+      },
+      {
+        "word": "idyll",
+        "note": "a peaceful, picturesque pastoral scene or poem"
+      }
+    ]
+  },
+  {
+    "id": "immanent-eminent",
+    "words": [
+      {
+        "word": "immanent",
+        "note": "inherently indwelling throughout the universe"
+      },
+      {
+        "word": "eminent",
+        "note": "distinguished and towering in reputation"
+      }
+    ]
+  },
+  {
+    "id": "immobile-immovable",
+    "words": [
+      {
+        "word": "immobile",
+        "note": "incapable of moving or fixed in place"
+      },
+      {
+        "word": "immovable",
+        "note": "unyielding in purpose or impossible to shift"
+      }
+    ]
+  },
+  {
+    "id": "immunity-impunity",
+    "words": [
+      {
+        "word": "immunity",
+        "note": "protection or exemption from disease or legal liability"
+      },
+      {
+        "word": "impunity",
+        "note": "exemption from punishment or consequences"
+      }
+    ]
+  },
+  {
+    "id": "impeach-impugn",
+    "words": [
+      {
+        "word": "impeach",
+        "note": "to bring formal charges of misconduct against an official (originally “fetter the feet”)"
+      },
+      {
+        "word": "impugn",
+        "note": "to challenge the truth, honesty, or motives of a statement"
+      }
+    ]
+  },
+  {
+    "id": "imperious-imperial",
+    "words": [
+      {
+        "word": "imperious",
+        "note": "commanding in a haughty, domineering manner"
+      },
+      {
+        "word": "imperial",
+        "note": "relating to an empire, emperor, or sovereign majesty"
+      }
+    ]
+  },
+  {
+    "id": "impertinent-impudent",
+    "words": [
+      {
+        "word": "impertinent",
+        "note": "rudely disrespectful, or irrelevant to the matter"
+      },
+      {
+        "word": "impudent",
+        "note": "shamelessly bold and lacking modesty"
+      }
+    ]
+  },
+  {
+    "id": "impetuous-impulsive",
+    "words": [
+      {
+        "word": "impetuous",
+        "note": "acting suddenly on passionate impulse without forethought"
+      },
+      {
+        "word": "impulsive",
+        "note": "prone to acting on sudden urges"
+      }
+    ]
+  },
+  {
+    "id": "implicate-inculpate",
+    "words": [
+      {
+        "word": "implicate",
+        "note": "to show someone to be involved in a crime or consequence"
+      },
+      {
+        "word": "inculpate",
+        "note": "to incriminate or lay blame directly upon"
+      }
+    ]
+  },
+  {
+    "id": "inane-insane",
+    "words": [
+      {
+        "word": "inane",
+        "note": "empty, silly, and devoid of substance"
+      },
+      {
+        "word": "insane",
+        "note": "severely disordered in mind or wildly reckless"
+      }
+    ]
+  },
+  {
+    "id": "inchoate-incoherent",
+    "words": [
+      {
+        "word": "inchoate",
+        "note": "just begun and not yet fully formed or shaped"
+      },
+      {
+        "word": "incoherent",
+        "note": "confused, disjointed, and impossible to follow"
+      }
+    ]
+  },
+  {
+    "id": "incisive-trenchant",
+    "words": [
+      {
+        "word": "incisive",
+        "note": "cutting cleanly right to the heart of an issue"
+      },
+      {
+        "word": "trenchant",
+        "note": "keenly forceful, sharp, and vigorous in critique"
+      }
+    ]
+  },
+  {
+    "id": "incredible-incredulous",
+    "words": [
+      {
+        "word": "incredible",
+        "note": "so extraordinary as to seem beyond belief"
+      },
+      {
+        "word": "incredulous",
+        "note": "skeptical and unwilling to believe what one hears"
+      }
+    ]
+  },
+  {
+    "id": "indict-indite",
+    "words": [
+      {
+        "word": "indict",
+        "note": "to charge formally with a serious crime (pronounced in-DITE)"
+      },
+      {
+        "word": "indite",
+        "note": "to compose or write down a speech or poem"
+      }
+    ]
+  },
+  {
+    "id": "indigenous-indigent",
+    "words": [
+      {
+        "word": "indigenous",
+        "note": "originating and living naturally in a region"
+      },
+      {
+        "word": "indigent",
+        "note": "suffering severe poverty and need"
+      }
+    ]
+  },
+  {
+    "id": "industrial-industrious",
+    "words": [
+      {
+        "word": "industrial",
+        "note": "relating to manufacturing and large-scale industry"
+      },
+      {
+        "word": "industrious",
+        "note": "diligent, steady, and hard-working"
+      }
+    ]
+  },
+  {
+    "id": "inexorable-intractable",
+    "words": [
+      {
+        "word": "inexorable",
+        "note": "impossible to stop, persuade, or turn aside by entreaty"
+      },
+      {
+        "word": "intractable",
+        "note": "stubbornly hard to manage, cure, or solve"
+      }
+    ]
+  },
+  {
+    "id": "infamous-illustrious",
+    "words": [
+      {
+        "word": "infamous",
+        "note": "well known for a wicked or shameful deed"
+      },
+      {
+        "word": "illustrious",
+        "note": "renowned and admired for noble achievement"
+      }
+    ]
+  },
+  {
+    "id": "inflict-afflict",
+    "words": [
+      {
+        "word": "inflict",
+        "note": "to cause something painful to be suffered by someone"
+      },
+      {
+        "word": "afflict",
+        "note": "to trouble persistently with bodily or mental suffering"
+      }
+    ]
+  },
+  {
+    "id": "iniquity-inequity",
+    "words": [
+      {
+        "word": "iniquity",
+        "note": "gross moral injustice or wickedness"
+      },
+      {
+        "word": "inequity",
+        "note": "unfairness or lack of even-handedness"
+      }
+    ]
+  },
+  {
+    "id": "innocuous-innocent",
+    "words": [
+      {
+        "word": "innocuous",
+        "note": "harmless and unlikely to provoke offense"
+      },
+      {
+        "word": "innocent",
+        "note": "free of moral wrong or guile"
+      }
+    ]
+  },
+  {
+    "id": "insidious-invidious",
+    "words": [
+      {
+        "word": "insidious",
+        "note": "working harm gradually and stealthily from ambush"
+      },
+      {
+        "word": "invidious",
+        "note": "likely to arouse resentment through unfair comparison"
+      }
+    ]
+  },
+  {
+    "id": "insipid-vapid",
+    "words": [
+      {
+        "word": "insipid",
+        "note": "flat, flavorless, and lacking lively spirit"
+      },
+      {
+        "word": "vapid",
+        "note": "dull, empty, and devoid of stimulating thought"
+      }
+    ]
+  },
+  {
+    "id": "insoluble-insolvent",
+    "words": [
+      {
+        "word": "insoluble",
+        "note": "impossible to dissolve in liquid, or impossible to solve"
+      },
+      {
+        "word": "insolvent",
+        "note": "unable to pay debts as they fall due"
+      }
+    ]
+  },
+  {
+    "id": "instinct-intuition",
+    "words": [
+      {
+        "word": "instinct",
+        "note": "an innate, unlearned behavioral pattern"
+      },
+      {
+        "word": "intuition",
+        "note": "immediate insight reached without conscious reasoning"
+      }
+    ]
+  },
+  {
+    "id": "intelligible-intelligent",
+    "words": [
+      {
+        "word": "intelligible",
+        "note": "capable of being clearly understood"
+      },
+      {
+        "word": "intelligent",
+        "note": "quick to learn, reason, and comprehend"
+      }
+    ]
+  },
+  {
+    "id": "intense-intensive",
+    "words": [
+      {
+        "word": "intense",
+        "note": "existing in high concentration, force, or emotional depth"
+      },
+      {
+        "word": "intensive",
+        "note": "concentrating thorough effort into a short time or narrow scope"
+      }
+    ]
+  },
+  {
+    "id": "intermittent-sporadic",
+    "words": [
+      {
+        "word": "intermittent",
+        "note": "stopping and starting at irregular intervals"
+      },
+      {
+        "word": "sporadic",
+        "note": "occurring in scattered, isolated bursts"
+      }
+    ]
+  },
+  {
+    "id": "intimate-intimidate",
+    "words": [
+      {
+        "word": "intimate",
+        "note": "closely personal, or to hint delicately"
+      },
+      {
+        "word": "intimidate",
+        "note": "to frighten or overawe into compliance"
+      }
+    ]
+  },
+  {
+    "id": "intolerable-intolerant",
+    "words": [
+      {
+        "word": "intolerable",
+        "note": "too severe or painful to be endured"
+      },
+      {
+        "word": "intolerant",
+        "note": "unwilling to respect differing beliefs or people"
+      }
+    ]
+  },
+  {
+    "id": "intransigent-obstinate",
+    "words": [
+      {
+        "word": "intransigent",
+        "note": "refusing any compromise on an entrenched position"
+      },
+      {
+        "word": "obstinate",
+        "note": "stubbornly refusing to yield to reason or persuasion"
+      }
+    ]
+  },
+  {
+    "id": "inundate-undulate",
+    "words": [
+      {
+        "word": "inundate",
+        "note": "to flood or overwhelm with an overflow of requests or water"
+      },
+      {
+        "word": "undulate",
+        "note": "to rise and fall smoothly in wave-like motion (both from Latin unda, “wave”)"
+      }
+    ]
+  },
+  {
+    "id": "irony-sarcasm",
+    "words": [
+      {
+        "word": "irony",
+        "note": "a pointed gap between expectation and reality or literal and intended meaning"
+      },
+      {
+        "word": "sarcasm",
+        "note": "cutting verbal mockery meant to sting (Greek sarkazein, “to tear flesh”)"
+      }
+    ]
+  },
+  {
+    "id": "irascible-truculent",
+    "words": [
+      {
+        "word": "irascible",
+        "note": "easily provoked to sudden flashes of anger"
+      },
+      {
+        "word": "truculent",
+        "note": "fiercely defiant and spoiling for a fight"
+      }
+    ]
+  },
+  {
+    "id": "judicial-judicious",
+    "words": [
+      {
+        "word": "judicial",
+        "note": "relating to courts, judges, or the administration of justice"
+      },
+      {
+        "word": "judicious",
+        "note": "showing calm, sensible, well-weighed judgment"
+      }
+    ]
+  },
+  {
+    "id": "junction-juncture",
+    "words": [
+      {
+        "word": "junction",
+        "note": "a physical point where roads, rails, or rivers meet"
+      },
+      {
+        "word": "juncture",
+        "note": "a critical moment or turning point in events"
+      }
+    ]
+  },
+  {
+    "id": "knave-naive",
+    "words": [
+      {
+        "word": "knave",
+        "note": "a dishonest, unscrupulous rogue (originally simply “boy, servant”)"
+      },
+      {
+        "word": "naive",
+        "note": "lacking worldly experience and overly trusting"
+      }
+    ]
+  },
+  {
+    "id": "lachrymose-lugubrious",
+    "words": [
+      {
+        "word": "lachrymose",
+        "note": "tearful or given to weeping easily (Latin lacrima, “tear”)"
+      },
+      {
+        "word": "lugubrious",
+        "note": "mournful and dismal to an exaggerated degree"
+      }
+    ]
+  },
+  {
+    "id": "laconic-taciturn",
+    "words": [
+      {
+        "word": "laconic",
+        "note": "using very few words to striking effect (after Sparta’s region Laconia)"
+      },
+      {
+        "word": "taciturn",
+        "note": "habitually reserved and silent by temperament"
+      }
+    ]
+  },
+  {
+    "id": "laudable-laudatory",
+    "words": [
+      {
+        "word": "laudable",
+        "note": "deserving praise and commendation"
+      },
+      {
+        "word": "laudatory",
+        "note": "expressing high praise"
+      }
+    ]
+  },
+  {
+    "id": "levee-levy",
+    "words": [
+      {
+        "word": "levee",
+        "note": "an embankment built to prevent river flooding"
+      },
+      {
+        "word": "levy",
+        "note": "to impose and collect a tax, fee, or troop draft"
+      }
+    ]
+  },
+  {
+    "id": "liable-likely",
+    "words": [
+      {
+        "word": "liable",
+        "note": "legally responsible, or exposed to an unwelcome risk"
+      },
+      {
+        "word": "likely",
+        "note": "probable and expected to happen"
+      }
+    ]
+  },
+  {
+    "id": "libel-slander",
+    "words": [
+      {
+        "word": "libel",
+        "note": "defamation published in permanent written or pictorial form"
+      },
+      {
+        "word": "slander",
+        "note": "defamation spoken aloud"
+      }
+    ]
+  },
+  {
+    "id": "limpid-pellucid",
+    "words": [
+      {
+        "word": "limpid",
+        "note": "crystal-clear, transparent, and serene (of water, eyes, or prose)"
+      },
+      {
+        "word": "pellucid",
+        "note": "shiningly clear and effortless to understand"
+      }
+    ]
+  },
+  {
+    "id": "literal-figurative",
+    "words": [
+      {
+        "word": "literal",
+        "note": "adhering strictly to exact word-for-word meaning"
+      },
+      {
+        "word": "figurative",
+        "note": "departing from literal words through metaphor or imagery"
+      }
+    ]
+  },
+  {
+    "id": "lucid-luminous",
+    "words": [
+      {
+        "word": "lucid",
+        "note": "clear, rational, and easy to follow"
+      },
+      {
+        "word": "luminous",
+        "note": "radiating light or glowing with intellectual brilliance"
+      }
+    ]
+  },
+  {
+    "id": "macabre-morbid",
+    "words": [
+      {
+        "word": "macabre",
+        "note": "disturbingly preoccupied with death and grim imagery"
+      },
+      {
+        "word": "morbid",
+        "note": "unhealthily drawn to disease, gloom, or grim subjects"
+      }
+    ]
+  },
+  {
+    "id": "magnanimous-munificent",
+    "words": [
+      {
+        "word": "magnanimous",
+        "note": "generous and forgiving toward a rival or the defeated (Latin “great-souled”)"
+      },
+      {
+        "word": "munificent",
+        "note": "lavishly generous in giving gifts or patronage"
+      }
+    ]
+  },
+  {
+    "id": "malevolent-malicious",
+    "words": [
+      {
+        "word": "malevolent",
+        "note": "wishing evil or harm upon others"
+      },
+      {
+        "word": "malicious",
+        "note": "motivated by spiteful pleasure in hurting"
+      }
+    ]
+  },
+  {
+    "id": "malinger-linger",
+    "words": [
+      {
+        "word": "malinger",
+        "note": "to feign illness in order to shirk duty or work"
+      },
+      {
+        "word": "linger",
+        "note": "to stay on reluctantly or longer than expected"
+      }
+    ]
+  },
+  {
+    "id": "mandate-mandatory",
+    "words": [
+      {
+        "word": "mandate",
+        "note": "an authoritative command or electoral authorization"
+      },
+      {
+        "word": "mandatory",
+        "note": "required by rule or law"
+      }
+    ]
+  },
+  {
+    "id": "marital-martial",
+    "words": [
+      {
+        "word": "marital",
+        "note": "relating to marriage"
+      },
+      {
+        "word": "martial",
+        "note": "relating to war, soldiers, or Mars"
+      }
+    ]
+  },
+  {
+    "id": "material-materiel",
+    "words": [
+      {
+        "word": "material",
+        "note": "physical matter, fabric, or relevant evidence"
+      },
+      {
+        "word": "materiel",
+        "note": "military equipment, weapons, and supplies"
+      }
+    ]
+  },
+  {
+    "id": "maudlin-melancholy",
+    "words": [
+      {
+        "word": "maudlin",
+        "note": "tearfully and weakly sentimental (from Mary Magdalene)"
+      },
+      {
+        "word": "melancholy",
+        "note": "pensive, lingering sadness"
+      }
+    ]
+  },
+  {
+    "id": "maze-daze",
+    "words": [
+      {
+        "word": "maze",
+        "note": "a confusing network of paths with dead ends and choices"
+      },
+      {
+        "word": "daze",
+        "note": "a stunned state of bewildered confusion"
+      }
+    ]
+  },
+  {
+    "id": "medal-meddle",
+    "words": [
+      {
+        "word": "medal",
+        "note": "a metal disc awarded for bravery or achievement"
+      },
+      {
+        "word": "meddle",
+        "note": "to interfere intrusively in others’ affairs"
+      }
+    ]
+  },
+  {
+    "id": "melody-harmony",
+    "words": [
+      {
+        "word": "melody",
+        "note": "a sequence of single musical notes forming a recognizable tune"
+      },
+      {
+        "word": "harmony",
+        "note": "the simultaneous combination of notes into chords"
+      }
+    ]
+  },
+  {
+    "id": "mercurial-capricious",
+    "words": [
+      {
+        "word": "mercurial",
+        "note": "quick-witted yet unpredictable in mood shifts"
+      },
+      {
+        "word": "capricious",
+        "note": "given to sudden, unaccountable whims"
+      }
+    ]
+  },
+  {
+    "id": "metaphor-simile-analogy",
+    "words": [
+      {
+        "word": "metaphor",
+        "note": "an implied comparison equating one thing directly with another"
+      },
+      {
+        "word": "simile",
+        "note": "an explicit comparison introduced by “like” or “as”"
+      },
+      {
+        "word": "analogy",
+        "note": "a reasoned comparison showing shared structure between two cases"
+      }
+    ]
+  },
+  {
+    "id": "mien-demeanor",
+    "words": [
+      {
+        "word": "mien",
+        "note": "a person’s bearing, air, and facial demeanor"
+      },
+      {
+        "word": "demeanor",
+        "note": "outward behavior and conduct toward others"
+      }
+    ]
+  },
+  {
+    "id": "miner-minor",
+    "words": [
+      {
+        "word": "miner",
+        "note": "a worker who extracts ore or coal underground"
+      },
+      {
+        "word": "minor",
+        "note": "lesser in size or importance, or someone under legal age"
+      }
+    ]
+  },
+  {
+    "id": "momentary-momentous",
+    "words": [
+      {
+        "word": "momentary",
+        "note": "lasting for only a brief instant"
+      },
+      {
+        "word": "momentous",
+        "note": "of historic weight and far-reaching importance"
+      }
+    ]
+  },
+  {
+    "id": "monologue-soliloquy",
+    "words": [
+      {
+        "word": "monologue",
+        "note": "an extended speech delivered by one person in conversation or drama"
+      },
+      {
+        "word": "soliloquy",
+        "note": "a speech voicing inner thoughts aloud while alone onstage"
+      }
+    ]
+  },
+  {
+    "id": "moral-morale",
+    "words": [
+      {
+        "word": "moral",
+        "note": "concerned with principles of right and wrong conduct"
+      },
+      {
+        "word": "morale",
+        "note": "the confidence, spirit, and resolve of a group"
+      }
+    ]
+  },
+  {
+    "id": "motif-motive",
+    "words": [
+      {
+        "word": "motif",
+        "note": "a recurring image, musical phrase, or thematic element"
+      },
+      {
+        "word": "motive",
+        "note": "the inner reason or incentive driving an action"
+      }
+    ]
+  },
+  {
+    "id": "mutable-malleable",
+    "words": [
+      {
+        "word": "mutable",
+        "note": "liable to change and alteration"
+      },
+      {
+        "word": "malleable",
+        "note": "easily shaped, adapted, or influenced (from Latin malleus, “hammer”)"
+      }
+    ]
+  },
+  {
+    "id": "mythical-mythological",
+    "words": [
+      {
+        "word": "mythical",
+        "note": "existing in myth or purely imaginary"
+      },
+      {
+        "word": "mythological",
+        "note": "relating to the body or study of myths"
+      }
+    ]
+  },
+  {
+    "id": "nadir-zenith",
+    "words": [
+      {
+        "word": "nadir",
+        "note": "the lowest point directly beneath one’s feet (from Arabic naẓīr)"
+      },
+      {
+        "word": "zenith",
+        "note": "the highest point in the sky or pinnacle of success"
+      }
+    ]
+  },
+  {
+    "id": "natal-nascent",
+    "words": [
+      {
+        "word": "natal",
+        "note": "relating to the time or place of one’s birth"
+      },
+      {
+        "word": "nascent",
+        "note": "just coming into existence and beginning to grow"
+      }
+    ]
+  },
+  {
+    "id": "naval-navel",
+    "words": [
+      {
+        "word": "naval",
+        "note": "relating to a navy or warships"
+      },
+      {
+        "word": "navel",
+        "note": "the small hollow in the center of the abdomen"
+      }
+    ]
+  },
+  {
+    "id": "negligent-negligible",
+    "words": [
+      {
+        "word": "negligent",
+        "note": "failing to exercise proper duty of care"
+      },
+      {
+        "word": "negligible",
+        "note": "so small or minor that it can safely be ignored"
+      }
+    ]
+  },
+  {
+    "id": "notable-notorious",
+    "words": [
+      {
+        "word": "notable",
+        "note": "worthy of attention and remark"
+      },
+      {
+        "word": "notorious",
+        "note": "widely known for something unfavorable"
+      }
+    ]
+  },
+  {
+    "id": "nutritional-nutritious",
+    "words": [
+      {
+        "word": "nutritional",
+        "note": "relating to the process or science of nutrition"
+      },
+      {
+        "word": "nutritious",
+        "note": "providing rich nourishment for growth and health"
+      }
+    ]
+  },
+  {
+    "id": "obdurate-adamant",
+    "words": [
+      {
+        "word": "obdurate",
+        "note": "hardened in heart and stubbornly unmoved by appeals"
+      },
+      {
+        "word": "adamant",
+        "note": "unshakably firm in refusal (from Greek adamas, “untamable steel/diamond”)"
+      }
+    ]
+  },
+  {
+    "id": "obeisance-obsequious",
+    "words": [
+      {
+        "word": "obeisance",
+        "note": "a gesture of deep deference, respect, or homage"
+      },
+      {
+        "word": "obsequious",
+        "note": "fawningly servile in trying to win favor"
+      }
+    ]
+  },
+  {
+    "id": "objective-disinterested",
+    "words": [
+      {
+        "word": "objective",
+        "note": "unbiased by personal prejudice; grounded in observable fact"
+      },
+      {
+        "word": "disinterested",
+        "note": "free from personal financial or partisan stake"
+      }
+    ]
+  },
+  {
+    "id": "oblivious-forgetful",
+    "words": [
+      {
+        "word": "oblivious",
+        "note": "wholly unaware of what is happening around one"
+      },
+      {
+        "word": "forgetful",
+        "note": "tending to let remembered facts slip from mind"
+      }
+    ]
+  },
+  {
+    "id": "obscure-obtuse",
+    "words": [
+      {
+        "word": "obscure",
+        "note": "little known, dim, or difficult to understand"
+      },
+      {
+        "word": "obtuse",
+        "note": "slow to grasp subtleties; blunt rather than sharp"
+      }
+    ]
+  },
+  {
+    "id": "observance-observation",
+    "words": [
+      {
+        "word": "observance",
+        "note": "the practice of keeping a law, holiday, or ritual"
+      },
+      {
+        "word": "observation",
+        "note": "the act of watching closely or a remark based on watching"
+      }
+    ]
+  },
+  {
+    "id": "occult-arcane",
+    "words": [
+      {
+        "word": "occult",
+        "note": "hidden from ordinary view or relating to esoteric lore (Latin occultus, “covered over”)"
+      },
+      {
+        "word": "arcane",
+        "note": "known only to specialists with deep insider knowledge (Latin arca, “locked chest”)"
+      }
+    ]
+  },
+  {
+    "id": "omen-portent",
+    "words": [
+      {
+        "word": "omen",
+        "note": "a sign taken as foretelling good or evil fortune"
+      },
+      {
+        "word": "portent",
+        "note": "a momentous, awe-inspiring warning of calamity or upheaval"
+      }
+    ]
+  },
+  {
+    "id": "omnipotent-omniscient-omnipresent",
+    "words": [
+      {
+        "word": "omnipotent",
+        "note": "possessing unlimited, all-encompassing power"
+      },
+      {
+        "word": "omniscient",
+        "note": "knowing everything"
+      },
+      {
+        "word": "omnipresent",
+        "note": "present everywhere at the same time"
+      }
+    ]
+  },
+  {
+    "id": "onerous-arduous",
+    "words": [
+      {
+        "word": "onerous",
+        "note": "burdensome and weighing heavily as an obligation (Latin onus, “load”)"
+      },
+      {
+        "word": "arduous",
+        "note": "steep, strenuous, and demanding sustained effort"
+      }
+    ]
+  },
+  {
+    "id": "opaque-translucent",
+    "words": [
+      {
+        "word": "opaque",
+        "note": "letting no light pass through, or impenetrably obscure"
+      },
+      {
+        "word": "translucent",
+        "note": "letting diffused light pass through without clear images"
+      }
+    ]
+  },
+  {
+    "id": "overt-covert",
+    "words": [
+      {
+        "word": "overt",
+        "note": "done openly and plainly in public view (Old French overt, “opened”)"
+      },
+      {
+        "word": "covert",
+        "note": "concealed, secret, and unacknowledged (Old French covert, “covered”)"
+      }
+    ]
+  },
+  {
+    "id": "pacify-placate",
+    "words": [
+      {
+        "word": "pacify",
+        "note": "to calm anger or restore quiet to unrest"
+      },
+      {
+        "word": "placate",
+        "note": "to soothe an offended person by making concessions"
+      }
+    ]
+  },
+  {
+    "id": "painstaking-painful",
+    "words": [
+      {
+        "word": "painstaking",
+        "note": "taking diligent, thorough care over every step"
+      },
+      {
+        "word": "painful",
+        "note": "causing physical or emotional hurt"
+      }
+    ]
+  },
+  {
+    "id": "palatable-palpable",
+    "words": [
+      {
+        "word": "palatable",
+        "note": "pleasant or acceptable to taste or the mind"
+      },
+      {
+        "word": "palpable",
+        "note": "so clear and intense it feels touchable (Latin palpāre, “to stroke”)"
+      }
+    ]
+  },
+  {
+    "id": "palliate-alleviate",
+    "words": [
+      {
+        "word": "palliate",
+        "note": "to ease symptoms or pain without curing the underlying cause (literally “cloak”)"
+      },
+      {
+        "word": "alleviate",
+        "note": "to lighten a burden, sorrow, or hardship (Latin levis, “light”)"
+      }
+    ]
+  },
+  {
+    "id": "panacea-placebo",
+    "words": [
+      {
+        "word": "panacea",
+        "note": "a supposed universal cure for every illness or problem"
+      },
+      {
+        "word": "placebo",
+        "note": "an inert treatment whose benefit comes from expectation (Latin “I shall please”)"
+      }
+    ]
+  },
+  {
+    "id": "paradox-oxymoron",
+    "words": [
+      {
+        "word": "paradox",
+        "note": "a statement that sounds self-contradictory yet reveals an unexpected truth"
+      },
+      {
+        "word": "oxymoron",
+        "note": "a compact two-word figure yoking opposites (“deafening silence”)"
+      }
+    ]
+  },
+  {
+    "id": "paragon-paradigm",
+    "words": [
+      {
+        "word": "paragon",
+        "note": "a model of supreme excellence in a quality"
+      },
+      {
+        "word": "paradigm",
+        "note": "an overarching conceptual framework or exemplar"
+      }
+    ]
+  },
+  {
+    "id": "pariah-recluse",
+    "words": [
+      {
+        "word": "pariah",
+        "note": "an outcast shunned by society"
+      },
+      {
+        "word": "recluse",
+        "note": "someone who chooses to live in quiet solitude"
+      }
+    ]
+  },
+  {
+    "id": "parody-satire",
+    "words": [
+      {
+        "word": "parody",
+        "note": "a humorous imitation exaggerating a writer’s or genre’s style"
+      },
+      {
+        "word": "satire",
+        "note": "wit and irony used to expose human vice and folly"
+      }
+    ]
+  },
+  {
+    "id": "parsimony-penury",
+    "words": [
+      {
+        "word": "parsimony",
+        "note": "extreme reluctance to spend money or effort; in science, preferring the simplest explanation"
+      },
+      {
+        "word": "penury",
+        "note": "destitute, grinding poverty"
+      }
+    ]
+  },
+  {
+    "id": "partisan-bipartisan",
+    "words": [
+      {
+        "word": "partisan",
+        "note": "devoted to one faction, party, or cause"
+      },
+      {
+        "word": "bipartisan",
+        "note": "supported jointly by two opposing political parties"
+      }
+    ]
+  },
+  {
+    "id": "pastoral-bucolic",
+    "words": [
+      {
+        "word": "pastoral",
+        "note": "evoking peaceful country shepherd life, or relating to spiritual care"
+      },
+      {
+        "word": "bucolic",
+        "note": "charmingly rustic and countryside in character (Greek boukolos, “cowherd”)"
+      }
+    ]
+  },
+  {
+    "id": "pathos-bathos",
+    "words": [
+      {
+        "word": "pathos",
+        "note": "the quality in art or life that awakens tender pity and sorrow"
+      },
+      {
+        "word": "bathos",
+        "note": "an unintended, comic drop from the sublime to the trivial"
+      }
+    ]
+  },
+  {
+    "id": "peak-peek-pique",
+    "words": [
+      {
+        "word": "peak",
+        "note": "a mountain summit or highest point"
+      },
+      {
+        "word": "peek",
+        "note": "a quick, furtive glance"
+      },
+      {
+        "word": "pique",
+        "note": "wounded pride, or to stimulate curiosity"
+      }
+    ]
+  },
+  {
+    "id": "peer-pier",
+    "words": [
+      {
+        "word": "peer",
+        "note": "an equal in standing, or to look narrowly"
+      },
+      {
+        "word": "pier",
+        "note": "a structure extending over water or supporting an arch"
+      }
+    ]
+  },
+  {
+    "id": "pendant-pendent",
+    "words": [
+      {
+        "word": "pendant",
+        "note": "a hanging jewel or light fixture (noun)"
+      },
+      {
+        "word": "pendent",
+        "note": "hanging downward or awaiting decision (adjective)"
+      }
+    ]
+  },
+  {
+    "id": "penitent-penitentiary",
+    "words": [
+      {
+        "word": "penitent",
+        "note": "feeling humble sorrow and regret for wrongdoing"
+      },
+      {
+        "word": "penitentiary",
+        "note": "a prison originally conceived as a place of solitary moral reform"
+      }
+    ]
+  },
+  {
+    "id": "perceptive-percipient",
+    "words": [
+      {
+        "word": "perceptive",
+        "note": "quick to notice subtle feelings and details"
+      },
+      {
+        "word": "percipient",
+        "note": "keenly discerning and insightful"
+      }
+    ]
+  },
+  {
+    "id": "perennial-annual",
+    "words": [
+      {
+        "word": "perennial",
+        "note": "lasting year after year or returning continually"
+      },
+      {
+        "word": "annual",
+        "note": "occurring once a year or lasting a single season"
+      }
+    ]
+  },
+  {
+    "id": "perfunctory-cursory",
+    "words": [
+      {
+        "word": "perfunctory",
+        "note": "done mechanically out of routine with minimal care"
+      },
+      {
+        "word": "cursory",
+        "note": "hasty and passing rapidly over details without depth"
+      }
+    ]
+  },
+  {
+    "id": "persecute-prosecute",
+    "words": [
+      {
+        "word": "persecute",
+        "note": "to harass or oppress persistently, especially for belief or identity"
+      },
+      {
+        "word": "prosecute",
+        "note": "to conduct legal proceedings against an accused party"
+      }
+    ]
+  },
+  {
+    "id": "personal-personnel",
+    "words": [
+      {
+        "word": "personal",
+        "note": "belonging to an individual’s private life"
+      },
+      {
+        "word": "personnel",
+        "note": "the staff employed by an organization"
+      }
+    ]
+  },
+  {
+    "id": "perspective-prospective",
+    "words": [
+      {
+        "word": "perspective",
+        "note": "a point of view or visual depth technique"
+      },
+      {
+        "word": "prospective",
+        "note": "expected or likely in the future"
+      }
+    ]
+  },
+  {
+    "id": "peruse-skim",
+    "words": [
+      {
+        "word": "peruse",
+        "note": "traditionally to read thoroughly with care (also loosely to browse)"
+      },
+      {
+        "word": "skim",
+        "note": "to glance rapidly over surface highlights"
+      }
+    ]
+  },
+  {
+    "id": "pervasive-invasive",
+    "words": [
+      {
+        "word": "pervasive",
+        "note": "spreading widely throughout every part of something"
+      },
+      {
+        "word": "invasive",
+        "note": "intruding aggressively where it does not belong"
+      }
+    ]
+  },
+  {
+    "id": "petulant-peevish",
+    "words": [
+      {
+        "word": "petulant",
+        "note": "childishly sulky and bad-tempered over small slights"
+      },
+      {
+        "word": "peevish",
+        "note": "easily annoyed and complaining"
+      }
+    ]
+  },
+  {
+    "id": "piteous-pitiful-pitiless",
+    "words": [
+      {
+        "word": "piteous",
+        "note": "arousing sorrowful pity by its distress"
+      },
+      {
+        "word": "pitiful",
+        "note": "arousing pity, or contemptibly inadequate"
+      },
+      {
+        "word": "pitiless",
+        "note": "showing no mercy at all"
+      }
+    ]
+  },
+  {
+    "id": "plaintiff-plaintive",
+    "words": [
+      {
+        "word": "plaintiff",
+        "note": "the party who brings a civil lawsuit into court"
+      },
+      {
+        "word": "plaintive",
+        "note": "sounding sad, wistful, and mournful"
+      }
+    ]
+  },
+  {
+    "id": "pliable-supple",
+    "words": [
+      {
+        "word": "pliable",
+        "note": "easily bent or persuaded without breaking"
+      },
+      {
+        "word": "supple",
+        "note": "bending and moving with fluid ease"
+      }
+    ]
+  },
+  {
+    "id": "polemic-apologia",
+    "words": [
+      {
+        "word": "polemic",
+        "note": "a forceful, combative argument attacking another view (Greek polemos, “war”)"
+      },
+      {
+        "word": "apologia",
+        "note": "a formal reasoned defense of one’s beliefs or conduct"
+      }
+    ]
+  },
+  {
+    "id": "populace-populous",
+    "words": [
+      {
+        "word": "populace",
+        "note": "the general population or inhabitants of a place"
+      },
+      {
+        "word": "populous",
+        "note": "densely inhabited by many people"
+      }
+    ]
+  },
+  {
+    "id": "pore-pour",
+    "words": [
+      {
+        "word": "pore",
+        "note": "to study intently (“pore over a map”), or a tiny skin opening"
+      },
+      {
+        "word": "pour",
+        "note": "to cause liquid to flow steadily"
+      }
+    ]
+  },
+  {
+    "id": "practicable-practical",
+    "words": [
+      {
+        "word": "practicable",
+        "note": "capable of actually being put into practice"
+      },
+      {
+        "word": "practical",
+        "note": "sensible, useful, and effective in everyday reality"
+      }
+    ]
+  },
+  {
+    "id": "precede-proceed",
+    "words": [
+      {
+        "word": "precede",
+        "note": "to come before in time, order, or rank"
+      },
+      {
+        "word": "proceed",
+        "note": "to go forward or continue an action"
+      }
+    ]
+  },
+  {
+    "id": "precedent-president",
+    "words": [
+      {
+        "word": "precedent",
+        "note": "an earlier case or example serving as a guide"
+      },
+      {
+        "word": "president",
+        "note": "the elected head of a republic or institution"
+      }
+    ]
+  },
+  {
+    "id": "preclude-occlude",
+    "words": [
+      {
+        "word": "preclude",
+        "note": "to make impossible in advance; rule out"
+      },
+      {
+        "word": "occlude",
+        "note": "to block, obstruct, or close off an opening"
+      }
+    ]
+  },
+  {
+    "id": "premier-premiere",
+    "words": [
+      {
+        "word": "premier",
+        "note": "first in importance, status, or prime ministerial office"
+      },
+      {
+        "word": "premiere",
+        "note": "the first public performance of a play, film, or work"
+      }
+    ]
+  },
+  {
+    "id": "prevaricate-procrastinate",
+    "words": [
+      {
+        "word": "prevaricate",
+        "note": "to speak evasively so as to dodge the truth (Latin “walk crookedly”)"
+      },
+      {
+        "word": "procrastinate",
+        "note": "to put off tasks until tomorrow (Latin crās, “tomorrow”)"
+      }
+    ]
+  },
+  {
+    "id": "principal-principle",
+    "words": [
+      {
+        "word": "principal",
+        "note": "most important, chief head of a school, or invested capital sum"
+      },
+      {
+        "word": "principle",
+        "note": "a fundamental moral rule, truth, or scientific law"
+      }
+    ]
+  },
+  {
+    "id": "pristine-austere",
+    "words": [
+      {
+        "word": "pristine",
+        "note": "unspoiled in its original purity"
+      },
+      {
+        "word": "austere",
+        "note": "severely plain, unadorned, and disciplined"
+      }
+    ]
+  },
+  {
+    "id": "prodigal-prodigious",
+    "words": [
+      {
+        "word": "prodigal",
+        "note": "recklessly wasteful and extravagant (as in the Prodigal Son)"
+      },
+      {
+        "word": "prodigious",
+        "note": "astonishingly vast in size, force, or talent"
+      }
+    ]
+  },
+  {
+    "id": "prophecy-prophesy",
+    "words": [
+      {
+        "word": "prophecy",
+        "note": "an inspired prediction of future events (noun)"
+      },
+      {
+        "word": "prophesy",
+        "note": "to utter a prediction or foretell (verb)"
+      }
+    ]
+  },
+  {
+    "id": "propitious-auspicious",
+    "words": [
+      {
+        "word": "propitious",
+        "note": "offering favorable conditions and good omens"
+      },
+      {
+        "word": "auspicious",
+        "note": "betokening future success from the outset"
+      }
+    ]
+  },
+  {
+    "id": "prosaic-prolix",
+    "words": [
+      {
+        "word": "prosaic",
+        "note": "matter-of-fact, commonplace, and lacking poetic sparkle"
+      },
+      {
+        "word": "prolix",
+        "note": "tediously drawn out and wordy"
+      }
+    ]
+  },
+  {
+    "id": "prostate-prostrate",
+    "words": [
+      {
+        "word": "prostate",
+        "note": "a gland in the male reproductive system"
+      },
+      {
+        "word": "prostrate",
+        "note": "lying stretched flat on the ground, or overcome by exhaustion"
+      }
+    ]
+  },
+  {
+    "id": "prudent-circumspect",
+    "words": [
+      {
+        "word": "prudent",
+        "note": "farsighted and cautious in managing practical affairs (shortened from provident)"
+      },
+      {
+        "word": "circumspect",
+        "note": "looking carefully around at all risks before acting"
+      }
+    ]
+  },
+  {
+    "id": "puerile-juvenile",
+    "words": [
+      {
+        "word": "puerile",
+        "note": "silly and immature in a grown person (Latin puer, “boy”)"
+      },
+      {
+        "word": "juvenile",
+        "note": "relating to youth, or youthful and undeveloped"
+      }
+    ]
+  },
+  {
+    "id": "pugnacious-contentious",
+    "words": [
+      {
+        "word": "pugnacious",
+        "note": "quick to pick arguments or fights (Latin pugnus, “fist”)"
+      },
+      {
+        "word": "contentious",
+        "note": "causing heated disagreement or fond of arguing"
+      }
+    ]
+  },
+  {
+    "id": "quell-quench",
+    "words": [
+      {
+        "word": "quell",
+        "note": "to suppress disorder or quiet anxious fears"
+      },
+      {
+        "word": "quench",
+        "note": "to satisfy thirst or extinguish fire"
+      }
+    ]
+  },
+  {
+    "id": "quiescent-acquiescent",
+    "words": [
+      {
+        "word": "quiescent",
+        "note": "temporarily quiet, dormant, and inactive"
+      },
+      {
+        "word": "acquiescent",
+        "note": "accepting passively without protest"
+      }
+    ]
+  },
+  {
+    "id": "rack-wrack",
+    "words": [
+      {
+        "word": "rack",
+        "note": "a framework for storage, or an instrument of strain (“rack one’s brains”)"
+      },
+      {
+        "word": "wrack",
+        "note": "seaweed cast ashore, or utter ruin (“wrack and ruin”)"
+      }
+    ]
+  },
+  {
+    "id": "raise-raze",
+    "words": [
+      {
+        "word": "raise",
+        "note": "to lift upward, increase, or bring up"
+      },
+      {
+        "word": "raze",
+        "note": "to tear down completely to the ground"
+      }
+    ]
+  },
+  {
+    "id": "rancor-chagrin",
+    "words": [
+      {
+        "word": "rancor",
+        "note": "deep-seated, long-festering bitterness"
+      },
+      {
+        "word": "chagrin",
+        "note": "keen embarrassment or annoyance at failure"
+      }
+    ]
+  },
+  {
+    "id": "ravage-ravish",
+    "words": [
+      {
+        "word": "ravage",
+        "note": "to lay waste and cause widespread destruction"
+      },
+      {
+        "word": "ravish",
+        "note": "to carry away with delight, or plunder violently"
+      }
+    ]
+  },
+  {
+    "id": "rebound-redound",
+    "words": [
+      {
+        "word": "rebound",
+        "note": "to bounce back after impact or setback"
+      },
+      {
+        "word": "redound",
+        "note": "to contribute greatly to someone’s credit or honor"
+      }
+    ]
+  },
+  {
+    "id": "recalcitrant-refractory",
+    "words": [
+      {
+        "word": "recalcitrant",
+        "note": "stubbornly resisting authority (literally “kicking back with the heel”)"
+      },
+      {
+        "word": "refractory",
+        "note": "unmanageable and resistant to treatment or control"
+      }
+    ]
+  },
+  {
+    "id": "recant-recount",
+    "words": [
+      {
+        "word": "recant",
+        "note": "to publicly withdraw and renounce a former belief"
+      },
+      {
+        "word": "recount",
+        "note": "to narrate events in detail or count votes again"
+      }
+    ]
+  },
+  {
+    "id": "recourse-resource",
+    "words": [
+      {
+        "word": "recourse",
+        "note": "a source of help turned to in difficulty"
+      },
+      {
+        "word": "resource",
+        "note": "a supply of assets, materials, or inner capability"
+      }
+    ]
+  },
+  {
+    "id": "redolent-resonant",
+    "words": [
+      {
+        "word": "redolent",
+        "note": "strongly evocative or fragrant with a scent"
+      },
+      {
+        "word": "resonant",
+        "note": "deeply echoing in sound or emotional significance"
+      }
+    ]
+  },
+  {
+    "id": "regal-royal",
+    "words": [
+      {
+        "word": "regal",
+        "note": "befitting a monarch in dignity and splendor"
+      },
+      {
+        "word": "royal",
+        "note": "belonging directly to a king, queen, or sovereign family"
+      }
+    ]
+  },
+  {
+    "id": "regimen-regiment",
+    "words": [
+      {
+        "word": "regimen",
+        "note": "a structured program of diet, exercise, or therapy"
+      },
+      {
+        "word": "regiment",
+        "note": "a permanent military unit commanded by a colonel"
+      }
+    ]
+  },
+  {
+    "id": "reign-rein-rain",
+    "words": [
+      {
+        "word": "reign",
+        "note": "the period or exercise of royal rule"
+      },
+      {
+        "word": "rein",
+        "note": "a leather strap guiding a horse (“free rein”)"
+      },
+      {
+        "word": "rain",
+        "note": "water falling in drops from clouds"
+      }
+    ]
+  },
+  {
+    "id": "remediable-remedial",
+    "words": [
+      {
+        "word": "remediable",
+        "note": "capable of being corrected or cured"
+      },
+      {
+        "word": "remedial",
+        "note": "intended to correct a deficiency or improve foundational skills"
+      }
+    ]
+  },
+  {
+    "id": "remiss-amiss",
+    "words": [
+      {
+        "word": "remiss",
+        "note": "careless and neglectful of one’s duty"
+      },
+      {
+        "word": "amiss",
+        "note": "wrong, out of order, or inappropriate"
+      }
+    ]
+  },
+  {
+    "id": "repel-repulse",
+    "words": [
+      {
+        "word": "repel",
+        "note": "to drive back an attack or cause distaste"
+      },
+      {
+        "word": "repulse",
+        "note": "to beat back an assault decisively or disgust strongly"
+      }
+    ]
+  },
+  {
+    "id": "replete-complete",
+    "words": [
+      {
+        "word": "replete",
+        "note": "abundantly filled or well supplied"
+      },
+      {
+        "word": "complete",
+        "note": "having every necessary part intact"
+      }
+    ]
+  },
+  {
+    "id": "repudiate-renounce",
+    "words": [
+      {
+        "word": "repudiate",
+        "note": "to reject utterly as invalid, untrue, or unauthorized"
+      },
+      {
+        "word": "renounce",
+        "note": "to formally give up a claim, title, or belief"
+      }
+    ]
+  },
+  {
+    "id": "requisite-requisition",
+    "words": [
+      {
+        "word": "requisite",
+        "note": "needed as indispensable for a purpose"
+      },
+      {
+        "word": "requisition",
+        "note": "an official order laying claim to supplies or property"
+      }
+    ]
+  },
+  {
+    "id": "respectable-respective",
+    "words": [
+      {
+        "word": "respectable",
+        "note": "decent, proper, and worthy of social esteem"
+      },
+      {
+        "word": "respective",
+        "note": "belonging individually to each in turn"
+      }
+    ]
+  },
+  {
+    "id": "restive-restful",
+    "words": [
+      {
+        "word": "restive",
+        "note": "edgy and impatient under restraint (originally a horse refusing to move)"
+      },
+      {
+        "word": "restful",
+        "note": "quiet, soothing, and restoring energy"
+      }
+    ]
+  },
+  {
+    "id": "retch-wretch",
+    "words": [
+      {
+        "word": "retch",
+        "note": "to make involuntary gagging efforts to vomit"
+      },
+      {
+        "word": "wretch",
+        "note": "a deeply unfortunate or despicable person"
+      }
+    ]
+  },
+  {
+    "id": "reverend-reverent",
+    "words": [
+      {
+        "word": "reverend",
+        "note": "title of respect for clergy (“worthy of reverence”)"
+      },
+      {
+        "word": "reverent",
+        "note": "feeling deep awe and solemn respect"
+      }
+    ]
+  },
+  {
+    "id": "rime-rhyme",
+    "words": [
+      {
+        "word": "rime",
+        "note": "white frost coating cold surfaces"
+      },
+      {
+        "word": "rhyme",
+        "note": "correspondence of terminal sounds in verse"
+      }
+    ]
+  },
+  {
+    "id": "root-rout-route",
+    "words": [
+      {
+        "word": "root",
+        "note": "the underground anchor of a plant or linguistic ancestor"
+      },
+      {
+        "word": "rout",
+        "note": "a disorderly defeat, or to force out"
+      },
+      {
+        "word": "route",
+        "note": "a planned road or course of travel"
+      }
+    ]
+  },
+  {
+    "id": "salient-pertinent",
+    "words": [
+      {
+        "word": "salient",
+        "note": "leaping out to notice; most prominent (Latin salīre, “to leap”)"
+      },
+      {
+        "word": "pertinent",
+        "note": "directly relevant to the matter under discussion"
+      }
+    ]
+  },
+  {
+    "id": "salubrious-salutary",
+    "words": [
+      {
+        "word": "salubrious",
+        "note": "favorable to health and well-being (of air or climate)"
+      },
+      {
+        "word": "salutary",
+        "note": "producing a beneficial corrective lesson, even if unwelcome"
+      }
+    ]
+  },
+  {
+    "id": "sanction-sanctity",
+    "words": [
+      {
+        "word": "sanction",
+        "note": "official approval, OR a coercive penalty enforcing law (a Janus word!)"
+      },
+      {
+        "word": "sanctity",
+        "note": "holiness and inviolable sacredness"
+      }
+    ]
+  },
+  {
+    "id": "sanguine-sanguinary",
+    "words": [
+      {
+        "word": "sanguine",
+        "note": "cheerfully optimistic (from medieval theory of blood humor)"
+      },
+      {
+        "word": "sanguinary",
+        "note": "bloody or accompanied by bloodshed"
+      }
+    ]
+  },
+  {
+    "id": "sardonic-satirical",
+    "words": [
+      {
+        "word": "sardonic",
+        "note": "grimly mocking and darkly disdainful"
+      },
+      {
+        "word": "satirical",
+        "note": "using wit and exaggeration to expose human folly"
+      }
+    ]
+  },
+  {
+    "id": "scant-sparse",
+    "words": [
+      {
+        "word": "scant",
+        "note": "barely sufficient in amount"
+      },
+      {
+        "word": "sparse",
+        "note": "thinly scattered across an area"
+      }
+    ]
+  },
+  {
+    "id": "seasonable-seasonal",
+    "words": [
+      {
+        "word": "seasonable",
+        "note": "normal and fitting for the time of year"
+      },
+      {
+        "word": "seasonal",
+        "note": "occurring during or dependent on a specific season"
+      }
+    ]
+  },
+  {
+    "id": "secular-temporal",
+    "words": [
+      {
+        "word": "secular",
+        "note": "worldly and non-religious (Latin saeculum, “age, generation”)"
+      },
+      {
+        "word": "temporal",
+        "note": "relating to earthly time rather than eternity"
+      }
+    ]
+  },
+  {
+    "id": "sedulous-assiduous",
+    "words": [
+      {
+        "word": "sedulous",
+        "note": "persistently diligent and unflagging in application"
+      },
+      {
+        "word": "assiduous",
+        "note": "sitting steadily at a task with constant care (Latin sedēre, “to sit”)"
+      }
+    ]
+  },
+  {
+    "id": "sensual-sensuous",
+    "words": [
+      {
+        "word": "sensual",
+        "note": "relating to gratification of the physical senses"
+      },
+      {
+        "word": "sensuous",
+        "note": "appealing richly and aesthetically to the senses in art or nature"
+      }
+    ]
+  },
+  {
+    "id": "serendipity-coincidence",
+    "words": [
+      {
+        "word": "serendipity",
+        "note": "a gift for making fortunate discoveries by accident and sagacity"
+      },
+      {
+        "word": "coincidence",
+        "note": "a striking occurrence of events together by mere chance"
+      }
+    ]
+  },
+  {
+    "id": "shear-sheer",
+    "words": [
+      {
+        "word": "shear",
+        "note": "to clip wool or cut cleanly through"
+      },
+      {
+        "word": "sheer",
+        "note": "utter and unmitigated, precipitously steep, or gauzily thin"
+      }
+    ]
+  },
+  {
+    "id": "simulate-dissimulate",
+    "words": [
+      {
+        "word": "simulate",
+        "note": "to model or imitate the appearance or behavior of something"
+      },
+      {
+        "word": "dissimulate",
+        "note": "to hide one’s true feelings behind a false pretense"
+      }
+    ]
+  },
+  {
+    "id": "sleight-slight",
+    "words": [
+      {
+        "word": "sleight",
+        "note": "deft manual dexterity or cunning (“sleight of hand”)"
+      },
+      {
+        "word": "slight",
+        "note": "slender, minor, or a discourteous snub"
+      }
+    ]
+  },
+  {
+    "id": "statue-stature-statute",
+    "words": [
+      {
+        "word": "statue",
+        "note": "a carved or cast three-dimensional figure"
+      },
+      {
+        "word": "stature",
+        "note": "natural height or achieved level of respect"
+      },
+      {
+        "word": "statute",
+        "note": "a written law enacted by a legislature"
+      }
+    ]
+  },
+  {
+    "id": "stentorian-strident",
+    "words": [
+      {
+        "word": "stentorian",
+        "note": "extremely loud and resonant in voice (after the herald Stentor)"
+      },
+      {
+        "word": "strident",
+        "note": "harshly grating, shrill, and insistent"
+      }
+    ]
+  },
+  {
+    "id": "straight-strait",
+    "words": [
+      {
+        "word": "straight",
+        "note": "extending directly without curve or bend"
+      },
+      {
+        "word": "strait",
+        "note": "a narrow waterway, or a tight predicament (“dire straits”)"
+      }
+    ]
+  },
+  {
+    "id": "stratagem-strategy",
+    "words": [
+      {
+        "word": "stratagem",
+        "note": "a clever tactical maneuver devised to outwit an opponent"
+      },
+      {
+        "word": "strategy",
+        "note": "an overarching long-term plan for achieving major goals"
+      }
+    ]
+  },
+  {
+    "id": "sublimate-sublime",
+    "words": [
+      {
+        "word": "sublimate",
+        "note": "to channel raw impulses into creative or noble aims (in chemistry: solid directly to gas)"
+      },
+      {
+        "word": "sublime",
+        "note": "inspiring awe through vastness, grandeur, or transcendent beauty"
+      }
+    ]
+  },
+  {
+    "id": "summary-summery",
+    "words": [
+      {
+        "word": "summary",
+        "note": "a brief overview, or performed swiftly without delay"
+      },
+      {
+        "word": "summery",
+        "note": "warm and bright like summer"
+      }
+    ]
+  },
+  {
+    "id": "supercilious-superficial",
+    "words": [
+      {
+        "word": "supercilious",
+        "note": "haughtily disdainful (from Latin supercilium, “raised eyebrow”)"
+      },
+      {
+        "word": "superficial",
+        "note": "concerned only with the outer surface and lacking depth"
+      }
+    ]
+  },
+  {
+    "id": "supersede-surpass",
+    "words": [
+      {
+        "word": "supersede",
+        "note": "to replace something older or less effective (Latin sedēre, “to sit above”)"
+      },
+      {
+        "word": "surpass",
+        "note": "to exceed in excellence, degree, or performance"
+      }
+    ]
+  },
+  {
+    "id": "supine-prone",
+    "words": [
+      {
+        "word": "supine",
+        "note": "lying face upward, or passively inert when action is needed"
+      },
+      {
+        "word": "prone",
+        "note": "lying face downward, or inclined toward a tendency"
+      }
+    ]
+  },
+  {
+    "id": "surfeit-deficit",
+    "words": [
+      {
+        "word": "surfeit",
+        "note": "an cloying excess of food, drink, or supply"
+      },
+      {
+        "word": "deficit",
+        "note": "a shortfall below what is needed"
+      }
+    ]
+  },
+  {
+    "id": "tactile-tangible",
+    "words": [
+      {
+        "word": "tactile",
+        "note": "relating to or perceived through the sense of touch"
+      },
+      {
+        "word": "tangible",
+        "note": "capable of being touched, or concretely real"
+      }
+    ]
+  },
+  {
+    "id": "taut-taunt",
+    "words": [
+      {
+        "word": "taut",
+        "note": "pulled tightly with no slack"
+      },
+      {
+        "word": "taunt",
+        "note": "to provoke with jeering remarks"
+      }
+    ]
+  },
+  {
+    "id": "temerity-timidity",
+    "words": [
+      {
+        "word": "temerity",
+        "note": "reckless boldness that underestimates danger"
+      },
+      {
+        "word": "timidity",
+        "note": "lack of courage or confidence"
+      }
+    ]
+  },
+  {
+    "id": "tenet-tenant",
+    "words": [
+      {
+        "word": "tenet",
+        "note": "a central principle or doctrine held by a school or movement (Latin “he holds”)"
+      },
+      {
+        "word": "tenant",
+        "note": "one who occupies land or property rented from a landlord"
+      }
+    ]
+  },
+  {
+    "id": "timorous-temerarious",
+    "words": [
+      {
+        "word": "timorous",
+        "note": "fearful, nervous, and easily frightened"
+      },
+      {
+        "word": "temerarious",
+        "note": "rashly audacious and heedless of risk"
+      }
+    ]
+  },
+  {
+    "id": "titillate-tantalize",
+    "words": [
+      {
+        "word": "titillate",
+        "note": "to excite pleasantly or superficially"
+      },
+      {
+        "word": "tantalize",
+        "note": "to tease with something desirable kept just out of reach (after King Tantalus)"
+      }
+    ]
+  },
+  {
+    "id": "tolerant-tolerable",
+    "words": [
+      {
+        "word": "tolerant",
+        "note": "willing to respect views and practices different from one’s own"
+      },
+      {
+        "word": "tolerable",
+        "note": "passably acceptable or bearable"
+      }
+    ]
+  },
+  {
+    "id": "torpid-torrid",
+    "words": [
+      {
+        "word": "torpid",
+        "note": "sluggish, dormant, and numb (as a hibernating animal)"
+      },
+      {
+        "word": "torrid",
+        "note": "scorching hot, or intensely passionate"
+      }
+    ]
+  },
+  {
+    "id": "transcendent-transcendental",
+    "words": [
+      {
+        "word": "transcendent",
+        "note": "surpassing ordinary human limits and rising beyond"
+      },
+      {
+        "word": "transcendental",
+        "note": "relating to a priori conditions of knowledge or Emerson’s spiritual philosophy"
+      }
+    ]
+  },
+  {
+    "id": "travail-travel",
+    "words": [
+      {
+        "word": "travail",
+        "note": "painful, arduous toil"
+      },
+      {
+        "word": "travel",
+        "note": "journeying from place to place (originally a doublet of travail!)"
+      }
+    ]
+  },
+  {
+    "id": "triumphal-triumphant",
+    "words": [
+      {
+        "word": "triumphal",
+        "note": "celebrating or commemorating a victory (“triumphal arch”)"
+      },
+      {
+        "word": "triumphant",
+        "note": "rejoicing in or having achieved victory"
+      }
+    ]
+  },
+  {
+    "id": "troop-troupe",
+    "words": [
+      {
+        "word": "troop",
+        "note": "a group of soldiers, scouts, or moving people"
+      },
+      {
+        "word": "troupe",
+        "note": "a touring company of actors, dancers, or performers"
+      }
+    ]
+  },
+  {
+    "id": "urbane-urban",
+    "words": [
+      {
+        "word": "urbane",
+        "note": "suavely courteous, polished, and socially poised"
+      },
+      {
+        "word": "urban",
+        "note": "relating to a city or town"
+      }
+    ]
+  },
+  {
+    "id": "vacillate-oscillate",
+    "words": [
+      {
+        "word": "vacillate",
+        "note": "to waver indecisively back and forth between choices"
+      },
+      {
+        "word": "oscillate",
+        "note": "to swing regularly back and forth between two points"
+      }
+    ]
+  },
+  {
+    "id": "vain-vane-vein",
+    "words": [
+      {
+        "word": "vain",
+        "note": "excessively proud of one’s appearance, or futile (“in vain”)"
+      },
+      {
+        "word": "vane",
+        "note": "a blade turned by wind (“weather vane”)"
+      },
+      {
+        "word": "vein",
+        "note": "a blood vessel or mineral streak in rock"
+      }
+    ]
+  },
+  {
+    "id": "valance-valence",
+    "words": [
+      {
+        "word": "valance",
+        "note": "a short decorative drapery along the top of a window or bed"
+      },
+      {
+        "word": "valence",
+        "note": "the combining capacity of an atom or emotional charge"
+      }
+    ]
+  },
+  {
+    "id": "venerable-vulnerable",
+    "words": [
+      {
+        "word": "venerable",
+        "note": "commanding deep respect through age, wisdom, or dignity"
+      },
+      {
+        "word": "vulnerable",
+        "note": "exposed to physical harm or emotional wound (Latin vulnus, “wound”)"
+      }
+    ]
+  },
+  {
+    "id": "verbiage-diction",
+    "words": [
+      {
+        "word": "verbiage",
+        "note": "an overabundance of needless words obscuring clarity"
+      },
+      {
+        "word": "diction",
+        "note": "a writer’s or speaker’s choice and precision of words"
+      }
+    ]
+  },
+  {
+    "id": "vertex-vortex",
+    "words": [
+      {
+        "word": "vertex",
+        "note": "the highest apex or corner where lines meet"
+      },
+      {
+        "word": "vortex",
+        "note": "a whirling mass of fluid, air, or energy drawing things inward"
+      }
+    ]
+  },
+  {
+    "id": "vicious-viscous",
+    "words": [
+      {
+        "word": "vicious",
+        "note": "deliberately cruel, fierce, or defective"
+      },
+      {
+        "word": "viscous",
+        "note": "thick, sticky, and slow-flowing like honey"
+      }
+    ]
+  },
+  {
+    "id": "virulent-violent",
+    "words": [
+      {
+        "word": "virulent",
+        "note": "bitterly hostile or dangerously potent as a pathogen"
+      },
+      {
+        "word": "violent",
+        "note": "using destructive physical force"
+      }
+    ]
+  },
+  {
+    "id": "waive-wave",
+    "words": [
+      {
+        "word": "waive",
+        "note": "to voluntarily relinquish a right, rule, or fee"
+      },
+      {
+        "word": "wave",
+        "note": "to move the hand to and fro, or a swell on water"
+      }
+    ]
+  },
+  {
+    "id": "wary-chary",
+    "words": [
+      {
+        "word": "wary",
+        "note": "watchfully cautious against possible danger"
+      },
+      {
+        "word": "chary",
+        "note": "hesitantly sparing in giving trust or praise"
+      }
+    ]
+  },
+  {
+    "id": "weather-whether",
+    "words": [
+      {
+        "word": "weather",
+        "note": "atmospheric conditions, or to endure a storm safely"
+      },
+      {
+        "word": "whether",
+        "note": "introducing alternatives or indirect questions"
+      }
+    ]
+  },
+  {
+    "id": "whet-wet",
+    "words": [
+      {
+        "word": "whet",
+        "note": "to sharpen a blade or stimulate appetite and curiosity"
+      },
+      {
+        "word": "wet",
+        "note": "moistened or covered with liquid"
+      }
+    ]
+  },
+  {
+    "id": "wholly-holy",
+    "words": [
+      {
+        "word": "wholly",
+        "note": "entirely and completely"
+      },
+      {
+        "word": "holy",
+        "note": "sacred and devoted to the divine"
+      }
+    ]
+  },
+  {
+    "id": "wreak-wreck",
+    "words": [
+      {
+        "word": "wreak",
+        "note": "to inflict vengeance, havoc, or damage"
+      },
+      {
+        "word": "wreck",
+        "note": "to destroy or shatter by crash or ruin"
+      }
+    ]
+  },
+  {
+    "id": "yoke-yolk",
+    "words": [
+      {
+        "word": "yoke",
+        "note": "a wooden crossbar joining oxen, or a bond of servitude"
+      },
+      {
+        "word": "yolk",
+        "note": "the yellow nutrient core of an egg"
+      }
+    ]
+  },
+  {
+    "id": "zealous-jealous",
+    "words": [
+      {
+        "word": "zealous",
+        "note": "ardently devoted to a cause"
+      },
+      {
+        "word": "jealous",
+        "note": "fiercely protective or resentful of a rival (originally a doublet of zealous!)"
+      }
+    ]
+  }
+]

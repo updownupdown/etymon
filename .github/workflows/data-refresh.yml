@@ -27,10 +27,11 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Compile lexicon from Kaikki.org Wiktionary dump
+      - name: Compile & enrich lexicon from Kaikki.org Wiktionary dump
         run: |
           MAX_WORDS="${{ github.event.inputs.max_words || '28000' }}"
           python3 scripts/etl/build_lexicon.py --mode full --out public/data --max-words "$MAX_WORDS"
+          python3 scripts/etl/build_enrichments.py public/data
 
       - name: Archive compiled lexicon bundle
         run: |

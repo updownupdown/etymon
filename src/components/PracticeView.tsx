@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { CuratedTrack, WordDossier } from '../types/lexicon';
 import type { PracticeMode, UserWordRecord } from '../types/user';
-import { loadFormulas, loadWordDossier, type LexiconCore, type WordFormulaTuple } from '../lib/lexiconStore';
+import { loadFormulas, loadQuotes, loadWordDossier, type LexiconCore, type WordFormulaTuple } from '../lib/lexiconStore';
 import { isRecordDue, Rating, type Grade } from '../lib/userDb';
 import { playWordPronunciation } from '../lib/ipaData';
 import { pickBestQuote } from '../lib/literaryQuotes';
@@ -135,11 +135,18 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const userWordsRef = useRef(userWords);
   userWordsRef.current = userWords;
 
+  const [, setQuotesReady] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
     loadFormulas()
       .then((m) => {
         if (!cancelled) setFormulasMap(m);
+      })
+      .catch(() => {});
+    loadQuotes()
+      .then(() => {
+        if (!cancelled) setQuotesReady(true);
       })
       .catch(() => {});
     return () => {

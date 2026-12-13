@@ -164,6 +164,32 @@ const PREFIXES: AffixDef[] = [
   { form: 'in', meaning: 'in, into, or not', minRem: 4, strict: true },
   { form: 'ir', meaning: 'not', minRem: 4, strict: true },
   { form: 'ob', meaning: 'against, toward', minRem: 4, strict: true },
+  { form: 'oc', meaning: 'against, toward', minRem: 4, strict: true },
+  { form: 'of', meaning: 'against, toward', minRem: 4, strict: true },
+  { form: 'op', meaning: 'against, toward', minRem: 4, strict: true },
+  { form: 'ac', meaning: 'toward, to', minRem: 4, strict: true },
+  { form: 'af', meaning: 'toward, to', minRem: 4, strict: true },
+  { form: 'ag', meaning: 'toward, to', minRem: 4, strict: true },
+  { form: 'al', meaning: 'toward, to', minRem: 4, strict: true },
+  { form: 'ap', meaning: 'toward, to', minRem: 4, strict: true },
+  { form: 'ar', meaning: 'toward, to', minRem: 4, strict: true },
+  { form: 'as', meaning: 'toward, to', minRem: 4, strict: true },
+  { form: 'at', meaning: 'toward, to', minRem: 4, strict: true },
+  { form: 'ef', meaning: 'out, out of', minRem: 4, strict: true },
+  { form: 'ec', meaning: 'out, out of', minRem: 4, strict: true },
+  { form: 'suc', meaning: 'under, from below', minRem: 4, strict: true },
+  { form: 'suf', meaning: 'under, from below', minRem: 4, strict: true },
+  { form: 'sug', meaning: 'under, from below', minRem: 4, strict: true },
+  { form: 'sup', meaning: 'under, from below', minRem: 4, strict: true },
+  { form: 'sus', meaning: 'under, up from below', minRem: 4, strict: true },
+  { form: 'syl', meaning: 'together, with', minRem: 4, strict: true },
+  { form: 'sys', meaning: 'together, with', minRem: 4, strict: true },
+  { form: 'apo', meaning: 'away from, off', minRem: 4, strict: true },
+  { form: 'cata', meaning: 'down, completely', minRem: 3, strict: true },
+  { form: 'ecto', meaning: 'outside, outer', minRem: 3 },
+  { form: 'philo', meaning: 'loving, fond of', minRem: 3 },
+  { form: 'phil', meaning: 'loving, fond of', minRem: 4, strict: true },
+  { form: 'miso', meaning: 'hating, averse to', minRem: 3 },
   { form: 're', meaning: 'again, back', minRem: 4, strict: true },
   { form: 'vaso', meaning: 'vessel, duct', minRem: 3 },
   { form: 'glyco', meaning: 'sweet, sugar', minRem: 3 },
@@ -181,6 +207,24 @@ const PREFIXES: AffixDef[] = [
 ];
 
 const SUFFIXES: AffixDef[] = [
+  { form: 'graphical', meaning: 'relating to writing or drawing', minRem: 3 },
+  { form: 'logical', meaning: 'relating to the study or reason of', minRem: 3 },
+  { form: 'morphism', meaning: 'having the form or state of', minRem: 3 },
+  { form: 'iferous', meaning: 'bearing, producing', minRem: 3 },
+  { form: 'ivorous', meaning: 'feeding upon', minRem: 3 },
+  { form: 'onymous', meaning: 'having a name of', minRem: 3 },
+  { form: 'loquent', meaning: 'speaking in a manner', minRem: 3 },
+  { form: 'graphic', meaning: 'written, drawn, vivid', minRem: 3 },
+  { form: 'morphic', meaning: 'having the shape of', minRem: 3 },
+  { form: 'philic', meaning: 'attracted to, loving', minRem: 3 },
+  { form: 'philia', meaning: 'fondness or affinity for', minRem: 3 },
+  { form: 'phobic', meaning: 'fearing or repelling', minRem: 3 },
+  { form: 'pathic', meaning: 'relating to feeling or disease', minRem: 3 },
+  { form: 'cratic', meaning: 'relating to rule by', minRem: 3 },
+  { form: 'metric', meaning: 'relating to measurement', minRem: 3 },
+  { form: 'nomous', meaning: 'governed by law or custom', minRem: 3 },
+  { form: 'ferous', meaning: 'bearing, yielding', minRem: 3 },
+  { form: 'vorous', meaning: 'devouring, eating', minRem: 3 },
   { form: 'acious', meaning: 'inclined to, full of', minRem: 3 },
   { form: 'itious', meaning: 'characterized by', minRem: 3 },
   { form: 'atious', meaning: 'tending toward', minRem: 3 },
@@ -194,6 +238,7 @@ const SUFFIXES: AffixDef[] = [
   { form: 'ology', meaning: 'study or science of', minRem: 3 },
   { form: 'graphy', meaning: 'writing or recording', minRem: 3 },
   { form: 'phobia', meaning: 'fear or aversion', minRem: 3 },
+  { form: 'phobe', meaning: 'one who fears or avoids', minRem: 3 },
   { form: 'phile', meaning: 'lover or enthusiast of', minRem: 3 },
   { form: 'pathy', meaning: 'feeling or disease', minRem: 3 },
   { form: 'scopy', meaning: 'visual examination', minRem: 3 },
@@ -203,6 +248,16 @@ const SUFFIXES: AffixDef[] = [
   { form: 'meter', meaning: 'measuring instrument', minRem: 3 },
   { form: 'metry', meaning: 'measurement of', minRem: 3 },
   { form: 'morph', meaning: 'form or shape', minRem: 3 },
+  { form: 'logue', meaning: 'speech, discourse, account', minRem: 3 },
+  { form: 'graph', meaning: 'something written or instrument recording', minRem: 3 },
+  { form: 'loquy', meaning: 'manner of speaking', minRem: 3 },
+  { form: 'pedia', meaning: 'learning, instruction', minRem: 3 },
+  { form: 'gogue', meaning: 'leader, guide', minRem: 3 },
+  { form: 'lysis', meaning: 'loosening, dissolving', minRem: 3 },
+  { form: 'lytic', meaning: 'loosening, breaking down', minRem: 3 },
+  { form: 'algia', meaning: 'pain', minRem: 3 },
+  { form: 'fugal', meaning: 'fleeing or driving away from', minRem: 3 },
+  { form: 'nomic', meaning: 'relating to law or management of', minRem: 3 },
   { form: 'esque', meaning: 'in the style of', minRem: 3 },
   { form: 'proof', meaning: 'resistant to', minRem: 3 },
   { form: 'ation', meaning: 'act or process of', minRem: 3 },
@@ -211,6 +266,12 @@ const SUFFIXES: AffixDef[] = [
   { form: 'scope', meaning: 'instrument for viewing', minRem: 3 },
   { form: 'escent', meaning: 'beginning to become', minRem: 3 },
   { form: 'tropy', meaning: 'turning toward', minRem: 3 },
+  { form: 'logy', meaning: 'study, speech, or account of', minRem: 3 },
+  { form: 'onym', meaning: 'name, word', minRem: 3 },
+  { form: 'crat', meaning: 'advocate or member of rule by', minRem: 3 },
+  { form: 'fuge', meaning: 'that which flees or expels', minRem: 3 },
+  { form: 'osis', meaning: 'process, state, or condition', minRem: 3, strict: true },
+  { form: 'itis', meaning: 'inflammation of', minRem: 3, strict: true },
   { form: 'able', meaning: 'capable of being', minRem: 3 },
   { form: 'ible', meaning: 'capable of being', minRem: 3 },
   { form: 'ical', meaning: 'relating to', minRem: 3 },
@@ -1157,6 +1218,131 @@ export function analyzeWordMorphemes(
     return classical;
   }
 
+  // 3. Classical bound-stem & lineage-verified prefix + stem (+ suffix) breakdown for borrowed Latin/Greek compounds
+  if (w.length >= 6 && (dossier.origin === 'Latin' || dossier.origin === 'Greek' || dossier.origin === 'French')) {
+    const lineageSteps = (dossier.lineage || []).filter(
+      (l) => l.lang !== 'en' && l.meaning && !l.meaning.endsWith(' root')
+    );
+
+    const matchClassicalCore = (core: string): string | undefined => {
+      const bound = CLASSICAL_BOUND_STEMS[core];
+      if (bound) {
+        // Confirm semantic/formal alignment in etymologyText or lineage to prevent homograph false positives
+        const etLow = stripDiacriticsLower(dossier.etymologyText || '');
+        if (
+          bound.clues.some((c) => etLow.includes(c)) ||
+          lineageSteps.some((l) => {
+            const lf = stripDiacriticsLower(l.form).replace(/^[*+-]+|[-+]+$/g, '');
+            return bound.clues.some((c) => lf.includes(c) || (l.meaning || '').toLowerCase().includes(c));
+          })
+        ) {
+          return bound.meaning;
+        }
+      }
+      const lMatch = lineageSteps.find((l) => {
+        const lf = stripDiacriticsLower(l.form).replace(/^[*+-]+|[-+]+$/g, '');
+        return lf.length >= 3 && lf.startsWith(core.slice(0, 3)) && !lf.startsWith(w.slice(0, 5));
+      });
+      if (lMatch) {
+        return `${cleanGloss(lMatch.meaning) || lMatch.meaning} (${lMatch.langName} ${lMatch.form})`;
+      }
+      return undefined;
+    };
+
+    for (const p of PREFIXES) {
+      if (p.form.length < 2 || !w.startsWith(p.form)) continue;
+      const afterP = w.slice(p.form.length);
+      if (afterP.length < 3) continue;
+
+      if (afterP.length <= 8 && (p.form.length >= 3 || Boolean(CLASSICAL_BOUND_STEMS[afterP]))) {
+        const directMeaning = matchClassicalCore(afterP);
+        if (directMeaning) {
+          return [
+            { text: p.form, kind: 'prefix', meaning: p.meaning },
+            { text: afterP, kind: 'root', meaning: directMeaning },
+          ];
+        }
+      }
+
+      for (const s of SUFFIXES) {
+        if (s.form.length < 2 || !afterP.endsWith(s.form)) continue;
+        const core = afterP.slice(0, afterP.length - s.form.length);
+        if (core.length < 3) continue;
+        if (p.form.length < 3 && !CLASSICAL_BOUND_STEMS[core]) continue;
+        const coreMeaning = matchClassicalCore(core);
+        if (coreMeaning) {
+          return [
+            { text: p.form, kind: 'prefix', meaning: p.meaning },
+            { text: core, kind: 'root', meaning: coreMeaning },
+            { text: s.form, kind: 'suffix', meaning: s.meaning },
+          ];
+        }
+      }
+    }
+  }
+
   return null;
 }
+
+const CLASSICAL_BOUND_STEMS: Record<string, { meaning: string; clues: string[] }> = {
+  flu: { meaning: 'to flow (Latin fluere)', clues: ['flu', 'flow'] },
+  flux: { meaning: 'to flow (Latin fluere)', clues: ['flu', 'flow'] },
+  spect: { meaning: 'to look, observe (Latin specere)', clues: ['spec', 'spic', 'spek', 'look', 'observ'] },
+  spic: { meaning: 'to look, see (Latin specere)', clues: ['spec', 'spic', 'spek', 'look', 'see'] },
+  spir: { meaning: 'to breathe (Latin spīrāre)', clues: ['spir', 'breath'] },
+  spire: { meaning: 'to breathe (Latin spīrāre)', clues: ['spir', 'breath'] },
+  dict: { meaning: 'to say, speak (Latin dīcere)', clues: ['dic', 'dict', 'say', 'speak'] },
+  duct: { meaning: 'to lead (Latin dūcere)', clues: ['duc', 'lead'] },
+  duce: { meaning: 'to lead (Latin dūcere)', clues: ['duc', 'lead'] },
+  tract: { meaning: 'to draw, pull (Latin trahere)', clues: ['trah', 'tract', 'draw', 'pull'] },
+  port: { meaning: 'to carry (Latin portāre)', clues: ['port', 'carry'] },
+  ject: { meaning: 'to throw, cast (Latin iacere)', clues: ['iac', 'jac', 'ject', 'throw'] },
+  scrib: { meaning: 'to write (Latin scrībere)', clues: ['scrib', 'script', 'write'] },
+  script: { meaning: 'to write (Latin scrībere)', clues: ['scrib', 'script', 'write'] },
+  struct: { meaning: 'to build, pile up (Latin struere)', clues: ['stru', 'build'] },
+  rupt: { meaning: 'to break, burst (Latin rumpere)', clues: ['rump', 'rupt', 'break', 'burst'] },
+  flect: { meaning: 'to bend (Latin flectere)', clues: ['flect', 'flex', 'bend'] },
+  flex: { meaning: 'to bend (Latin flectere)', clues: ['flect', 'flex', 'bend'] },
+  plic: { meaning: 'to fold (Latin plicāre)', clues: ['plic', 'plek', 'fold'] },
+  vers: { meaning: 'to turn (Latin vertere)', clues: ['vert', 'vers', 'turn'] },
+  vert: { meaning: 'to turn (Latin vertere)', clues: ['vert', 'vers', 'turn'] },
+  volv: { meaning: 'to roll, turn (Latin volvere)', clues: ['volv', 'volut', 'roll'] },
+  volut: { meaning: 'to roll, turn (Latin volvere)', clues: ['volv', 'volut', 'roll'] },
+  capt: { meaning: 'to take, seize (Latin capere)', clues: ['cap', 'cept', 'cip', 'take', 'seiz'] },
+  cept: { meaning: 'to take, receive (Latin capere)', clues: ['cap', 'cept', 'cip', 'take'] },
+  cip: { meaning: 'to take (Latin capere)', clues: ['cap', 'cept', 'cip', 'take'] },
+  prehend: { meaning: 'to grasp, seize (Latin prehendere)', clues: ['prehend', 'prehens', 'grasp', 'seiz'] },
+  prehens: { meaning: 'to grasp, seize (Latin prehendere)', clues: ['prehend', 'prehens', 'grasp', 'seiz'] },
+  pend: { meaning: 'to hang, weigh (Latin pendere)', clues: ['pend', 'pens', 'hang', 'weigh'] },
+  pens: { meaning: 'to weigh, consider (Latin pendere)', clues: ['pend', 'pens', 'weigh'] },
+  pon: { meaning: 'to put, place (Latin pōnere)', clues: ['pon', 'pos', 'put', 'place'] },
+  pos: { meaning: 'to put, place (Latin pōnere)', clues: ['pon', 'pos', 'put', 'place'] },
+  posit: { meaning: 'to put, place (Latin pōnere)', clues: ['pon', 'pos', 'put', 'place'] },
+  press: { meaning: 'to press (Latin premere)', clues: ['prem', 'press'] },
+  clud: { meaning: 'to close, shut (Latin claudere)', clues: ['claud', 'clud', 'clus', 'shut', 'close'] },
+  clude: { meaning: 'to close, shut (Latin claudere)', clues: ['claud', 'clud', 'clus', 'shut', 'close'] },
+  clus: { meaning: 'to close, shut (Latin claudere)', clues: ['claud', 'clud', 'clus', 'shut', 'close'] },
+  pel: { meaning: 'to drive, push (Latin pellere)', clues: ['pell', 'puls', 'drive', 'push'] },
+  puls: { meaning: 'to drive, push (Latin pellere)', clues: ['pell', 'puls', 'drive', 'push'] },
+  voc: { meaning: 'to call, voice (Latin vocāre)', clues: ['voc', 'vok', 'call', 'voice'] },
+  vok: { meaning: 'to call, voice (Latin vocāre)', clues: ['voc', 'vok', 'call', 'voice'] },
+  vid: { meaning: 'to see (Latin vidēre)', clues: ['vid', 'vis', 'see'] },
+  vis: { meaning: 'to see (Latin vidēre)', clues: ['vid', 'vis', 'see'] },
+  curr: { meaning: 'to run, flow (Latin currere)', clues: ['curr', 'curs', 'run'] },
+  curs: { meaning: 'to run (Latin currere)', clues: ['curr', 'curs', 'run'] },
+  grad: { meaning: 'to step, walk (Latin gradī)', clues: ['grad', 'gress', 'step'] },
+  gress: { meaning: 'to step, go (Latin gradī)', clues: ['grad', 'gress', 'step'] },
+  greg: { meaning: 'flock, herd (Latin grex)', clues: ['greg', 'grex', 'flock'] },
+  loqu: { meaning: 'to speak (Latin loquī)', clues: ['loqu', 'locut', 'speak'] },
+  locut: { meaning: 'to speak (Latin loquī)', clues: ['loqu', 'locut', 'speak'] },
+  mort: { meaning: 'death (Latin mors)', clues: ['mors', 'mort', 'death', 'die'] },
+  viv: { meaning: 'to live (Latin vīvere)', clues: ['viv', 'vit', 'live', 'life'] },
+  vit: { meaning: 'life (Latin vīta)', clues: ['viv', 'vit', 'life'] },
+  chron: { meaning: 'time (Greek khronos)', clues: ['khron', 'chron', 'time'] },
+  morph: { meaning: 'form, shape (Greek morphē)', clues: ['morph', 'form', 'shape'] },
+  phon: { meaning: 'sound, voice (Greek phōnē)', clues: ['phon', 'sound', 'voice'] },
+  phot: { meaning: 'light (Greek phōs)', clues: ['phot', 'phos', 'light'] },
+  therm: { meaning: 'heat (Greek thermos)', clues: ['therm', 'heat', 'warm'] },
+  hydr: { meaning: 'water (Greek hydōr)', clues: ['hydr', 'hudor', 'water'] },
+};
 

@@ -38,12 +38,14 @@ import {
 import { AppModal } from './components/AppModal';
 import { HeaderBreadcrumb, type BreadcrumbCrumb, type PageHistoryItem } from './components/HeaderBreadcrumb';
 import { TodayView } from './components/TodayView';
-import { WordDossierView } from './components/WordDossierView';
 import { sanitizeHistoricalForm } from './components/LinguisticPrimitives';
 import type { KnowledgeLevel } from './components/KnowledgeBadge';
 import { GAMES_CATALOG, type GameId } from './lib/gamesCatalog';
 
 // Code-split secondary heavy views so initial bundle loads cleanly on cellular
+const WordDossierView = lazy(() =>
+  import('./components/WordDossierView').then((m) => ({ default: m.WordDossierView }))
+);
 const SearchModal = lazy(() =>
   import('./components/SearchModal').then((m) => ({ default: m.SearchModal }))
 );
@@ -622,7 +624,7 @@ export function App() {
   const handleRateCard = useCallback(
     async (wordId: string, grade: Grade) => {
       const existing = userWords[wordId] || createLearningRecord(wordId);
-      const updated = applyFsrsReview(existing, grade);
+      const updated = await applyFsrsReview(existing, grade);
       setUserWords((prev) => ({ ...prev, [wordId]: updated }));
       await saveWordRecord(updated);
       await recordActivityDelta({ reviews: 1 });
@@ -953,25 +955,24 @@ export function App() {
           />
         )}
 
-        {tab === 'word' && (
-          <WordDossierView
-            core={core}
-            wordId={activeWordId}
-            userWords={userWords}
-            customSets={customSets}
-            ipaAccent={preferences.ipaAccent}
-            onAccentChange={(acc) => handleUpdatePreferences({ ipaAccent: acc })}
-            onSelectWord={openWord}
-            onSelectRoot={(rid) => openRoot(rid)}
-            onSetKnowledgeLevel={handleSetKnowledgeLevel}
-            onToggleWordInSet={handleToggleWordInSet}
-            onCreateCustomSet={handleCreateCustomSet}
-            onSurpriseMe={handleSurpriseMe}
-            onJumpToIpaLab={handleJumpToIpaLab}
-          />
-        )}
-
         <Suspense fallback={<ViewFallback />}>
+          {tab === 'word' && (
+            <WordDossierView
+              core={core}
+              wordId={activeWordId}
+              userWords={userWords}
+              customSets={customSets}
+              ipaAccent={preferences.ipaAccent}
+              onAccentChange={(acc) => handleUpdatePreferences({ ipaAccent: acc })}
+              onSelectWord={openWord}
+              onSelectRoot={(rid) => openRoot(rid)}
+              onSetKnowledgeLevel={handleSetKnowledgeLevel}
+              onToggleWordInSet={handleToggleWordInSet}
+              onCreateCustomSet={handleCreateCustomSet}
+              onSurpriseMe={handleSurpriseMe}
+              onJumpToIpaLab={handleJumpToIpaLab}
+            />
+          )}
           {tab === 'sets' && (
             <SetsView
               core={core}

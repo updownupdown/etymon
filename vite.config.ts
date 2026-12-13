@@ -47,12 +47,12 @@ export default defineConfig(({ mode }) => {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: /\/data\/(manifest|boot|index|roots|collections|attestations|cognates|formulas|doublets)\.json$/,
+            urlPattern: /\/data\/(manifest|boot|index|roots|collections|attestations|cognates|formulas|doublets|nuances|quotes)\.json$/,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'etymon-core-data-v1',
               expiration: {
-                maxEntries: 20,
+                maxEntries: 24,
                 maxAgeSeconds: 60 * 60 * 24 * 30
               }
             }
@@ -104,6 +104,17 @@ export default defineConfig(({ mode }) => {
         ]
       }
     })
-  ]
+  ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/scheduler/')) {
+            return 'react-vendor';
+          }
+        },
+      },
+    },
+  },
   };
 });

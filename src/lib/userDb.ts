@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import { createEmptyCard, fsrs, generatorParameters, Rating, type Card, type Grade } from 'ts-fsrs';
+import type { Card, FSRS, Grade } from 'ts-fsrs';
 import type {
   CustomSet,
   DailyActivity,
@@ -8,6 +8,42 @@ import type {
   UserPreferences,
   UserWordRecord,
 } from '../types/user';
+
+export const Rating = {
+  Manual: 0 as const,
+  Again: 1 as Grade,
+  Hard: 2 as Grade,
+  Good: 3 as Grade,
+  Easy: 4 as Grade,
+};
+
+function makeEmptyFsrsCard(now = new Date()): Card {
+  return {
+    due: now,
+    stability: 0,
+    difficulty: 0,
+    elapsed_days: 0,
+    scheduled_days: 0,
+    reps: 0,
+    lapses: 0,
+    state: 0 as Card['state'],
+  };
+}
+
+let schedulerPromise: Promise<FSRS> | null = null;
+function getFsrsScheduler(): Promise<FSRS> {
+  if (!schedulerPromise) {
+    schedulerPromise = import('ts-fsrs').then(({ fsrs, generatorParameters }) =>
+      fsrs(
+        generatorParameters({
+          enable_fuzz: true,
+          maximum_interval: 365,
+        })
+      )
+    );
+  }
+  return schedulerPromise;
+}
 
 interface EtymonDB extends DBSchema {
   words: {
@@ -33,13 +69,6 @@ export const DEFAULT_PREFS: UserPreferences = {
   dailyGoal: 12,
   practiceMode: 'mixed',
 };
-
-const scheduler = fsrs(
-  generatorParameters({
-    enable_fuzz: true,
-    maximum_interval: 365,
-  })
-);
 
 let dbPromise: Promise<IDBPDatabase<EtymonDB>> | null = null;
 
@@ -162,7 +191,7 @@ export function createLearningRecord(wordId: string, existing?: UserWordRecord):
   return {
     wordId,
     status: 'learning',
-    fsrsCard: existing?.fsrsCard ? hydrateCard(existing.fsrsCard) : createEmptyCard(now),
+    fsrsCard: existing?.fsrsCard ? hydrateCard(existing.fsrsCard) : makeEmptyFsrsCard(now),
     note: existing?.note,
     addedAt: existing?.addedAt || Date.now(),
     lastReviewedAt: existing?.lastReviewedAt,
@@ -183,7 +212,7 @@ export function setWordMasteryRecord(
   return {
     wordId,
     status,
-    fsrsCard: existing?.fsrsCard ? hydrateCard(existing.fsrsCard) : createEmptyCard(now),
+    fsrsCard: existing?.fsrsCard ? hydrateCard(existing.fsrsCard) : makeEmptyFsrsCard(now),
     note: existing?.note,
     addedAt: existing?.addedAt || Date.now(),
     lastReviewedAt: existing?.lastReviewedAt,
@@ -199,7 +228,7 @@ export function setWordKnowledgeLevel(
 ): UserWordRecord {
   const now = new Date();
   const baseCard: Card =
-    (existing?.fsrsCard ? hydrateCard(existing.fsrsCard) : undefined) ?? createEmptyCard(now);
+    (existing?.fsrsCard ? hydrateCard(existing.fsrsCard) : undefined) ?? makeEmptyFsrsCard(now);
   if (level === 3) {
     return {
       wordId,
@@ -234,8 +263,12 @@ export function setWordKnowledgeLevel(
   };
 }
 
-export function getSchedulingPreviews(record: UserWordRecord, now = new Date()): Record<Grade, { card: Card; label: string }> {
-  const baseCard: Card = (record.fsrsCard ? hydrateCard(record.fsrsCard) : undefined) ?? createEmptyCard(now);
+export async function getSchedulingPreviews(
+  record: UserWordRecord,
+  now = new Date()
+): Promise<Record<Grade, { card: Card; label: string }>> {
+  const scheduler = await getFsrsScheduler();
+  const baseCard: Card = (record.fsrsCard ? hydrateCard(record.fsrsCard) : undefined) ?? makeEmptyFsrsCard(now);
   const outcomes = scheduler.repeat(baseCard, now);
 
   const grades: Grade[] = [Rating.Again, Rating.Hard, Rating.Good, Rating.Easy];
@@ -250,14 +283,18 @@ export function getSchedulingPreviews(record: UserWordRecord, now = new Date()):
   return result;
 }
 
-export function applyFsrsReview(record: UserWordRecord, grade: Grade, now = new Date()): UserWordRecord {
-  const baseCard: Card = (record.fsrsCard ? hydrateCard(record.fsrsCard) : undefined) ?? createEmptyCard(now);
+export async function applyFsrsReview(
+  record: UserWordRecord,
+  grade: Grade,
+  now = new Date()
+): Promise<UserWordRecord> {
+  const scheduler = await getFsrsScheduler();
+  const baseCard: Card = (record.fsrsCard ? hydrateCard(record.fsrsCard) : undefined) ?? makeEmptyFsrsCard(now);
   const outcomes = scheduler.repeat(baseCard, now);
   const nextCard = outcomes[grade].card;
 
   const nextReviewCount = record.reviewCount + 1;
   const nextLapses = grade === Rating.Again ? record.lapses + 1 : record.lapses;
-  // Promote to 'mastered' once stability >= 10 days or reviewed Good/Easy >= 3 times with decent interval
   const intervalDays = (nextCard.due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
   const nextStatus: MasteryStatus =
     grade === Rating.Again
@@ -306,7 +343,6 @@ export function computeStreak(activity: Record<string, DailyActivity>): number {
     if (active) {
       streak += 1;
     } else if (i > 0) {
-      // Allow today to still be in progress without breaking yesterday's streak
       break;
     }
     d.setDate(d.getDate() - 1);
@@ -357,5 +393,4 @@ export async function importUserBackup(payload: UserExportPayload): Promise<void
   await tx.done;
 }
 
-export { Rating };
 export type { Grade };

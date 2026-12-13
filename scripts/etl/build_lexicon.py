@@ -494,13 +494,25 @@ def extract_etymology_info(entry: dict[str, Any]) -> dict[str, Any]:
                 seen_combined.add(key)
                 combined.insert(0, st)
 
-    # Enrich meanings from FAMOUS_ROOT_GLOSSES
+    # Enrich meanings from FAMOUS_ROOT_GLOSSES and inline prose glosses ("form (translit, 'gloss')")
+    inline_prose_glosses: dict[str, str] = {}
+    if clean_prose:
+        for gm in re.finditer(
+            r"([*\w\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF\u0600-\u06FFʰʷʸʲ₁₂₃-]+)"
+            r"(?:\s*\([^()“”\"']{1,36}\))?(?:,\s*[^(“\"'\n]{1,28})?\s*\((?:[^()“”\"']{0,32},\s*)?[“\"']([^”\"'()]{2,75})[”\"']\)",
+            clean_prose,
+        ):
+            g_cand = gm.group(2).strip()
+            if g_cand and not g_cand.startswith("-") and not g_cand.lower().endswith(" root"):
+                inline_prose_glosses.setdefault(normalize_root_form(gm.group(1)).lower(), g_cand)
+
     for st in combined:
         if not st.get("meaning"):
             norm = normalize_root_form(st["form"])
             gloss = (
                 FAMOUS_ROOT_GLOSSES.get((st["lang"], st["form"]))
                 or FAMOUS_ROOT_GLOSSES.get((st["lang"], norm))
+                or inline_prose_glosses.get(norm.lower())
             )
             if gloss:
                 st["meaning"] = gloss
@@ -613,7 +625,7 @@ def download_kaikki(cache_path: Path) -> Path:
 
 
 def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int) -> None:
-    # Build guaranteed-inclusion word set from curated tracks, doublets, puzzles
+    # Build guaranteed-inclusion word set from curated tracks, doublets, puzzles, nuances, quotes & formulas
     guaranteed: set[str] = set()
     for t in CURATED_TRACKS:
         guaranteed.update(w.lower() for w in t["wordIds"])
@@ -622,6 +634,26 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int) -> None:
     for p in CURATED_KINSHIP_PUZZLES:
         guaranteed.update(w.lower() for w in p["kinWords"])
         guaranteed.update(w.lower() for w in p["decoys"])
+    etl_dir = Path(__file__).resolve().parent
+    for fname, mode in (
+        ("curated_doublets.json", "doublets"),
+        ("curated_nuances.json", "nuances"),
+        ("curated_quotes.json", "dict_keys"),
+        ("curated_formulas.json", "dict_keys"),
+    ):
+        fpath = etl_dir / fname
+        if fpath.exists():
+            data = json.loads(fpath.read_text(encoding="utf-8"))
+            if mode == "doublets":
+                for pair in data:
+                    guaranteed.add(pair["left"].lower())
+                    guaranteed.add(pair["right"].lower())
+            elif mode == "nuances":
+                for grp in data:
+                    for item in grp.get("words", []):
+                        guaranteed.add(item["word"].lower())
+            elif mode == "dict_keys":
+                guaranteed.update(k.lower() for k in data.keys())
 
     # Build curated doublet map
     curated_doublet_map: dict[str, set[str]] = defaultdict(set)
@@ -725,15 +757,40 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int) -> None:
                 if x.get("word") and WORD_RE.match(x.get("word", "").strip())
             ]
 
+            obscure_sense_tags = {"obsolete", "dialectal", "archaic", "rare"}
+            modern_senses = [s for s in good_senses if not (set(s.get("tags") or []) & obscure_sense_tags)]
+            obscure_senses = [s for s in good_senses if (set(s.get("tags") or []) & obscure_sense_tags)]
+            ordered_senses = modern_senses + obscure_senses
+
+            etym_num = raw.get("etymology_number")
+            etym_sig = (
+                f"num:{etym_num}"
+                if etym_num is not None
+                else (etym["etymologyText"][:120] if etym["etymologyText"] else "default")
+            )
+            delta_weight = (
+                len(modern_senses) * 12.0
+                + len(obscure_senses) * 2.0
+                + sum(4.0 for s in good_senses if s.get("examples"))
+                + (4.0 if pos_raw in ("noun", "verb", "adj") else 1.0)
+            )
+            intrinsic_etym = (
+                (6.0 if etym["etymologyText"] else 0.0)
+                + min(len(etym["lineage"]), 4) * 2.5
+                + (5.0 if (ipa_obj.get("us") or ipa_obj.get("uk") or audio_obj.get("us") or audio_obj.get("uk")) else 0.0)
+                - (5.0 if isinstance(etym_num, int) and etym_num >= 2 else 0.0)
+            )
+
             agg = entries.get(wid)
             if agg is None:
+                init_score = intrinsic_etym + delta_weight
                 agg = {
                     "id": wid,
                     "word": wid,
                     "pos": [pos_label],
                     "ipa": ipa_obj,
                     "audio": audio_obj,
-                    "senses": good_senses[:4],
+                    "senses": ordered_senses[:4],
                     "etymologyText": etym["etymologyText"],
                     "lineage": etym["lineage"],
                     "doublets": list(etym["doublets"]),
@@ -741,14 +798,26 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int) -> None:
                     "derived": derived,
                     "related": related,
                     "rawSenseCount": len(good_senses),
+                    "etymScores": {etym_sig: init_score},
+                    "bestEtymSig": etym_sig,
+                    "bestEtymScore": init_score,
                 }
                 entries[wid] = agg
             else:
                 if pos_label not in agg["pos"]:
                     agg["pos"].append(pos_label)
-                # Merge up to 7 total senses across parts of speech
-                if len(agg["senses"]) < 7:
-                    agg["senses"].extend(good_senses[: max(1, 7 - len(agg["senses"]))])
+                prev_score = agg["etymScores"].get(etym_sig)
+                new_score = (prev_score if prev_score is not None else intrinsic_etym) + delta_weight
+                agg["etymScores"][etym_sig] = new_score
+
+                # If an initially loaded homograph only had obscure senses and a modern homograph arrives, promote modern senses
+                first_is_obscure = bool(agg["senses"]) and bool(set(agg["senses"][0].get("tags") or []) & {"obsolete", "dialectal", "rare"})
+                if first_is_obscure and modern_senses:
+                    combined_senses = modern_senses[:4] + agg["senses"]
+                    agg["senses"] = combined_senses[:7]
+                elif len(agg["senses"]) < 7:
+                    agg["senses"].extend(ordered_senses[: max(1, 7 - len(agg["senses"]))])
+
                 agg["rawSenseCount"] += len(good_senses)
                 if not agg["ipa"].get("us") and ipa_obj.get("us"):
                     agg["ipa"]["us"] = ipa_obj["us"]
@@ -758,12 +827,31 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int) -> None:
                     agg["audio"]["us"] = audio_obj["us"]
                 if not agg["audio"].get("uk") and audio_obj.get("uk"):
                     agg["audio"]["uk"] = audio_obj["uk"]
-                if len(etym["lineage"]) > len(agg["lineage"]):
-                    agg["lineage"] = etym["lineage"]
-                if len(etym["etymologyText"]) > len(agg["etymologyText"]):
+
+                # Switch etymology bundle atomically only when this etymology clearly dominates (or fills missing fields on same sig)
+                if etym_sig == agg["bestEtymSig"]:
+                    agg["bestEtymScore"] = new_score
+                    if len(etym["lineage"]) > len(agg["lineage"]):
+                        agg["lineage"] = etym["lineage"]
+                    if len(etym["etymologyText"]) > len(agg["etymologyText"]):
+                        agg["etymologyText"] = etym["etymologyText"]
+                    if not agg["morphemes"] and etym["morphemes"]:
+                        agg["morphemes"] = list(etym["morphemes"])
+                elif new_score > agg["bestEtymScore"] and (etym["etymologyText"] or etym["lineage"]):
+                    agg["bestEtymSig"] = etym_sig
+                    agg["bestEtymScore"] = new_score
+                    if etym["etymologyText"]:
+                        agg["etymologyText"] = etym["etymologyText"]
+                    if etym["lineage"]:
+                        agg["lineage"] = etym["lineage"]
+                    if etym["morphemes"]:
+                        agg["morphemes"] = list(etym["morphemes"])
+                elif not agg["etymologyText"] and not agg["lineage"] and (etym["etymologyText"] or etym["lineage"]):
                     agg["etymologyText"] = etym["etymologyText"]
-                if not agg["morphemes"] and etym["morphemes"]:
-                    agg["morphemes"] = etym["morphemes"]
+                    agg["lineage"] = etym["lineage"]
+                    if etym["morphemes"]:
+                        agg["morphemes"] = list(etym["morphemes"])
+
                 for d in etym["doublets"]:
                     if d not in agg["doublets"]:
                         agg["doublets"].append(d)
@@ -893,6 +981,8 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int) -> None:
                 if f"{st2['lang']}:{normalize_root_form(st2['form'])}" == rid:
                     if j + 1 < len(lineage):
                         nxt = lineage[j + 1]
+                        if nxt["lang"] == st2["lang"] and j + 2 < len(lineage):
+                            nxt = lineage[j + 2]
                         branch_label = f"{nxt['langName']} {nxt['form']}"
                         branch_lang = nxt["langName"]
                         branch_meaning = (nxt.get("meaning") or "").strip()

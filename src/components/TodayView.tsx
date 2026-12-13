@@ -14,7 +14,6 @@ import { getDailyWordId, loadWordDossier, type LexiconCore } from '../lib/lexico
 import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
 import { GAMES_CATALOG, type GameId } from '../lib/gamesCatalog';
 import type { GameStageStatus } from '../lib/gameControls';
-import { playWordPronunciation } from '../lib/ipaData';
 import { ColoredWord, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
 import { LoadingSpinner } from './LoadingSpinner';
@@ -99,10 +98,14 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const handlePlayDaily = async () => {
     if (!dailyDossier || speakingDaily) return;
     setSpeakingDaily(true);
-    const primaryUrl = ipaAccent === 'uk' ? dailyDossier.audio?.uk : dailyDossier.audio?.us;
-    const fallbackUrl = ipaAccent === 'uk' ? dailyDossier.audio?.us : dailyDossier.audio?.uk;
-    await playWordPronunciation(dailyDossier.word, primaryUrl || fallbackUrl, ipaAccent);
-    setSpeakingDaily(false);
+    try {
+      const { playWordPronunciation } = await import('../lib/ipaData');
+      const primaryUrl = ipaAccent === 'uk' ? dailyDossier.audio?.uk : dailyDossier.audio?.us;
+      const fallbackUrl = ipaAccent === 'uk' ? dailyDossier.audio?.us : dailyDossier.audio?.uk;
+      await playWordPronunciation(dailyDossier.word, primaryUrl || fallbackUrl, ipaAccent);
+    } finally {
+      setSpeakingDaily(false);
+    }
   };
 
   const handleResetHomeGame = () => {

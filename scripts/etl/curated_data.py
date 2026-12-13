@@ -722,6 +722,292 @@ CURATED_TRACKS = [
             "adder", "orange"
         ],
     },
+    {
+        "id": "fossilized-metaphors",
+        "title": "Fossilized Roman Metaphors",
+        "subtitle": "Vivid physical images of pebbles, furrows, eyebrows, and birds hidden in abstract English.",
+        "tag": "Stories",
+        "wordIds": [
+            "candidate", "trivial", "precarious", "scruple", "calculate",
+            "recalcitrant", "supercilious", "delirium", "desultory", "impediment",
+            "opportune", "clandestine", "ruminate", "corroborate", "eradicate",
+            "inaugurate", "obfuscate", "excoriate", "flagrant", "instigate",
+            "inculcate", "emanate", "extrapolate", "ambition"
+        ],
+    },
+    {
+        "id": "eponyms-people-into-words",
+        "title": "Eponyms: People & Myth into Words",
+        "subtitle": "Historical figures, inventors, and mythic names immortalized as everyday vocabulary.",
+        "tag": "Stories",
+        "wordIds": [
+            "silhouette", "maverick", "chauvinism", "draconian", "quixotic",
+            "guillotine", "saxophone", "nicotine", "algorithm", "macabre",
+            "mausoleum", "philippic", "pyrrhic", "hermetic", "protean",
+            "mentor", "nemesis", "atlas", "narcissism", "cereal",
+            "tantalize", "stentorian", "siren", "chimera"
+        ],
+    },
+    {
+        "id": "toponyms-places-into-words",
+        "title": "Toponyms: Places That Became Words",
+        "subtitle": "Cities, rivers, islands, and regions whose names became common English nouns and adjectives.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "meander", "laconic", "stoic", "solecism", "bedlam",
+            "bohemian", "utopia", "calico", "satin", "damask",
+            "muslin", "marathon", "magenta", "sardonic", "peach",
+            "pheasant", "tangerine", "champagne", "canter", "bronze",
+            "copper", "parchment", "currant", "turquoise"
+        ],
+    },
+    {
+        "id": "cloth-weaving-and-text",
+        "title": "Weaving, Thread & the Language of Text",
+        "subtitle": "How ancient looms, spindles, and threads gave us our vocabulary for writing and plot.",
+        "tag": "Connections",
+        "wordIds": [
+            "text", "textile", "context", "pretext", "subtle",
+            "tissue", "fabric", "fabricate", "yarn", "clue",
+            "unravel", "entangle", "intricate", "lineage", "filigree",
+            "tapestry", "canvas", "velvet", "brocade", "loom",
+            "spindle", "shuttle", "seam", "heirloom"
+        ],
+    },
+    {
+        "id": "sanskrit-indic-wanderwords",
+        "title": "Sanskrit & South Asian Origins",
+        "subtitle": "Ancient Sanskrit concepts and Indian trade words carried across Asia and Europe into English.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "avatar", "karma", "mantra", "nirvana", "juggernaut",
+            "pundit", "guru", "jungle", "shampoo", "bandana",
+            "loot", "bungalow", "veranda", "pajamas", "crimson",
+            "candy", "sugar", "pepper", "ginger", "lacquer",
+            "opal", "mandala", "yoga", "palanquin"
+        ],
+    },
+    {
+        "id": "latin-holding-taking",
+        "title": "Latin Roots of Holding & Grasping",
+        "subtitle": "Tenēre (to hold), capere (to take), and prehendere (to seize) across dozens of English words.",
+        "tag": "Latin Roots",
+        "wordIds": [
+            "tenacious", "pertinacious", "abstinence", "sustenance", "retinue",
+            "tenet", "tenure", "capable", "captivate", "emancipate",
+            "anticipate", "participate", "incipient", "recipient", "precept",
+            "susceptible", "comprehend", "apprehend", "reprehensible", "rapacious",
+            "voracious", "usurp", "maintain", "contain"
+        ],
+    },
+    {
+        "id": "latin-standing-placing-building",
+        "title": "Latin Roots of Standing & Placing",
+        "subtitle": "Stāre (to stand), pōnere (to put), and struere (to build) as the scaffolding of abstract English.",
+        "tag": "Latin Roots",
+        "wordIds": [
+            "statute", "stature", "constitute", "destitute", "restitution",
+            "obstinate", "extant", "instant", "substance", "circumstance",
+            "component", "exponent", "juxtapose", "impose", "repose",
+            "transpose", "edifice", "edify", "construct", "obstruct",
+            "infrastructure", "foundation", "fundamental", "sedentary"
+        ],
+    },
+    {
+        "id": "latin-heart-spirit-breath",
+        "title": "Latin Roots of Heart, Breath & Spirit",
+        "subtitle": "Cor (heart), anima (soul), and spīrāre (to breathe) shaping emotion and vitality.",
+        "tag": "Latin Roots",
+        "wordIds": [
+            "courage", "cordial", "concord", "discord", "record",
+            "accord", "animosity", "magnanimous", "pusillanimous", "unanimous",
+            "unanimity", "animate", "inanimate", "inspire", "expire",
+            "conspire", "aspire", "perspire", "transpire", "spirit",
+            "respiration", "morale", "vital", "vivacious"
+        ],
+    },
+    {
+        "id": "latin-flowing-pouring-bending",
+        "title": "Latin Roots of Flowing & Bending",
+        "subtitle": "Fluere (to flow), fundere (to pour), flectere (to bend), and plicāre (to fold).",
+        "tag": "Latin Roots",
+        "wordIds": [
+            "fluent", "affluent", "confluence", "superfluous", "mellifluous",
+            "fluctuate", "influx", "effusive", "profuse", "diffuse",
+            "infuse", "transfusion", "confound", "refund", "futile",
+            "flexible", "inflection", "deflect", "reflect", "genuflect",
+            "pliable", "supple", "implicit", "explicit"
+        ],
+    },
+    {
+        "id": "greek-writing-signs-speech",
+        "title": "Greek Roots of Writing, Signs & Speech",
+        "subtitle": "Graphein (to write), logos (word, reason), and sēma (sign) in scholarship and language.",
+        "tag": "Greek Roots",
+        "wordIds": [
+            "epigram", "epigraph", "epitaph", "calligraphy", "choreography",
+            "lexicon", "dialect", "eclectic", "apology", "eulogy",
+            "analogy", "neologism", "tautology", "glyph", "hieroglyph",
+            "symbol", "emblem", "enigma", "axiom", "dogma",
+            "stigma", "comma", "hyphen", "semantics"
+        ],
+    },
+    {
+        "id": "greek-form-measure-order",
+        "title": "Greek Roots of Form, Measure & Order",
+        "subtitle": "Morphē (shape), metron (measure), and thesis (placing) across science and aesthetics.",
+        "tag": "Greek Roots",
+        "wordIds": [
+            "metamorphosis", "amorphous", "anthropomorphic", "symmetry", "asymmetry",
+            "perimeter", "barometer", "chronometer", "geometry", "harmony",
+            "rhythm", "cosmos", "cosmetic", "microcosm", "paradigm",
+            "system", "synthesis", "hypothesis", "antithesis", "epitome",
+            "taxonomy", "canon", "criterion", "phenomenon"
+        ],
+    },
+    {
+        "id": "alchemy-elements-early-science",
+        "title": "Alchemy, Elements & Early Science",
+        "subtitle": "Medieval alembics, Arabic elixirs, and natural philosophy preserved in modern scientific terms.",
+        "tag": "Stories",
+        "wordIds": [
+            "alchemy", "elixir", "quintessence", "catalyst", "precipitate",
+            "sublimate", "amalgam", "volatile", "ether", "alkali",
+            "alcohol", "alembic", "hermetic", "transmute", "phosphorus",
+            "mercury", "cobalt", "nickel", "retort", "tincture",
+            "assay", "element", "sulfur", "antimony"
+        ],
+    },
+    {
+        "id": "shakespeare-early-modern",
+        "title": "Shakespearean & Early Modern Coinages",
+        "subtitle": "Words first recorded or popularized on the Elizabethan and Jacobean stage.",
+        "tag": "Literary",
+        "wordIds": [
+            "assassinate", "auspicious", "castigate", "dwindle", "equivocate",
+            "frugal", "lackluster", "lonely", "monumental", "multitudinous",
+            "sanctimonious", "swagger", "unscrupulous", "vulnerable", "dauntless",
+            "eyeball", "bedazzle", "courtship", "critic", "dishearten",
+            "mimic", "obscene", "pedant", "zany"
+        ],
+    },
+    {
+        "id": "poetic-gothic-literary-gems",
+        "title": "Poetic, Gothic & Atmospheric Gems",
+        "subtitle": "Evocative literary words of twilight, mystery, translucence, and awe.",
+        "tag": "Literary",
+        "wordIds": [
+            "gloaming", "halcyon", "zephyr", "gossamer", "petrichor",
+            "eldritch", "uncanny", "macabre", "phantasmagoria", "chimera",
+            "labyrinthine", "stygian", "ethereal", "diaphanous", "luminescent",
+            "evanescent", "resplendent", "lugubrious", "lachrymose", "sepulchral",
+            "somnolent", "ineffable", "numinous", "sublime"
+        ],
+    },
+    {
+        "id": "nuance-praise-and-critique",
+        "title": "Sharp Adjectives of Praise & Critique",
+        "subtitle": "High-precision critical vocabulary for clear praise and incisive diagnosis.",
+        "tag": "Vocabulary",
+        "wordIds": [
+            "incisive", "trenchant", "pellucid", "felicitous", "apposite",
+            "salient", "seminal", "erudite", "sagacious", "astute",
+            "fastidious", "punctilious", "meticulous", "perfidious", "insidious",
+            "meretricious", "specious", "jejune", "vapid", "pedestrian",
+            "trite", "banal", "hackneyed", "platitude"
+        ],
+    },
+    {
+        "id": "character-virtue-and-folly",
+        "title": "Portraits of Character, Virtue & Folly",
+        "subtitle": "Vivid adjectives and nouns capturing human generosity, restraint, vanity, and stubbornness.",
+        "tag": "Vocabulary",
+        "wordIds": [
+            "magnanimous", "munificent", "altruistic", "chivalrous", "intrepid",
+            "stalwart", "stoic", "urbane", "affable", "gregarious",
+            "garrulous", "loquacious", "taciturn", "laconic", "obsequious",
+            "sycophant", "truculent", "bellicose", "pugnacious", "irascible",
+            "petulant", "parsimonious", "prodigal", "spendthrift"
+        ],
+    },
+    {
+        "id": "old-english-core-survivors",
+        "title": "Old English Compounds & Survivors",
+        "subtitle": "Anglo-Saxon kennings and fused compounds hiding in plain sight inside modern English.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "threshold", "twilight", "daisy", "nostril", "gospel",
+            "lord", "lady", "sheriff", "steward", "neighbour",
+            "orchard", "wilderness", "nightmare", "world", "weird",
+            "wrath", "mirth", "bliss", "ruthless", "reckless",
+            "uncouth", "stalwart", "hearken", "bequeath"
+        ],
+    },
+    {
+        "id": "celtic-dutch-german-gifts",
+        "title": "Celtic, Dutch & German Gifts to English",
+        "subtitle": "Gaelic bards, Dutch painters and sailors, and German philosophical compounds in English.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "bard", "clan", "slogan", "whiskey", "galore",
+            "bog", "glen", "crag", "easel", "landscape",
+            "sketch", "etch", "yacht", "cruise", "iceberg",
+            "maelstrom", "decoy", "furlough", "wanderlust", "zeitgeist",
+            "doppelganger", "leitmotif", "kitsch", "angst"
+        ],
+    },
+    {
+        "id": "americas-pacific-east-asia",
+        "title": "Americas, Pacific & East Asian Words",
+        "subtitle": "Nahuatl, Taíno, Quechua, Polynesian, Chinese, and Japanese words adopted worldwide.",
+        "tag": "Global Origins",
+        "wordIds": [
+            "chocolate", "tomato", "avocado", "cocoa", "chili",
+            "coyote", "hurricane", "hammock", "canoe", "barbecue",
+            "potato", "maize", "jaguar", "condor", "quinine",
+            "taboo", "tattoo", "boomerang", "kangaroo", "tea",
+            "silk", "ketchup", "origami", "tsunami"
+        ],
+    },
+    {
+        "id": "stars-calendars-and-fate",
+        "title": "Stars, Calendars & Words of Fate",
+        "subtitle": "How ancient astrology, Roman omens, and celestial cycles shaped words for luck and destiny.",
+        "tag": "Connections",
+        "wordIds": [
+            "disaster", "consider", "desire", "jovial", "mercurial",
+            "saturnine", "martial", "lunatic", "influenza", "solstice",
+            "equinox", "zodiac", "almanac", "zenith", "nadir",
+            "eclipse", "apogee", "ephemeral", "auspicious", "augury",
+            "omen", "kismet", "destiny", "fortune"
+        ],
+    },
+    {
+        "id": "books-scripts-and-scholarship",
+        "title": "Books, Scripts & the History of Learning",
+        "subtitle": "From papyrus scrolls and scraped palimpsests to rubrics, folios, and modern scholarship.",
+        "tag": "Arts & Culture",
+        "wordIds": [
+            "volume", "tome", "codex", "scroll", "parchment",
+            "vellum", "palimpsest", "rubric", "miniature", "marginalia",
+            "glossary", "lexicon", "thesaurus", "encyclopedia", "pamphlet",
+            "folio", "imprint", "colophon", "scribe", "scholar",
+            "pedagogue", "erudite", "curriculum", "compendium"
+        ],
+    },
+    {
+        "id": "body-parts-in-words",
+        "title": "Body Parts Disguised Inside Words",
+        "subtitle": "Heads, eyebrows, throats, hands, knees, and feet concealed inside everyday vocabulary.",
+        "tag": "Connections",
+        "wordIds": [
+            "capital", "chapter", "precipice", "cadet", "achieve",
+            "supercilious", "affront", "effrontery", "gargoyle", "sanguine",
+            "cordial", "courage", "stomach", "melancholy", "spleen",
+            "manual", "maneuver", "emancipate", "manifest", "impediment",
+            "expedite", "pedigree", "genuflect", "digital"
+        ],
+    },
 ]
 
 # Hand-crafted starter Root Kinship puzzles (3 words sharing the root + 2 clever decoys)

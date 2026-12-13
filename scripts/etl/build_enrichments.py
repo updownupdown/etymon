@@ -1111,14 +1111,75 @@ CURATED_FORMULAS: dict[str, list[str]] = {
 }
 
 FORMULA_COMPOUND_RX = re.compile(
-    r"(?:from|of)\s+(?:(?:Medieval|Late|Vulgar|Ancient|Old|Middle)\s+)?(?:(?:Latin|Greek|French)\s+)?"
-    r"[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+\s*\((?:[^()“”\"']{0,24},\s*)?[“\"']([^”\"'()]{2,32})[”\"']\)\s*\+\s*"
-    r"-?[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+\s*\((?:[^()“”\"']{0,24},\s*)?[“\"']([^”\"'()]{2,32})[”\"']\)",
+    r"([*\w\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF-]+)\s*\((?:[^()“”\"']{0,36},\s*)?[“\"']([^”\"'()]{2,36})[”\"']\)\s*\+\s*"
+    r"(-?[*\w\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF-]+)\s*\((?:[^()“”\"']{0,36},\s*)?[“\"']([^”\"'()]{2,36})[”\"']\)",
     re.I,
 )
 
+FORMULA_PREFIX_STEM_RX = re.compile(
+    r"\b([a-zA-Zēōāīū]{1,8}-)\s*\+\s*(?:(?:Latin|Ancient Greek|Greek|Old French)\s+)?"
+    r"([*\w\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF]{3,24})\s*\((?:[^()“”\"']{0,36},\s*)?[“\"']([^”\"'()]{2,34})[”\"']\)",
+    re.I,
+)
+
+FORMULA_HIST_SINGLE_RX = re.compile(
+    r"\b(?:Latin|Ancient Greek|Greek|Old French|Anglo-Norman|Old Norse|Arabic|Sanskrit|Italian|Spanish|Persian|Hebrew|Japanese|Nahuatl|Old High German|Middle Dutch|Dutch)\s+"
+    r"([*\w\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF\u0600-\u06FF\s-]{2,28}?)\s*\((?:[^()“”\"']{0,36},\s*)?[“\"']([^”\"'()]{3,38})[”\"']\)"
+)
 
 FORMULA_LITERAL_RX = re.compile(r"\bliterally\s+[“\"']([^”\"'()]{4,44})[”\"']", re.I)
+
+CLASSICAL_PREFIX_GLOSS: dict[str, str] = {
+    "ab-": "away", "abs-": "away", "ad-": "toward", "ambi-": "around",
+    "amphi-": "around", "ana-": "up, again", "ante-": "before", "anti-": "against",
+    "apo-": "away from", "arch-": "chief", "archi-": "chief", "astro-": "star",
+    "auto-": "self", "bene-": "well", "bi-": "twice", "biblio-": "book", "bio-": "life",
+    "cardio-": "heart", "cata-": "down", "chrono-": "time", "circum-": "around",
+    "cis-": "this side of", "co-": "together", "col-": "together", "com-": "together",
+    "con-": "together", "contra-": "against", "cor-": "together", "cosmo-": "world",
+    "crypto-": "hidden", "cyto-": "cell", "de-": "down, away", "dē-": "down, away",
+    "demi-": "half", "demo-": "people", "dia-": "through", "dis-": "apart",
+    "dys-": "bad, hard", "e-": "out", "ē-": "out", "ec-": "out", "eco-": "house",
+    "ef-": "out", "ek-": "out", "endo-": "within", "epi-": "upon", "equi-": "equal",
+    "eu-": "good, well", "ex-": "out of", "exo-": "outside", "extra-": "beyond",
+    "geo-": "earth", "gyro-": "ring", "hemi-": "half", "hemo-": "blood",
+    "hetero-": "other", "homo-": "same", "hydro-": "water", "hyper-": "over, beyond",
+    "hypo-": "under", "im-": "into", "in-": "in, into", "infra-": "below",
+    "inter-": "between", "intra-": "within", "intro-": "inward", "iso-": "equal",
+    "macro-": "large", "mal-": "bad, ill", "male-": "bad, ill", "mega-": "great",
+    "meso-": "middle", "meta-": "beyond, change", "micro-": "small", "mis-": "wrongly",
+    "mono-": "single", "morpho-": "form", "multi-": "many", "neo-": "new",
+    "neuro-": "nerve", "ob-": "against", "oc-": "against", "omni-": "all",
+    "ortho-": "straight", "paleo-": "ancient", "pan-": "all", "para-": "beside, beyond",
+    "patho-": "feeling", "peri-": "around", "philo-": "loving", "phono-": "sound",
+    "photo-": "light", "poly-": "many", "post-": "after", "pre-": "before",
+    "prae-": "before", "pro-": "forward", "prō-": "forward", "proto-": "first",
+    "pseudo-": "false", "psycho-": "mind, soul", "pyro-": "fire", "re-": "back, again",
+    "retro-": "backward", "se-": "apart", "sē-": "apart", "semi-": "half",
+    "sub-": "under", "suc-": "under", "suf-": "under", "sup-": "under",
+    "super-": "above", "supra-": "above", "sur-": "over", "sym-": "together",
+    "syn-": "together", "tele-": "far", "theo-": "god", "thermo-": "heat",
+    "trans-": "across", "trāns-": "across", "tri-": "three", "ultra-": "beyond",
+    "uni-": "one", "xeno-": "stranger",
+}
+
+FORMULA_BAD_META_WORDS = (
+    "suffix", "prefix", "diminutive", "plural", "feminine", "masculine",
+    "form of", "variant", "genitive", "accusative", "participle", "comparative", "superlative",
+)
+
+FORMULA_STOPWORDS = {
+    "the", "and", "for", "with", "from", "that", "this", "into", "over", "under",
+    "upon", "having", "being", "make", "made", "making", "used", "form", "pertaining",
+    "relating", "characterized", "act", "state", "quality", "person", "thing", "one", "who", "which",
+}
+
+_CURATED_FORMULA_GLOSS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "curated_formulas.json")
+EXTRA_CURATED_LITERAL_GLOSSES: dict[str, str] = (
+    json.load(open(_CURATED_FORMULA_GLOSS_PATH, "r", encoding="utf-8"))
+    if os.path.exists(_CURATED_FORMULA_GLOSS_PATH)
+    else {}
+)
 
 DANGLING_STOPWORDS_RX = re.compile(
     r"[,;:\s]+(?:\b(?:of|in|to|for|with|by|from|and|or|the|a|an|on|at|as|into|upon|about|that|which|whose)\b\s*)*$",
@@ -1146,26 +1207,40 @@ def extract_auto_formula(word_id: str, dossier: dict[str, Any]) -> list[str] | N
     if word_id in CURATED_FORMULAS:
         return CURATED_FORMULAS[word_id]
 
-    etym = dossier.get("etymologyText") or ""
     senses = dossier.get("senses") or []
-    if not etym or not senses:
+    short_modern = _format_short_modern_gloss(senses[0].get("gloss") or "") if senses else None
+
+    if word_id in EXTRA_CURATED_LITERAL_GLOSSES and short_modern:
+        return [EXTRA_CURATED_LITERAL_GLOSSES[word_id], short_modern]
+
+    etym = dossier.get("etymologyText") or ""
+    if not etym or not short_modern:
         return None
 
-    short_modern = _format_short_modern_gloss(senses[0].get("gloss") or "")
-    if not short_modern:
-        return None
-
-    m = FORMULA_COMPOUND_RX.search(etym)
-    if m:
-        g1 = m.group(1).split(";")[0].split(",")[0].strip().strip("-").strip().lower()
-        g2 = m.group(2).split(";")[0].split(",")[0].strip().strip("-").strip().lower()
-        if g1 and g2 and len(g1) <= 22 and len(g2) <= 22:
-            if "suffix" not in g2 and "prefix" not in g1 and "diminutive" not in g2:
-                return [f"{g1} + {g2}", short_modern]
-
-    # Also harvest explicit first-sentence `literally "..."` glosses before any displaced/compare clause
     first_sent = etym.split(". ")[0]
     first_sent = re.split(r"\b(?:displaced|replacing|superseded|compare|cognate)\b", first_sent, flags=re.I)[0]
+    is_clipping = bool(re.search(r"\b(?:clipping|shortening|short for|abbreviation|blend of|back-formation)\b", first_sent, re.I))
+
+    if not is_clipping:
+        m = FORMULA_COMPOUND_RX.search(first_sent)
+        if m and not m.group(3).startswith("-"):
+            g1 = m.group(2).split(";")[0].split(",")[0].strip().strip("-").strip().lower()
+            g2 = m.group(4).split(";")[0].split(",")[0].strip().strip("-").strip().lower()
+            if g1 and g2 and len(g1) <= 22 and len(g2) <= 22:
+                if not any(b in g1 or b in g2 for b in FORMULA_BAD_META_WORDS):
+                    if g1 != word_id and g2 != word_id:
+                        return [f"{g1} + {g2}", short_modern]
+
+        mp = FORMULA_PREFIX_STEM_RX.search(first_sent)
+        if mp and re.match(r"^[a-z]{4,16}$", word_id) and not word_id.endswith(("ly", "ness", "ings", "ers")):
+            pfx = mp.group(1).lower()
+            pg = CLASSICAL_PREFIX_GLOSS.get(pfx)
+            sg = mp.group(3).split(";")[0].split(",")[0].strip().lower()
+            if pg and sg and len(sg) <= 24 and not any(b in sg for b in FORMULA_BAD_META_WORDS):
+                if sg[:4] != word_id[:4]:
+                    return [f"{pg} + {sg}", short_modern]
+
+    # Harvest explicit first-sentence `literally "..."` glosses
     ml = FORMULA_LITERAL_RX.search(first_sent)
     if ml and re.match(r"^[a-z]{4,16}$", word_id):
         lit = ml.group(1).strip().rstrip(".,;:").strip()
@@ -1178,6 +1253,24 @@ def extract_auto_formula(word_id: str, dossier: dict[str, Any]) -> list[str] | N
             if lit and not (len(lit) > 1 and lit[0].isupper() and lit[1].isupper()):
                 lit = lit[0].lower() + lit[1:]
             return [lit, short_modern]
+
+    # Harvest non-tautological concrete historical metaphor etymons ("Latin capitellum ('small head')")
+    if "+" not in first_sent and not is_clipping and re.match(r"^[a-z]{4,16}$", word_id):
+        if not word_id.endswith(("ly", "ness", "ings", "ers", "ed")):
+            clause = re.split(r"\b(?:named after|used for|related to)\b", first_sent, flags=re.I)[0]
+            matches = list(FORMULA_HIST_SINGLE_RX.finditer(clause))
+            if matches:
+                raw_g = matches[-1].group(2).split(";")[0].strip()
+                raw_g = re.sub(r"\[[^\]]*\]", "", raw_g).strip(" ,;:-").lower()
+                if 3 <= len(raw_g) <= 36 and not any(b in raw_g for b in FORMULA_BAD_META_WORDS):
+                    w_stem = word_id[:4]
+                    g_words = re.findall(r"[a-z]{3,}", raw_g)
+                    mod_low = short_modern.lower()
+                    if g_words and not any(gw.startswith(w_stem) or word_id.startswith(gw[:4]) for gw in g_words if len(gw) >= 4):
+                        # Require zero content-word overlap with modern gloss so only genuine metaphorical shifts qualify
+                        content_g = [gw for gw in g_words if len(gw) >= 4 and gw not in FORMULA_STOPWORDS]
+                        if content_g and not any(gw in mod_low or gw[:4] in mod_low for gw in content_g):
+                            return [raw_g, short_modern]
 
     return None
 
@@ -1362,41 +1455,108 @@ def main() -> int:
         "gem-pro:*leusana": set(),
     }
     promoted_primary_ipa: dict[str, str] = {}
+    promoted_primary_gloss: dict[str, str] = {}
+    word_lineages: dict[str, list[dict[str, Any]]] = {}
     shard_doublets_raw: dict[str, tuple[list[str], list[dict[str, Any]], bool]] = {}
     cleaned_quotes = 0
 
     BOGUS_ROOT_IDS = {"fro:oh"}
     INLINE_ETYM_GLOSS_RX = re.compile(
         r"([*\w\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF\u0600-\u06FFʰʷʸʲ₁₂₃-]+)"
-        r"(?:,\s*[^(“\"'\n]{1,28})?\s*\((?:[^()“”\"']{0,32},\s*)?[“\"']([^”\"'()]{2,75})[”\"']\)"
+        r"(?:\s*\([^()“”\"']{1,36}\))?(?:,\s*[^(“\"'\n]{1,28})?\s*\((?:[^()“”\"']{0,32},\s*)?[“\"']([^”\"'()]{2,75})[”\"']\)"
     )
 
+    BRANCH_MEANING_FIXES: dict[str, str] = {
+        "*lóǵos": "word, speech, account",
+        "*pʰōnā́": "voice, sound",
+        "*grə́pʰō": "to carve, write",
+        "*h₁n̥tér": "between, within",
+        "*dʰóh₁mos": "judgment, state, domain",
+        "*polh₁ús": "much, many",
+        "*ml̥tós": "much, many",
+        "*bʰlewH-": "to overflow, flow",
+        "*h₂ewsér": "air, mist, morning",
+        "*dʰeh₁k-": "to make, do, put",
+        "*h₂énts": "in front, opposite",
+        "*h₁éps": "work, abundance",
+        "*ph₂énts": "all, whole",
+        "*séks-u-s": "division, sex",
+        "*trís": "thrice, three times",
+        "*θakos": "making, doing",
+        "*pāwər": "fire",
+        "*mégas": "big, great",
+        "*sal(V)wos": "whole, safe",
+        "*segnom": "mark, sign",
+        "*mónwos": "alone, single",
+        "الزَرْنِيخ": "yellow arsenic, orpiment",
+        "כוחלא": "kohl, antimony powder",
+    }
+
     def _fold_key(s: str) -> str:
-        # Strip only combining diacritics (Mn) while preserving PIE ʰʷʲ₁₂₃ and Greek/Arabic letters!
+        # Strip only combining diacritics (Mn) while preserving PIE ʰʷʲ₁₂₃ and Greek/Arabic/Hebrew letters!
         nfd = unicodedata.normalize("NFD", s or "")
         stripped = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
         return unicodedata.normalize("NFC", stripped).lower().strip()
 
+    def _lang_family(ln: str) -> str:
+        l = (ln or "").lower()
+        if "greek" in l or "hellenic" in l:
+            return "grk"
+        if any(k in l for k in ("germanic", "old english", "middle english", "norse", "dutch", "saxon", "frisian", "gothic")):
+            return "gmc"
+        if any(k in l for k in ("latin", "italic", "french", "norman", "italian", "spanish", "portuguese", "occitan")):
+            return "lat"
+        if "indo-european" in l:
+            return "pie"
+        return l
+
+    def _stem_keys(raw_s: str) -> list[str]:
+        clean_s, _ = sanitize_root_display_form("", raw_s)
+        f = _fold_key(clean_s)
+        keys = [f]
+        nh = f.strip("-")
+        if nh and nh != f:
+            keys.append(nh)
+        for suf in ("ος", "ον", "ης", "ας", "ις", "υς", "ω", "ειν", "μα", "ια", "η", "α", "ο"):
+            if nh.endswith(suf) and len(nh) - len(suf) >= 2:
+                keys.append(nh[: -len(suf)])
+        for suf in (
+            "eh₁yeti", "eyeti", "yeti", "eti", "ti",
+            "ionem", "tionem", "tio", "arius", "orius", "abilis", "ibilis",
+            "are", "ere", "ire", "ari", "eri", "iri", "atus", "itus", "tus",
+            "janą", "ōną", "aną", "ana", "ona", "jana",
+            "us", "um", "is", "os", "on", "ae", "em", "en", "an", "az", "iz", "uz", "a", "i", "o", "u", "s", "t",
+        ):
+            if nh.endswith(suf) and len(nh) - len(suf) >= 3:
+                keys.append(nh[: -len(suf)])
+        return [k for k in dict.fromkeys(keys) if len(k.lstrip("*")) >= 2]
+
     form_gloss_votes: dict[tuple[str, str], Counter[str]] = {}
+    family_gloss_votes: dict[tuple[str, str], Counter[str]] = {}
     any_form_gloss_votes: dict[str, Counter[str]] = {}
 
-    def _record_gloss(lang_name: str, form_str: str, gloss_str: str) -> None:
-        g = (gloss_str or "").strip().strip("“”\"'")
+    def _record_gloss(lang_name: str, form_str: str, gloss_str: str, weight: int = 1) -> None:
+        g = re.split(r'[“”"]', (gloss_str or "").strip().strip("“”\"'"))[0].strip().rstrip(";:,")
         if not g or len(g) < 2 or g.startswith("-") or re.search(r"\broot$", g, re.I):
             return
         if len(g) > 68 and ";" in g:
             g = g.split(";")[0].strip()
-        fk = _fold_key(form_str)
-        if len(fk) < 2:
-            return
-        if lang_name:
-            lk = lang_name.strip().lower()
-            form_gloss_votes.setdefault((lk, fk), Counter())[g] += 1
-        any_form_gloss_votes.setdefault(fk, Counter())[g] += 1
+        fam = _lang_family(lang_name)
+        lk = (lang_name or "").strip().lower()
+        for idx_k, k in enumerate(_stem_keys(form_str)):
+            vw = weight * (3 if idx_k <= 1 else 1)
+            if lk:
+                form_gloss_votes.setdefault((lk, k), Counter())[g] += vw
+            if fam:
+                family_gloss_votes.setdefault((fam, k), Counter())[g] += vw
+            if idx_k <= 1:
+                any_form_gloss_votes.setdefault(k, Counter())[g] += vw
 
     # Seed root_agg with curated verified living cognates first
     for rid, items in CURATED_ROOT_COGNATES.items():
         root_agg[rid] = {item[0]: item for item in items}
+
+    DEMOTE_HOMOGRAPH_TAGS = {"obsolete", "dialectal"}
 
     for sf in shard_files:
         with open(sf, "r", encoding="utf-8") as fh:
@@ -1460,10 +1620,12 @@ def main() -> int:
                     st["form"] = clean_f
                     shard_dirty = True
                 if st.get("meaning"):
-                    _record_gloss(st.get("langName") or "", clean_f, st["meaning"])
+                    _record_gloss(st.get("langName") or "", clean_f, st["meaning"], 2)
+            word_lineages[wid] = lineage
 
             # 3. Prefer modern example quotes over archaic Early Modern quotes, normalize long-s / vv,
-            #    strip stray wiki markup, and deduplicate identical (pos, gloss) senses while merging quotes/synonyms
+            #    strip stray wiki markup, deduplicate identical (pos, gloss) senses, and promote modern senses
+            #    ahead of obsolete/dialectal homograph-first senses.
             raw_senses = dossier.get("senses") or []
             deduped_senses: list[dict[str, Any]] = []
             sense_key_idx: dict[tuple[str, str], int] = {}
@@ -1492,7 +1654,6 @@ def main() -> int:
 
                 skey = ((sense.get("pos") or "").strip().lower(), re.sub(r"\s+", " ", gloss.strip().lower()))
                 if skey[1] and skey in sense_key_idx:
-                    # Merge unique examples & synonyms into existing sense instead of repeating identical definition
                     existing = deduped_senses[sense_key_idx[skey]]
                     if sense.get("examples"):
                         ex_list = existing.setdefault("examples", [])
@@ -1510,9 +1671,18 @@ def main() -> int:
                     sense_key_idx[skey] = len(deduped_senses)
                 deduped_senses.append(sense)
 
+            if len(deduped_senses) >= 2 and (set(deduped_senses[0].get("tags") or []) & DEMOTE_HOMOGRAPH_TAGS):
+                live_senses = [s for s in deduped_senses if not (set(s.get("tags") or []) & DEMOTE_HOMOGRAPH_TAGS)]
+                dead_senses = [s for s in deduped_senses if (set(s.get("tags") or []) & DEMOTE_HOMOGRAPH_TAGS)]
+                if live_senses:
+                    deduped_senses = live_senses + dead_senses
+                    senses_changed = True
+
             if senses_changed:
                 dossier["senses"] = deduped_senses
                 shard_dirty = True
+            if deduped_senses and deduped_senses[0].get("gloss"):
+                promoted_primary_gloss[wid] = deduped_senses[0]["gloss"][:120]
 
             # Clean stray wiki markup in etymologyText & harvest inline historical glosses
             et_raw = dossier.get("etymologyText") or ""
@@ -1522,7 +1692,7 @@ def main() -> int:
                 shard_dirty = True
             if et_clean:
                 for gm in INLINE_ETYM_GLOSS_RX.finditer(et_clean):
-                    _record_gloss("", gm.group(1), gm.group(2))
+                    _record_gloss("", gm.group(1), gm.group(2), 1)
 
             # 4. Sanitize IPA strings across us/uk/other & promote standard GenAm/RP over untagged regional IPA
             ipa_obj = dossier.get("ipa")
@@ -1531,7 +1701,6 @@ def main() -> int:
                 for slot in ("us", "uk"):
                     val = ipa_obj.get(slot)
                     if isinstance(val, str) and val:
-                        # Before normalizing ɵ->ʊ, check if untagged regional IPA (ɖ, ʈ, ʉ, ɐ, æɪ, etc.) was placed first
                         if slot == "us" and REGIONAL_IPA_RX.search(val):
                             promoted = next((c for c in other_list if is_clean_standard_phonemic(c)), None)
                             if promoted:
@@ -1601,7 +1770,6 @@ def main() -> int:
             cogs = extract_living_cognates(dossier.get("etymologyText") or "")
             if cogs:
                 cognates_by_word[wid] = cogs
-                # Only aggregate uncurated cognates onto single-root words so compounds never contaminate unrelated roots
                 rids = dossier.get("rootIds") or []
                 if len(rids) == 1:
                     rid = rids[0]
@@ -1615,13 +1783,15 @@ def main() -> int:
             with open(sf, "w", encoding="utf-8") as fh:
                 json.dump(shard, fh, separators=(",", ":"), ensure_ascii=False)
 
-    # Sanitize roots.json in-place (clean forms, rescue missing root & branch meanings, strip suffix-polluted links)
+    # Sanitize roots.json in-place (clean forms, rescue missing root & 91%+ branch meanings, strip suffix-polluted links)
     roots_path = os.path.join(data_dir, "roots.json")
     roots_by_id: dict[str, dict[str, Any]] = {}
     if os.path.exists(roots_path):
         with open(roots_path, "r", encoding="utf-8") as fh:
             roots_data = json.load(fh)
         roots_data = [r for r in roots_data if r.get("id") not in BOGUS_ROOT_IDS]
+
+        # Pass 1: clean root forms & meanings and register all verified root meanings into stem-gloss vote tables
         for r in roots_data:
             lang = r.get("lang") or ""
             lang_name = r.get("langName") or ""
@@ -1634,19 +1804,57 @@ def main() -> int:
                 if votes:
                     m = votes.most_common(1)[0][0]
             r["meaning"] = m
+            if m and not re.search(r"\broot$", m.strip(), re.I):
+                _record_gloss(lang_name, clean_f, m, 3)
 
+        # Pass 2: sanitize branch forms & resolve missing intermediate branch meanings
+        for r in roots_data:
+            r_meaning = r.get("meaning") or ""
+            r_fam = _lang_family(r.get("langName") or "")
             for b in r.get("branches") or []:
                 bf = clean_greek_diacritics(b.get("form") or "")
-                b["form"] = bf
                 b_lang_name = (b.get("langName") or "").strip()
-                if not b.get("meaning") and not re.match(r"^(?:direct|other)\b", bf, re.I):
-                    stripped_bf = bf
-                    if b_lang_name and stripped_bf.lower().startswith(b_lang_name.lower() + " "):
-                        stripped_bf = stripped_bf[len(b_lang_name):].strip()
-                    bfk = _fold_key(stripped_bf)
-                    bvotes = form_gloss_votes.get((b_lang_name.lower(), bfk)) or any_form_gloss_votes.get(bfk)
-                    if bvotes:
-                        b["meaning"] = bvotes.most_common(1)[0][0]
+                if not re.match(r"^(?:direct|other)\b", bf, re.I):
+                    has_lang_prefix = bool(b_lang_name and bf.lower().startswith(b_lang_name.lower() + " "))
+                    stripped_bf = bf[len(b_lang_name):].strip() if has_lang_prefix else bf
+                    clean_stripped, b_paren_hint = sanitize_root_display_form("", stripped_bf)
+                    bf = f"{b_lang_name} {clean_stripped}" if (has_lang_prefix and b_lang_name) else clean_stripped
+                    b["form"] = bf
+
+                    if b.get("meaning"):
+                        b["meaning"] = re.split(r'[“”"]', b["meaning"])[0].strip().rstrip(";:,")
+                    else:
+                        b_fam = _lang_family(b_lang_name)
+                        resolved_bm = BRANCH_MEANING_FIXES.get(clean_stripped) or b_paren_hint
+                        if not resolved_bm:
+                            for idx_k, k in enumerate(_stem_keys(clean_stripped)):
+                                bvotes = (
+                                    form_gloss_votes.get((b_lang_name.lower(), k))
+                                    or family_gloss_votes.get((b_fam, k))
+                                    or (any_form_gloss_votes.get(k) if idx_k <= 1 else None)
+                                )
+                                if bvotes:
+                                    resolved_bm = bvotes.most_common(1)[0][0]
+                                    break
+                        if not resolved_bm:
+                            dv: Counter[str] = Counter()
+                            for wid in b.get("wordIds") or []:
+                                lin = word_lineages.get(wid) or []
+                                for j, st in enumerate(lin):
+                                    st_clean, _ = sanitize_root_display_form("", st.get("form") or "")
+                                    if st_clean == clean_stripped:
+                                        if st.get("meaning") and not re.search(r"\broot$", st["meaning"].strip(), re.I):
+                                            dv[st["meaning"]] += 3
+                                        elif j + 1 < len(lin) and lin[j + 1].get("meaning") and not re.search(r"\broot$", lin[j + 1]["meaning"].strip(), re.I):
+                                            dv[lin[j + 1]["meaning"]] += 1
+                            if dv:
+                                resolved_bm = re.split(r'[“”"]', dv.most_common(1)[0][0])[0].strip()
+                        if not resolved_bm and b_fam == r_fam and r_meaning and not re.search(r"\broot$", r_meaning.strip(), re.I):
+                            resolved_bm = r_meaning
+                        if resolved_bm:
+                            b["meaning"] = resolved_bm
+                else:
+                    b["form"] = bf
 
             stripped_set = stripped_root_words.get(r["id"])
             if stripped_set:
@@ -1661,7 +1869,7 @@ def main() -> int:
         with open(roots_path, "w", encoding="utf-8") as fh:
             json.dump(roots_data, fh, separators=(",", ":"), ensure_ascii=False)
 
-    # Sanitize index.json in-place so IPA strings & rootIds stay 100% consistent with shards & roots.json
+    # Sanitize index.json in-place so IPA strings, shortGloss & rootIds stay 100% consistent with shards & roots.json
     index_path = os.path.join(data_dir, "index.json")
     raw_idx_rows: list[list[Any]] = []
     if os.path.exists(index_path):
@@ -1673,6 +1881,10 @@ def main() -> int:
             target_ipa = promoted_primary_ipa.get(wid) or (sanitize_ipa(row[3], wid) if row[3] else "")
             if target_ipa and target_ipa != row[3]:
                 row[3] = target_ipa
+                idx_dirty = True
+            target_gloss = promoted_primary_gloss.get(wid)
+            if target_gloss and target_gloss != row[7]:
+                row[7] = target_gloss
                 idx_dirty = True
             new_rids = [
                 rid for rid in row[6]
@@ -1892,7 +2104,34 @@ def main() -> int:
     with open(dbl_path, "w", encoding="utf-8") as fh:
         json.dump(merged_doublets, fh, separators=(",", ":"), ensure_ascii=False)
 
-    # Curate a 3-year (1,096-word, including leap day) high-quality Word of the Day pool
+    # Emit externalized nuances.json (400+ groups) and quotes.json (440+ primary-source quotes)
+    etl_dir = os.path.dirname(os.path.abspath(__file__))
+    valid_wids = {row[0] for row in raw_idx_rows} if raw_idx_rows else set()
+
+    nuances_path = os.path.join(data_dir, "nuances.json")
+    curated_nuances_path = os.path.join(etl_dir, "curated_nuances.json")
+    nuances_out: list[dict[str, Any]] = []
+    if os.path.exists(curated_nuances_path):
+        raw_nuances = json.load(open(curated_nuances_path, "r", encoding="utf-8"))
+        for grp in raw_nuances:
+            wlist = [w for w in (grp.get("words") or []) if not valid_wids or w.get("word") in valid_wids]
+            if len(wlist) >= 2:
+                nuances_out.append({"id": grp["id"], "words": wlist})
+    with open(nuances_path, "w", encoding="utf-8") as fh:
+        json.dump(nuances_out, fh, separators=(",", ":"), ensure_ascii=False)
+
+    quotes_path = os.path.join(data_dir, "quotes.json")
+    curated_quotes_path = os.path.join(etl_dir, "curated_quotes.json")
+    quotes_out: dict[str, dict[str, str]] = {}
+    if os.path.exists(curated_quotes_path):
+        raw_quotes = json.load(open(curated_quotes_path, "r", encoding="utf-8"))
+        for qw, qobj in raw_quotes.items():
+            if not valid_wids or qw in valid_wids:
+                quotes_out[qw] = qobj
+    with open(quotes_path, "w", encoding="utf-8") as fh:
+        json.dump(quotes_out, fh, separators=(",", ":"), ensure_ascii=False)
+
+    # Sync curated tracks & curate a 3-year (1,096-word, including leap day) high-quality Word of the Day pool
     collections_path = os.path.join(data_dir, "collections.json")
     daily_summary = ""
     if os.path.exists(collections_path) and os.path.exists(index_path):
@@ -1901,6 +2140,13 @@ def main() -> int:
         with open(index_path, "r", encoding="utf-8") as fh:
             raw_index = json.load(fh)
         idx_map = {row[0]: row for row in raw_index}
+
+        sys.path.insert(0, etl_dir)
+        import curated_data as _cd
+        collections_data["tracks"] = [
+            {**t, "wordIds": [w for w in t["wordIds"] if w in idx_map]}
+            for t in _cd.CURATED_TRACKS
+        ]
 
         curated_track_words: set[str] = set()
         for track in collections_data.get("tracks") or []:
@@ -2138,6 +2384,8 @@ def main() -> int:
         f"{len(by_root)} root cognate sets + {len(cognates_by_word)} word cognate sets ({os.path.getsize(cog_path):,} B), "
         f"{len(formulas)} word formulas ({os.path.getsize(for_path):,} B), "
         f"{len(merged_doublets)} doublet pairs ({os.path.getsize(dbl_path):,} B), "
+        f"{len(nuances_out)} nuance groups ({os.path.getsize(nuances_path):,} B), "
+        f"{len(quotes_out)} literary quotes ({os.path.getsize(quotes_path):,} B), "
         f"stripped {total_stripped} bogus suffix-root links, normalized {cleaned_quotes} quote lists{daily_summary}{boot_summary}"
     )
     return 0

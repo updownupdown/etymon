@@ -213,12 +213,16 @@ export function loadCognates(): Promise<CognatesData> {
 }
 
 import type { DoubletPair } from './doubletsData';
+import { hydrateNuanceGroups, type NuanceGroup } from './nuancePairs';
+import { hydrateLiteraryQuotes, type CuratedQuote } from './literaryQuotes';
 
 /** Compact tuple: [literalPhrase, modernSense] */
 export type WordFormulaTuple = [string, string];
 
 let formulasPromise: Promise<Record<string, WordFormulaTuple>> | null = null;
 let doubletsPromise: Promise<DoubletPair[]> | null = null;
+let nuancesPromise: Promise<NuanceGroup[]> | null = null;
+let quotesPromise: Promise<Record<string, CuratedQuote>> | null = null;
 
 export function loadFormulas(): Promise<Record<string, WordFormulaTuple>> {
   if (!formulasPromise) {
@@ -251,14 +255,59 @@ export function loadDoublets(): Promise<DoubletPair[]> {
   return doubletsPromise;
 }
 
+export function loadNuances(): Promise<NuanceGroup[]> {
+  if (!nuancesPromise) {
+    nuancesPromise = fetch(dataUrl('nuances.json'))
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const groups = (await res.json()) as NuanceGroup[];
+        if (Array.isArray(groups)) {
+          hydrateNuanceGroups(groups);
+          return groups;
+        }
+        return [];
+      })
+      .catch(() => {
+        nuancesPromise = null;
+        return [];
+      });
+  }
+  return nuancesPromise;
+}
+
+export function loadQuotes(): Promise<Record<string, CuratedQuote>> {
+  if (!quotesPromise) {
+    quotesPromise = fetch(dataUrl('quotes.json'))
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const map = Object.assign(
+          Object.create(null) as Record<string, CuratedQuote>,
+          await res.json()
+        );
+        hydrateLiteraryQuotes(map);
+        return map;
+      })
+      .catch(() => {
+        quotesPromise = null;
+        return Object.create(null);
+      });
+  }
+  return quotesPromise;
+}
+
 export function searchLexicon(
   core: LexiconCore,
   query: string,
-  options: { origin?: OriginBucket | 'All'; tier?: 0 | 1 | 2 | 3; limit?: number } = {}
+  options: {
+    origin?: OriginBucket | 'All';
+    tier?: 0 | 1 | 2 | 3;
+    limit?: number;
+    formulas?: Record<string, WordFormulaTuple> | null;
+  } = {}
 ): IndexEntry[] {
   const q = query.trim().toLowerCase();
   const qFolded = foldDiacritics(q);
-  const { origin = 'All', tier = 0, limit = 40 } = options;
+  const { origin = 'All', tier = 0, limit = 40, formulas = null } = options;
 
   const isIpaQuery = q.startsWith('/') || /[ˈˌəɜɪɛæʃʒθðŋɔʊɑ]/.test(q);
   const cleanIpa = q.replace(/^\/|\/$/g, '');
@@ -266,6 +315,7 @@ export function searchLexicon(
   const exact: IndexEntry[] = [];
   const prefix: IndexEntry[] = [];
   const contains: IndexEntry[] = [];
+  const literalMatch: IndexEntry[] = [];
   const glossOrIpa: IndexEntry[] = [];
 
   for (let i = 0; i < core.index.length; i++) {
@@ -294,6 +344,13 @@ export function searchLexicon(
     } else if (e.id.includes(q)) {
       if (contains.length < limit) contains.push(e);
     } else if (
+      formulas &&
+      qFolded.length >= 3 &&
+      formulas[e.id] &&
+      foldDiacritics(formulas[e.id][0]).includes(qFolded)
+    ) {
+      if (literalMatch.length < limit) literalMatch.push(e);
+    } else if (
       e.shortGloss.toLowerCase().includes(q) ||
       e.rootIds.some((r) => r.toLowerCase().includes(q) || foldDiacritics(r).includes(qFolded))
     ) {
@@ -301,7 +358,7 @@ export function searchLexicon(
     }
   }
 
-  return [...exact, ...prefix, ...contains, ...glossOrIpa].slice(0, limit);
+  return [...exact, ...prefix, ...contains, ...literalMatch, ...glossOrIpa].slice(0, limit);
 }
 
 export function getDayIndex(date = new Date()): number {
@@ -351,10 +408,10 @@ export async function downloadFullOfflinePack(
   const shardCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-lexicon-shards-v1') : null;
   const coreCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-core-data-v1') : null;
 
-  // Also cache Tier B enrichment files so offline dossiers & games include attestations, cognates, formulas & doublets
+  // Also cache Tier B enrichment files so offline dossiers & games include attestations, cognates, formulas, doublets, nuances & quotes
   if (coreCacheStore) {
     await Promise.all(
-      ['attestations.json', 'cognates.json', 'formulas.json', 'doublets.json'].map(async (fname) => {
+      ['attestations.json', 'cognates.json', 'formulas.json', 'doublets.json', 'nuances.json', 'quotes.json'].map(async (fname) => {
         const url = dataUrl(fname);
         try {
           const res = await fetch(url);

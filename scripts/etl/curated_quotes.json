@@ -1,0 +1,1770 @@
+{
+  "metaphor": {
+    "text": "But the greatest thing by far is to be a master of metaphor. It is the one thing that cannot be learnt from others; and it is also a sign of genius, since a good metaphor implies an intuitive perception of the similarity in dissimilars.",
+    "author": "Aristotle, Poetics (tr. Ingram Bywater)"
+  },
+  "catharsis": {
+    "text": "Tragedy, then, is an imitation of an action that is serious, complete, and of a certain magnitude… through pity and fear effecting the proper purgation, or catharsis, of these emotions.",
+    "author": "Aristotle, Poetics"
+  },
+  "enigma": {
+    "text": "I cannot forecast to you the action of Russia. It is a riddle wrapped in a mystery inside an enigma: but perhaps there is a key.",
+    "author": "Winston Churchill, BBC broadcast (1939)"
+  },
+  "sublime": {
+    "text": "The sublime and the ridiculous are often so nearly related, that it is difficult to class them separately.",
+    "author": "Thomas Paine, The Age of Reason (1794)"
+  },
+  "verisimilitude": {
+    "text": "Merely corroborative detail, intended to give artistic verisimilitude to an otherwise bald and unconvincing narrative.",
+    "author": "W. S. Gilbert, The Mikado (1885)"
+  },
+  "equivocate": {
+    "text": "Faith, here’s an equivocator, that could swear in both the scales against either scale; who committed treason enough for God’s sake, yet could not equivocate to heaven.",
+    "author": "William Shakespeare, Macbeth (Act II, Scene 3)"
+  },
+  "luminous": {
+    "text": "Life is not a series of gig lamps symmetrically arranged; life is a luminous halo, a semi-transparent envelope surrounding us from the beginning of consciousness to the end.",
+    "author": "Virginia Woolf, Modern Fiction (1919)"
+  },
+  "cynic": {
+    "text": "What is a cynic? A man who knows the price of everything and the value of nothing.",
+    "author": "Oscar Wilde, Lady Windermere’s Fan (1892)"
+  },
+  "entropy": {
+    "text": "The law that entropy always increases holds, I think, the supreme position among the laws of Nature.",
+    "author": "Arthur Eddington, The Nature of the Physical World (1927)"
+  },
+  "predict": {
+    "text": "The best way to predict the future is to invent it.",
+    "author": "Alan Kay (1971)"
+  },
+  "contradict": {
+    "text": "Do I contradict myself? Very well then I contradict myself, (I am large, I contain multitudes.)",
+    "author": "Walt Whitman, Song of Myself (1855)"
+  },
+  "dictionary": {
+    "text": "Dictionaries are like watches: the worst is better than none, and the best cannot be expected to go quite true.",
+    "author": "Samuel Johnson, Letter to Francesco Sastres (1784)"
+  },
+  "serendipity": {
+    "text": "I once read a silly fairy tale, called The Three Princes of Serendip: as their Highnesses travelled, they were always making discoveries, by accidents and sagacity, of things which they were not in quest of… you must understand this is what I call serendipity.",
+    "author": "Horace Walpole, Letter to Horace Mann (1754)"
+  },
+  "melancholy": {
+    "text": "If there be a hell upon earth, it is to be found in a melancholy man’s heart.",
+    "author": "Robert Burton, The Anatomy of Melancholy (1621)"
+  },
+  "ambition": {
+    "text": "Ambition must be made to counteract ambition.",
+    "author": "James Madison, The Federalist No. 51 (1788)"
+  },
+  "multitudinous": {
+    "text": "Will all great Neptune’s ocean wash this blood clean from my hand? No, this my hand will rather the multitudinous seas incarnadine, making the green one red.",
+    "author": "William Shakespeare, Macbeth (Act II, Scene 2)"
+  },
+  "brevity": {
+    "text": "Therefore, since brevity is the soul of wit, and tediousness the limbs and outward flourishes, I will be brief.",
+    "author": "William Shakespeare, Hamlet (Act II, Scene 2)"
+  },
+  "conscience": {
+    "text": "Conscience and cowardice are really the same things, Basil. Conscience is the trade-name of the firm. That is all.",
+    "author": "Oscar Wilde, The Picture of Dorian Gray (1890)"
+  },
+  "calumny": {
+    "text": "Be thou as chaste as ice, as pure as snow, thou shalt not escape calumny.",
+    "author": "William Shakespeare, Hamlet (Act III, Scene 1)"
+  },
+  "prodigal": {
+    "text": "How prodigal the soul lends the tongue vows.",
+    "author": "William Shakespeare, Hamlet (Act I, Scene 3)"
+  },
+  "discretion": {
+    "text": "The better part of valour is discretion; in the which better part I have saved my life.",
+    "author": "William Shakespeare, Henry IV, Part 1 (Act V, Scene 4)"
+  },
+  "mercy": {
+    "text": "The quality of mercy is not strain’d, it droppeth as the gentle rain from heaven upon the place beneath.",
+    "author": "William Shakespeare, The Merchant of Venice (Act IV, Scene 1)"
+  },
+  "fortune": {
+    "text": "There is a tide in the affairs of men, which, taken at the flood, leads on to fortune.",
+    "author": "William Shakespeare, Julius Caesar (Act IV, Scene 3)"
+  },
+  "valiant": {
+    "text": "Cowards die many times before their deaths; the valiant never taste of death but once.",
+    "author": "William Shakespeare, Julius Caesar (Act II, Scene 2)"
+  },
+  "reputation": {
+    "text": "Reputation, reputation, reputation! O, I have lost my reputation! I have lost the immortal part of myself, and what remains is bestial.",
+    "author": "William Shakespeare, Othello (Act II, Scene 3)"
+  },
+  "jealousy": {
+    "text": "O, beware, my lord, of jealousy; it is the green-ey’d monster which doth mock the meat it feeds on.",
+    "author": "William Shakespeare, Othello (Act III, Scene 3)"
+  },
+  "adversity": {
+    "text": "Prosperity doth best discover vice, but adversity doth best discover virtue.",
+    "author": "Francis Bacon, Of Adversity (1625)"
+  },
+  "motley": {
+    "text": "Motley’s the only wear.",
+    "author": "William Shakespeare, As You Like It (Act II, Scene 7)"
+  },
+  "oblivion": {
+    "text": "Last scene of all, that ends this strange eventful history, is second childishness and mere oblivion, sans teeth, sans eyes, sans taste, sans everything.",
+    "author": "William Shakespeare, As You Like It (Act II, Scene 7)"
+  },
+  "auspicious": {
+    "text": "With an auspicious and a dropping eye, with mirth in funeral and with dirge in marriage, in equal scale weighing delight and dole.",
+    "author": "William Shakespeare, Hamlet (Act I, Scene 2)"
+  },
+  "insolence": {
+    "text": "For who would bear the whips and scorns of time, the oppressor’s wrong, the proud man’s contumely, the pangs of despised love, the law’s delay, the insolence of office.",
+    "author": "William Shakespeare, Hamlet (Act III, Scene 1)"
+  },
+  "contumely": {
+    "text": "For who would bear the whips and scorns of time, the oppressor’s wrong, the proud man’s contumely, the pangs of despised love, the law’s delay.",
+    "author": "William Shakespeare, Hamlet (Act III, Scene 1)"
+  },
+  "quintessence": {
+    "text": "What a piece of work is a man! How noble in reason! how infinite in faculty!… And yet, to me, what is this quintessence of dust?",
+    "author": "William Shakespeare, Hamlet (Act II, Scene 2)"
+  },
+  "paragon": {
+    "text": "The beauty of the world! the paragon of animals!",
+    "author": "William Shakespeare, Hamlet (Act II, Scene 2)"
+  },
+  "firmament": {
+    "text": "This brave o’erhanging firmament, this majestical roof fretted with golden fire, why, it appears no other thing to me than a foul and pestilent congregation of vapours.",
+    "author": "William Shakespeare, Hamlet (Act II, Scene 2)"
+  },
+  "pestilent": {
+    "text": "Why, it appears no other thing to me than a foul and pestilent congregation of vapours.",
+    "author": "William Shakespeare, Hamlet (Act II, Scene 2)"
+  },
+  "philosophy": {
+    "text": "There are more things in heaven and earth, Horatio, than are dreamt of in your philosophy.",
+    "author": "William Shakespeare, Hamlet (Act I, Scene 5)"
+  },
+  "apparel": {
+    "text": "Costly thy habit as thy purse can buy, but not express’d in fancy; rich, not gaudy; for the apparel oft proclaims the man.",
+    "author": "William Shakespeare, Hamlet (Act I, Scene 3)"
+  },
+  "censure": {
+    "text": "Censure is the tax a man pays to the public for being eminent.",
+    "author": "Jonathan Swift, Thoughts on Various Subjects (1711)"
+  },
+  "frailty": {
+    "text": "Frailty, thy name is woman!",
+    "author": "William Shakespeare, Hamlet (Act I, Scene 2)"
+  },
+  "discourse": {
+    "text": "Sure, he that made us with such large discourse, looking before and after, gave us not that capability and god-like reason to fust in us unused.",
+    "author": "William Shakespeare, Hamlet (Act IV, Scene 4)"
+  },
+  "sorrow": {
+    "text": "When sorrows come, they come not single spies, but in battalions.",
+    "author": "William Shakespeare, Hamlet (Act IV, Scene 5)"
+  },
+  "felicity": {
+    "text": "Absent thee from felicity awhile, and in this harsh world draw thy breath in pain, to tell my story.",
+    "author": "William Shakespeare, Hamlet (Act V, Scene 2)"
+  },
+  "fury": {
+    "text": "Life’s but a walking shadow, a poor player that struts and frets his hour upon the stage and then is heard no more: it is a tale told by an idiot, full of sound and fury, signifying nothing.",
+    "author": "William Shakespeare, Macbeth (Act V, Scene 5)"
+  },
+  "perilous": {
+    "text": "Charm’d magic casements, opening on the foam of perilous seas, in faery lands forlorn.",
+    "author": "John Keats, Ode to a Nightingale (1819)"
+  },
+  "ingratitude": {
+    "text": "Blow, blow, thou winter wind, thou art not so unkind as man’s ingratitude.",
+    "author": "William Shakespeare, As You Like It (Act II, Scene 7)"
+  },
+  "majesty": {
+    "text": "This royal throne of kings, this scepter’d isle, this earth of majesty, this seat of Mars, this other Eden, demi-paradise.",
+    "author": "William Shakespeare, Richard II (Act II, Scene 1)"
+  },
+  "harmony": {
+    "text": "How sweet the moonlight sleeps upon this bank! Here will we sit and let the sounds of music creep in our ears: soft stillness and the night become the touches of sweet harmony.",
+    "author": "William Shakespeare, The Merchant of Venice (Act V, Scene 1)"
+  },
+  "stratagem": {
+    "text": "The man that hath no music in himself, nor is not mov’d with concord of sweet sounds, is fit for treasons, stratagems, and spoils.",
+    "author": "William Shakespeare, The Merchant of Venice (Act V, Scene 1)"
+  },
+  "concord": {
+    "text": "The man that hath no music in himself, nor is not mov’d with concord of sweet sounds, is fit for treasons, stratagems, and spoils.",
+    "author": "William Shakespeare, The Merchant of Venice (Act V, Scene 1)"
+  },
+  "revel": {
+    "text": "Our revels now are ended. These our actors, as I foretold you, were all spirits and are melted into air, into thin air.",
+    "author": "William Shakespeare, The Tempest (Act IV, Scene 1)"
+  },
+  "fathom": {
+    "text": "Full fathom five thy father lies; of his bones are coral made; those are pearls that were his eyes.",
+    "author": "William Shakespeare, The Tempest (Act I, Scene 2)"
+  },
+  "impediment": {
+    "text": "Let me not to the marriage of true minds admit impediments. Love is not love which alters when it alteration finds.",
+    "author": "William Shakespeare, Sonnet 116"
+  },
+  "chronicle": {
+    "text": "They are the abstract and brief chronicles of the time.",
+    "author": "William Shakespeare, Hamlet (Act II, Scene 2)"
+  },
+  "remembrance": {
+    "text": "When to the sessions of sweet silent thought I summon up remembrance of things past, I sigh the lack of many a thing I sought.",
+    "author": "William Shakespeare, Sonnet 30"
+  },
+  "sovereign": {
+    "text": "Full many a glorious morning have I seen flatter the mountain-tops with sovereign eye.",
+    "author": "William Shakespeare, Sonnet 33"
+  },
+  "pandemonium": {
+    "text": "A solemn council forthwith to be held at Pandemonium, the high capital of Satan and his peers.",
+    "author": "John Milton, Paradise Lost (Book I, 1667)"
+  },
+  "chaos": {
+    "text": "I tell you: one must still have chaos in oneself to give birth to a dancing star.",
+    "author": "Friedrich Nietzsche, Thus Spoke Zarathustra (1883)"
+  },
+  "omnipotent": {
+    "text": "In adamantine chains and penal fire, who durst defy th’ Omnipotent to arms.",
+    "author": "John Milton, Paradise Lost (Book I, 1667)"
+  },
+  "courage": {
+    "text": "What though the field be lost? All is not lost—the unconquerable will, and study of revenge, immortal hate, and courage never to submit or yield.",
+    "author": "John Milton, Paradise Lost (Book I, 1667)"
+  },
+  "cloister": {
+    "text": "I cannot praise a fugitive and cloistered virtue, unexercised and unbreathed, that never sallies out and sees her adversary.",
+    "author": "John Milton, Areopagitica (1644)"
+  },
+  "fugitive": {
+    "text": "I cannot praise a fugitive and cloistered virtue, unexercised and unbreathed, that never sallies out and sees her adversary.",
+    "author": "John Milton, Areopagitica (1644)"
+  },
+  "adversary": {
+    "text": "I cannot praise a fugitive and cloistered virtue, unexercised and unbreathed, that never sallies out and sees her adversary.",
+    "author": "John Milton, Areopagitica (1644)"
+  },
+  "diligence": {
+    "text": "Some books are to be tasted, others to be swallowed, and some few to be chewed and digested; that is, some books are to be read only in parts; others to be read, but not curiously; and some few to be read wholly, and with diligence and attention.",
+    "author": "Francis Bacon, Of Studies (1625)"
+  },
+  "enterprise": {
+    "text": "He that hath wife and children hath given hostages to fortune; for they are impediments to great enterprises, either of virtue or mischief.",
+    "author": "Francis Bacon, Of Marriage and Single Life (1625)"
+  },
+  "solitary": {
+    "text": "No arts; no letters; no society; and which is worst of all, continual fear, and danger of violent death; and the life of man, solitary, poor, nasty, brutish, and short.",
+    "author": "Thomas Hobbes, Leviathan (1651)"
+  },
+  "continual": {
+    "text": "No arts; no letters; no society; and which is worst of all, continual fear, and danger of violent death.",
+    "author": "Thomas Hobbes, Leviathan (1651)"
+  },
+  "err": {
+    "text": "To err is human; to forgive, divine.",
+    "author": "Alexander Pope, An Essay on Criticism (1711)"
+  },
+  "eternal": {
+    "text": "Hope springs eternal in the human breast: Man never Is, but always To be blest.",
+    "author": "Alexander Pope, An Essay on Man (1733)"
+  },
+  "discord": {
+    "text": "All Nature is but Art, unknown to thee; All Chance, Direction, which thou canst not see; All Discord, Harmony not understood.",
+    "author": "Alexander Pope, An Essay on Man (1733)"
+  },
+  "satire": {
+    "text": "Satire is a sort of glass, wherein beholders do generally discover everybody’s face but their own.",
+    "author": "Jonathan Swift, The Battle of the Books (1704)"
+  },
+  "patriotism": {
+    "text": "Patriotism is the last refuge of a scoundrel.",
+    "author": "Samuel Johnson, in Boswell’s Life of Johnson (1775)"
+  },
+  "curiosity": {
+    "text": "Curiosity is one of the permanent and certain characteristics of a vigorous intellect.",
+    "author": "Samuel Johnson, The Rambler No. 103 (1751)"
+  },
+  "vigorous": {
+    "text": "Curiosity is one of the permanent and certain characteristics of a vigorous intellect.",
+    "author": "Samuel Johnson, The Rambler No. 103 (1751)"
+  },
+  "perseverance": {
+    "text": "Great works are performed not by strength, but by perseverance.",
+    "author": "Samuel Johnson, Rasselas (1759)"
+  },
+  "gratitude": {
+    "text": "I would maintain that thanks are the highest form of thought; and that gratitude is happiness doubled by wonder.",
+    "author": "G. K. Chesterton, A Short History of England (1917)"
+  },
+  "lexicographer": {
+    "text": "Lexicographer: a writer of dictionaries; a harmless drudge, that busies himself in tracing the original, and detailing the signification of words.",
+    "author": "Samuel Johnson, A Dictionary of the English Language (1755)"
+  },
+  "drudge": {
+    "text": "Lexicographer: a writer of dictionaries; a harmless drudge, that busies himself in tracing the original, and detailing the signification of words.",
+    "author": "Samuel Johnson, A Dictionary of the English Language (1755)"
+  },
+  "prejudice": {
+    "text": "Prejudice renders a man’s virtue his habit, and not a series of unconnected acts.",
+    "author": "Edmund Burke, Reflections on the Revolution in France (1790)"
+  },
+  "chivalry": {
+    "text": "But the age of chivalry is gone. That of sophisters, economists, and calculators, has succeeded; and the glory of Europe is extinguished for ever.",
+    "author": "Edmund Burke, Reflections on the Revolution in France (1790)"
+  },
+  "avarice": {
+    "text": "Poverty wants some, luxury many, and avarice all things.",
+    "author": "Abraham Cowley, Essays (1668, after Publilius Syrus)"
+  },
+  "custom": {
+    "text": "It is a custom more honour’d in the breach than the observance.",
+    "author": "William Shakespeare, Hamlet (Act I, Scene 4)"
+  },
+  "folly": {
+    "text": "History, which is, indeed, little more than the register of the crimes, follies, and misfortunes of mankind.",
+    "author": "Edward Gibbon, The Decline and Fall of the Roman Empire (1776)"
+  },
+  "tyranny": {
+    "text": "Tyranny, like hell, is not easily conquered; yet we have this consolation with us, that the harder the conflict, the more glorious the triumph.",
+    "author": "Thomas Paine, The American Crisis (1776)"
+  },
+  "consolation": {
+    "text": "Tyranny, like hell, is not easily conquered; yet we have this consolation with us, that the harder the conflict, the more glorious the triumph.",
+    "author": "Thomas Paine, The American Crisis (1776)"
+  },
+  "triumph": {
+    "text": "Yet we have this consolation with us, that the harder the conflict, the more glorious the triumph.",
+    "author": "Thomas Paine, The American Crisis (1776)"
+  },
+  "infamy": {
+    "text": "Yesterday, December 7, 1941—a date which will live in infamy—the United States of America was suddenly and deliberately attacked.",
+    "author": "Franklin D. Roosevelt, Address to Congress (1941)"
+  },
+  "infinity": {
+    "text": "To see a World in a Grain of Sand, and a Heaven in a Wild Flower, hold Infinity in the palm of your hand, and Eternity in an hour.",
+    "author": "William Blake, Auguries of Innocence (c. 1803)"
+  },
+  "symmetry": {
+    "text": "Tyger Tyger, burning bright, in the forests of the night; what immortal hand or eye, could frame thy fearful symmetry?",
+    "author": "William Blake, Songs of Experience (1794)"
+  },
+  "spontaneous": {
+    "text": "Poetry is the spontaneous overflow of powerful feelings: it takes its origin from emotion recollected in tranquillity.",
+    "author": "William Wordsworth, Preface to Lyrical Ballads (1800)"
+  },
+  "bliss": {
+    "text": "Bliss was it in that dawn to be alive, but to be young was very heaven!",
+    "author": "William Wordsworth, The Prelude (1805)"
+  },
+  "lonely": {
+    "text": "I wandered lonely as a cloud that floats on high o’er vales and hills.",
+    "author": "William Wordsworth, Poems, in Two Volumes (1807)"
+  },
+  "albatross": {
+    "text": "Instead of the cross, the Albatross about my neck was hung.",
+    "author": "Samuel Taylor Coleridge, The Rime of the Ancient Mariner (1798)"
+  },
+  "cavern": {
+    "text": "Where Alph, the sacred river, ran through caverns measureless to man down to a sunless sea.",
+    "author": "Samuel Taylor Coleridge, Kubla Khan (1816)"
+  },
+  "abyss": {
+    "text": "He who fights with monsters should look to it that he himself does not become a monster. And if you gaze long into an abyss, the abyss also gazes into you.",
+    "author": "Friedrich Nietzsche, Beyond Good and Evil (1886)"
+  },
+  "despair": {
+    "text": "It was the spring of hope, it was the winter of despair, we had everything before us, we had nothing before us.",
+    "author": "Charles Dickens, A Tale of Two Cities (1859)"
+  },
+  "colossal": {
+    "text": "Nothing beside remains. Round the decay of that colossal Wreck, boundless and bare, the lone and level sands stretch far away.",
+    "author": "Percy Bysshe Shelley, Ozymandias (1818)"
+  },
+  "boundless": {
+    "text": "Round the decay of that colossal Wreck, boundless and bare, the lone and level sands stretch far away.",
+    "author": "Percy Bysshe Shelley, Ozymandias (1818)"
+  },
+  "visage": {
+    "text": "Half sunk a shattered visage lies, whose frown, and wrinkled lip, and sneer of cold command, tell that its sculptor well those passions read.",
+    "author": "Percy Bysshe Shelley, Ozymandias (1818)"
+  },
+  "melody": {
+    "text": "Heard melodies are sweet, but those unheard are sweeter; therefore, ye soft pipes, play on.",
+    "author": "John Keats, Ode on a Grecian Urn (1819)"
+  },
+  "drowsy": {
+    "text": "My heart aches, and a drowsy numbness pains my sense, as though of hemlock I had drunk.",
+    "author": "John Keats, Ode to a Nightingale (1819)"
+  },
+  "hemlock": {
+    "text": "My heart aches, and a drowsy numbness pains my sense, as though of hemlock I had drunk.",
+    "author": "John Keats, Ode to a Nightingale (1819)"
+  },
+  "forlorn": {
+    "text": "Forlorn! the very word is like a bell to toll me back from thee to my sole self!",
+    "author": "John Keats, Ode to a Nightingale (1819)"
+  },
+  "mellow": {
+    "text": "Season of mists and mellow fruitfulness, close bosom-friend of the maturing sun.",
+    "author": "John Keats, To Autumn (1819)"
+  },
+  "aspect": {
+    "text": "She walks in beauty, like the night of cloudless climes and starry skies; and all that’s best of dark and bright meet in her aspect and her eyes.",
+    "author": "Lord Byron, She Walks in Beauty (1814)"
+  },
+  "eloquent": {
+    "text": "And on that cheek, and o’er that brow, so soft, so calm, yet eloquent, the smiles that win, the tints that glow, but tell of days in goodness spent.",
+    "author": "Lord Byron, She Walks in Beauty (1814)"
+  },
+  "pathless": {
+    "text": "There is a pleasure in the pathless woods, there is a rapture on the lonely shore, there is society, where none intrudes, by the deep Sea, and music in its roar.",
+    "author": "Lord Byron, Childe Harold’s Pilgrimage (1818)"
+  },
+  "rapture": {
+    "text": "That’s the wise thrush; he sings each song twice over, lest you should think he never could recapture the first fine careless rapture!",
+    "author": "Robert Browning, Home-Thoughts, from Abroad (1845)"
+  },
+  "universally": {
+    "text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
+    "author": "Jane Austen, Pride and Prejudice (1813)"
+  },
+  "tolerable": {
+    "text": "She is tolerable; but not handsome enough to tempt me.",
+    "author": "Jane Austen, Pride and Prejudice (1813)"
+  },
+  "vanity": {
+    "text": "Vanity and pride are different things, though the words are often used synonymously. A person may be proud without being vain. Pride relates more to our opinion of ourselves, vanity to what we would have others think of us.",
+    "author": "Jane Austen, Pride and Prejudice (1813)"
+  },
+  "catastrophe": {
+    "text": "How can I describe my emotions at this catastrophe, or how delineate the wretch whom with such infinite pains and care I had endeavoured to form?",
+    "author": "Mary Shelley, Frankenstein (1818)"
+  },
+  "wretch": {
+    "text": "How can I describe my emotions at this catastrophe, or how delineate the wretch whom with such infinite pains and care I had endeavoured to form?",
+    "author": "Mary Shelley, Frankenstein (1818)"
+  },
+  "epoch": {
+    "text": "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity.",
+    "author": "Charles Dickens, A Tale of Two Cities (1859)"
+  },
+  "incredulity": {
+    "text": "It was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of Darkness.",
+    "author": "Charles Dickens, A Tale of Two Cities (1859)"
+  },
+  "squirrel": {
+    "text": "If we had a keen vision and feeling of all ordinary human life, it would be like hearing the grass grow and the squirrel’s heart beat, and we should die of that roar which lies on the other side of silence.",
+    "author": "George Eliot, Middlemarch (1871)"
+  },
+  "silence": {
+    "text": "If we had a keen vision and feeling of all ordinary human life, it would be like hearing the grass grow and the squirrel’s heart beat, and we should die of that roar which lies on the other side of silence.",
+    "author": "George Eliot, Middlemarch (1871)"
+  },
+  "strive": {
+    "text": "Made weak by time and fate, but strong in will to strive, to seek, to find, and not to yield.",
+    "author": "Alfred, Lord Tennyson, Ulysses (1842)"
+  },
+  "yield": {
+    "text": "To strive, to seek, to find, and not to yield.",
+    "author": "Alfred, Lord Tennyson, Ulysses (1842)"
+  },
+  "gutter": {
+    "text": "We are all in the gutter, but some of us are looking at the stars.",
+    "author": "Oscar Wilde, Lady Windermere’s Fan (1892)"
+  },
+  "experience": {
+    "text": "Experience is the name everyone gives to their mistakes.",
+    "author": "Oscar Wilde, Lady Windermere’s Fan (1892)"
+  },
+  "scandal": {
+    "text": "Gossip is charming! History is merely gossip. But scandal is gossip made tedious by morality.",
+    "author": "Oscar Wilde, Lady Windermere’s Fan (1892)"
+  },
+  "hypocrisy": {
+    "text": "Hypocrisy is the homage which vice pays to virtue.",
+    "author": "François de La Rochefoucauld, Maxims (1665)"
+  },
+  "homage": {
+    "text": "Hypocrisy is the homage which vice pays to virtue.",
+    "author": "François de La Rochefoucauld, Maxims (1665)"
+  },
+  "sincerity": {
+    "text": "A little sincerity is a dangerous thing, and a great deal of it is absolutely fatal.",
+    "author": "Oscar Wilde, The Critic as Artist (1891)"
+  },
+  "absurd": {
+    "text": "A sentimentalist is a man who sees an absurd value in everything, and doesn’t know the market price of any single thing.",
+    "author": "Oscar Wilde, Lady Windermere’s Fan (1892)"
+  },
+  "earnest": {
+    "text": "I’ve now realised for the first time in my life the vital Importance of Being Earnest.",
+    "author": "Oscar Wilde, The Importance of Being Earnest (1895)"
+  },
+  "vital": {
+    "text": "I’ve now realised for the first time in my life the vital Importance of Being Earnest.",
+    "author": "Oscar Wilde, The Importance of Being Earnest (1895)"
+  },
+  "paradox": {
+    "text": "Well, the way of paradoxes is the way of truth. To test Reality we must see it on the tight-rope.",
+    "author": "Oscar Wilde, The Picture of Dorian Gray (1890)"
+  },
+  "caprice": {
+    "text": "The difference between a caprice and a lifelong passion is that the caprice lasts a little longer.",
+    "author": "Oscar Wilde, The Picture of Dorian Gray (1890)"
+  },
+  "scornful": {
+    "text": "‘When I use a word,’ Humpty Dumpty said in rather a scornful tone, ‘it means just what I choose it to mean—neither more nor less.’",
+    "author": "Lewis Carroll, Through the Looking-Glass (1871)"
+  },
+  "impossible": {
+    "text": "Why, sometimes I’ve believed as many as six impossible things before breakfast.",
+    "author": "Lewis Carroll, Through the Looking-Glass (1871)"
+  },
+  "horror": {
+    "text": "He cried in a whisper at some image, at some vision—he cried out twice, a cry that was no more than a breath: ‘The horror! The horror!’",
+    "author": "Joseph Conrad, Heart of Darkness (1899)"
+  },
+  "consistency": {
+    "text": "A foolish consistency is the hobgoblin of little minds, adored by little statesmen and philosophers and divines.",
+    "author": "Ralph Waldo Emerson, Self-Reliance (1841)"
+  },
+  "imitation": {
+    "text": "Envy is ignorance; imitation is suicide.",
+    "author": "Ralph Waldo Emerson, Self-Reliance (1841)"
+  },
+  "nonconformist": {
+    "text": "Whoso would be a man must be a nonconformist.",
+    "author": "Ralph Waldo Emerson, Self-Reliance (1841)"
+  },
+  "fossil": {
+    "text": "Language is fossil poetry. As the limestone of the continent consists of infinite masses of the shells of animalcules, so language is made up of images, or tropes, which now, in their secondary use, have long ceased to remind us of their poetic origin.",
+    "author": "Ralph Waldo Emerson, The Poet (1844)"
+  },
+  "enthusiasm": {
+    "text": "Nothing great was ever achieved without enthusiasm.",
+    "author": "Ralph Waldo Emerson, Circles (1841)"
+  },
+  "desperation": {
+    "text": "The mass of men lead lives of quiet desperation.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "superfluous": {
+    "text": "Superfluous wealth can buy superfluities only. Money is not required to buy one necessity of the soul.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "simplify": {
+    "text": "Our life is frittered away by detail. Simplify, simplify.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "dawn": {
+    "text": "Only that day dawns to which we are awake. There is more day to dawn. The sun is but a morning star.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "malice": {
+    "text": "With malice toward none; with charity for all; with firmness in the right, as God gives us to see the right, let us strive on to finish the work we are in.",
+    "author": "Abraham Lincoln, Second Inaugural Address (1865)"
+  },
+  "charity": {
+    "text": "With malice toward none; with charity for all; with firmness in the right, as God gives us to see the right, let us strive on to finish the work we are in.",
+    "author": "Abraham Lincoln, Second Inaugural Address (1865)"
+  },
+  "consecrate": {
+    "text": "But, in a larger sense, we can not dedicate—we can not consecrate—we can not hallow—this ground.",
+    "author": "Abraham Lincoln, Gettysburg Address (1863)"
+  },
+  "perish": {
+    "text": "That government of the people, by the people, for the people, shall not perish from the earth.",
+    "author": "Abraham Lincoln, Gettysburg Address (1863)"
+  },
+  "proposition": {
+    "text": "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.",
+    "author": "Abraham Lincoln, Gettysburg Address (1863)"
+  },
+  "liberty": {
+    "text": "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.",
+    "author": "Abraham Lincoln, Gettysburg Address (1863)"
+  },
+  "dreary": {
+    "text": "Once upon a midnight dreary, while I pondered, weak and weary, over many a quaint and curious volume of forgotten lore.",
+    "author": "Edgar Allan Poe, The Raven (1845)"
+  },
+  "lore": {
+    "text": "Once upon a midnight dreary, while I pondered, weak and weary, over many a quaint and curious volume of forgotten lore.",
+    "author": "Edgar Allan Poe, The Raven (1845)"
+  },
+  "quaint": {
+    "text": "While I pondered, weak and weary, over many a quaint and curious volume of forgotten lore.",
+    "author": "Edgar Allan Poe, The Raven (1845)"
+  },
+  "ominous": {
+    "text": "What this grim, ungainly, ghastly, gaunt, and ominous bird of yore meant in croaking ‘Nevermore.’",
+    "author": "Edgar Allan Poe, The Raven (1845)"
+  },
+  "ghastly": {
+    "text": "What this grim, ungainly, ghastly, gaunt, and ominous bird of yore meant in croaking ‘Nevermore.’",
+    "author": "Edgar Allan Poe, The Raven (1845)"
+  },
+  "gaunt": {
+    "text": "What this grim, ungainly, ghastly, gaunt, and ominous bird of yore meant in croaking ‘Nevermore.’",
+    "author": "Edgar Allan Poe, The Raven (1845)"
+  },
+  "respite": {
+    "text": "Respite—respite and nepenthe from thy memories of Lenore; quaff, oh quaff this kind nepenthe and forget this lost Lenore!",
+    "author": "Edgar Allan Poe, The Raven (1845)"
+  },
+  "insufferable": {
+    "text": "During the whole of a dull, dark, and soundless day in the autumn of the year, when the clouds hung oppressively low in the heavens… a sense of insufferable gloom pervaded my spirit.",
+    "author": "Edgar Allan Poe, The Fall of the House of Usher (1839)"
+  },
+  "impunity": {
+    "text": "The thousand injuries of Fortunato I had borne as I best could, but when he ventured upon insult I vowed revenge… I must not only punish, but punish with impunity.",
+    "author": "Edgar Allan Poe, The Cask of Amontillado (1846)"
+  },
+  "multitude": {
+    "text": "Do I contradict myself? Very well then I contradict myself, (I am large, I contain multitudes.)",
+    "author": "Walt Whitman, Song of Myself (1855)"
+  },
+  "barbaric": {
+    "text": "I sound my barbaric yawp over the roofs of the world.",
+    "author": "Walt Whitman, Song of Myself (1855)"
+  },
+  "gale": {
+    "text": "And sweetest — in the Gale — is heard — and sore must be the storm — that could abash the little Bird that kept so many warm —",
+    "author": "Emily Dickinson, Poem 314 (c. 1861)"
+  },
+  "abash": {
+    "text": "And sore must be the storm — that could abash the little Bird that kept so many warm —",
+    "author": "Emily Dickinson, Poem 314 (c. 1861)"
+  },
+  "slant": {
+    "text": "Tell all the truth but tell it slant — Success in Circuit lies — Too bright for our infirm Delight the Truth’s superb surprise.",
+    "author": "Emily Dickinson, Poem 1263 (c. 1872)"
+  },
+  "circuit": {
+    "text": "Tell all the truth but tell it slant — Success in Circuit lies.",
+    "author": "Emily Dickinson, Poem 1263 (c. 1872)"
+  },
+  "infirm": {
+    "text": "Too bright for our infirm Delight the Truth’s superb surprise.",
+    "author": "Emily Dickinson, Poem 1263 (c. 1872)"
+  },
+  "immortality": {
+    "text": "Because I could not stop for Death – He kindly stopped for me – The Carriage held but just Ourselves – And Immortality.",
+    "author": "Emily Dickinson, Poem 479 (c. 1862)"
+  },
+  "civility": {
+    "text": "We slowly drove – He knew no haste And I had put away My labor and my leisure too, For His Civility –",
+    "author": "Emily Dickinson, Poem 479 (c. 1862)"
+  },
+  "inebriate": {
+    "text": "Inebriate of Air – am I – And Debauchee of Dew – Reeling – thro’ endless summer days – From inns of Molten Blue –",
+    "author": "Emily Dickinson, Poem 207 (1861)"
+  },
+  "lightning": {
+    "text": "The difference between the almost right word and the right word is really a large matter—’tis the difference between the lightning-bug and the lightning.",
+    "author": "Mark Twain, Letter to George Bainton (1888)"
+  },
+  "exaggeration": {
+    "text": "The report of my death was an exaggeration.",
+    "author": "Mark Twain, New York Journal (1897)"
+  },
+  "concede": {
+    "text": "Power concedes nothing without a demand. It never did and it never will.",
+    "author": "Frederick Douglass, West India Emancipation Speech (1857)"
+  },
+  "grandeur": {
+    "text": "There is grandeur in this view of life, with its several powers, having been originally breathed into a few forms or into one; and that, whilst this planet has gone cycling on according to the fixed law of gravity, from so simple a beginning endless forms most beautiful and most wonderful have been, and are being, evolved.",
+    "author": "Charles Darwin, On the Origin of Species (1859)"
+  },
+  "gravity": {
+    "text": "Whilst this planet has gone cycling on according to the fixed law of gravity, from so simple a beginning endless forms most beautiful and most wonderful have been, and are being, evolved.",
+    "author": "Charles Darwin, On the Origin of Species (1859)"
+  },
+  "evolve": {
+    "text": "From so simple a beginning endless forms most beautiful and most wonderful have been, and are being, evolved.",
+    "author": "Charles Darwin, On the Origin of Species (1859)"
+  },
+  "entangle": {
+    "text": "Peace, commerce, and honest friendship with all nations—entangling alliances with none.",
+    "author": "Thomas Jefferson, First Inaugural Address (1801)"
+  },
+  "contemplate": {
+    "text": "It is interesting to contemplate an entangled bank, clothed with many plants of many kinds, with birds singing on the bushes.",
+    "author": "Charles Darwin, On the Origin of Species (1859)"
+  },
+  "eccentric": {
+    "text": "Precisely because the tyranny of opinion is such as to make eccentricity a reproach, it is desirable, in order to break through that tyranny, that people should be eccentric.",
+    "author": "John Stuart Mill, On Liberty (1859)"
+  },
+  "stifle": {
+    "text": "We can never be sure that the opinion we are endeavouring to stifle is a false opinion; and if we were sure, stifling it would be an evil still.",
+    "author": "John Stuart Mill, On Liberty (1859)"
+  },
+  "benevolence": {
+    "text": "It is not from the benevolence of the butcher, the brewer, or the baker, that we expect our dinner, but from their regard to their own interest.",
+    "author": "Adam Smith, The Wealth of Nations (1776)"
+  },
+  "wonder": {
+    "text": "O, wonder! How many goodly creatures are there here! How beauteous mankind is! O brave new world, that has such people in ’t!",
+    "author": "William Shakespeare, The Tempest (Act V, Scene 1)"
+  },
+  "habit": {
+    "text": "Habit is habit, and not to be flung out of the window by any man, but coaxed downstairs a step at a time.",
+    "author": "Mark Twain, Pudd’nhead Wilson (1894)"
+  },
+  "temperate": {
+    "text": "We become just by doing just acts, temperate by doing temperate acts, brave by doing brave acts.",
+    "author": "Aristotle, Nicomachean Ethics (Book II)"
+  },
+  "citadel": {
+    "text": "Remember that your ruling reason becomes unconquerable when it withdraws into itself and rests content in doing nothing it does not will to do; therefore a mind free from passions is a citadel.",
+    "author": "Marcus Aurelius, Meditations (Book VIII, 48)"
+  },
+  "ephemeral": {
+    "text": "How ephemeral are both the one who remembers and what is remembered!",
+    "author": "Marcus Aurelius, Meditations (Book IV, 35)"
+  },
+  "obstacle": {
+    "text": "The impediment to action advances action. What stands in the way becomes the way. The mind adapts and converts to its own purposes the obstacle to our acting.",
+    "author": "Marcus Aurelius, Meditations (Book V, 20)"
+  },
+  "retreat": {
+    "text": "Nowhere can man find a quieter or more untroubled retreat than in his own soul.",
+    "author": "Marcus Aurelius, Meditations (Book IV, 3)"
+  },
+  "island": {
+    "text": "No man is an island, entire of itself; every man is a piece of the continent, a part of the main.",
+    "author": "John Donne, Devotions upon Emergent Occasions (1624)"
+  },
+  "continent": {
+    "text": "No man is an island, entire of itself; every man is a piece of the continent, a part of the main.",
+    "author": "John Donne, Devotions upon Emergent Occasions (1624)"
+  },
+  "diminish": {
+    "text": "Any man’s death diminishes me, because I am involved in mankind; and therefore never send to know for whom the bell tolls; it tolls for thee.",
+    "author": "John Donne, Devotions upon Emergent Occasions (1624)"
+  },
+  "chariot": {
+    "text": "But at my back I always hear Time’s wingèd chariot hurrying near; and yonder all before us lie deserts of vast eternity.",
+    "author": "Andrew Marvell, To His Coy Mistress (1681)"
+  },
+  "eternity": {
+    "text": "But at my back I always hear Time’s wingèd chariot hurrying near; and yonder all before us lie deserts of vast eternity.",
+    "author": "Andrew Marvell, To His Coy Mistress (1681)"
+  },
+  "sluggard": {
+    "text": "Go to the ant, thou sluggard; consider her ways, and be wise.",
+    "author": "Proverbs 6:6 (King James Version, 1611)"
+  },
+  "season": {
+    "text": "To every thing there is a season, and a time to every purpose under the heaven.",
+    "author": "Ecclesiastes 3:1 (King James Version, 1611)"
+  },
+  "leviathan": {
+    "text": "Canst thou draw out leviathan with an hook? or his tongue with a cord which thou lettest down?",
+    "author": "Job 41:1 (King James Version, 1611)"
+  },
+  "behemoth": {
+    "text": "Behold now behemoth, which I made with thee; he eateth grass as an ox.",
+    "author": "Job 40:15 (King James Version, 1611)"
+  },
+  "shibboleth": {
+    "text": "Then said they unto him, Say now Shibboleth: and he said Sibboleth: for he could not frame to pronounce it right.",
+    "author": "Judges 12:6 (King James Version, 1611)"
+  },
+  "wrath": {
+    "text": "A soft answer turneth away wrath: but grievous words stir up anger.",
+    "author": "Proverbs 15:1 (King James Version, 1611)"
+  },
+  "grievous": {
+    "text": "A soft answer turneth away wrath: but grievous words stir up anger.",
+    "author": "Proverbs 15:1 (King James Version, 1611)"
+  },
+  "manifold": {
+    "text": "O Lord, how manifold are thy works! in wisdom hast thou made them all: the earth is full of thy riches.",
+    "author": "Psalm 104:24 (King James Version, 1611)"
+  },
+  "pearl": {
+    "text": "Neither cast ye your pearls before swine, lest they trample them under their feet, and turn again and rend you.",
+    "author": "Matthew 7:6 (King James Version, 1611)"
+  },
+  "mote": {
+    "text": "And why beholdest thou the mote that is in thy brother’s eye, but considerest not the beam that is in thine own eye?",
+    "author": "Matthew 7:3 (King James Version, 1611)"
+  },
+  "cymbal": {
+    "text": "Though I speak with the tongues of men and of angels, and have not charity, I am become as sounding brass, or a tinkling cymbal.",
+    "author": "1 Corinthians 13:1 (King James Version, 1611)"
+  },
+  "magnanimity": {
+    "text": "In War: Resolution. In Defeat: Defiance. In Victory: Magnanimity. In Peace: Goodwill.",
+    "author": "Winston Churchill, The Second World War (1948)"
+  },
+  "defiance": {
+    "text": "In War: Resolution. In Defeat: Defiance. In Victory: Magnanimity. In Peace: Goodwill.",
+    "author": "Winston Churchill, The Second World War (1948)"
+  },
+  "surrender": {
+    "text": "We shall fight on the beaches, we shall fight on the landing grounds, we shall fight in the fields and in the streets, we shall fight in the hills; we shall never surrender.",
+    "author": "Winston Churchill, Speech to the House of Commons (1940)"
+  },
+  "relentless": {
+    "text": "Down—steadily down it crept. Down—certainly, relentlessly down!",
+    "author": "Edgar Allan Poe, The Pit and the Pendulum (1842)"
+  },
+  "spleen": {
+    "text": "Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul… it is a way I have of driving off the spleen and regulating the circulation.",
+    "author": "Herman Melville, Moby-Dick (1851)"
+  },
+  "circulation": {
+    "text": "It is a way I have of driving off the spleen and regulating the circulation.",
+    "author": "Herman Melville, Moby-Dick (1851)"
+  },
+  "prefer": {
+    "text": "I would prefer not to.",
+    "author": "Herman Melville, Bartleby, the Scrivener (1853)"
+  },
+  "ceaseless": {
+    "text": "So we beat on, boats against the current, borne back ceaselessly into the past.",
+    "author": "F. Scott Fitzgerald, The Great Gatsby (1925)"
+  },
+  "aesthetic": {
+    "text": "For a transitory enchanted moment man must have held his breath in the presence of this continent, compelled into an aesthetic contemplation he neither understood nor desired.",
+    "author": "F. Scott Fitzgerald, The Great Gatsby (1925)"
+  },
+  "commensurate": {
+    "text": "Face to face for the last time in history with something commensurate to his capacity for wonder.",
+    "author": "F. Scott Fitzgerald, The Great Gatsby (1925)"
+  },
+  "diverge": {
+    "text": "Two roads diverged in a wood, and I— I took the one less traveled by, and that has made all the difference.",
+    "author": "Robert Frost, The Road Not Taken (1916)"
+  },
+  "promise": {
+    "text": "The woods are lovely, dark and deep, but I have promises to keep, and miles to go before I sleep.",
+    "author": "Robert Frost, Stopping by Woods on a Snowy Evening (1923)"
+  },
+  "anarchy": {
+    "text": "Things fall apart; the centre cannot hold; mere anarchy is loosed upon the world.",
+    "author": "W. B. Yeats, The Second Coming (1920)"
+  },
+  "conviction": {
+    "text": "The best lack all conviction, while the worst are full of passionate intensity.",
+    "author": "W. B. Yeats, The Second Coming (1920)"
+  },
+  "passionate": {
+    "text": "The best lack all conviction, while the worst are full of passionate intensity.",
+    "author": "W. B. Yeats, The Second Coming (1920)"
+  },
+  "slouch": {
+    "text": "And what rough beast, its hour come round at last, slouches towards Bethlehem to be born?",
+    "author": "W. B. Yeats, The Second Coming (1920)"
+  },
+  "lilac": {
+    "text": "April is the cruellest month, breeding lilacs out of the dead land, mixing memory and desire, stirring dull roots with spring rain.",
+    "author": "T. S. Eliot, The Waste Land (1922)"
+  },
+  "revision": {
+    "text": "In a minute there is time for decisions and revisions which a minute will reverse.",
+    "author": "T. S. Eliot, The Love Song of J. Alfred Prufrock (1915)"
+  },
+  "incense": {
+    "text": "I cannot see what flowers are at my feet, nor what soft incense hangs upon the boughs, but, in embalmed darkness, guess each sweet.",
+    "author": "John Keats, Ode to a Nightingale (1819)"
+  },
+  "requiem": {
+    "text": "Still wouldst thou sing, and I have ears in vain— to thy high requiem become a sod.",
+    "author": "John Keats, Ode to a Nightingale (1819)"
+  },
+  "immortal": {
+    "text": "Thou wast not born for death, immortal Bird! No hungry generations tread thee down.",
+    "author": "John Keats, Ode to a Nightingale (1819)"
+  },
+  "foster": {
+    "text": "Thou still unravish’d bride of quietness, thou foster-child of silence and slow time.",
+    "author": "John Keats, Ode on a Grecian Urn (1819)"
+  },
+  "pastoral": {
+    "text": "Cold Pastoral! When old age shall this generation waste, thou shalt remain, in midst of other woe than ours, a friend to man.",
+    "author": "John Keats, Ode on a Grecian Urn (1819)"
+  },
+  "desolate": {
+    "text": "What little town by river or sea shore, or mountain-built with peaceful citadel, is emptied of this folk, this pious morn? And, little town, thy streets for evermore will silent be; and not a soul to tell why thou art desolate, can e’er return.",
+    "author": "John Keats, Ode on a Grecian Urn (1819)"
+  },
+  "pious": {
+    "text": "What little town by river or sea shore, or mountain-built with peaceful citadel, is emptied of this folk, this pious morn?",
+    "author": "John Keats, Ode on a Grecian Urn (1819)"
+  },
+  "surmise": {
+    "text": "Then felt I like some watcher of the skies when a new planet swims into his ken; or like stout Cortez when with eagle eyes he star’d at the Pacific—and all his men look’d at each other with a wild surmise—silent, upon a peak in Darien.",
+    "author": "John Keats, On First Looking into Chapman’s Homer (1816)"
+  },
+  "ken": {
+    "text": "Then felt I like some watcher of the skies when a new planet swims into his ken.",
+    "author": "John Keats, On First Looking into Chapman’s Homer (1816)"
+  },
+  "realm": {
+    "text": "Much have I travell’d in the realms of gold, and many goodly states and kingdoms seen.",
+    "author": "John Keats, On First Looking into Chapman’s Homer (1816)"
+  },
+  "demesne": {
+    "text": "Oft of one wide expanse had I been told that deep-brow’d Homer ruled as his demesne.",
+    "author": "John Keats, On First Looking into Chapman’s Homer (1816)"
+  },
+  "loiter": {
+    "text": "O what can ail thee, knight-at-arms, alone and palely loitering? The sedge has withered from the lake, and no birds sing.",
+    "author": "John Keats, La Belle Dame sans Merci (1819)"
+  },
+  "sedge": {
+    "text": "The sedge has withered from the lake, and no birds sing.",
+    "author": "John Keats, La Belle Dame sans Merci (1819)"
+  },
+  "sojourn": {
+    "text": "And this is why I sojourn here, alone and palely loitering, though the sedge is withered from the lake, and no birds sing.",
+    "author": "John Keats, La Belle Dame sans Merci (1819)"
+  },
+  "haggard": {
+    "text": "O what can ail thee, knight-at-arms, so haggard and so woe-begone?",
+    "author": "John Keats, La Belle Dame sans Merci (1819)"
+  },
+  "pestilence": {
+    "text": "O wild West Wind, thou breath of Autumn’s being, thou, from whose unseen presence the leaves dead are driven, like ghosts from an enchanter fleeing, yellow, and black, and pale, and hectic red, pestilence-stricken multitudes.",
+    "author": "Percy Bysshe Shelley, Ode to the West Wind (1819)"
+  },
+  "hectic": {
+    "text": "Yellow, and black, and pale, and hectic red, pestilence-stricken multitudes.",
+    "author": "Percy Bysshe Shelley, Ode to the West Wind (1819)"
+  },
+  "clarion": {
+    "text": "Thine azure sister of the Spring shall blow her clarion o’er the dreaming earth.",
+    "author": "Percy Bysshe Shelley, Ode to the West Wind (1819)"
+  },
+  "azure": {
+    "text": "Thine azure sister of the Spring shall blow her clarion o’er the dreaming earth.",
+    "author": "Percy Bysshe Shelley, Ode to the West Wind (1819)"
+  },
+  "prophecy": {
+    "text": "Be through my lips to unawakened earth the trumpet of a prophecy! O Wind, if Winter comes, can Spring be far behind?",
+    "author": "Percy Bysshe Shelley, Ode to the West Wind (1819)"
+  },
+  "hearth": {
+    "text": "Scatter, as from an unextinguished hearth ashes and sparks, my words among mankind!",
+    "author": "Percy Bysshe Shelley, Ode to the West Wind (1819)"
+  },
+  "blithe": {
+    "text": "Hail to thee, blithe Spirit! Bird thou never wert, that from Heaven, or near it, pourest thy full heart in profuse strains of unpremeditated art.",
+    "author": "Percy Bysshe Shelley, To a Skylark (1820)"
+  },
+  "profuse": {
+    "text": "Hail to thee, blithe Spirit! Bird thou never wert, that from Heaven, or near it, pourest thy full heart in profuse strains of unpremeditated art.",
+    "author": "Percy Bysshe Shelley, To a Skylark (1820)"
+  },
+  "satiety": {
+    "text": "Thou lovest—but ne’er knew love’s sad satiety.",
+    "author": "Percy Bysshe Shelley, To a Skylark (1820)"
+  },
+  "harmonious": {
+    "text": "Teach me half the gladness that thy brain must know, such harmonious madness from my lips would flow, the world should listen then—as I am listening now.",
+    "author": "Percy Bysshe Shelley, To a Skylark (1820)"
+  },
+  "counterfeit": {
+    "text": "To die, is to be a counterfeit; for he is but the counterfeit of a man who hath not the life of a man.",
+    "author": "William Shakespeare, Henry IV, Part 1 (Act V, Scene 4)"
+  },
+  "indifferent": {
+    "text": "The worst sin towards our fellow creatures is not to hate them, but to be indifferent to them: that’s the essence of inhumanity.",
+    "author": "George Bernard Shaw, The Devil’s Disciple (1897)"
+  },
+  "unreasonable": {
+    "text": "The reasonable man adapts himself to the world: the unreasonable one persists in trying to adapt the world to himself. Therefore all progress depends on the unreasonable man.",
+    "author": "George Bernard Shaw, Man and Superman (1903)"
+  },
+  "bog": {
+    "text": "How dreary – to be – Somebody! How public – like a Frog – to tell one’s name – the livelong June – to an admiring Bog!",
+    "author": "Emily Dickinson, Poem 260 (c. 1861)"
+  },
+  "surgeon": {
+    "text": "Surgeons must be very careful When they take the knife! Underneath their fine incisions Stirs the Culprit—Life!",
+    "author": "Emily Dickinson, Poem 156 (c. 1859)"
+  },
+  "incision": {
+    "text": "Surgeons must be very careful When they take the knife! Underneath their fine incisions Stirs the Culprit—Life!",
+    "author": "Emily Dickinson, Poem 156 (c. 1859)"
+  },
+  "frigate": {
+    "text": "There is no Frigate like a Book To take us Lands away Nor any Coursers like a Page Of prancing Poetry –",
+    "author": "Emily Dickinson, Poem 1286 (c. 1873)"
+  },
+  "frugal": {
+    "text": "This Traverse may the poorest take Without oppress of Toll – How frugal is the Chariot That bears the Human soul.",
+    "author": "Emily Dickinson, Poem 1286 (c. 1873)"
+  },
+  "ecstasy": {
+    "text": "For each ecstatic instant We must an anguish pay In keen and quivering ratio To the ecstasy.",
+    "author": "Emily Dickinson, Poem 109 (c. 1859)"
+  },
+  "anguish": {
+    "text": "For each ecstatic instant We must an anguish pay In keen and quivering ratio To the ecstasy.",
+    "author": "Emily Dickinson, Poem 109 (c. 1859)"
+  },
+  "demur": {
+    "text": "Assent – and you are sane – Demur – you’re straightway dangerous – And handled with a Chain –",
+    "author": "Emily Dickinson, Poem 620 (c. 1862)"
+  },
+  "assent": {
+    "text": "Assent – and you are sane – Demur – you’re straightway dangerous – And handled with a Chain –",
+    "author": "Emily Dickinson, Poem 620 (c. 1862)"
+  },
+  "ignorant": {
+    "text": "Ah, love, let us be true to one another! for the world, which seems to lie before us like a land of dreams… hath really neither joy, nor love, nor light, nor certitude, nor peace, nor help for pain; and we are here as on a darkling plain swept with confused alarms of struggle and flight, where ignorant armies clash by night.",
+    "author": "Matthew Arnold, Dover Beach (1867)"
+  },
+  "certitude": {
+    "text": "For the world, which seems to lie before us like a land of dreams, so various, so beautiful, so new, hath really neither joy, nor love, nor light, nor certitude, nor peace, nor help for pain.",
+    "author": "Matthew Arnold, Dover Beach (1867)"
+  },
+  "turbid": {
+    "text": "Sophocles long ago heard it on the Ægean, and it brought into his mind the turbid ebb and flow of human misery.",
+    "author": "Matthew Arnold, Dover Beach (1867)"
+  },
+  "unconquerable": {
+    "text": "Out of the night that covers me, black as the pit from pole to pole, I thank whatever gods may be for my unconquerable soul.",
+    "author": "William Ernest Henley, Invictus (1875)"
+  },
+  "menace": {
+    "text": "Beyond this place of wrath and tears looms but the Horror of the shade, and yet the menace of the years finds and shall find me unafraid.",
+    "author": "William Ernest Henley, Invictus (1875)"
+  },
+  "scroll": {
+    "text": "It matters not how strait the gate, how charged with punishments the scroll, I am the master of my fate, I am the captain of my soul.",
+    "author": "William Ernest Henley, Invictus (1875)"
+  },
+  "strait": {
+    "text": "It matters not how strait the gate, how charged with punishments the scroll, I am the master of my fate, I am the captain of my soul.",
+    "author": "William Ernest Henley, Invictus (1875)"
+  },
+  "inconvenience": {
+    "text": "An adventure is only an inconvenience rightly considered. An inconvenience is only an adventure wrongly considered.",
+    "author": "G. K. Chesterton, All Things Considered (1908)"
+  },
+  "adventure": {
+    "text": "An adventure is only an inconvenience rightly considered. An inconvenience is only an adventure wrongly considered.",
+    "author": "G. K. Chesterton, All Things Considered (1908)"
+  },
+  "tradition": {
+    "text": "Tradition means giving votes to the most obscure of all classes, our ancestors. It is the democracy of the dead.",
+    "author": "G. K. Chesterton, Orthodoxy (1908)"
+  },
+  "ancestor": {
+    "text": "Tradition means giving votes to the most obscure of all classes, our ancestors. It is the democracy of the dead.",
+    "author": "G. K. Chesterton, Orthodoxy (1908)"
+  },
+  "democracy": {
+    "text": "Tradition means giving votes to the most obscure of all classes, our ancestors. It is the democracy of the dead.",
+    "author": "G. K. Chesterton, Orthodoxy (1908)"
+  },
+  "room": {
+    "text": "A woman must have money and a room of her own if she is to write fiction.",
+    "author": "Virginia Woolf, A Room of One’s Own (1929)"
+  },
+  "grievance": {
+    "text": "All desire to protest, to preach, to proclaim an injury, to pay off a score, to make the world the witness of some hardship or grievance was fired out of him and consumed.",
+    "author": "Virginia Woolf, A Room of One’s Own (1929)"
+  },
+  "forge": {
+    "text": "Welcome, O life! I go to encounter for the millionth time the reality of experience and to forge in the smithy of my soul the uncreated conscience of my race.",
+    "author": "James Joyce, A Portrait of the Artist as a Young Man (1916)"
+  },
+  "smithy": {
+    "text": "I go to encounter for the millionth time the reality of experience and to forge in the smithy of my soul the uncreated conscience of my race.",
+    "author": "James Joyce, A Portrait of the Artist as a Young Man (1916)"
+  },
+  "nightmare": {
+    "text": "History, Stephen said, is a nightmare from which I am trying to awake.",
+    "author": "James Joyce, Ulysses (1922)"
+  },
+  "swoon": {
+    "text": "His soul swooned slowly as he heard the snow falling faintly through the universe and faintly falling, like the descent of their last end, upon all the living and the dead.",
+    "author": "James Joyce, The Dead (1914)"
+  },
+  "descent": {
+    "text": "His soul swooned slowly as he heard the snow falling faintly through the universe and faintly falling, like the descent of their last end, upon all the living and the dead.",
+    "author": "James Joyce, The Dead (1914)"
+  },
+  "invisible": {
+    "text": "The artist, like the God of the creation, remains within or behind or beyond or above his handiwork, invisible, refined out of existence, indifferent, paring his fingernails.",
+    "author": "James Joyce, A Portrait of the Artist as a Young Man (1916)"
+  },
+  "handiwork": {
+    "text": "The artist, like the God of the creation, remains within or behind or beyond or above his handiwork, invisible, refined out of existence.",
+    "author": "James Joyce, A Portrait of the Artist as a Young Man (1916)"
+  },
+  "ensnare": {
+    "text": "I am no bird; and no net ensnares me: I am a free human being with an independent will.",
+    "author": "Charlotte Brontë, Jane Eyre (1847)"
+  },
+  "independent": {
+    "text": "I am no bird; and no net ensnares me: I am a free human being with an independent will.",
+    "author": "Charlotte Brontë, Jane Eyre (1847)"
+  },
+  "assail": {
+    "text": "Conventionality is not morality. Self-righteousness is not religion. To attack the first is not to assail the last.",
+    "author": "Charlotte Brontë, Preface to Jane Eyre (1847)"
+  },
+  "remorse": {
+    "text": "Remorse is the poison of life.",
+    "author": "Charlotte Brontë, Jane Eyre (1847)"
+  },
+  "foliage": {
+    "text": "My love for Linton is like the foliage in the woods: time will change it, I’m well aware, as winter changes the trees. My love for Heathcliff resembles the eternal rocks beneath.",
+    "author": "Emily Brontë, Wuthering Heights (1847)"
+  },
+  "slumber": {
+    "text": "I lingered round them, under that benign sky: watched the moths fluttering among the heath and harebells, listened to the soft wind breathing through the grass, and wondered how any one could ever imagine unquiet slumbers for the sleepers in that quiet earth.",
+    "author": "Emily Brontë, Wuthering Heights (1847)"
+  },
+  "benign": {
+    "text": "I lingered round them, under that benign sky: watched the moths fluttering among the heath and harebells, listened to the soft wind breathing through the grass.",
+    "author": "Emily Brontë, Wuthering Heights (1847)"
+  },
+  "linger": {
+    "text": "I lingered round them, under that benign sky: watched the moths fluttering among the heath and harebells.",
+    "author": "Emily Brontë, Wuthering Heights (1847)"
+  },
+  "vigilance": {
+    "text": "The condition upon which God hath given liberty to man is eternal vigilance.",
+    "author": "John Philpot Curran, Speech upon the Right of Election (1790)"
+  },
+  "compromise": {
+    "text": "All government, indeed every human benefit and enjoyment, every virtue, and every prudent act, is founded on compromise and barter.",
+    "author": "Edmund Burke, Speech on Conciliation with America (1775)"
+  },
+  "prudent": {
+    "text": "All government, indeed every human benefit and enjoyment, every virtue, and every prudent act, is founded on compromise and barter.",
+    "author": "Edmund Burke, Speech on Conciliation with America (1775)"
+  },
+  "barter": {
+    "text": "All government, indeed every human benefit and enjoyment, every virtue, and every prudent act, is founded on compromise and barter.",
+    "author": "Edmund Burke, Speech on Conciliation with America (1775)"
+  },
+  "eloquence": {
+    "text": "True eloquence consists in saying all that is necessary, and nothing but what is necessary.",
+    "author": "François de La Rochefoucauld, Maxims (1665)"
+  },
+  "prosperity": {
+    "text": "Prosperity doth best discover vice, but adversity doth best discover virtue.",
+    "author": "Francis Bacon, Of Adversity (1625)"
+  },
+  "revenge": {
+    "text": "Revenge is a kind of wild justice; which the more man’s nature runs to, the more ought law to weed it out.",
+    "author": "Francis Bacon, Of Revenge (1625)"
+  },
+  "crafty": {
+    "text": "Crafty men contemn studies, simple men admire them, and wise men use them.",
+    "author": "Francis Bacon, Of Studies (1625)"
+  },
+  "admire": {
+    "text": "Crafty men contemn studies, simple men admire them, and wise men use them.",
+    "author": "Francis Bacon, Of Studies (1625)"
+  },
+  "conference": {
+    "text": "Reading maketh a full man; conference a ready man; and writing an exact man.",
+    "author": "Francis Bacon, Of Studies (1625)"
+  },
+  "exact": {
+    "text": "Reading maketh a full man; conference a ready man; and writing an exact man.",
+    "author": "Francis Bacon, Of Studies (1625)"
+  },
+  "sagacity": {
+    "text": "As their Highnesses travelled, they were always making discoveries, by accidents and sagacity, of things which they were not in quest of.",
+    "author": "Horace Walpole, Letter to Horace Mann (1754)"
+  },
+  "comedy": {
+    "text": "This world is a comedy to those that think, a tragedy to those that feel.",
+    "author": "Horace Walpole, Letter to Anne, Countess of Upper Ossory (1776)"
+  },
+  "tragedy": {
+    "text": "This world is a comedy to those that think, a tragedy to those that feel.",
+    "author": "Horace Walpole, Letter to Anne, Countess of Upper Ossory (1776)"
+  },
+  "luxury": {
+    "text": "Most of the luxuries, and many of the so-called comforts of life, are not only not indispensable, but positive hindrances to the elevation of mankind.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "indispensable": {
+    "text": "Most of the luxuries, and many of the so-called comforts of life, are not only not indispensable, but positive hindrances to the elevation of mankind.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "hindrance": {
+    "text": "Most of the luxuries, and many of the so-called comforts of life, are not only not indispensable, but positive hindrances to the elevation of mankind.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "castle": {
+    "text": "If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "foundation": {
+    "text": "If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "companion": {
+    "text": "I never found the companion that was so companionable as solitude.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "drummer": {
+    "text": "If a man does not keep pace with his companions, perhaps it is because he hears a different drummer. Let him step to the music which he hears, however measured or far away.",
+    "author": "Henry David Thoreau, Walden (1854)"
+  },
+  "preservation": {
+    "text": "In Wildness is the preservation of the World.",
+    "author": "Henry David Thoreau, Walking (1862)"
+  },
+  "invariable": {
+    "text": "The invariable mark of wisdom is to see the miraculous in the common.",
+    "author": "Ralph Waldo Emerson, Nature (1836)"
+  },
+  "miraculous": {
+    "text": "The invariable mark of wisdom is to see the miraculous in the common.",
+    "author": "Ralph Waldo Emerson, Nature (1836)"
+  },
+  "transparent": {
+    "text": "Standing on the bare ground,—my head bathed by the blithe air, and uplifted into infinite space,—all mean egotism vanishes. I become a transparent eyeball; I am nothing; I see all.",
+    "author": "Ralph Waldo Emerson, Nature (1836)"
+  },
+  "eyeball": {
+    "text": "I become a transparent eyeball; I am nothing; I see all.",
+    "author": "Ralph Waldo Emerson, Nature (1836)"
+  },
+  "hitch": {
+    "text": "Hitch your wagon to a star.",
+    "author": "Ralph Waldo Emerson, Society and Solitude (1870)"
+  },
+  "genius": {
+    "text": "In every work of genius we recognize our own rejected thoughts; they come back to us with a certain alienated majesty.",
+    "author": "Ralph Waldo Emerson, Self-Reliance (1841)"
+  },
+  "alienate": {
+    "text": "In every work of genius we recognize our own rejected thoughts; they come back to us with a certain alienated majesty.",
+    "author": "Ralph Waldo Emerson, Self-Reliance (1841)"
+  },
+  "discontent": {
+    "text": "Now is the winter of our discontent made glorious summer by this sun of York.",
+    "author": "William Shakespeare, Richard III (Act I, Scene 1)"
+  },
+  "glorious": {
+    "text": "Now is the winter of our discontent made glorious summer by this sun of York.",
+    "author": "William Shakespeare, Richard III (Act I, Scene 1)"
+  },
+  "kingdom": {
+    "text": "A horse! a horse! my kingdom for a horse!",
+    "author": "William Shakespeare, Richard III (Act V, Scene 4)"
+  },
+  "uneasy": {
+    "text": "Uneasy lies the head that wears a crown.",
+    "author": "William Shakespeare, Henry IV, Part 2 (Act III, Scene 1)"
+  },
+  "greatness": {
+    "text": "Be not afraid of greatness: some are born great, some achieve greatness, and some have greatness thrust upon ’em.",
+    "author": "William Shakespeare, Twelfth Night (Act II, Scene 5)"
+  },
+  "music": {
+    "text": "If music be the food of love, play on; give me excess of it.",
+    "author": "William Shakespeare, Twelfth Night (Act I, Scene 1)"
+  },
+  "excess": {
+    "text": "If music be the food of love, play on; give me excess of it, that, surfeiting, the appetite may sicken, and so die.",
+    "author": "William Shakespeare, Twelfth Night (Act I, Scene 1)"
+  },
+  "surfeit": {
+    "text": "If music be the food of love, play on; give me excess of it, that, surfeiting, the appetite may sicken, and so die.",
+    "author": "William Shakespeare, Twelfth Night (Act I, Scene 1)"
+  },
+  "damask": {
+    "text": "She never told her love, but let concealment, like a worm i’ the bud, feed on her damask cheek.",
+    "author": "William Shakespeare, Twelfth Night (Act II, Scene 4)"
+  },
+  "patience": {
+    "text": "She sat like patience on a monument, smiling at grief.",
+    "author": "William Shakespeare, Twelfth Night (Act II, Scene 4)"
+  },
+  "monument": {
+    "text": "She sat like patience on a monument, smiling at grief.",
+    "author": "William Shakespeare, Twelfth Night (Act II, Scene 4)"
+  },
+  "parting": {
+    "text": "Good night, good night! parting is such sweet sorrow, that I shall say good night till it be morrow.",
+    "author": "William Shakespeare, Romeo and Juliet (Act II, Scene 2)"
+  },
+  "variable": {
+    "text": "O, swear not by the moon, the inconstant moon, that monthly changes in her circled orb, lest that thy love prove likewise variable.",
+    "author": "William Shakespeare, Romeo and Juliet (Act II, Scene 2)"
+  },
+  "jest": {
+    "text": "He jests at scars that never felt a wound.",
+    "author": "William Shakespeare, Romeo and Juliet (Act II, Scene 2)"
+  },
+  "violent": {
+    "text": "These violent delights have violent ends and in their triumph die, like fire and powder, which as they kiss consume.",
+    "author": "William Shakespeare, Romeo and Juliet (Act II, Scene 6)"
+  },
+  "plague": {
+    "text": "A plague o’ both your houses!",
+    "author": "William Shakespeare, Romeo and Juliet (Act III, Scene 1)"
+  },
+  "stage": {
+    "text": "All the world’s a stage, and all the men and women merely players; they have their exits and their entrances.",
+    "author": "William Shakespeare, As You Like It (Act II, Scene 7)"
+  },
+  "woeful": {
+    "text": "And then the lover, sighing like furnace, with a woeful ballad made to his mistress’ eyebrow.",
+    "author": "William Shakespeare, As You Like It (Act II, Scene 7)"
+  },
+  "ballad": {
+    "text": "And then the lover, sighing like furnace, with a woeful ballad made to his mistress’ eyebrow.",
+    "author": "William Shakespeare, As You Like It (Act II, Scene 7)"
+  },
+  "borrower": {
+    "text": "Neither a borrower nor a lender be; for loan oft loses both itself and friend, and borrowing dulls the edge of husbandry.",
+    "author": "William Shakespeare, Hamlet (Act I, Scene 3)"
+  },
+  "husbandry": {
+    "text": "Neither a borrower nor a lender be; for loan oft loses both itself and friend, and borrowing dulls the edge of husbandry.",
+    "author": "William Shakespeare, Hamlet (Act I, Scene 3)"
+  },
+  "modesty": {
+    "text": "Suit the action to the word, the word to the action; with this special observance, that you o’erstep not the modesty of nature.",
+    "author": "William Shakespeare, Hamlet (Act III, Scene 2)"
+  },
+  "observance": {
+    "text": "Suit the action to the word, the word to the action; with this special observance, that you o’erstep not the modesty of nature.",
+    "author": "William Shakespeare, Hamlet (Act III, Scene 2)"
+  },
+  "mirror": {
+    "text": "For anything so overdone is from the purpose of playing, whose end, both at the first and now, was and is, to hold, as ’twere, the mirror up to nature.",
+    "author": "William Shakespeare, Hamlet (Act III, Scene 2)"
+  },
+  "infinite": {
+    "text": "Alas, poor Yorick! I knew him, Horatio: a fellow of infinite jest, of most excellent fancy.",
+    "author": "William Shakespeare, Hamlet (Act V, Scene 1)"
+  },
+  "providence": {
+    "text": "There’s a special providence in the fall of a sparrow. If it be now, ’tis not to come; if it be not to come, it will be now; if it be not now, yet it will come: the readiness is all.",
+    "author": "William Shakespeare, Hamlet (Act V, Scene 2)"
+  },
+  "prophetic": {
+    "text": "O my prophetic soul!",
+    "author": "William Shakespeare, Hamlet (Act I, Scene 5)"
+  },
+  "method": {
+    "text": "Though this be madness, yet there is method in ’t.",
+    "author": "William Shakespeare, Hamlet (Act II, Scene 2)"
+  },
+  "breach": {
+    "text": "Once more unto the breach, dear friends, once more; or close the wall up with our English dead!",
+    "author": "William Shakespeare, Henry V (Act III, Scene 1)"
+  },
+  "stiffen": {
+    "text": "In peace there’s nothing so becomes a man as modest stillness and humility: but when the blast of war blows in our ears, then imitate the action of the tiger; stiffen the sinews, summon up the blood.",
+    "author": "William Shakespeare, Henry V (Act III, Scene 1)"
+  },
+  "humility": {
+    "text": "In peace there’s nothing so becomes a man as modest stillness and humility.",
+    "author": "William Shakespeare, Henry V (Act III, Scene 1)"
+  },
+  "sinew": {
+    "text": "When the blast of war blows in our ears, then imitate the action of the tiger; stiffen the sinews, summon up the blood.",
+    "author": "William Shakespeare, Henry V (Act III, Scene 1)"
+  },
+  "band": {
+    "text": "We few, we happy few, we band of brothers; for he to-day that sheds his blood with me shall be my brother.",
+    "author": "William Shakespeare, Henry V (Act IV, Scene 3)"
+  },
+  "havoc": {
+    "text": "Cry ‘Havoc!’ and let slip the dogs of war.",
+    "author": "William Shakespeare, Julius Caesar (Act III, Scene 1)"
+  },
+  "colossus": {
+    "text": "Why, man, he doth bestride the narrow world like a Colossus, and we petty men walk under his huge legs and peep about to find ourselves dishonourable graves.",
+    "author": "William Shakespeare, Julius Caesar (Act I, Scene 2)"
+  },
+  "underling": {
+    "text": "The fault, dear Brutus, is not in our stars, but in ourselves, that we are underlings.",
+    "author": "William Shakespeare, Julius Caesar (Act I, Scene 2)"
+  },
+  "ambitious": {
+    "text": "The noble Brutus hath told you Caesar was ambitious: if it were so, it was a grievous fault, and grievously hath Caesar answer’d it.",
+    "author": "William Shakespeare, Julius Caesar (Act III, Scene 2)"
+  },
+  "element": {
+    "text": "His life was gentle, and the elements so mix’d in him that Nature might stand up and say to all the world, ‘This was a man!’",
+    "author": "William Shakespeare, Julius Caesar (Act V, Scene 5)"
+  },
+  "wither": {
+    "text": "Age cannot wither her, nor custom stale her infinite variety.",
+    "author": "William Shakespeare, Antony and Cleopatra (Act II, Scene 2)"
+  },
+  "variety": {
+    "text": "Age cannot wither her, nor custom stale her infinite variety.",
+    "author": "William Shakespeare, Antony and Cleopatra (Act II, Scene 2)"
+  },
+  "salad": {
+    "text": "My salad days, when I was green in judgment, cold in blood.",
+    "author": "William Shakespeare, Antony and Cleopatra (Act I, Scene 5)"
+  },
+  "milk": {
+    "text": "Yet do I fear thy nature; it is too full o’ th’ milk of human kindness to catch the nearest way.",
+    "author": "William Shakespeare, Macbeth (Act I, Scene 5)"
+  },
+  "dagger": {
+    "text": "Is this a dagger which I see before me, the handle toward my hand?",
+    "author": "William Shakespeare, Macbeth (Act II, Scene 1)"
+  },
+  "unruly": {
+    "text": "The night has been unruly: where we lay, our chimneys were blown down.",
+    "author": "William Shakespeare, Macbeth (Act II, Scene 3)"
+  },
+  "balm": {
+    "text": "Sleep that knits up the ravell’d sleave of care, the death of each day’s life, sore labour’s bath, balm of hurt minds.",
+    "author": "William Shakespeare, Macbeth (Act II, Scene 2)"
+  },
+  "perfume": {
+    "text": "Here’s the smell of the blood still: all the perfumes of Arabia will not sweeten this little hand.",
+    "author": "William Shakespeare, Macbeth (Act V, Scene 1)"
+  },
+  "raze": {
+    "text": "Canst thou not minister to a mind diseas’d, pluck from the memory a rooted sorrow, raze out the written troubles of the brain?",
+    "author": "William Shakespeare, Macbeth (Act V, Scene 3)"
+  },
+  "antidote": {
+    "text": "And with some sweet oblivious antidote cleanse the stuff’d bosom of that perilous stuff which weighs upon the heart?",
+    "author": "William Shakespeare, Macbeth (Act V, Scene 3)"
+  },
+  "oblivious": {
+    "text": "And with some sweet oblivious antidote cleanse the stuff’d bosom of that perilous stuff which weighs upon the heart?",
+    "author": "William Shakespeare, Macbeth (Act V, Scene 3)"
+  },
+  "harbinger": {
+    "text": "Make all our trumpets speak; give them all breath, those clamorous harbingers of blood and death.",
+    "author": "William Shakespeare, Macbeth (Act V, Scene 6)"
+  },
+  "clamorous": {
+    "text": "Make all our trumpets speak; give them all breath, those clamorous harbingers of blood and death.",
+    "author": "William Shakespeare, Macbeth (Act V, Scene 6)"
+  },
+  "serpent": {
+    "text": "How sharper than a serpent’s tooth it is to have a thankless child!",
+    "author": "William Shakespeare, King Lear (Act I, Scene 4)"
+  },
+  "endure": {
+    "text": "Men must endure their going hence, even as their coming hither: ripeness is all.",
+    "author": "William Shakespeare, King Lear (Act V, Scene 2)"
+  },
+  "beauteous": {
+    "text": "How many goodly creatures are there here! How beauteous mankind is! O brave new world, that has such people in ’t!",
+    "author": "William Shakespeare, The Tempest (Act V, Scene 1)"
+  },
+  "prologue": {
+    "text": "Whereof what’s past is prologue, what to come in yours and my discharge.",
+    "author": "William Shakespeare, The Tempest (Act II, Scene 1)"
+  },
+  "misery": {
+    "text": "Misery acquaints a man with strange bedfellows.",
+    "author": "William Shakespeare, The Tempest (Act II, Scene 2)"
+  },
+  "bedfellow": {
+    "text": "Misery acquaints a man with strange bedfellows.",
+    "author": "William Shakespeare, The Tempest (Act II, Scene 2)"
+  },
+  "justify": {
+    "text": "I may assert Eternal Providence, and justify the ways of God to men.",
+    "author": "John Milton, Paradise Lost (Book I, 1667)"
+  },
+  "darkness": {
+    "text": "No light, but rather darkness visible served only to discover sights of woe.",
+    "author": "John Milton, Paradise Lost (Book I, 1667)"
+  },
+  "serve": {
+    "text": "They also serve who only stand and wait.",
+    "author": "John Milton, On His Blindness (1673)"
+  },
+  "fame": {
+    "text": "Fame is the spur that the clear spirit doth raise (that last infirmity of noble mind) to scorn delights, and live laborious days.",
+    "author": "John Milton, Lycidas (1637)"
+  },
+  "laborious": {
+    "text": "To scorn delights, and live laborious days.",
+    "author": "John Milton, Lycidas (1637)"
+  },
+  "pasture": {
+    "text": "Tomorrow to fresh woods, and pastures new.",
+    "author": "John Milton, Lycidas (1637)"
+  },
+  "tread": {
+    "text": "For fools rush in where angels fear to tread.",
+    "author": "Alexander Pope, An Essay on Criticism (1711)"
+  },
+  "praise": {
+    "text": "Damn with faint praise, assent with civil leer, and without sneering, teach the rest to sneer.",
+    "author": "Alexander Pope, Epistle to Dr. Arbuthnot (1735)"
+  },
+  "sneer": {
+    "text": "Damn with faint praise, assent with civil leer, and without sneering, teach the rest to sneer.",
+    "author": "Alexander Pope, Epistle to Dr. Arbuthnot (1735)"
+  },
+  "leer": {
+    "text": "Damn with faint praise, assent with civil leer, and without sneering, teach the rest to sneer.",
+    "author": "Alexander Pope, Epistle to Dr. Arbuthnot (1735)"
+  },
+  "order": {
+    "text": "Order is Heaven’s first law.",
+    "author": "Alexander Pope, An Essay on Man (1734)"
+  },
+  "riddle": {
+    "text": "Created half to rise, and half to fall; Great lord of all things, yet a prey to all; Sole judge of truth, in endless error hurled: The glory, jest, and riddle of the world!",
+    "author": "Alexander Pope, An Essay on Man (1733)"
+  },
+  "vision": {
+    "text": "Vision is the art of seeing what is invisible to others.",
+    "author": "Jonathan Swift, Thoughts on Various Subjects (1711)"
+  },
+  "eminent": {
+    "text": "Censure is the tax a man pays to the public for being eminent.",
+    "author": "Jonathan Swift, Thoughts on Various Subjects (1711)"
+  },
+  "confederacy": {
+    "text": "When a true genius appears in the world, you may know him by this sign, that the dunces are all in confederacy against him.",
+    "author": "Jonathan Swift, Thoughts on Various Subjects (1711)"
+  },
+  "manacle": {
+    "text": "In every cry of every Man, in every Infant’s cry of fear, in every voice, in every ban, the mind-forg’d manacles I hear.",
+    "author": "William Blake, London (1794)"
+  },
+  "cleanse": {
+    "text": "If the doors of perception were cleansed every thing would appear to man as it is, Infinite.",
+    "author": "William Blake, The Marriage of Heaven and Hell (1790)"
+  },
+  "perception": {
+    "text": "If the doors of perception were cleansed every thing would appear to man as it is, Infinite.",
+    "author": "William Blake, The Marriage of Heaven and Hell (1790)"
+  },
+  "contrary": {
+    "text": "Without Contraries is no progression. Attraction and Repulsion, Reason and Energy, Love and Hate, are necessary to Human existence.",
+    "author": "William Blake, The Marriage of Heaven and Hell (1790)"
+  },
+  "progression": {
+    "text": "Without Contraries is no progression.",
+    "author": "William Blake, The Marriage of Heaven and Hell (1790)"
+  },
+  "cistern": {
+    "text": "The cistern contains: the fountain overflows.",
+    "author": "William Blake, Proverbs of Hell (1790)"
+  },
+  "prudence": {
+    "text": "Prudence is a rich ugly old maid courted by Incapacity.",
+    "author": "William Blake, Proverbs of Hell (1790)"
+  },
+  "exuberance": {
+    "text": "Exuberance is Beauty.",
+    "author": "William Blake, Proverbs of Hell (1790)"
+  },
+  "suspension": {
+    "text": "That willing suspension of disbelief for the moment, which constitutes poetic faith.",
+    "author": "Samuel Taylor Coleridge, Biographia Literaria (1817)"
+  },
+  "disbelief": {
+    "text": "That willing suspension of disbelief for the moment, which constitutes poetic faith.",
+    "author": "Samuel Taylor Coleridge, Biographia Literaria (1817)"
+  },
+  "morrow": {
+    "text": "A sadder and a wiser man, he rose the morrow morn.",
+    "author": "Samuel Taylor Coleridge, The Rime of the Ancient Mariner (1798)"
+  },
+  "boon": {
+    "text": "We have given our hearts away, a sordid boon!",
+    "author": "William Wordsworth, Poems, in Two Volumes (1807)"
+  },
+  "pagan": {
+    "text": "I’d rather be a Pagan suckled in a creed outworn; so might I, standing on this pleasant lea, have glimpses that would make me less forlorn.",
+    "author": "William Wordsworth, The World Is Too Much with Us (1807)"
+  },
+  "creed": {
+    "text": "I’d rather be a Pagan suckled in a creed outworn.",
+    "author": "William Wordsworth, The World Is Too Much with Us (1807)"
+  },
+  "forgetfulness": {
+    "text": "Not in entire forgetfulness, and not in utter nakedness, but trailing clouds of glory do we come.",
+    "author": "William Wordsworth, Ode: Intimations of Immortality (1807)"
+  },
+  "nameless": {
+    "text": "That best portion of a good man’s life, his little, nameless, unremembered, acts of kindness and of love.",
+    "author": "William Wordsworth, Lines Composed a Few Miles above Tintern Abbey (1798)"
+  },
+  "reach": {
+    "text": "Ah, but a man’s reach should exceed his grasp, or what’s a heaven for?",
+    "author": "Robert Browning, Andrea del Sarto (1855)"
+  },
+  "grasp": {
+    "text": "Ah, but a man’s reach should exceed his grasp, or what’s a heaven for?",
+    "author": "Robert Browning, Andrea del Sarto (1855)"
+  },
+  "recapture": {
+    "text": "That’s the wise thrush; he sings each song twice over, lest you should think he never could recapture the first fine careless rapture!",
+    "author": "Robert Browning, Home-Thoughts, from Abroad (1845)"
+  },
+  "crag": {
+    "text": "He clasps the crag with crooked hands; close to the sun in lonely lands, ring’d with the azure world, he stands.",
+    "author": "Alfred, Lord Tennyson, The Eagle (1851)"
+  },
+  "violet": {
+    "text": "A violet by a mossy stone half hidden from the eye! — Fair as a star, when only one is shining in the sky.",
+    "author": "William Wordsworth, She Dwelt among the Untrodden Ways (1800)"
+  },
+  "mossy": {
+    "text": "A violet by a mossy stone half hidden from the eye!",
+    "author": "William Wordsworth, She Dwelt among the Untrodden Ways (1800)"
+  },
+  "phantom": {
+    "text": "She was a Phantom of delight when first she gleamed upon my sight.",
+    "author": "William Wordsworth, Poems, in Two Volumes (1807)"
+  },
+  "apparition": {
+    "text": "A lovely Apparition, sent to be a moment’s ornament.",
+    "author": "William Wordsworth, She Was a Phantom of Delight (1807)"
+  },
+  "ornament": {
+    "text": "A lovely Apparition, sent to be a moment’s ornament.",
+    "author": "William Wordsworth, She Was a Phantom of Delight (1807)"
+  },
+  "transient": {
+    "text": "Prudence, indeed, will dictate that Governments long established should not be changed for light and transient causes.",
+    "author": "Thomas Jefferson, Declaration of Independence (1776)"
+  },
+  "endow": {
+    "text": "We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights.",
+    "author": "Thomas Jefferson, Declaration of Independence (1776)"
+  },
+  "usurpation": {
+    "text": "When a long train of abuses and usurpations, pursuing invariably the same Object evinces a design to reduce them under absolute Despotism, it is their right, it is their duty, to throw off such Government.",
+    "author": "Thomas Jefferson, Declaration of Independence (1776)"
+  },
+  "despotism": {
+    "text": "When a long train of abuses and usurpations, pursuing invariably the same Object evinces a design to reduce them under absolute Despotism, it is their right, it is their duty, to throw off such Government.",
+    "author": "Thomas Jefferson, Declaration of Independence (1776)"
+  },
+  "evince": {
+    "text": "When a long train of abuses and usurpations, pursuing invariably the same Object evinces a design to reduce them under absolute Despotism, it is their right, it is their duty, to throw off such Government.",
+    "author": "Thomas Jefferson, Declaration of Independence (1776)"
+  },
+  "candid": {
+    "text": "To prove this, let Facts be submitted to a candid world.",
+    "author": "Thomas Jefferson, Declaration of Independence (1776)"
+  },
+  "rectitude": {
+    "text": "Appealing to the Supreme Judge of the world for the rectitude of our intentions.",
+    "author": "Thomas Jefferson, Declaration of Independence (1776)"
+  },
+  "pledge": {
+    "text": "And for the support of this Declaration, with a firm reliance on the protection of divine Providence, we mutually pledge to each other our Lives, our Fortunes and our sacred Honor.",
+    "author": "Thomas Jefferson, Declaration of Independence (1776)"
+  },
+  "faction": {
+    "text": "Liberty is to faction what air is to fire, an aliment without which it instantly expires.",
+    "author": "James Madison, The Federalist No. 10 (1787)"
+  },
+  "aliment": {
+    "text": "Liberty is to faction what air is to fire, an aliment without which it instantly expires.",
+    "author": "James Madison, The Federalist No. 10 (1787)"
+  },
+  "angel": {
+    "text": "If men were angels, no government would be necessary.",
+    "author": "James Madison, The Federalist No. 51 (1788)"
+  },
+  "counteract": {
+    "text": "Ambition must be made to counteract ambition.",
+    "author": "James Madison, The Federalist No. 51 (1788)"
+  },
+  "alliance": {
+    "text": "Peace, commerce, and honest friendship with all nations—entangling alliances with none.",
+    "author": "Thomas Jefferson, First Inaugural Address (1801)"
+  },
+  "unimaginative": {
+    "text": "Consistency is the last refuge of the unimaginative.",
+    "author": "Oscar Wilde, The Relation of Dress to Art (1885)"
+  },
+  "refuge": {
+    "text": "Consistency is the last refuge of the unimaginative.",
+    "author": "Oscar Wilde, The Relation of Dress to Art (1885)"
+  },
+  "artificial": {
+    "text": "The first duty in life is to be as artificial as possible. What the second duty is no one has as yet discovered.",
+    "author": "Oscar Wilde, Phrases and Philosophies for the Use of the Young (1894)"
+  },
+  "shallow": {
+    "text": "Only shallow people do not judge by appearances. The true mystery of the world is the visible, not the invisible.",
+    "author": "Oscar Wilde, The Picture of Dorian Gray (1890)"
+  },
+  "mystery": {
+    "text": "The true mystery of the world is the visible, not the invisible.",
+    "author": "Oscar Wilde, The Picture of Dorian Gray (1890)"
+  },
+  "tragic": {
+    "text": "Behind every exquisite thing that existed, there was something tragic. Worlds had to be in travail, that the meanest flower might blow.",
+    "author": "Oscar Wilde, The Picture of Dorian Gray (1890)"
+  },
+  "travail": {
+    "text": "Behind every exquisite thing that existed, there was something tragic. Worlds had to be in travail, that the meanest flower might blow.",
+    "author": "Oscar Wilde, The Picture of Dorian Gray (1890)"
+  },
+  "biography": {
+    "text": "Read no history: nothing but biography, for that is life without theory.",
+    "author": "Benjamin Disraeli, Contarini Fleming (1832)"
+  },
+  "statistic": {
+    "text": "There are three kinds of lies: lies, damned lies, and statistics.",
+    "author": "Mark Twain, Chapters from My Autobiography (1906)"
+  },
+  "classic": {
+    "text": "‘Classic.’ A book which people praise and don’t read.",
+    "author": "Mark Twain, Following the Equator (1897)"
+  },
+  "cauliflower": {
+    "text": "Training is everything. The peach was once a bitter almond; cauliflower is nothing but cabbage with a college education.",
+    "author": "Mark Twain, Pudd’nhead Wilson (1894)"
+  },
+  "almond": {
+    "text": "Training is everything. The peach was once a bitter almond; cauliflower is nothing but cabbage with a college education.",
+    "author": "Mark Twain, Pudd’nhead Wilson (1894)"
+  },
+  "oblige": {
+    "text": "Truth is stranger than fiction, but it is because Fiction is obliged to stick to possibilities; Truth isn’t.",
+    "author": "Mark Twain, Following the Equator (1897)"
+  },
+  "fatal": {
+    "text": "Travel is fatal to prejudice, bigotry, and narrow-mindedness, and many of our people need it sorely on these accounts.",
+    "author": "Mark Twain, The Innocents Abroad (1869)"
+  },
+  "wholesome": {
+    "text": "Broad, wholesome, charitable views of men and things cannot be acquired by vegetating in one little corner of the earth all one’s lifetime.",
+    "author": "Mark Twain, The Innocents Abroad (1869)"
+  },
+  "vegetate": {
+    "text": "Broad, wholesome, charitable views of men and things cannot be acquired by vegetating in one little corner of the earth all one’s lifetime.",
+    "author": "Mark Twain, The Innocents Abroad (1869)"
+  },
+  "charitable": {
+    "text": "Broad, wholesome, charitable views of men and things cannot be acquired by vegetating in one little corner of the earth all one’s lifetime.",
+    "author": "Mark Twain, The Innocents Abroad (1869)"
+  },
+  "gratify": {
+    "text": "Always do right. This will gratify some people and astonish the rest.",
+    "author": "Mark Twain, Note to the Young People’s Society, Brooklyn (1901)"
+  }
+}

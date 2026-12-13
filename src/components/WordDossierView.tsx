@@ -12,7 +12,15 @@ import {
 } from 'lucide-react';
 import type { WordDossier } from '../types/lexicon';
 import type { CustomSet, UserWordRecord } from '../types/user';
-import { loadAttestations, loadFormulas, loadWordDossier, type LexiconCore, type WordFormulaTuple } from '../lib/lexiconStore';
+import {
+  loadAttestations,
+  loadFormulas,
+  loadNuances,
+  loadQuotes,
+  loadWordDossier,
+  type LexiconCore,
+  type WordFormulaTuple,
+} from '../lib/lexiconStore';
 import { extractEnglishBaseWord } from '../lib/morphemes';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { getNuanceGroupForWord } from '../lib/nuancePairs';
@@ -61,6 +69,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [showAllSenses, setShowAllSenses] = useState(false);
+  const [enrichTick, setEnrichTick] = useState(0);
 
   // Bookmark / Save-to-Set Popover
   const [bookmarkOpen, setBookmarkOpen] = useState(false);
@@ -76,6 +85,18 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     setBookmarkOpen(false);
     setNewSetName('');
   }, [wordId]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([loadNuances(), loadQuotes()])
+      .then(() => {
+        if (active) setEnrichTick((n) => n + 1);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!bookmarkOpen) return;
@@ -173,6 +194,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
       : dossier.senses.slice(0, 3)
     : [];
 
+  void enrichTick;
   const curatedQuote = dossier ? pickBestQuote(dossier.word) : null;
   const nuanceGroup = dossier ? getNuanceGroupForWord(dossier.id) : null;
 

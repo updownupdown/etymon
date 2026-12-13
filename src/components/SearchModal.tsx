@@ -2,7 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, Brain, CheckCircle2, Clock, Dices, Search, Sparkles, X } from 'lucide-react';
 import type { IndexEntry, OriginBucket, RootEntry } from '../types/lexicon';
 import type { CustomSet, UserWordRecord } from '../types/user';
-import { foldDiacritics, searchLexicon, type LexiconCore } from '../lib/lexiconStore';
+import {
+  foldDiacritics,
+  loadFormulas,
+  searchLexicon,
+  type LexiconCore,
+  type WordFormulaTuple,
+} from '../lib/lexiconStore';
 import { AppModal } from './AppModal';
 import { OriginIconCircle, getOriginVisualStyle } from './OriginBadge';
 
@@ -114,6 +120,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [scope, setScope] = useState<LibraryScope>('all');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [recentSearches, setRecentSearches] = useState<string[]>(() => loadRecentSearches());
+  const [formulas, setFormulas] = useState<Record<string, WordFormulaTuple> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -121,8 +128,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     if (!open) return;
     setSelectedIdx(0);
     setRecentSearches(loadRecentSearches());
+    let active = true;
+    loadFormulas()
+      .then((map) => {
+        if (active) setFormulas(map);
+      })
+      .catch(() => {});
     const t = window.setTimeout(() => inputRef.current?.focus(), 20);
-    return () => window.clearTimeout(t);
+    return () => {
+      active = false;
+      window.clearTimeout(t);
+    };
   }, [open]);
 
   const bookmarkedSet = useMemo(() => {
@@ -197,9 +213,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           continue;
         }
         const w = e.word.toLowerCase();
+        const lit = formulas?.[e.id]?.[0];
         if (
           w.includes(q) ||
           (qStripped && e.ipa.toLowerCase().includes(qStripped)) ||
+          (lit && qFolded.length >= 3 && foldDiacritics(lit).includes(qFolded)) ||
           e.shortGloss.toLowerCase().includes(q) ||
           e.rootIds.some((r) => r.toLowerCase().includes(q) || foldDiacritics(r).includes(qFolded))
         ) {
@@ -234,8 +252,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         .map((id) => core.indexMap.get(id))
         .filter((x): x is IndexEntry => Boolean(x));
     }
-    return searchLexicon(core, query, { origin, limit: 24 });
-  }, [open, core, query, origin, scope, bookmarkedSet, userWords]);
+    return searchLexicon(core, query, { origin, limit: 24, formulas });
+  }, [open, core, query, origin, scope, bookmarkedSet, userWords, formulas]);
 
   const rootResults: RootEntry[] = useMemo(() => {
     if (!open || !query.trim() || scope !== 'all') return [];
@@ -308,7 +326,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Search words, roots (*spek-), meanings, or /IPA/…"
+        placeholder="Search words, roots (*spek-), literal meanings, or /IPA/…"
         style={{
           flex: 1,
           minWidth: 0,
@@ -564,6 +582,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               const active = selectedIdx === flatIdx;
               const status = userWords[w.id]?.status || 'undiscovered';
               const isBookmarked = bookmarkedSet.has(w.id);
+              const qFolded = foldDiacritics(query.trim());
+              const rawLit = formulas?.[w.id]?.[0];
+              const showLitMatch = Boolean(rawLit && qFolded.length >= 3 && foldDiacritics(rawLit).includes(qFolded));
               return (
                 <button
                   key={w.id}
@@ -615,6 +636,25 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         textOverflow: 'ellipsis',
                       }}
                     >
+                      {showLitMatch && rawLit && (
+                        <span style={{ marginRight: '0.45rem' }}>
+                          <span
+                            style={{
+                              fontSize: '0.66rem',
+                              fontWeight: 700,
+                              letterSpacing: '0.07em',
+                              color: 'var(--accent)',
+                              marginRight: '0.28rem',
+                            }}
+                          >
+                            LIT.
+                          </span>
+                          <span className="word-specimen" style={{ fontStyle: 'italic', color: 'var(--ink-primary)' }}>
+                            “<HighlightedText text={rawLit} query={query} />”
+                          </span>
+                          <span style={{ margin: '0 0.32rem', color: 'var(--ink-muted)' }}>→</span>
+                        </span>
+                      )}
                       <HighlightedText text={w.shortGloss} query={query} />
                     </div>
                   </div>

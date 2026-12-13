@@ -1,12 +1,45 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { WordDossier } from '../types/lexicon';
 import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
-import { analyzeWordMorphemes, extractEnglishBaseWord, type MorphemeKind } from '../lib/morphemes';
+import type { MorphemeKind, MorphemePart } from '../lib/morphemes';
+
+type MorphemesMod = typeof import('../lib/morphemes');
+let morphemesModCache: MorphemesMod | null = null;
+let morphemesModPromise: Promise<MorphemesMod> | null = null;
+
+function ensureMorphemesMod(): Promise<MorphemesMod> {
+  if (morphemesModCache) return Promise.resolve(morphemesModCache);
+  if (!morphemesModPromise) {
+    morphemesModPromise = import('../lib/morphemes').then((m) => {
+      morphemesModCache = m;
+      return m;
+    });
+  }
+  return morphemesModPromise;
+}
+
+function useMorphemesEngine(): MorphemesMod | null {
+  const [mod, setMod] = useState<MorphemesMod | null>(() => morphemesModCache);
+  useEffect(() => {
+    if (morphemesModCache) {
+      setMod(morphemesModCache);
+      return;
+    }
+    let cancelled = false;
+    ensureMorphemesMod().then((m) => {
+      if (!cancelled) setMod(m);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return mod;
+}
 
 const baseDossierCache = new Map<string, WordDossier | null>();
 
-function useResolvedBaseDossier(dossier: WordDossier, core?: LexiconCore): WordDossier | null {
-  const baseWord = useMemo(() => extractEnglishBaseWord(dossier), [dossier]);
+function useResolvedBaseDossier(dossier: WordDossier, core: LexiconCore | undefined, mod: MorphemesMod | null): WordDossier | null {
+  const baseWord = useMemo(() => (mod ? mod.extractEnglishBaseWord(dossier) : null), [mod, dossier]);
   const [baseDossier, setBaseDossier] = useState<WordDossier | null>(() => {
     if (!baseWord) return null;
     return baseDossierCache.has(baseWord) ? baseDossierCache.get(baseWord) ?? null : null;
@@ -57,8 +90,12 @@ interface ColoredWordProps {
  * subtly color-coded by prefix / root / suffix for effortless structural recognition.
  */
 export const ColoredWord: React.FC<ColoredWordProps> = ({ dossier, core, className = 'display-word', style }) => {
-  const baseDossier = useResolvedBaseDossier(dossier, core);
-  const parts = useMemo(() => analyzeWordMorphemes(dossier, baseDossier), [dossier, baseDossier]);
+  const mod = useMorphemesEngine();
+  const baseDossier = useResolvedBaseDossier(dossier, core, mod);
+  const parts: MorphemePart[] | null = useMemo(
+    () => (mod ? mod.analyzeWordMorphemes(dossier, baseDossier) : null),
+    [mod, dossier, baseDossier]
+  );
 
   if (!parts || parts.length < 2) {
     return (
@@ -95,8 +132,12 @@ interface WordAnatomyProps {
  * and the PREFIX / ROOT / SUFFIX micro-label neatly aligned at the bottom.
  */
 export const WordAnatomy: React.FC<WordAnatomyProps> = ({ dossier, core, compact = false }) => {
-  const baseDossier = useResolvedBaseDossier(dossier, core);
-  const parts = useMemo(() => analyzeWordMorphemes(dossier, baseDossier), [dossier, baseDossier]);
+  const mod = useMorphemesEngine();
+  const baseDossier = useResolvedBaseDossier(dossier, core, mod);
+  const parts: MorphemePart[] | null = useMemo(
+    () => (mod ? mod.analyzeWordMorphemes(dossier, baseDossier) : null),
+    [mod, dossier, baseDossier]
+  );
 
   if (!parts || parts.length < 2) return null;
   if (!parts.every((p) => p.kind === 'connector' || Boolean(p.meaning))) return null;
