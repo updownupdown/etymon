@@ -17,7 +17,6 @@ interface CognateChallenge {
   english: string;
   englishHint: string;
   options: CognateOption[];
-  explanation: string;
 }
 
 const CHALLENGES: CognateChallenge[] = [
@@ -31,7 +30,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DA', lang: 'Danish', word: 'gave', trueMeaning: 'gift, present', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'Gift', trueMeaning: 'poison', isFalseFriend: true },
     ],
-    explanation: 'German “Gift” shifted from “something given” (a dose) to specifically mean “poison” — though it shares the same Proto-Germanic root *gebaną (“to give”)!',
   },
   {
     id: 'embarrass',
@@ -43,7 +41,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'PT', lang: 'Portuguese', word: 'embaraçar', trueMeaning: 'to embarrass, tangle', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'embarazar', trueMeaning: 'to impregnate', isFalseFriend: true },
     ],
-    explanation: 'Spanish “embarazar” / “embarazada” shifted from “to encumber” to “to impregnate / pregnant”, whereas French, Italian, and Portuguese match English “embarrass”.',
   },
   {
     id: 'library',
@@ -55,7 +52,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'biblioteca', trueMeaning: 'library', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'librería', trueMeaning: 'bookstore (shop)', isFalseFriend: true },
     ],
-    explanation: 'Spanish “librería” (like French “librairie”) is a bookstore where you buy books, NOT a lending library (“biblioteca”).',
   },
   {
     id: 'actually',
@@ -67,7 +63,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'SV', lang: 'Swedish', word: 'egentligen', trueMeaning: 'actually', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'actuellement', trueMeaning: 'currently, right now', isFalseFriend: true },
     ],
-    explanation: 'French “actuellement” (and Spanish “actualmente” / German “aktuell”) means “currently, at the moment” — not “in fact”!',
   },
   {
     id: 'sensible',
@@ -79,7 +74,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'SV', lang: 'Swedish', word: 'förnuftig', trueMeaning: 'sensible, rational', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'sensible', trueMeaning: 'sensitive, easily hurt', isFalseFriend: true },
     ],
-    explanation: 'French “sensible” (and Spanish/German “sensible/sensibel”) means “sensitive” — English split the two meanings into “sensible” vs. “sensitive”.',
   },
   {
     id: 'fabric',
@@ -91,7 +85,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'ES', lang: 'Spanish', word: 'tejido', trueMeaning: 'fabric, weave', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'Fabrik', trueMeaning: 'factory', isFalseFriend: true },
     ],
-    explanation: 'German “Fabrik” (like French “fabrique” and Spanish “fábrica”) kept Latin fabrica’s meaning of “workshop / factory”, while English narrowed it to cloth.',
   },
   {
     id: 'eventually',
@@ -103,7 +96,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'alla fine', trueMeaning: 'in the end, eventually', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'eventuell', trueMeaning: 'possibly, maybe', isFalseFriend: true },
     ],
-    explanation: 'German “eventuell” (and French “éventuellement”) means “possibly / perhaps” — never “in the end”!',
   },
   {
     id: 'sympathetic',
@@ -115,7 +107,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'FR', lang: 'French', word: 'compatissant', trueMeaning: 'compassionate, sympathetic', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'simpático', trueMeaning: 'nice, likeable, friendly', isFalseFriend: true },
     ],
-    explanation: 'Spanish “simpático” (and French “sympathique” / Italian “simpatico”) means “likeable, charming, friendly” rather than feeling sorrow for someone.',
   },
   {
     id: 'become',
@@ -127,7 +118,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'worden', trueMeaning: 'to become', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'bekommen', trueMeaning: 'to receive, get', isFalseFriend: true },
     ],
-    explanation: 'German “bekommen” means “to get / receive” (causing the famous traveler slip “I become a steak”!), whereas German for “become” is “werden”.',
   },
   {
     id: 'bald',
@@ -139,7 +129,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'calvo', trueMeaning: 'bald', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'bald', trueMeaning: 'soon', isFalseFriend: true },
     ],
-    explanation: 'German “bald” means “soon” (cognate with English “bold” — quick, eager!), not hairless (“kahl” / “glatzköpfig”).',
   },
   {
     id: 'pretend',
@@ -151,7 +140,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'vortäuschen', trueMeaning: 'to pretend, feign', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'prétendre', trueMeaning: 'to claim, assert', isFalseFriend: true },
     ],
-    explanation: 'French “prétendre” means “to claim or maintain” (closer to Latin praetendere, “stretch forth”), rather than playfully making believe.',
   },
   {
     id: 'mist',
@@ -163,7 +151,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'ES', lang: 'Spanish', word: 'niebla', trueMeaning: 'mist, fog', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'Mist', trueMeaning: 'manure, rubbish', isFalseFriend: true },
     ],
-    explanation: 'German “Mist” means “manure, dung, or nonsense” — completely unrelated to Dutch and English “mist” (fine fog)!',
   },
   {
     id: 'brave',
@@ -175,7 +162,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'coraggioso', trueMeaning: 'brave, courageous', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'brav', trueMeaning: 'well-behaved, obedient', isFalseFriend: true },
     ],
-    explanation: 'German “brav” means “good, obedient, well-behaved” (used for children or dogs), not fearless in battle (“mutig / tapfer”).',
   },
   {
     id: 'attend',
@@ -187,7 +173,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'partecipare', trueMeaning: 'to attend, participate', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'attendre', trueMeaning: 'to wait for', isFalseFriend: true },
     ],
-    explanation: 'French “attendre” means “to wait” (both descend from Latin attendere, “to stretch one’s mind toward” — waiting vs. paying attention!).',
   },
   {
     id: 'deception',
@@ -199,7 +184,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'inganno', trueMeaning: 'deception, fraud', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'déception', trueMeaning: 'disappointment', isFalseFriend: true },
     ],
-    explanation: 'French “déception” (and Spanish “decepción”) means “disappointment”, not deceit or fraud (“tromperie”).',
   },
   {
     id: 'chef',
@@ -211,7 +195,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'EL', lang: 'Greek', word: 'μάγειρας', trueMeaning: 'cook, chef', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'Chef', trueMeaning: 'boss, manager (any field)', isFalseFriend: true },
     ],
-    explanation: 'German “Chef” (borrowed from French chef, “head / chief”) simply means “boss” in any office — English kept only the culinary “chef de cuisine” sense!',
   },
   {
     id: 'preservative',
@@ -223,7 +206,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'conservante', trueMeaning: 'food preservative', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'préservatif', trueMeaning: 'condom', isFalseFriend: true },
     ],
-    explanation: 'French “préservatif” (and Spanish “preservativo”) means “condom” — food preservatives are “conservateurs”!',
   },
   {
     id: 'fast',
@@ -235,7 +217,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'ES', lang: 'Spanish', word: 'rápido', trueMeaning: 'fast, quick', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'fast', trueMeaning: 'almost, nearly', isFalseFriend: true },
     ],
-    explanation: 'German “fast” means “almost / nearly” (evolved from “firmly, very close to”), whereas English “fast” shifted from “firmly” to “vigorously / swiftly”.',
   },
   {
     id: 'lecture',
@@ -247,7 +228,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'lezione', trueMeaning: 'lecture, lesson', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'lecture', trueMeaning: 'reading (silent or aloud)', isFalseFriend: true },
     ],
-    explanation: 'French “lecture” (and Spanish “lectura”) kept Latin lectura’s original meaning of “reading”, while English shifted it in the 1530s to a professor’s spoken talk.',
   },
   {
     id: 'camera',
@@ -259,7 +239,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'ES', lang: 'Spanish', word: 'cámara', trueMeaning: 'camera, chamber', isFalseFriend: false },
       { code: 'IT', lang: 'Italian', word: 'camera', trueMeaning: 'room, bedroom', isFalseFriend: true },
     ],
-    explanation: 'Italian “camera” simply means “room / bedroom” — English “camera” clipped Latin camera obscura (“darkened chamber”) down to its first word!',
   },
   {
     id: 'morbid',
@@ -271,7 +250,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'ES', lang: 'Spanish', word: 'mórbido', trueMeaning: 'morbid, diseased', isFalseFriend: false },
       { code: 'IT', lang: 'Italian', word: 'morbido', trueMeaning: 'soft, tender, fluffy', isFalseFriend: true },
     ],
-    explanation: 'Italian “morbido” shifted from “delicate / languid” to mean pleasantly “soft, plush, or tender” (like a pillow or cake!), unlike Latin morbus (“disease”).',
   },
   {
     id: 'gymnasium',
@@ -283,7 +261,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'FR', lang: 'French', word: 'gymnase', trueMeaning: 'sports hall', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'Gymnasium', trueMeaning: 'academic high school', isFalseFriend: true },
     ],
-    explanation: 'In German (and Dutch/Scandinavian), a “Gymnasium” is a college-preparatory secondary school, honoring ancient Athens’s philosophical gymnasia rather than exercise rooms.',
   },
   {
     id: 'assist',
@@ -295,7 +272,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'aiutare', trueMeaning: 'to help, assist', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'assister (à)', trueMeaning: 'to attend, witness', isFalseFriend: true },
     ],
-    explanation: 'French “assister à” (and Spanish “asistir a”) primarily means “to attend or witness” (literally “stand beside”, Latin assistere) rather than actively helping.',
   },
   {
     id: 'collar',
@@ -307,7 +283,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'Kragen', trueMeaning: 'shirt collar', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'collar', trueMeaning: 'necklace', isFalseFriend: true },
     ],
-    explanation: 'Spanish “collar” (like French “collier”) means a piece of jewelry (“necklace”), whereas a shirt collar in Spanish is “cuello”.',
   },
   {
     id: 'carpet',
@@ -319,7 +294,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'tapijt', trueMeaning: 'carpet', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'carpeta', trueMeaning: 'file folder, binder', isFalseFriend: true },
     ],
-    explanation: 'Centuries ago “carpet” meant a woolen table-cloth on a writing desk — Spanish “carpeta” kept the desk sense (“portfolio / folder”), while English moved it to the floor!',
   },
   {
     id: 'novel',
@@ -331,7 +305,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'ES', lang: 'Spanish', word: 'novela', trueMeaning: 'novel', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'Novelle', trueMeaning: 'short novella (or legal amendment)', isFalseFriend: true },
     ],
-    explanation: 'German “Novelle” (like French “nouvelle”) means a short story or novella — a full-length novel is a “Roman”!',
   },
   {
     id: 'cartoon',
@@ -343,7 +316,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'Zeichentrick', trueMeaning: 'animated cartoon', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'carton', trueMeaning: 'cardboard box', isFalseFriend: true },
     ],
-    explanation: 'French “carton” (and German “Karton” / Spanish “cartón”) means stiff “cardboard” — Renaissance painters drew preliminary fresco sketches on heavy pasteboard (“cartone”)!',
   },
   {
     id: 'conductor',
@@ -355,7 +327,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'dirigent', trueMeaning: 'orchestra conductor', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'conducteur', trueMeaning: 'driver (of a car or bus)', isFalseFriend: true },
     ],
-    explanation: 'French “conducteur” and Spanish “conductor” mean a vehicle “driver” (Latin conducere, “lead / steer”), whereas an orchestra leader is a “chef d’orchestre”!',
   },
   {
     id: 'argument',
@@ -367,7 +338,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'litigio', trueMeaning: 'quarrel, fight', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'argumento', trueMeaning: 'storyline / plot of a film or book', isFalseFriend: true },
     ],
-    explanation: 'Spanish “argumento” means the “plot” of a movie or novel (or a logical point), never an angry fight (“discusión / pelea”)!',
   },
   {
     id: 'coin',
@@ -379,7 +349,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'moneta', trueMeaning: 'coin', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'coin', trueMeaning: 'corner, wedge', isFalseFriend: true },
     ],
-    explanation: 'French “coin” kept Latin cuneus’s literal meaning of “wedge / street corner” — English “coin” evolved from the wedge-shaped iron die used to stamp metal money!',
   },
   {
     id: 'arena',
@@ -391,7 +360,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'arena', trueMeaning: 'amphitheater', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'arena', trueMeaning: 'sand', isFalseFriend: true },
     ],
-    explanation: 'Spanish “arena” preserved Latin harena’s original meaning of “sand” — Roman gladiatorial floors were strewn with sand to soak up blood!',
   },
   {
     id: 'avocado',
@@ -403,7 +371,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'Avocado', trueMeaning: 'avocado', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'avocat', trueMeaning: 'lawyer (AND avocado!)', isFalseFriend: true },
     ],
-    explanation: 'Folk etymology reshaped Nahuatl ahuacatl into Spanish “aguacate” and French “avocat” — making French for “lawyer” (Latin advocatus) identical to the fruit!',
   },
   {
     id: 'bizarre',
@@ -415,7 +382,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'bizar', trueMeaning: 'weird, bizarre', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'bizarro', trueMeaning: 'gallant, brave, generous', isFalseFriend: true },
     ],
-    explanation: 'Traditional Spanish “bizarro” (like early Italian bizzarro, “fiery / spirited”) means “dashing, brave, and chivalrous” rather than weird!',
   },
   {
     id: 'blank',
@@ -427,7 +393,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'in bianco', trueMeaning: 'blank', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'blank', trueMeaning: 'shiny, polished, bare', isFalseFriend: true },
     ],
-    explanation: 'German “blank” kept Proto-Germanic *blankaz’s original sense of “gleaming, polished bright” (which Romance borrowed to mean “white”, and English shifted to “empty white space”).',
   },
   {
     id: 'bribe',
@@ -439,7 +404,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'tangente', trueMeaning: 'bribe, kickback', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'bribe', trueMeaning: 'scrap, fragment, snippet', isFalseFriend: true },
     ],
-    explanation: 'Old French “bribe” meant a “scrap of bread given to a beggar” — French kept “tiny fragment”, while English evolved from “beggar’s handout” to “theatrical theft / payoff”!',
   },
   {
     id: 'cave',
@@ -451,7 +415,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'Höhle', trueMeaning: 'cave', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'cave', trueMeaning: 'wine cellar / basement', isFalseFriend: true },
     ],
-    explanation: 'In French, a “cave” is a house’s underground cellar (especially a wine cellar!), whereas a natural rock cave is a “grotte” or “caverne”.',
   },
   {
     id: 'college',
@@ -463,7 +426,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'università', trueMeaning: 'university, college', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'collège', trueMeaning: 'middle school (ages 11–15)', isFalseFriend: true },
     ],
-    explanation: 'In France, “collège” is junior high / middle school (ages 11–15), followed by “lycée” (high school) and “université”!',
   },
   {
     id: 'compromise',
@@ -475,7 +437,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'compromis', trueMeaning: 'compromise', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'compromiso', trueMeaning: 'obligation, commitment, engagement', isFalseFriend: true },
     ],
-    explanation: 'Spanish “compromiso” means a “binding commitment, appointment, or wedding engagement” (Latin compromittere, “promise together”) rather than meeting halfway.',
   },
   {
     id: 'confetti',
@@ -487,7 +448,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'Konfetti', trueMeaning: 'paper confetti', isFalseFriend: false },
       { code: 'IT', lang: 'Italian', word: 'confetti', trueMeaning: 'sugared almonds (wedding candy)', isFalseFriend: true },
     ],
-    explanation: 'In Italy, “confetti” are sugar-coated almonds tossed at weddings (cognate with English “confection”); paper confetti are called “coriandoli”!',
   },
   {
     id: 'constipate',
@@ -499,7 +459,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'verstopfen', trueMeaning: 'to clog, constipate', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'constipar', trueMeaning: 'to give a head cold / stuffy nose', isFalseFriend: true },
     ],
-    explanation: 'In Spanish, “estar constipado” usually means having a stuffy nose or common cold (Latin constipare, “cram / congest”)!',
   },
   {
     id: 'crayon',
@@ -511,7 +470,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'pastello a cera', trueMeaning: 'wax crayon', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'crayon', trueMeaning: 'ordinary graphite pencil', isFalseFriend: true },
     ],
-    explanation: 'French “crayon” (from craie, “chalk”, < Latin creta) simply means any ordinary “pencil” — wax crayons are “crayons de cire”!',
   },
   {
     id: 'curate',
@@ -523,7 +481,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'SV', lang: 'Swedish', word: 'kurera', trueMeaning: 'to cure / curate', isFalseFriend: false },
       { code: 'IT', lang: 'Italian', word: 'curare', trueMeaning: 'to heal, treat medically, care for', isFalseFriend: true },
     ],
-    explanation: 'Italian “curare” (from Latin cura, “care”) primarily means “to treat or heal a patient”, sharing its root with English “cure” and “curious”!',
   },
   {
     id: 'demand',
@@ -535,7 +492,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'eisen', trueMeaning: 'to demand', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'demander', trueMeaning: 'to politely ask or request', isFalseFriend: true },
     ],
-    explanation: 'French “demander” (and Italian “domandare”) simply means “to ask” — forceful English “demand” translates to French “exiger”!',
   },
   {
     id: 'disgrace',
@@ -547,7 +503,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'schande', trueMeaning: 'disgrace', isFalseFriend: false },
       { code: 'IT', lang: 'Italian', word: 'disgrazia', trueMeaning: 'misfortune, tragic accident', isFalseFriend: true },
     ],
-    explanation: 'Italian “disgrazia” (and Spanish “desgracia”) means an unlucky “accident or misfortune” rather than moral shame (“vergogna”).',
   },
   {
     id: 'disgust',
@@ -559,7 +514,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'Ekel', trueMeaning: 'disgust', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'disgusto', trueMeaning: 'annoyance, upset, quarrel', isFalseFriend: true },
     ],
-    explanation: 'Spanish “disgusto” is much milder — “displeasure, disappointment, or a family spat” — whereas visceral revulsion is “asco”!',
   },
   {
     id: 'diversion',
@@ -571,7 +525,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'omleiding', trueMeaning: 'traffic diversion', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'diversión', trueMeaning: 'fun, entertainment, merriment', isFalseFriend: true },
     ],
-    explanation: 'Spanish “diversión” (and Italian “divertimento”) evolved from “turning the mind away from toil” into everyday “fun and entertainment”!',
   },
   {
     id: 'douche',
@@ -583,7 +536,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'lavanda', trueMeaning: 'medical wash', isFalseFriend: false },
       { code: 'EL', lang: 'Greek', word: 'πλύση', trueMeaning: 'rinse, washing', isFalseFriend: false },
     ],
-    explanation: 'In French, German (“Dusche”), Dutch (“douche”), and Russian (“душ”), this word simply means an ordinary morning “shower” (ultimately from Latin ductus, “water pipe”)!',
   },
   {
     id: 'educate',
@@ -595,7 +547,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'onderwijzen', trueMeaning: 'to teach, educate', isFalseFriend: false },
       { code: 'IT', lang: 'Italian', word: 'educato', trueMeaning: 'polite, well-mannered', isFalseFriend: true },
     ],
-    explanation: 'In Italian (“educato”) and Spanish (“educado”), the adjective means “polite and courteous” — calling someone “maleducado” means “rude”, not unschooled!',
   },
   {
     id: 'envy',
@@ -607,7 +558,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'invidia', trueMeaning: 'envy', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'envie', trueMeaning: 'craving, desire, urge (“avoir envie”)', isFalseFriend: true },
     ],
-    explanation: 'While French “envie” can mean envy, in everyday speech “j’ai envie de…” simply means “I feel like / I want” (from Latin invidia, “looking askance upon”)!',
   },
   {
     id: 'excite',
@@ -619,7 +569,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'entusiasmare', trueMeaning: 'to excite', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'exciter', trueMeaning: 'to arouse sexually or agitate', isFalseFriend: true },
     ],
-    explanation: 'Saying “Je suis excité” in French (or “excitado” in Spanish/Portuguese) carries strong sexual connotations — use “avoir hâte” or “être ravi” instead!',
   },
   {
     id: 'exit',
@@ -631,7 +580,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'uscita', trueMeaning: 'exit', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'éxito', trueMeaning: 'success, triumph, hit', isFalseFriend: true },
     ],
-    explanation: 'Spanish “éxito” evolved from Latin exitus (“outcome / result”) to mean “great success” — the door out is “salida”!',
   },
   {
     id: 'experience',
@@ -643,7 +591,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'ES', lang: 'Spanish', word: 'experiencia', trueMeaning: 'experience', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'expérience', trueMeaning: 'laboratory experiment (as well as experience)', isFalseFriend: true },
     ],
-    explanation: 'In French, “faire une expérience” means conducting a scientific “experiment” — both English words split from Latin experientia (“trying / testing”)!',
   },
   {
     id: 'firm',
@@ -655,7 +602,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'PL', lang: 'Polish', word: 'firma', trueMeaning: 'company, firm', isFalseFriend: false },
       { code: 'IT', lang: 'Italian', word: 'firma', trueMeaning: 'handwritten signature', isFalseFriend: true },
     ],
-    explanation: 'Italian and Spanish “firma” mean a “signature” (making a document binding / firm) — Italian merchants’ trading houses took their name from the partners’ “firma”!',
   },
   {
     id: 'formidable',
@@ -667,7 +613,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'geducht', trueMeaning: 'formidable, feared', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'formidable', trueMeaning: 'wonderful, fantastic, terrific', isFalseFriend: true },
     ],
-    explanation: 'Just as English “terrific” shifted from “causing terror” to “great!”, French “formidable” (from Latin formido, “dread”) now means “wonderful / marvelous”!',
   },
   {
     id: 'gentile',
@@ -679,7 +624,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'EL', lang: 'Greek', word: 'εθνικός', trueMeaning: 'gentile, of the nations', isFalseFriend: false },
       { code: 'IT', lang: 'Italian', word: 'gentile', trueMeaning: 'kind, polite, gentle', isFalseFriend: true },
     ],
-    explanation: 'Italian “gentile” and French “gentil” simply mean “kind / nice” — Latin gentilis (“of the same clan”) branched into “gentile”, “gentle”, “genteel”, and “jaunty”!',
   },
   {
     id: 'gross',
@@ -691,7 +635,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'schifoso', trueMeaning: 'gross, disgusting', isFalseFriend: false },
       { code: 'DE', lang: 'German', word: 'groß', trueMeaning: 'tall, large, great', isFalseFriend: true },
     ],
-    explanation: 'German “groß” simply means “big, tall, or great” (cognate with French “gros”, “large/fat”), without English’s modern slang sense of repulsive.',
   },
   {
     id: 'habit',
@@ -703,7 +646,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'Gewohnheit', trueMeaning: 'habit', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'habit', trueMeaning: 'suit of clothes, garment', isFalseFriend: true },
     ],
-    explanation: 'In French, “habits” means “clothes” (preserved in English only in “monk’s habit” or “riding habit”), whereas a behavioral habit is “habitude”!',
   },
   {
     id: 'hazard',
@@ -715,7 +657,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'pericolo', trueMeaning: 'danger, hazard', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'hasard', trueMeaning: 'chance, coincidence, luck', isFalseFriend: true },
     ],
-    explanation: 'French “par hasard” means “by chance / coincidence” (from Arabic az-zahr, “the gaming die”) — English emphasized the danger of gambling!',
   },
   {
     id: 'horn',
@@ -727,7 +668,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DA', lang: 'Danish', word: 'horn', trueMeaning: 'horn', isFalseFriend: false },
       { code: 'SV', lang: 'Swedish', word: 'hörn', trueMeaning: 'street or room corner', isFalseFriend: true },
     ],
-    explanation: 'With umlaut, Swedish “hörn” means “corner” (an angled projection, from the same Proto-Germanic *hurną as un-umlauted Swedish “horn”)!',
   },
   {
     id: 'idiom',
@@ -739,7 +679,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'idioom', trueMeaning: 'idiom', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'idioma', trueMeaning: 'language (such as Spanish or Japanese)', isFalseFriend: true },
     ],
-    explanation: 'Spanish and Portuguese “idioma” mean an entire “language” (from Greek idioma, “distinctive speech”), whereas a figurative idiom is “modismo”!',
   },
   {
     id: 'ignore',
@@ -751,7 +690,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'SV', lang: 'Swedish', word: 'ignorera', trueMeaning: 'to ignore', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'ignorer', trueMeaning: 'to be unaware of / not know', isFalseFriend: true },
     ],
-    explanation: 'Traditionally in French (“Je l’ignore”) and Spanish (“ignorar”), the verb keeps Latin ignorare’s meaning “to not know”, rather than snubbing someone!',
   },
   {
     id: 'injure',
@@ -763,7 +701,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'ferire', trueMeaning: 'to wound, injure', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'injurier', trueMeaning: 'to hurl verbal insults at', isFalseFriend: true },
     ],
-    explanation: 'French “injure” / “injurier” (and Spanish “injuriar”) means verbal “insult / slander” (Latin iniuria, “wrong / injustice”), whereas physical injury is “blesser”!',
   },
   {
     id: 'intoxicate',
@@ -775,7 +712,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'bedwelmen', trueMeaning: 'to intoxicate', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'intoxiquer', trueMeaning: 'to poison (e.g. food poisoning)', isFalseFriend: true },
     ],
-    explanation: 'French “intoxiquer” and Spanish “intoxicar” keep the literal Greek toxikon (“arrow poison”) sense — “food or chemical poisoning”, not tipsiness!',
   },
   {
     id: 'introduce',
@@ -787,7 +723,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'presentare', trueMeaning: 'to introduce people', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'introduire', trueMeaning: 'to insert inside', isFalseFriend: true },
     ],
-    explanation: 'In French and Spanish, “introduire / introducir” literally means “to insert” (like a key in a lock) — you always “présenter” people!',
   },
   {
     id: 'journey',
@@ -799,7 +734,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'ES', lang: 'Spanish', word: 'viaje', trueMeaning: 'journey, trip', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'journée', trueMeaning: 'daytime / a single day’s span', isFalseFriend: true },
     ],
-    explanation: 'French “journée” (and Spanish “jornada” / Italian “giornata”) means “a day’s span” (from Latin diurnus) — English shifted it to “a day’s travel”!',
   },
   {
     id: 'large',
@@ -811,7 +745,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'groot', trueMeaning: 'large, big', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'largo', trueMeaning: 'long in length', isFalseFriend: true },
     ],
-    explanation: 'Spanish “largo” means “long” (whereas French “large” and Italian “largo” mean “wide”) — none of them mean general English “big” (“grande”)!',
   },
   {
     id: 'location',
@@ -823,7 +756,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'posizione', trueMeaning: 'location, position', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'location', trueMeaning: 'rental / lease (car or apartment)', isFalseFriend: true },
     ],
-    explanation: 'In French, “location de voitures” means “car rental” (from Latin locare, “to place out for hire”), not geographical coordinates!',
   },
   {
     id: 'magazine',
@@ -835,7 +767,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'Zeitschrift', trueMeaning: 'magazine', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'magasin', trueMeaning: 'retail shop or store', isFalseFriend: true },
     ],
-    explanation: 'Arabic makhāzin (“storehouses”) became French “magasin” (a shop) and Russian “магазин” (grocery store), while English made it a “storehouse of articles”!',
   },
   {
     id: 'marmalade',
@@ -847,7 +778,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'SV', lang: 'Swedish', word: 'marmelad', trueMeaning: 'marmalade', isFalseFriend: false },
       { code: 'PT', lang: 'Portuguese', word: 'marmelada', trueMeaning: 'firm quince paste', isFalseFriend: true },
     ],
-    explanation: 'Portuguese “marmelada” comes from “marmelo” (quince, from Greek melimelon, “honey-apple”) and still means thick quince paste, while German/Spanish apply it to any fruit jam!',
   },
   {
     id: 'molest',
@@ -859,7 +789,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'misbruiken', trueMeaning: 'to abuse', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'molestar', trueMeaning: 'to bother, annoy, inconvenience', isFalseFriend: true },
     ],
-    explanation: 'Spanish “molestar” (and Italian “molestare” in mild contexts) keeps Latin molestus’s everyday sense: “No molestar” on a hotel door simply means “Do not disturb”!',
   },
   {
     id: 'mundane',
@@ -871,7 +800,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'SV', lang: 'Swedish', word: 'vardaglig', trueMeaning: 'everyday, mundane', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'mondain', trueMeaning: 'glamorous, high-society, jet-setting', isFalseFriend: true },
     ],
-    explanation: 'Latin mundanus (“of the world” vs. the monastery) became drab “ordinary” in English, but chic “high-society” in French “mondain” and German “mondän”!',
   },
   {
     id: 'notorious',
@@ -883,7 +811,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'SV', lang: 'Swedish', word: 'ökänd', trueMeaning: 'notorious', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'notoire', trueMeaning: 'well-known, evident (neutral or positive)', isFalseFriend: true },
     ],
-    explanation: 'French “notoire” and Spanish “notorio” simply mean “widely known / prominent” (Latin notorius) without English’s criminal stigma!',
   },
   {
     id: 'pain',
@@ -895,7 +822,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'dolore', trueMeaning: 'pain', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'pain', trueMeaning: 'bread', isFalseFriend: true },
     ],
-    explanation: 'French “pain” comes from Latin panis (“bread”, cognate with “companion”), completely unrelated to English “pain” (from Latin poena, “penalty”)!',
   },
   {
     id: 'parent',
@@ -907,7 +833,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'NL', lang: 'Dutch', word: 'ouder', trueMeaning: 'parent', isFalseFriend: false },
       { code: 'IT', lang: 'Italian', word: 'parente', trueMeaning: 'any extended relative (cousin, uncle, in-law)', isFalseFriend: true },
     ],
-    explanation: 'Italian “parenti” and Spanish “parientes” mean all your “relatives” — mothers and fathers specifically are “genitori” (IT) or “padres” (ES)!',
   },
   {
     id: 'pepperoni',
@@ -919,7 +844,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'Peperonisalami', trueMeaning: 'pepperoni sausage', isFalseFriend: false },
       { code: 'IT', lang: 'Italian', word: 'peperoni', trueMeaning: 'sweet bell peppers', isFalseFriend: true },
     ],
-    explanation: 'Ordering “pizza ai peperoni” in Italy gets you sliced bell peppers! Italian-Americans coined “pepperoni” sausage in early-1900s New York; in Italy ask for “salame piccante”.',
   },
   {
     id: 'physician',
@@ -931,7 +855,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'medico', trueMeaning: 'medical doctor', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'physicien', trueMeaning: 'physicist (quantum / particle scientist)', isFalseFriend: true },
     ],
-    explanation: 'French “physicien” (like German “Physiker”) is a scientist who studies physics — a medical doctor is a “médecin”!',
   },
   {
     id: 'prune',
@@ -943,7 +866,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'Backpflaume', trueMeaning: 'dried prune', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'prune', trueMeaning: 'fresh juicy plum', isFalseFriend: true },
     ],
-    explanation: 'In French, a “prune” is a fresh plum off the tree, whereas a dried prune is its diminutive, “pruneau”!',
   },
   {
     id: 'raisin',
@@ -955,7 +877,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'uvetta', trueMeaning: 'dried raisin', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'raisin', trueMeaning: 'fresh grape on the vine', isFalseFriend: true },
     ],
-    explanation: 'Anglo-Norman grocers imported dried French grapes as “raisins”, while in France “raisin” still means fresh grapes (and dried ones are “raisins secs”)!',
   },
   {
     id: 'realize',
@@ -967,7 +888,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'SV', lang: 'Swedish', word: 'inse', trueMeaning: 'to realize', isFalseFriend: false },
       { code: 'ES', lang: 'Spanish', word: 'realizar', trueMeaning: 'to carry out, accomplish, make real', isFalseFriend: true },
     ],
-    explanation: 'Spanish “realizar” (and traditional French “réaliser”) means “to make real / accomplish” — “suddenly realizing” something in Spanish is “darse cuenta”!',
   },
   {
     id: 'resume',
@@ -979,7 +899,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DE', lang: 'German', word: 'fortsetzen', trueMeaning: 'to resume, continue', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'résumer', trueMeaning: 'to summarize briefly', isFalseFriend: true },
     ],
-    explanation: 'French “résumer” (and Spanish “resumir”) means “to summarize” — which is why American English borrowed the noun “résumé” for a one-page career summary!',
   },
   {
     id: 'retire',
@@ -991,7 +910,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'andare in pensione', trueMeaning: 'to retire', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'retirer', trueMeaning: 'to pull out, remove, withdraw cash', isFalseFriend: true },
     ],
-    explanation: 'In French, “retirer de l’argent” means withdrawing money from an ATM (“pulling back”) — retiring from your career is “prendre sa retraite”!',
   },
   {
     id: 'robe',
@@ -1003,7 +921,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'IT', lang: 'Italian', word: 'vestaglia', trueMeaning: 'dressing gown, robe', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'robe', trueMeaning: 'woman’s dress', isFalseFriend: true },
     ],
-    explanation: 'French “robe” means any woman’s “dress” (originally Frankish *rauba, “booty / garments stripped in battle” — the exact doublet of English “rob”!).',
   },
   {
     id: 'smoking',
@@ -1015,7 +932,6 @@ const CHALLENGES: CognateChallenge[] = [
       { code: 'DA', lang: 'Danish', word: 'rygning', trueMeaning: 'smoking tobacco', isFalseFriend: false },
       { code: 'FR', lang: 'French', word: 'smoking', trueMeaning: 'black-tie tuxedo jacket', isFalseFriend: true },
     ],
-    explanation: 'Across French, German (“Smoking”), Italian, Spanish (“esmoquin”), and Russian (“смокинг”), this pseudo-anglicism clipped Victorian gentlemen’s “smoking jacket” to mean a formal tuxedo!',
   },
 ];
 

@@ -14,7 +14,7 @@ import { getDailyWordId, loadWordDossier, type LexiconCore } from '../lib/lexico
 import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
 import { GAMES_CATALOG, type GameId } from '../lib/gamesCatalog';
 import type { GameStageStatus } from '../lib/gameControls';
-import { ColoredWord, WordAnatomy } from './WordAnatomy';
+import { ColoredWord, preloadMorphemesForDossier, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
 import { LoadingSpinner } from './LoadingSpinner';
 
@@ -67,6 +67,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const dailyWordId = getDailyWordId(core);
   const [dailyDossier, setDailyDossier] = useState<WordDossier | null>(null);
   const [speakingDaily, setSpeakingDaily] = useState(false);
+  const coreRef = React.useRef(core);
+  coreRef.current = core;
 
   // Pick a random game to feature on Home each time the user lands here
   const [featuredGame] = useState<GameId>(
@@ -78,12 +80,29 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const [gameCanClear, setGameCanClear] = useState(false);
   const [gameCanReveal, setGameCanReveal] = useState(false);
   const totalKinship = useMemo(() => Math.max(12, getAvailableKinshipCount(core)), [core]);
-  const [kinshipIdx, setKinshipIdx] = useState(() => Math.floor(Math.random() * 500));
+  // Initialize inside bootCore's static kinshipPuzzles range (0..95) when !isFullLoaded so
+  // `kinshipIdx % totalKinship` is 100% invariant when fullCore arrives in the background.
+  const [kinshipIdx, setKinshipIdx] = useState(() => {
+    const initialCap = core.isFullLoaded
+      ? Math.max(12, getAvailableKinshipCount(core))
+      : Math.max(1, core.collections.kinshipPuzzles.length);
+    return Math.floor(Math.random() * initialCap);
+  });
 
   useEffect(() => {
     if (!dailyWordId) return;
-    loadWordDossier(core, dailyWordId).then(setDailyDossier).catch(() => {});
-  }, [core, dailyWordId]);
+    let cancelled = false;
+    const activeCore = coreRef.current;
+    loadWordDossier(activeCore, dailyWordId)
+      .then(async (res) => {
+        if (res) await preloadMorphemesForDossier(res, activeCore);
+        if (!cancelled) setDailyDossier(res);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [dailyWordId]);
 
   const activeKinship = useMemo(
     () => getKinshipPuzzle(core, kinshipIdx % totalKinship),
@@ -108,9 +127,13 @@ export const TodayView: React.FC<TodayViewProps> = ({
     }
   };
 
+  const advanceKinship = useCallback(() => {
+    setKinshipIdx((n) => (n + 1 + Math.floor(Math.random() * Math.max(11, totalKinship - 1))) % totalKinship);
+  }, [totalKinship]);
+
   const handleResetHomeGame = () => {
     if (featuredGame === 'kinship') {
-      setKinshipIdx((n) => n + 1 + Math.floor(Math.random() * 11));
+      advanceKinship();
     } else {
       setGameResetSignal((n) => n + 1);
     }
@@ -329,7 +352,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           {featuredGame === 'kinship' && activeKinship && (
             <KinshipPuzzleCard
               puzzle={activeKinship}
-              onNextPuzzle={() => setKinshipIdx((n) => n + 1 + Math.floor(Math.random() * 11))}
+              onNextPuzzle={advanceKinship}
               onSelectWord={onSelectWord}
               clearSignal={gameClearSignal}
               revealSignal={gameRevealSignal}
@@ -339,6 +362,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           )}
           {featuredGame === 'forge' && (
             <WordForgeGame
+              core={core}
               onSelectWord={onSelectWord}
               resetSignal={gameResetSignal}
               clearSignal={gameClearSignal}

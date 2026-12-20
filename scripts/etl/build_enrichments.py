@@ -789,11 +789,16 @@ COGNATE_PAIR_RX = re.compile(
 
 # Exact English attestation patterns in Wiktionary etymologyText
 EXACT_DATE_PATTERNS = [
-    re.compile(r"\b(?:First\s+(?:appears|attested|recorded|used)|Attested|Recorded|Coined)\s+(?:in\s+|since\s+|around\s+|from\s+)?(c\.\s*1[0-9]{3}|1[0-9]{3}s?|1[0-9]{3})\b", re.I),
-    re.compile(r"\b((?:Early|Mid|Late)\s+1[0-9](?:st|nd|rd|th)\s+century)\b", re.I),
-    re.compile(r"\b(1[0-9](?:st|nd|rd|th)\s+century)\b", re.I),
+    re.compile(
+        r"\b(?:First\s+(?:appears|attested|recorded|used)|Attested|Recorded|Coined|Originated|Introduced)\s+"
+        r"(?:in\s+|since\s+|around\s+|from\s+)?(?:the\s+)?(?:(?:early|mid|late)[-\s]+)?"
+        r"(c\.\s*(?:1[0-9]{3}|20[0-2][0-9])|(?:1[0-9]{3}|20[0-2][0-9])s?)\b",
+        re.I,
+    ),
+    re.compile(r"\b((?:Early|Mid|Late)[-\s]+(?:1[0-9]|20|21)(?:st|nd|rd|th)[-\s]+century)\b", re.I),
+    re.compile(r"\b((?:1[0-9]|20|21)(?:st|nd|rd|th)[-\s]+century)\b", re.I),
     re.compile(r"\b(c\.\s*1[0-9]{3})\b", re.I),
-    re.compile(r"\b(?:since|from|in)\s+(1[2-9][0-9]{2}s?)\b", re.I),
+    re.compile(r"\b(?:since|from|in)\s+(?:the\s+)?(1[2-9][0-9]{2}s?|20[0-2][0-9]s?)\b", re.I),
 ]
 
 SURFACE_COINAGE_RX = re.compile(
@@ -804,6 +809,9 @@ SURFACE_COINAGE_RX = re.compile(
 
 def normalize_century_label(raw: str) -> str:
     s = re.sub(r"\s+", " ", raw.strip())
+    # Normalize hyphenated century phrases like "mid-20th century" or "17th-century" -> "Mid 20th c." / "17th c."
+    s = re.sub(r"^(early|mid|late)-(\d)", r"\1 \2", s, flags=re.I)
+    s = re.sub(r"(\d(?:st|nd|rd|th))-century\b", r"\1 c.", s, flags=re.I)
     s = re.sub(r"\bcentury\b", "c.", s, flags=re.I)
     # Capitalize Early/Mid/Late cleanly
     s = re.sub(r"^(early|mid|late)\b", lambda m: m.group(1).capitalize(), s, flags=re.I)
@@ -1203,6 +1211,31 @@ def _format_short_modern_gloss(gloss: str) -> str | None:
     return short_modern
 
 
+_WEAK_HALF_STOPWORDS = {
+    "of", "at", "by", "to", "a", "an", "the", "and", "or", "as", "is", "be", "it", "that", "which",
+}
+_PLAIN_GRAMMATICAL_WORDS = {
+    "through", "between", "behalf", "behest", "down", "into", "onto", "upon", "within", "without",
+}
+
+
+def _pick_compound_half_gloss(raw: str) -> str | None:
+    semi = (raw or "").split(";")[0]
+    candidates = [c.strip().strip("-").strip().lower() for c in semi.split(",")]
+    candidates = [c for c in candidates if c]
+    if not candidates:
+        return None
+    chosen = candidates[0]
+    if chosen in _WEAK_HALF_STOPWORDS:
+        for alt in candidates[1:]:
+            if alt not in _WEAK_HALF_STOPWORDS and len(alt) >= 2:
+                chosen = alt
+                break
+    if len(chosen) <= 1 or chosen in _WEAK_HALF_STOPWORDS:
+        return None
+    return chosen
+
+
 def extract_auto_formula(word_id: str, dossier: dict[str, Any]) -> list[str] | None:
     if word_id in CURATED_FORMULAS:
         return CURATED_FORMULAS[word_id]
@@ -1212,6 +1245,9 @@ def extract_auto_formula(word_id: str, dossier: dict[str, Any]) -> list[str] | N
 
     if word_id in EXTRA_CURATED_LITERAL_GLOSSES and short_modern:
         return [EXTRA_CURATED_LITERAL_GLOSSES[word_id], short_modern]
+
+    if word_id in _PLAIN_GRAMMATICAL_WORDS:
+        return None
 
     etym = dossier.get("etymologyText") or ""
     if not etym or not short_modern:
@@ -1224,8 +1260,8 @@ def extract_auto_formula(word_id: str, dossier: dict[str, Any]) -> list[str] | N
     if not is_clipping:
         m = FORMULA_COMPOUND_RX.search(first_sent)
         if m and not m.group(3).startswith("-"):
-            g1 = m.group(2).split(";")[0].split(",")[0].strip().strip("-").strip().lower()
-            g2 = m.group(4).split(";")[0].split(",")[0].strip().strip("-").strip().lower()
+            g1 = _pick_compound_half_gloss(m.group(2))
+            g2 = _pick_compound_half_gloss(m.group(4))
             if g1 and g2 and len(g1) <= 22 and len(g2) <= 22:
                 if not any(b in g1 or b in g2 for b in FORMULA_BAD_META_WORDS):
                     if g1 != word_id and g2 != word_id:
@@ -1235,7 +1271,7 @@ def extract_auto_formula(word_id: str, dossier: dict[str, Any]) -> list[str] | N
         if mp and re.match(r"^[a-z]{4,16}$", word_id) and not word_id.endswith(("ly", "ness", "ings", "ers")):
             pfx = mp.group(1).lower()
             pg = CLASSICAL_PREFIX_GLOSS.get(pfx)
-            sg = mp.group(3).split(";")[0].split(",")[0].strip().lower()
+            sg = _pick_compound_half_gloss(mp.group(3))
             if pg and sg and len(sg) <= 24 and not any(b in sg for b in FORMULA_BAD_META_WORDS):
                 if sg[:4] != word_id[:4]:
                     return [f"{pg} + {sg}", short_modern]
@@ -2131,6 +2167,75 @@ def main() -> int:
     with open(quotes_path, "w", encoding="utf-8") as fh:
         json.dump(quotes_out, fh, separators=(",", ":"), ensure_ascii=False)
 
+    # Bidirectionally sync all 1,000+ verified doublets into shard dossier.doublets,
+    # collect UK RP IPA overrides for ipa_uk.json, and compute exact Sentence-Context cloze eligibility
+    import base64
+    dbl_adj: dict[str, list[str]] = {}
+    for dp in merged_doublets:
+        lw = dp["left"].lower()
+        rw = dp["right"].lower()
+        dbl_adj.setdefault(lw, []).append(rw)
+        dbl_adj.setdefault(rw, []).append(lw)
+
+    ipa_uk_map: dict[str, str] = {}
+    has_cloze_wids: set[str] = set()
+
+    def _matches_cloze(text: str, target_word: str) -> bool:
+        if not text or len(text.strip()) < 16:
+            return False
+        esc = re.escape(target_word)
+        stem = re.sub(r"[ey]$", "", esc) if len(esc) >= 5 else esc
+        rx = re.compile(rf"(\b(?:{esc}|{stem}(?:e?s|e?d|ing|ly|er|est|y|ies|ied))\b)", re.I)
+        return bool(rx.search(text))
+
+    for sf in shard_files:
+        with open(sf, "r", encoding="utf-8") as fh:
+            shard_obj = json.load(fh)
+        sf_dirty = False
+        for wid, dossier in shard_obj.items():
+            # 1. Bidirectional doublets sync
+            extra_twins = dbl_adj.get(wid)
+            if extra_twins:
+                existing_d = [
+                    x.strip().lower()
+                    for x in (dossier.get("doublets") or [])
+                    if isinstance(x, str) and x.strip() and x.strip().lower() != wid and (not valid_wids or x.strip().lower() in valid_wids)
+                ]
+                merged_d = list(existing_d)
+                for tw in extra_twins:
+                    if tw != wid and tw not in merged_d and (not valid_wids or tw in valid_wids):
+                        merged_d.append(tw)
+                if merged_d != (dossier.get("doublets") or []):
+                    dossier["doublets"] = merged_d
+                    sf_dirty = True
+
+            # 2. UK RP IPA map (only where UK transcription exists and differs from US)
+            ipa_d = dossier.get("ipa") or {}
+            uk_v = ipa_d.get("uk")
+            us_v = ipa_d.get("us")
+            if isinstance(uk_v, str) and uk_v and uk_v != us_v:
+                ipa_uk_map[wid] = uk_v
+
+            # 3. Cloze eligibility across curated quote OR any sense example
+            w_display = dossier.get("word") or wid
+            cq = quotes_out.get(wid)
+            if cq and _matches_cloze(cq.get("text") or "", w_display):
+                has_cloze_wids.add(wid)
+            else:
+                for s_item in dossier.get("senses") or []:
+                    exs = s_item.get("examples") or []
+                    if any(_matches_cloze(ex_str, w_display) for ex_str in exs if isinstance(ex_str, str)):
+                        has_cloze_wids.add(wid)
+                        break
+
+        if sf_dirty:
+            with open(sf, "w", encoding="utf-8") as fh:
+                json.dump(shard_obj, fh, separators=(",", ":"), ensure_ascii=False)
+
+    ipa_uk_path = os.path.join(data_dir, "ipa_uk.json")
+    with open(ipa_uk_path, "w", encoding="utf-8") as fh:
+        json.dump(ipa_uk_map, fh, separators=(",", ":"), ensure_ascii=False)
+
     # Sync curated tracks & curate a 3-year (1,096-word, including leap day) high-quality Word of the Day pool
     collections_path = os.path.join(data_dir, "collections.json")
     daily_summary = ""
@@ -2286,16 +2391,11 @@ def main() -> int:
                 break
 
         # Interleave deterministically so consecutive days rotate across origins & never repeat roots closely
-        # Keep top curated gems spread across all 3 years rather than front-loaded in month 1!
         remaining = list(selected_pool)
-        # Partition into 3 balanced year bands by striding every 3rd ranked word so Year 1, 2, 3 all shine equally
         ordered_daily: list[str] = []
         recent_origins: list[str] = []
         recent_roots: list[str] = []
 
-        # Deterministic interleaved selection: pick from a sliding window of the next 60 candidates
-        # preferring an origin different from the last 2 days and a root not seen in the last 25 days.
-        # First stride-shuffle the sorted pool so top gems distribute evenly across all 3 years.
         buckets: list[list[tuple[int, str, str, str]]] = [[], [], [], [], [], []]
         for i, item in enumerate(remaining):
             buckets[i % len(buckets)].append(item)
@@ -2317,7 +2417,6 @@ def main() -> int:
                     pen += 15
                 if not proot.startswith("word:") and proot in recent_roots[-25:]:
                     pen += 80
-                # Tiny tie-breaker preserving strided order
                 pen += i * 0.1
                 if pen < best_pen:
                     best_pen = pen
@@ -2331,11 +2430,14 @@ def main() -> int:
 
         if len(ordered_daily) >= 365:
             collections_data["dailyPool"] = ordered_daily
-            with open(collections_path, "w", encoding="utf-8") as fh:
-                json.dump(collections_data, fh, separators=(",", ":"), ensure_ascii=False)
             daily_summary = f", dailyPool ({len(ordered_daily)} words / 3 yrs)"
 
-    # Also build compact boot.json (~85 KB gz) for instant cellular first paint
+        curated_practice_pool = set(collections_data.get("dailyPool") or []) | curated_track_words
+        collections_data["noClozeIds"] = sorted(w for w in curated_practice_pool if w not in has_cloze_wids)
+        with open(collections_path, "w", encoding="utf-8") as fh:
+            json.dump(collections_data, fh, separators=(",", ":"), ensure_ascii=False)
+
+    # Update manifest.json with compact Base64 clozeBits aligned to index.json order, and build boot.json
     manifest_path = os.path.join(data_dir, "manifest.json")
     boot_path = os.path.join(data_dir, "boot.json")
     boot_summary = ""
@@ -2346,6 +2448,15 @@ def main() -> int:
             collections_data = json.load(fh)
         with open(index_path, "r", encoding="utf-8") as fh:
             raw_index = json.load(fh)
+
+        n_idx = len(raw_index)
+        bit_bytes = bytearray((n_idx + 7) // 8)
+        for i, row in enumerate(raw_index):
+            if row[0] in has_cloze_wids:
+                bit_bytes[i >> 3] |= (1 << (i & 7))
+        manifest_data["clozeBits"] = base64.b64encode(bytes(bit_bytes)).decode("ascii")
+        with open(manifest_path, "w", encoding="utf-8") as fh:
+            json.dump(manifest_data, fh, separators=(",", ":"), ensure_ascii=False)
 
         priority_ids: set[str] = set(collections_data.get("dailyPool") or [])
         for track in collections_data.get("tracks") or []:
@@ -2365,10 +2476,11 @@ def main() -> int:
                 boot_index.append(row)
                 extra_t1 += 1
 
+        boot_manifest = {k: v for k, v in manifest_data.items() if k != "clozeBits"}
         with open(boot_path, "w", encoding="utf-8") as fh:
             json.dump(
                 {
-                    "manifest": manifest_data,
+                    "manifest": boot_manifest,
                     "collections": collections_data,
                     "index": boot_index,
                 },
@@ -2386,6 +2498,8 @@ def main() -> int:
         f"{len(merged_doublets)} doublet pairs ({os.path.getsize(dbl_path):,} B), "
         f"{len(nuances_out)} nuance groups ({os.path.getsize(nuances_path):,} B), "
         f"{len(quotes_out)} literary quotes ({os.path.getsize(quotes_path):,} B), "
+        f"{len(ipa_uk_map)} UK RP IPA entries ({os.path.getsize(ipa_uk_path):,} B), "
+        f"{len(has_cloze_wids)} cloze-ready words, "
         f"stripped {total_stripped} bogus suffix-root links, normalized {cleaned_quotes} quote lists{daily_summary}{boot_summary}"
     )
     return 0

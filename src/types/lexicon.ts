@@ -20,6 +20,7 @@ export interface LexiconManifest {
   shardCount: number;
   shards: string[];
   totalBytes: number;
+  clozeBits?: string;
 }
 
 /** Compact tuple in index.json: [id, word, primaryPos, ipa, origin, tier, rootIds, shortGloss, shard] */
@@ -131,4 +132,5 @@ export interface CollectionsData {
   tracks: CuratedTrack[];
   dailyPool: string[];
   kinshipPuzzles: KinshipPuzzle[];
+  noClozeIds?: string[];
 }

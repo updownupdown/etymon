@@ -15,11 +15,18 @@ import {
 } from 'lucide-react';
 import type { CuratedTrack, WordDossier } from '../types/lexicon';
 import type { PracticeMode, UserWordRecord } from '../types/user';
-import { loadFormulas, loadQuotes, loadWordDossier, type LexiconCore, type WordFormulaTuple } from '../lib/lexiconStore';
+import {
+  hasClozePrompt,
+  loadFormulas,
+  loadQuotes,
+  loadWordDossier,
+  type LexiconCore,
+  type WordFormulaTuple,
+} from '../lib/lexiconStore';
 import { isRecordDue, Rating, type Grade } from '../lib/userDb';
 import { playWordPronunciation } from '../lib/ipaData';
-import { pickBestQuote } from '../lib/literaryQuotes';
-import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
+import { buildClozeTargetRegex, pickBestClozeQuote, pickBestQuote } from '../lib/literaryQuotes';
+import { ColoredWord, HighlightedQuote, preloadMorphemesForDossier, WordAnatomy } from './WordAnatomy';
 import { OriginLineage, RootToken, sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { getOriginVisualStyle } from './OriginBadge';
 import { useHorizontalSwipe } from '../lib/useSwipe';
@@ -50,18 +57,15 @@ const PRACTICE_MODE_OPTIONS: { value: PracticeMode; label: string }[] = [
 ];
 
 function buildClozeSegments(text: string, targetWord: string): string[] | null {
-  const escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const stem = escaped.length >= 5 ? escaped.replace(/[ey]$/, '') : escaped;
-  const regex = new RegExp(`(\\b(?:${escaped}|${stem}(?:e?s|e?d|ing|ly|er|est|y|ies|ied))\\b)`, 'gi');
-  const segments = text.split(regex);
+  const segments = text.split(buildClozeTargetRegex(targetWord));
   return segments.length >= 3 ? segments : null;
 }
 
 function choosePromptKind(mode: PracticeMode, dossier: WordDossier, idx: number): PromptKind {
   const hasRoot = dossier.lineage.length > 0 && Boolean(dossier.lineage[0].form);
   const hasIpa = Boolean(dossier.ipa.us || dossier.ipa.uk);
-  const quote = pickBestQuote(dossier.word, dossier.senses[0]?.examples?.[0]);
-  const hasCloze = Boolean(quote && buildClozeSegments(quote.text, dossier.word));
+  const clozeQuote = pickBestClozeQuote(dossier.word, dossier.senses);
+  const hasCloze = Boolean(clozeQuote && buildClozeSegments(clozeQuote.text, dossier.word));
 
   if (mode === 'meaning') return 'meaning';
   if (mode === 'root') return hasRoot ? 'root' : 'meaning';
@@ -115,6 +119,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   onSelectRoot,
 }) => {
   const [sessionQueue, setSessionQueue] = useState<string[]>([]);
+  const [queueInitialized, setQueueInitialized] = useState(false);
   const [cursor, setCursor] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [selectedGrade, setSelectedGrade] = useState<Grade>(Rating.Good);
@@ -134,8 +139,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const seenInSessionRef = useRef<Set<string>>(new Set());
   const userWordsRef = useRef(userWords);
   userWordsRef.current = userWords;
+  const coreRef = useRef(core);
+  coreRef.current = core;
+  const collectionTrackRef = useRef(collectionTrack);
+  collectionTrackRef.current = collectionTrack;
 
-  const [, setQuotesReady] = useState(false);
+  const [quotesReady, setQuotesReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -148,7 +157,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       .then(() => {
         if (!cancelled) setQuotesReady(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setQuotesReady(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -207,6 +218,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       if (!entry) return false;
       if (practiceMode === 'root') return entry.rootIds.length > 0;
       if (practiceMode === 'ipa') return Boolean(entry.ipa);
+      if (practiceMode === 'cloze') return hasClozePrompt(core, id);
       return true;
     },
     [core, practiceMode]
@@ -270,20 +282,36 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     [core, curatedPool, matchesMode]
   );
 
+  const buildNextBatchRef = useRef(buildNextBatch);
+  buildNextBatchRef.current = buildNextBatch;
+
+  const trackKey = collectionTrack?.id ?? '__smart_mix__';
+  const clozeReady = practiceMode !== 'cloze' || quotesReady;
+
+  // Initialize queue ONLY when track identity or practiceMode changes (never when bootCore upgrades to fullCore)
   useEffect(() => {
-    const batch = buildNextBatch(collectionTrack);
+    if (!clozeReady) {
+      setQueueInitialized(false);
+      return;
+    }
+    const batch = buildNextBatchRef.current(collectionTrackRef.current);
     setSessionQueue(batch);
     setCursor(0);
     setSessionReviewed(0);
     setRevealed(false);
     setActiveDossier(null);
     setLoadError(null);
+    setQueueInitialized(true);
     setRetryNonce((n) => n + 1);
-  }, [collectionTrack, practiceMode, buildNextBatch]);
+  }, [trackKey, practiceMode, clozeReady]);
 
   const currentWordId = sessionQueue[cursor] || null;
 
   useEffect(() => {
+    if (!queueInitialized) {
+      setLoadingCard(true);
+      return;
+    }
     if (!currentWordId) {
       setActiveDossier(null);
       setLoadingCard(false);
@@ -291,10 +319,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       return;
     }
     let cancelled = false;
+    const activeCore = coreRef.current;
     setLoadingCard(true);
     setLoadError(null);
-    loadWordDossier(core, currentWordId)
-      .then((d) => {
+    loadWordDossier(activeCore, currentWordId)
+      .then(async (d) => {
+        if (d) await preloadMorphemesForDossier(d, activeCore);
         if (cancelled) return;
         if (!d) {
           setActiveDossier(null);
@@ -316,7 +346,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [core, currentWordId, retryNonce]);
+  }, [queueInitialized, currentWordId, retryNonce]);
 
   useEffect(() => {
     const next1 = sessionQueue[cursor + 1];
@@ -412,7 +442,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setSpeaking(false);
   };
 
-  if (!currentWordId) {
+  if (queueInitialized && !currentWordId) {
     return (
       <div className="view-enter" style={{ maxWidth: '600px', margin: '0.5rem auto', textAlign: 'center' }}>
         <div
@@ -456,8 +486,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     );
   }
 
-  const cardReady = !loadError && !loadingCard && Boolean(activeDossier && activeDossier.id === currentWordId);
-  const pct = Math.min(100, Math.round(((cursor + 1) / Math.max(1, sessionQueue.length)) * 100));
+  const cardReady = queueInitialized && !loadError && !loadingCard && Boolean(activeDossier && activeDossier.id === currentWordId);
+  const totalInBatch = Math.max(1, sessionQueue.length || BATCH_SIZE);
+  const pct = Math.min(100, Math.round(((cursor + 1) / totalInBatch) * 100));
   const activeIpa =
     cardReady && activeDossier
       ? ipaAccent === 'uk'
@@ -473,7 +504,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       : [];
   const quote =
     cardReady && activeDossier
-      ? pickBestQuote(activeDossier.word, activeDossier.senses[0]?.examples?.[0])
+      ? promptKind === 'cloze'
+        ? pickBestClozeQuote(activeDossier.word, activeDossier.senses)
+        : pickBestQuote(activeDossier.word, activeDossier.senses[0]?.examples?.[0], activeDossier.senses)
       : null;
 
   const RevealIcon =
@@ -619,11 +652,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           role="progressbar"
           aria-valuenow={cursor + 1}
           aria-valuemin={1}
-          aria-valuemax={sessionQueue.length}
+          aria-valuemax={totalInBatch}
         >
           <div className="practice-progress-fill" style={{ width: `${pct}%` }} />
           <span className="practice-progress-text">
-            {cursor + 1} of {sessionQueue.length}
+            {cursor + 1} of {totalInBatch}
           </span>
         </div>
       </div>

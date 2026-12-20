@@ -339,7 +339,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
                     alignItems: 'baseline',
                     gap: '0.16rem 0.36rem',
                     paddingTop: '0.36rem',
-                    borderTop: '1px solid rgba(15, 23, 42, 0.08)',
+                    borderTop: '1px solid color-mix(in srgb, var(--ink-primary) 12%, transparent)',
                   }}
                 >
                   {g.words.map((w, idx) => (

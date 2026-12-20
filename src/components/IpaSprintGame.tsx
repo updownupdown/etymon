@@ -1,9 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, AudioLines, RefreshCw, Volume2 } from 'lucide-react';
 import type { IndexEntry } from '../types/lexicon';
-import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import {
+  getCachedUkIpa,
+  getEntryIpa,
+  loadUkIpa,
+  loadWordDossier,
+  type LexiconCore,
+} from '../lib/lexiconStore';
 import { isCleanGameWord, type GameStageStatus } from '../lib/gameControls';
 import { playWordPronunciation } from '../lib/ipaData';
+import { LoadingSpinner } from './LoadingSpinner';
 
 interface IpaSprintGameProps {
   core: LexiconCore;
@@ -38,8 +45,22 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
   const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
   const [advanceDelayMs, setAdvanceDelayMs] = useState<number>(950);
   const [speaking, setSpeaking] = useState(false);
+  const [ukIpaMap, setUkIpaMap] = useState<Record<string, string> | null>(() => getCachedUkIpa());
   const timerRef = useRef<number | null>(null);
   const lastResetRef = useRef(resetSignal);
+  const coreRef = useRef(core);
+  coreRef.current = core;
+
+  useEffect(() => {
+    if (ipaAccent !== 'uk' || ukIpaMap) return;
+    let cancelled = false;
+    loadUkIpa().then((m) => {
+      if (!cancelled) setUkIpaMap(m);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ipaAccent, ukIpaMap]);
 
   useEffect(() => {
     return () => {
@@ -66,14 +87,20 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
     });
   }, [onStatusChange]);
 
+  const ukReady = ipaAccent !== 'uk' || Boolean(ukIpaMap);
+
+  // Latch quiz options per (quizSeed, ipaAccent, ukReady) using coreRef so bootCore -> fullCore
+  // never reshuffles or replaces the 4 buttons while the player is reading/tapping.
   const ipaQuiz = useMemo(() => {
-    const dailySet = new Set(core.collections.dailyPool);
-    const pool = core.collections.dailyPool
-      .map((id) => core.indexMap.get(id))
+    if (!ukReady) return null;
+    const activeCore = coreRef.current;
+    const dailySet = new Set(activeCore.collections.dailyPool);
+    const pool = activeCore.collections.dailyPool
+      .map((id) => activeCore.indexMap.get(id))
       .filter((e): e is IndexEntry =>
         Boolean(
           e &&
-            e.ipa &&
+            getEntryIpa(e, ipaAccent, ukIpaMap) &&
             /^[a-z]+$/.test(e.word) &&
             e.word.length >= 4 &&
             e.word.length <= 12 &&
@@ -83,8 +110,9 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
     if (pool.length < 4) return null;
 
     const target = pool[(quizSeed * 19 + 7) % pool.length];
-    const targetSyllables = countSyllables(target.ipa);
-    const targetCleanIpa = stripIpaChrome(target.ipa);
+    const targetDisplayIpa = getEntryIpa(target, ipaAccent, ukIpaMap);
+    const targetSyllables = countSyllables(targetDisplayIpa);
+    const targetCleanIpa = stripIpaChrome(targetDisplayIpa);
     const targetIpaStart1 = targetCleanIpa.slice(0, 1);
     const targetIpaStart2 = targetCleanIpa.slice(0, 2);
     const targetIpaEnd2 = targetCleanIpa.slice(-2);
@@ -92,11 +120,12 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
     const firstTwo = target.id.slice(0, 2);
     const lastTwo = target.id.slice(-2);
 
-    // Scan FULL lexicon so decoys share the same onset sound/letter (e.g. "travel" -> "trivial", "tremble", "trouble")
+    // Scan available lexicon so decoys share the same onset sound/letter (e.g. "travel" -> "trivial", "tremble", "trouble")
     const scored: { entry: IndexEntry; score: number }[] = [];
-    for (let i = 0; i < core.index.length; i++) {
-      const cand = core.index[i];
-      if (cand.id === target.id || !cand.ipa) continue;
+    for (let i = 0; i < activeCore.index.length; i++) {
+      const cand = activeCore.index[i];
+      const candIpa = getEntryIpa(cand, ipaAccent, ukIpaMap);
+      if (cand.id === target.id || !candIpa) continue;
       if (!/^[a-z]+$/.test(cand.word)) continue;
       if (cand.tier > 2) continue;
       if (!isCleanGameWord(cand.word, cand.shortGloss)) continue;
@@ -105,7 +134,7 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
       if (cand.id.startsWith(target.id) || target.id.startsWith(cand.id)) continue;
       if (cand.id.slice(0, 5) === target.id.slice(0, 5)) continue;
 
-      const candCleanIpa = stripIpaChrome(cand.ipa);
+      const candCleanIpa = stripIpaChrome(candIpa);
       if (candCleanIpa === targetCleanIpa) continue; // skip homophones!
 
       let score = 0;
@@ -113,7 +142,7 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
       if (candCleanIpa.slice(0, 2) === targetIpaStart2) score += 12;
       if (cand.id[0] === firstChar) score += 12;
       if (cand.id.slice(0, 2) === firstTwo) score += 8;
-      if (countSyllables(cand.ipa) === targetSyllables) score += 6;
+      if (countSyllables(candIpa) === targetSyllables) score += 6;
       if (candCleanIpa.slice(-2) === targetIpaEnd2) score += 5;
       if (cand.id.slice(-2) === lastTwo) score += 4;
       if (cand.word.length === target.word.length) score += 3;
@@ -167,14 +196,14 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
       const j = h % (i + 1);
       [options[i], options[j]] = [options[j], options[i]];
     }
-    return { target, options };
-  }, [core, quizSeed]);
+    return { target, targetDisplayIpa, options };
+  }, [quizSeed, ipaAccent, ukReady, ukIpaMap]);
 
   const handlePlayTarget = async () => {
     if (!ipaQuiz || speaking) return;
     setSpeaking(true);
     try {
-      const dossier = await loadWordDossier(core, ipaQuiz.target.id);
+      const dossier = await loadWordDossier(coreRef.current, ipaQuiz.target.id);
       const primaryUrl = ipaAccent === 'uk' ? dossier?.audio?.uk : dossier?.audio?.us;
       const fallbackRealUrl = ipaAccent === 'uk' ? dossier?.audio?.us : dossier?.audio?.uk;
       await playWordPronunciation(ipaQuiz.target.word, primaryUrl || fallbackRealUrl, ipaAccent);
@@ -213,7 +242,13 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
     }, delayMs);
   };
 
-  if (!ipaQuiz) return null;
+  if (!ipaQuiz) {
+    return (
+      <div className="card" style={{ padding: '1.8rem' }}>
+        <LoadingSpinner size={28} minHeight="170px" label="Loading IPA sprint" />
+      </div>
+    );
+  }
 
   return (
     <div className="card" style={{ padding: '1.45rem 1.55rem', display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
@@ -243,7 +278,7 @@ export const IpaSprintGame: React.FC<IpaSprintGameProps> = ({
       <div style={{ textAlign: 'center', padding: '0.55rem 0 0.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.55rem' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center' }}>
           <span className="mono-ipa" style={{ fontSize: 'clamp(1.7rem, 5.5vw, 2.4rem)', fontWeight: 500, color: 'var(--ipa-accent)' }}>
-            {ipaQuiz.target.ipa}
+            {ipaQuiz.targetDisplayIpa}
           </span>
           <button
             className="bare-icon-btn"

@@ -21,12 +21,11 @@ import {
   type LexiconCore,
   type WordFormulaTuple,
 } from '../lib/lexiconStore';
-import { extractEnglishBaseWord } from '../lib/morphemes';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { getNuanceGroupForWord } from '../lib/nuancePairs';
 import { LoadingSpinner } from './LoadingSpinner';
 import { IpaStudio } from './IpaStudio';
-import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
+import { ColoredWord, HighlightedQuote, preloadMorphemesForDossier, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
 import { UnifiedEtymologyTimeline } from './UnifiedEtymologyTimeline';
 
@@ -160,21 +159,12 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
       .catch(() => {});
 
     loadWordDossier(core, wordId)
-      .then((res) => {
+      .then(async (res) => {
+        const bd = res ? await preloadMorphemesForDossier(res, core) : null;
         if (cancelled) return;
+        setBaseDossier(bd);
         setDossier(res);
         setLoading(false);
-
-        if (res) {
-          const baseWord = extractEnglishBaseWord(res);
-          if (baseWord && core.indexMap.has(baseWord)) {
-            loadWordDossier(core, baseWord)
-              .then((bd) => {
-                if (!cancelled) setBaseDossier(bd);
-              })
-              .catch(() => {});
-          }
-        }
       })
       .catch(() => {
         if (!cancelled) {

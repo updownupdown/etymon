@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Hammer, RefreshCw } from 'lucide-react';
+import type { LexiconCore } from '../lib/lexiconStore';
 import type { GameStageStatus } from '../lib/gameControls';
 import { useGameAdvance } from '../lib/useSwipe';
 
@@ -184,7 +185,7 @@ const FORGE_CHALLENGES: ForgeChallenge[] = [
     decoys: [
       { id: 'dys', text: 'dys', meaning: 'bad, difficult', kind: 'prefix' },
       { id: 'path', text: 'path', meaning: 'feeling', kind: 'root' },
-      { id: 'ic', text: 'ic', meaning: 'pertaining to', kind: 'suffix' },
+      { id: 'ure', text: 'ure', meaning: 'process or result', kind: 'suffix' },
     ],
   },
   {
@@ -334,7 +335,7 @@ const FORGE_CHALLENGES: ForgeChallenge[] = [
     decoys: [
       { id: 'retro', text: 'retro', meaning: 'backward', kind: 'prefix' },
       { id: 'dict', text: 'dict', meaning: 'to speak', kind: 'root' },
-      { id: 'ive', text: 'ive', meaning: 'tending to', kind: 'suffix' },
+      { id: 'ure', text: 'ure', meaning: 'process or result', kind: 'suffix' },
     ],
   },
   {
@@ -1719,7 +1720,37 @@ function buildShuffledIndices(n: number): number[] {
   return arr;
 }
 
+const SAME_STEM_POS_SIBLINGS = new Set([
+  'euphoric',
+  'introspective',
+  'magnanimity',
+  'unanimity',
+  'contradictory',
+  'predictive',
+  'valedictory',
+  'empathic',
+  'synchronous',
+  'autonomic',
+  'autonomous',
+  'anarchic',
+  'anarchist',
+  'symphonic',
+  'metamorphic',
+  'philanthropic',
+  'philosophic',
+  'agoraphobic',
+  'resonance',
+  'resonate',
+  'incredulity',
+  'ambiguity',
+  'superfluity',
+  'precocity',
+  'anonymity',
+  'symmetric',
+]);
+
 interface WordForgeGameProps {
+  core?: LexiconCore;
   onSelectWord: (wordId: string) => void;
   onOpenGames?: () => void;
   hideHeader?: boolean;
@@ -1731,6 +1762,7 @@ interface WordForgeGameProps {
 }
 
 export const WordForgeGame: React.FC<WordForgeGameProps> = ({
+  core,
   onSelectWord,
   onOpenGames,
   hideHeader = false,
@@ -1815,6 +1847,8 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
     for (const p of [...challenge.solution, ...challenge.decoys]) {
       map[p.kind].push(p);
     }
+    const solPrefix = challenge.solution.find((p) => p.kind === 'prefix')?.text || '';
+    const solRoot = challenge.solution.find((p) => p.kind === 'root')?.text || '';
     const targetPerColumn = 4;
     for (const role of columns) {
       const existingTexts = new Set(map[role].map((p) => p.text.toLowerCase()));
@@ -1823,6 +1857,12 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
       for (const cand of extraCandidates) {
         if (map[role].length >= targetPerColumn) break;
         if (existingTexts.has(cand.text.toLowerCase()) || existingMeanings.has(cand.meaning.toLowerCase())) continue;
+        if (role === 'suffix') {
+          const siblingWord = `${solPrefix}${solRoot}${cand.text}`.toLowerCase();
+          if (SAME_STEM_POS_SIBLINGS.has(siblingWord) || core?.indexMap.has(siblingWord)) {
+            continue;
+          }
+        }
         map[role].push(cand);
         existingTexts.add(cand.text.toLowerCase());
         existingMeanings.add(cand.meaning.toLowerCase());
@@ -1830,10 +1870,11 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
       map[role] = seededShuffle(map[role], `${challenge.word}:${role}:${index}`);
     }
     return map;
-  }, [challenge, columns, index]);
+  }, [challenge, columns, index, core]);
 
   const forgedWord = columns.map((r) => slots[r]?.text || '').join('');
   const isWrongFull = !solved && filledCount === columns.length && forgedWord !== challenge.word;
+  const isForgedRealWord = Boolean(isWrongFull && core?.indexMap.has(forgedWord.toLowerCase()));
 
   const handleTogglePiece = (piece: ForgePiece) => {
     if (solved) return;
@@ -2102,7 +2143,9 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
 
       {isWrongFull && (
         <div style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--accent-amber)' }}>
-          “{forgedWord}” isn’t quite right — swap any piece above
+          {isForgedRealWord
+            ? `“${forgedWord}” is a real word, but doesn’t match the clue above — swap a piece!`
+            : `“${forgedWord}” isn’t quite right — swap any piece above`}
         </div>
       )}
 

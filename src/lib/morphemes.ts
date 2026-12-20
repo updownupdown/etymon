@@ -137,6 +137,19 @@ const PREFIXES: AffixDef[] = [
   { form: 'dif', meaning: 'apart, away', minRem: 4, strict: true },
   { form: 'dis', meaning: 'apart, opposite of', minRem: 3 },
   { form: 'epi', meaning: 'upon, over', minRem: 4, strict: true },
+  { form: 'for', meaning: 'away, completely, amiss', minRem: 3, strict: true },
+  { form: 'pyr', meaning: 'fire, heat', minRem: 3, strict: true },
+  { form: 'neur', meaning: 'nerve', minRem: 3, strict: true },
+  { form: 'hydr', meaning: 'water', minRem: 3, strict: true },
+  { form: 'chron', meaning: 'time', minRem: 2, strict: true },
+  { form: 'psych', meaning: 'mind, soul', minRem: 3, strict: true },
+  { form: 'therm', meaning: 'heat, temperature', minRem: 2, strict: true },
+  { form: 'crypt', meaning: 'hidden, secret', minRem: 2, strict: true },
+  { form: 'morph', meaning: 'form, shape', minRem: 2, strict: true },
+  { form: 'phon', meaning: 'sound, voice', minRem: 2, strict: true },
+  { form: 'phot', meaning: 'light', minRem: 2, strict: true },
+  { form: 'cosm', meaning: 'universe, order', minRem: 2, strict: true },
+  { form: 'astr', meaning: 'star, celestial', minRem: 2, strict: true },
   { form: 'mal', meaning: 'bad, poorly', minRem: 4, strict: true },
   { form: 'mis', meaning: 'wrongly, badly', minRem: 3 },
   { form: 'non', meaning: 'not', minRem: 3 },
@@ -202,6 +215,16 @@ const PREFIXES: AffixDef[] = [
   { form: 'pulmo', meaning: 'lung', minRem: 3 },
   { form: 'entero', meaning: 'intestine', minRem: 3 },
   { form: 'myo', meaning: 'muscle', minRem: 3 },
+  { form: 'calli', meaning: 'beautiful', minRem: 4, strict: true },
+  { form: 'caco', meaning: 'bad, harsh', minRem: 3 },
+  { form: 'melan', meaning: 'black, dark', minRem: 3, strict: true },
+  { form: 'icono', meaning: 'image, likeness', minRem: 3 },
+  { form: 'magn', meaning: 'great, large', minRem: 4, strict: true },
+  { form: 'magni', meaning: 'great, large', minRem: 3 },
+  { form: 'soli', meaning: 'alone, single', minRem: 4, strict: true },
+  { form: 'veri', meaning: 'true, truth', minRem: 4, strict: true },
+  { form: 'belli', meaning: 'war', minRem: 3, strict: true },
+  { form: 'somn', meaning: 'sleep', minRem: 4, strict: true },
   { form: 'zoo', meaning: 'animal, living being', minRem: 3 },
   { form: 'un', meaning: 'not, reverse', minRem: 3 },
 ];
@@ -220,15 +243,19 @@ const SUFFIXES: AffixDef[] = [
   { form: 'philia', meaning: 'fondness or affinity for', minRem: 3 },
   { form: 'phobic', meaning: 'fearing or repelling', minRem: 3 },
   { form: 'pathic', meaning: 'relating to feeling or disease', minRem: 3 },
+  { form: 'phonic', meaning: 'relating to sound or voice', minRem: 3 },
+  { form: 'clastic', meaning: 'breaking, shattering', minRem: 3 },
   { form: 'cratic', meaning: 'relating to rule by', minRem: 3 },
   { form: 'metric', meaning: 'relating to measurement', minRem: 3 },
   { form: 'nomous', meaning: 'governed by law or custom', minRem: 3 },
   { form: 'ferous', meaning: 'bearing, yielding', minRem: 3 },
   { form: 'vorous', meaning: 'devouring, eating', minRem: 3 },
+  { form: 'arious', meaning: 'belonging to, connected with', minRem: 3, strict: true },
   { form: 'acious', meaning: 'inclined to, full of', minRem: 3 },
   { form: 'itious', meaning: 'characterized by', minRem: 3 },
   { form: 'atious', meaning: 'tending toward', minRem: 3 },
   { form: 'icity', meaning: 'state or quality of', minRem: 3 },
+  { form: 'arian', meaning: 'relating to, advocate of', minRem: 3, strict: true },
   { form: 'sexual', meaning: 'relating to sex or attraction', minRem: 3 },
   { form: 'sphere', meaning: 'globe, realm', minRem: 3 },
   { form: 'stasis', meaning: 'standing, stability', minRem: 3 },
@@ -237,6 +264,10 @@ const SUFFIXES: AffixDef[] = [
   { form: 'itude', meaning: 'state or quality of', minRem: 3 },
   { form: 'ology', meaning: 'study or science of', minRem: 3 },
   { form: 'graphy', meaning: 'writing or recording', minRem: 3 },
+  { form: 'phony', meaning: 'sound, voice', minRem: 3 },
+  { form: 'phone', meaning: 'sound or instrument for sound', minRem: 3 },
+  { form: 'clast', meaning: 'breaker, destroyer of', minRem: 3 },
+  { form: 'machy', meaning: 'struggle, contest, warfare', minRem: 3 },
   { form: 'phobia', meaning: 'fear or aversion', minRem: 3 },
   { form: 'phobe', meaning: 'one who fears or avoids', minRem: 3 },
   { form: 'phile', meaning: 'lover or enthusiast of', minRem: 3 },
@@ -270,6 +301,18 @@ const SUFFIXES: AffixDef[] = [
   { form: 'onym', meaning: 'name, word', minRem: 3 },
   { form: 'crat', meaning: 'advocate or member of rule by', minRem: 3 },
   { form: 'fuge', meaning: 'that which flees or expels', minRem: 3 },
+  { form: 'atory', meaning: 'relating to or place for', minRem: 3, strict: true },
+  { form: 'itory', meaning: 'relating to or place for', minRem: 3, strict: true },
+  { form: 'ative', meaning: 'tending to, relating to', minRem: 3, strict: true },
+  { form: 'itive', meaning: 'tending to, relating to', minRem: 3, strict: true },
+  { form: 'istic', meaning: 'characteristic of', minRem: 3, strict: true },
+  { form: 'arium', meaning: 'place or enclosure for', minRem: 3, strict: true },
+  { form: 'orium', meaning: 'place or chamber for', minRem: 3, strict: true },
+  { form: 'uary', meaning: 'place for, relating to', minRem: 3, strict: true },
+  { form: 'atic', meaning: 'of or relating to', minRem: 3, strict: true },
+  { form: 'etic', meaning: 'relating to', minRem: 3, strict: true },
+  { form: 'otic', meaning: 'characterized by', minRem: 3, strict: true },
+  { form: 'ific', meaning: 'making, producing', minRem: 3, strict: true },
   { form: 'osis', meaning: 'process, state, or condition', minRem: 3, strict: true },
   { form: 'itis', meaning: 'inflammation of', minRem: 3, strict: true },
   { form: 'able', meaning: 'capable of being', minRem: 3 },
@@ -312,6 +355,11 @@ const SUFFIXES: AffixDef[] = [
   { form: 'dom', meaning: 'realm, state, condition', minRem: 3 },
   { form: 'nym', meaning: 'name, word', minRem: 3 },
   { form: 'gen', meaning: 'that which produces', minRem: 3 },
+  { form: 'ose', meaning: 'full of, abounding in', minRem: 4, strict: true },
+  { form: 'ile', meaning: 'capable of, tending to', minRem: 3, strict: true },
+  { form: 'ane', meaning: 'belonging to, of', minRem: 4, strict: true },
+  { form: 'ial', meaning: 'relating to', minRem: 3, strict: true },
+  { form: 'ual', meaning: 'relating to', minRem: 3, strict: true },
   { form: 'ine', meaning: 'of or resembling', minRem: 3, strict: true },
   { form: 'ite', meaning: 'native, follower, or mineral of', minRem: 3, strict: true },
   { form: 'ian', meaning: 'belonging to, specialist in', minRem: 3, strict: true },
@@ -330,6 +378,8 @@ const SUFFIXES: AffixDef[] = [
   { form: 'age', meaning: 'collection, act, or state', minRem: 3, strict: true },
   { form: 'ion', meaning: 'act, process, or state of', minRem: 3, strict: true },
   { form: 'man', meaning: 'person, practitioner', minRem: 3, strict: true },
+  { form: 'id', meaning: 'having the quality of', minRem: 3, strict: true },
+  { form: 'ia', meaning: 'state, realm, or condition', minRem: 4, strict: true },
   { form: 'al', meaning: 'relating to', minRem: 4, strict: true },
   { form: 'ic', meaning: 'pertaining to', minRem: 4, strict: true },
   { form: 'in', meaning: 'chemical or substance derived from', minRem: 4, strict: true },
@@ -619,6 +669,143 @@ const CURATED_ANATOMIES: Record<string, MorphemePart[]> = {
     { text: 'cog', kind: 'root', meaning: 'to drive together, compel (Latin cōgere = co- + agere)' },
     { text: 'ent', kind: 'suffix', meaning: 'performing or characterized by' },
   ],
+  melancholy: [
+    { text: 'melan', kind: 'prefix', meaning: 'black, dark (Greek melas)' },
+    { text: 'chol', kind: 'root', meaning: 'bile, gall (Greek kholē)' },
+    { text: 'y', kind: 'suffix', meaning: 'state or condition' },
+  ],
+  bibliography: [
+    { text: 'biblio', kind: 'prefix', meaning: 'book (Greek biblion)' },
+    { text: 'graph', kind: 'root', meaning: 'writing, recording' },
+    { text: 'y', kind: 'suffix', meaning: 'system or list of' },
+  ],
+  iconoclast: [
+    { text: 'icono', kind: 'prefix', meaning: 'image, sacred likeness (Greek eikōn)' },
+    { text: 'clast', kind: 'root', meaning: 'breaker, smasher (Greek klastēs)' },
+  ],
+  misogynist: [
+    { text: 'miso', kind: 'prefix', meaning: 'hating, averse to (Greek misein)' },
+    { text: 'gyn', kind: 'root', meaning: 'woman (Greek gynē)' },
+    { text: 'ist', kind: 'suffix', meaning: 'one who' },
+  ],
+  misanthrope: [
+    { text: 'mis', kind: 'prefix', meaning: 'hating, averse to (Greek misein)' },
+    { text: 'anthrop', kind: 'root', meaning: 'human, humankind (Greek anthrōpos)' },
+    { text: 'e', kind: 'suffix', meaning: 'agent ending' },
+  ],
+  omnipotent: [{ text: 'omni', kind: 'prefix', meaning: 'all, every' }, { text: 'pot', kind: 'root', meaning: 'powerful, able' }, { text: 'ent', kind: 'suffix', meaning: 'being, having' }],
+  omniscient: [{ text: 'omni', kind: 'prefix', meaning: 'all, every' }, { text: 'sci', kind: 'root', meaning: 'to know' }, { text: 'ent', kind: 'suffix', meaning: 'being, having' }],
+  omnivorous: [{ text: 'omni', kind: 'prefix', meaning: 'all, every' }, { text: 'vor', kind: 'root', meaning: 'to devour, swallow' }, { text: 'ous', kind: 'suffix', meaning: 'characterized by' }],
+  benevolent: [{ text: 'bene', kind: 'prefix', meaning: 'well, good' }, { text: 'vol', kind: 'root', meaning: 'to wish, will' }, { text: 'ent', kind: 'suffix', meaning: 'inclined to' }],
+  malevolent: [{ text: 'male', kind: 'prefix', meaning: 'badly, ill' }, { text: 'vol', kind: 'root', meaning: 'to wish, will' }, { text: 'ent', kind: 'suffix', meaning: 'inclined to' }],
+  magnanimous: [{ text: 'magn', kind: 'prefix', meaning: 'great, large' }, { text: 'anim', kind: 'root', meaning: 'spirit, soul, mind' }, { text: 'ous', kind: 'suffix', meaning: 'full of' }],
+  pusillanimous: [{ text: 'pusill', kind: 'prefix', meaning: 'very small, petty' }, { text: 'anim', kind: 'root', meaning: 'spirit, courage' }, { text: 'ous', kind: 'suffix', meaning: 'characterized by' }],
+  unanimous: [{ text: 'un', kind: 'prefix', meaning: 'one (Latin ūnus)' }, { text: 'anim', kind: 'root', meaning: 'mind, spirit' }, { text: 'ous', kind: 'suffix', meaning: 'sharing' }],
+  circumference: [{ text: 'circum', kind: 'prefix', meaning: 'around' }, { text: 'fer', kind: 'root', meaning: 'to carry, bear' }, { text: 'ence', kind: 'suffix', meaning: 'state or measure' }],
+  circumlocution: [{ text: 'circum', kind: 'prefix', meaning: 'around' }, { text: 'locut', kind: 'root', meaning: 'to speak' }, { text: 'ion', kind: 'suffix', meaning: 'act of' }],
+  circumnavigate: [{ text: 'circum', kind: 'prefix', meaning: 'around' }, { text: 'navig', kind: 'root', meaning: 'to sail, steer a ship' }, { text: 'ate', kind: 'suffix', meaning: 'to perform' }],
+  subterranean: [{ text: 'sub', kind: 'prefix', meaning: 'under, beneath' }, { text: 'terr', kind: 'root', meaning: 'earth, land' }, { text: 'anean', kind: 'suffix', meaning: 'belonging to' }],
+  extraterrestrial: [{ text: 'extra', kind: 'prefix', meaning: 'outside, beyond' }, { text: 'terrestr', kind: 'root', meaning: 'earthly, of Earth' }, { text: 'ial', kind: 'suffix', meaning: 'relating to' }],
+  transcribe: [{ text: 'tran', kind: 'prefix', meaning: 'across, over' }, { text: 'scribe', kind: 'root', meaning: 'to write' }],
+  proscribe: [{ text: 'pro', kind: 'prefix', meaning: 'in front, publicly' }, { text: 'scribe', kind: 'root', meaning: 'to write' }],
+  circumscribe: [{ text: 'circum', kind: 'prefix', meaning: 'around' }, { text: 'scribe', kind: 'root', meaning: 'to draw, write' }],
+  manuscript: [{ text: 'manu', kind: 'prefix', meaning: 'by hand' }, { text: 'script', kind: 'root', meaning: 'written' }],
+  postscript: [{ text: 'post', kind: 'prefix', meaning: 'after, behind' }, { text: 'script', kind: 'root', meaning: 'written' }],
+  contradiction: [{ text: 'contra', kind: 'prefix', meaning: 'against, opposite' }, { text: 'dict', kind: 'root', meaning: 'to say, speak' }, { text: 'ion', kind: 'suffix', meaning: 'act or state' }],
+  prediction: [{ text: 'pre', kind: 'prefix', meaning: 'beforehand' }, { text: 'dict', kind: 'root', meaning: 'to say, declare' }, { text: 'ion', kind: 'suffix', meaning: 'act of' }],
+  jurisdiction: [{ text: 'juris', kind: 'prefix', meaning: 'of law, right' }, { text: 'dict', kind: 'root', meaning: 'speaking, declaring' }, { text: 'ion', kind: 'suffix', meaning: 'authority' }],
+  valediction: [{ text: 'vale', kind: 'prefix', meaning: 'be well, farewell' }, { text: 'dict', kind: 'root', meaning: 'saying' }, { text: 'ion', kind: 'suffix', meaning: 'act of' }],
+  sympathy: [{ text: 'sym', kind: 'prefix', meaning: 'together, with' }, { text: 'path', kind: 'root', meaning: 'feeling, suffering' }, { text: 'y', kind: 'suffix', meaning: 'state of' }],
+  antipathy: [{ text: 'anti', kind: 'prefix', meaning: 'against, opposite' }, { text: 'path', kind: 'root', meaning: 'feeling' }, { text: 'y', kind: 'suffix', meaning: 'state of' }],
+  synchronize: [{ text: 'syn', kind: 'prefix', meaning: 'together, same' }, { text: 'chron', kind: 'root', meaning: 'time' }, { text: 'ize', kind: 'suffix', meaning: 'to make' }],
+  monochrome: [{ text: 'mono', kind: 'prefix', meaning: 'one, single' }, { text: 'chrome', kind: 'root', meaning: 'color' }],
+  autonomy: [{ text: 'auto', kind: 'prefix', meaning: 'self, own' }, { text: 'nom', kind: 'root', meaning: 'law, custom' }, { text: 'y', kind: 'suffix', meaning: 'state of' }],
+  astronomy: [{ text: 'astro', kind: 'prefix', meaning: 'star, celestial body' }, { text: 'nom', kind: 'root', meaning: 'law, arrangement' }, { text: 'y', kind: 'suffix', meaning: 'study of' }],
+  gastronomy: [{ text: 'gastro', kind: 'prefix', meaning: 'stomach, belly' }, { text: 'nom', kind: 'root', meaning: 'law, custom' }, { text: 'y', kind: 'suffix', meaning: 'art of' }],
+  democracy: [{ text: 'demo', kind: 'prefix', meaning: 'the people' }, { text: 'cracy', kind: 'root', meaning: 'rule, power' }],
+  plutocracy: [{ text: 'pluto', kind: 'prefix', meaning: 'wealth, riches' }, { text: 'cracy', kind: 'root', meaning: 'rule, power' }],
+  aristocracy: [{ text: 'aristo', kind: 'prefix', meaning: 'best, noblest' }, { text: 'cracy', kind: 'root', meaning: 'rule, government' }],
+  oligarchy: [{ text: 'olig', kind: 'prefix', meaning: 'few, small group' }, { text: 'archy', kind: 'root', meaning: 'rule, leadership' }],
+  anarchy: [{ text: 'an', kind: 'prefix', meaning: 'without, not' }, { text: 'arch', kind: 'root', meaning: 'ruler, chief' }, { text: 'y', kind: 'suffix', meaning: 'condition' }],
+  calligraphy: [{ text: 'calli', kind: 'prefix', meaning: 'beautiful' }, { text: 'graph', kind: 'root', meaning: 'writing, drawing' }, { text: 'y', kind: 'suffix', meaning: 'art of' }],
+  orthography: [{ text: 'ortho', kind: 'prefix', meaning: 'straight, correct' }, { text: 'graph', kind: 'root', meaning: 'writing' }, { text: 'y', kind: 'suffix', meaning: 'system of' }],
+  choreography: [{ text: 'choreo', kind: 'prefix', meaning: 'choral dance' }, { text: 'graph', kind: 'root', meaning: 'writing, notation' }, { text: 'y', kind: 'suffix', meaning: 'art of' }],
+  cacophony: [{ text: 'caco', kind: 'prefix', meaning: 'bad, harsh, ugly' }, { text: 'phon', kind: 'root', meaning: 'sound, voice' }, { text: 'y', kind: 'suffix', meaning: 'state of' }],
+  euphony: [{ text: 'eu', kind: 'prefix', meaning: 'good, pleasing' }, { text: 'phon', kind: 'root', meaning: 'sound, voice' }, { text: 'y', kind: 'suffix', meaning: 'quality of' }],
+  symphony: [{ text: 'sym', kind: 'prefix', meaning: 'together' }, { text: 'phon', kind: 'root', meaning: 'sound, voice' }, { text: 'y', kind: 'suffix', meaning: 'composition' }],
+  telescope: [{ text: 'tele', kind: 'prefix', meaning: 'far off, distant' }, { text: 'scope', kind: 'root', meaning: 'to look, observe' }],
+  microscope: [{ text: 'micro', kind: 'prefix', meaning: 'very small' }, { text: 'scope', kind: 'root', meaning: 'to look, examine' }],
+  stethoscope: [{ text: 'stetho', kind: 'prefix', meaning: 'chest, breast' }, { text: 'scope', kind: 'root', meaning: 'to examine' }],
+  metamorphosis: [{ text: 'meta', kind: 'prefix', meaning: 'across, change' }, { text: 'morph', kind: 'root', meaning: 'form, shape' }, { text: 'osis', kind: 'suffix', meaning: 'process of' }],
+  amorphous: [{ text: 'a', kind: 'prefix', meaning: 'without, lacking' }, { text: 'morph', kind: 'root', meaning: 'form, shape' }, { text: 'ous', kind: 'suffix', meaning: 'having' }],
+  anthropomorphic: [{ text: 'anthropo', kind: 'prefix', meaning: 'human' }, { text: 'morph', kind: 'root', meaning: 'form, shape' }, { text: 'ic', kind: 'suffix', meaning: 'pertaining to' }],
+  philanthropy: [{ text: 'phil', kind: 'prefix', meaning: 'loving, fond of' }, { text: 'anthrop', kind: 'root', meaning: 'humankind' }, { text: 'y', kind: 'suffix', meaning: 'practice of' }],
+  philosophy: [{ text: 'philo', kind: 'prefix', meaning: 'loving' }, { text: 'soph', kind: 'root', meaning: 'wisdom' }, { text: 'y', kind: 'suffix', meaning: 'pursuit of' }],
+  bibliophile: [{ text: 'biblio', kind: 'prefix', meaning: 'book' }, { text: 'phile', kind: 'root', meaning: 'lover of' }],
+  xenophobia: [{ text: 'xeno', kind: 'prefix', meaning: 'stranger, guest' }, { text: 'phob', kind: 'root', meaning: 'fear, dread' }, { text: 'ia', kind: 'suffix', meaning: 'condition' }],
+  agoraphobia: [{ text: 'agora', kind: 'prefix', meaning: 'public marketplace' }, { text: 'phob', kind: 'root', meaning: 'fear, dread' }, { text: 'ia', kind: 'suffix', meaning: 'condition' }],
+  claustrophobia: [{ text: 'claustro', kind: 'prefix', meaning: 'closed space, bolt' }, { text: 'phob', kind: 'root', meaning: 'fear, dread' }, { text: 'ia', kind: 'suffix', meaning: 'condition' }],
+  aqueduct: [{ text: 'aque', kind: 'prefix', meaning: 'water' }, { text: 'duct', kind: 'root', meaning: 'leading, channel' }],
+  viaduct: [{ text: 'via', kind: 'prefix', meaning: 'road, way' }, { text: 'duct', kind: 'root', meaning: 'leading, span' }],
+  circumvent: [{ text: 'circum', kind: 'prefix', meaning: 'around' }, { text: 'vent', kind: 'root', meaning: 'to come' }],
+  intervene: [{ text: 'inter', kind: 'prefix', meaning: 'between' }, { text: 'vene', kind: 'root', meaning: 'to come' }],
+  contravene: [{ text: 'contra', kind: 'prefix', meaning: 'against' }, { text: 'vene', kind: 'root', meaning: 'to come, go' }],
+  digress: [{ text: 'di', kind: 'prefix', meaning: 'apart, aside' }, { text: 'gress', kind: 'root', meaning: 'to step, walk' }],
+  transgress: [{ text: 'trans', kind: 'prefix', meaning: 'across, beyond' }, { text: 'gress', kind: 'root', meaning: 'to step' }],
+  dispel: [{ text: 'dis', kind: 'prefix', meaning: 'apart, away' }, { text: 'pel', kind: 'root', meaning: 'to drive, push' }],
+  compel: [{ text: 'com', kind: 'prefix', meaning: 'together, forcefully' }, { text: 'pel', kind: 'root', meaning: 'to drive' }],
+  protract: [{ text: 'pro', kind: 'prefix', meaning: 'forward, forth' }, { text: 'tract', kind: 'root', meaning: 'to pull, draw' }],
+  retract: [{ text: 're', kind: 'prefix', meaning: 'back' }, { text: 'tract', kind: 'root', meaning: 'to pull, draw' }],
+  interrupt: [{ text: 'inter', kind: 'prefix', meaning: 'between' }, { text: 'rupt', kind: 'root', meaning: 'to break, burst' }],
+  bankrupt: [{ text: 'bank', kind: 'prefix', meaning: 'moneychanger’s bench' }, { text: 'rupt', kind: 'root', meaning: 'broken' }],
+  belligerent: [{ text: 'belli', kind: 'prefix', meaning: 'war (Latin bellum)' }, { text: 'ger', kind: 'root', meaning: 'to wage, carry on' }, { text: 'ent', kind: 'suffix', meaning: 'acting as' }],
+  antebellum: [{ text: 'ante', kind: 'prefix', meaning: 'before' }, { text: 'bell', kind: 'root', meaning: 'war' }, { text: 'um', kind: 'suffix', meaning: 'Latin neuter ending' }],
+  convivial: [{ text: 'con', kind: 'prefix', meaning: 'together, with' }, { text: 'viv', kind: 'root', meaning: 'to live' }, { text: 'ial', kind: 'suffix', meaning: 'pertaining to' }],
+  immortal: [{ text: 'im', kind: 'prefix', meaning: 'not' }, { text: 'mort', kind: 'root', meaning: 'death' }, { text: 'al', kind: 'suffix', meaning: 'subject to' }],
+  translucent: [{ text: 'trans', kind: 'prefix', meaning: 'across, through' }, { text: 'luc', kind: 'root', meaning: 'to shine, light' }, { text: 'ent', kind: 'suffix', meaning: 'allowing' }],
+  elucidate: [{ text: 'e', kind: 'prefix', meaning: 'out, forth' }, { text: 'lucid', kind: 'root', meaning: 'bright, clear' }, { text: 'ate', kind: 'suffix', meaning: 'to make' }],
+  dissonance: [{ text: 'dis', kind: 'prefix', meaning: 'apart, clashing' }, { text: 'son', kind: 'root', meaning: 'sound' }, { text: 'ance', kind: 'suffix', meaning: 'state of' }],
+  resonant: [{ text: 're', kind: 'prefix', meaning: 'back, again' }, { text: 'son', kind: 'root', meaning: 'to sound' }, { text: 'ant', kind: 'suffix', meaning: 'being' }],
+  incredulous: [{ text: 'in', kind: 'prefix', meaning: 'not' }, { text: 'credul', kind: 'root', meaning: 'believing, trusting' }, { text: 'ous', kind: 'suffix', meaning: 'inclined to' }],
+  immutable: [{ text: 'im', kind: 'prefix', meaning: 'not' }, { text: 'mut', kind: 'root', meaning: 'to change' }, { text: 'able', kind: 'suffix', meaning: 'capable of being' }],
+  invincible: [{ text: 'in', kind: 'prefix', meaning: 'not' }, { text: 'vinc', kind: 'root', meaning: 'to conquer' }, { text: 'ible', kind: 'suffix', meaning: 'capable of being' }],
+  infallible: [{ text: 'in', kind: 'prefix', meaning: 'not' }, { text: 'fall', kind: 'root', meaning: 'to err, deceive' }, { text: 'ible', kind: 'suffix', meaning: 'liable to' }],
+  insomnia: [{ text: 'in', kind: 'prefix', meaning: 'without, not' }, { text: 'somn', kind: 'root', meaning: 'sleep' }, { text: 'ia', kind: 'suffix', meaning: 'state of' }],
+  somnambulist: [{ text: 'somn', kind: 'prefix', meaning: 'sleep' }, { text: 'ambul', kind: 'root', meaning: 'to walk' }, { text: 'ist', kind: 'suffix', meaning: 'one who' }],
+  preamble: [{ text: 'pre', kind: 'prefix', meaning: 'before, in front' }, { text: 'amble', kind: 'root', meaning: 'to walk' }],
+  ambiguous: [{ text: 'ambi', kind: 'prefix', meaning: 'both ways' }, { text: 'gu', kind: 'root', meaning: 'to drive, lead (agere)' }, { text: 'ous', kind: 'suffix', meaning: 'tending to' }],
+  prodigal: [{ text: 'prod', kind: 'prefix', meaning: 'forth, away' }, { text: 'ig', kind: 'root', meaning: 'to drive (agere)' }, { text: 'al', kind: 'suffix', meaning: 'inclined to' }],
+  superfluous: [{ text: 'super', kind: 'prefix', meaning: 'over, above' }, { text: 'flu', kind: 'root', meaning: 'to flow' }, { text: 'ous', kind: 'suffix', meaning: 'full of' }],
+  confluence: [{ text: 'con', kind: 'prefix', meaning: 'together' }, { text: 'flu', kind: 'root', meaning: 'to flow' }, { text: 'ence', kind: 'suffix', meaning: 'act or place of' }],
+  incoherent: [{ text: 'in', kind: 'prefix', meaning: 'not' }, { text: 'coher', kind: 'root', meaning: 'to cling together' }, { text: 'ent', kind: 'suffix', meaning: 'being' }],
+  transcend: [{ text: 'tran', kind: 'prefix', meaning: 'across, beyond' }, { text: 'scend', kind: 'root', meaning: 'to climb' }],
+  precocious: [{ text: 'pre', kind: 'prefix', meaning: 'before, early' }, { text: 'coc', kind: 'root', meaning: 'to cook, ripen' }, { text: 'ious', kind: 'suffix', meaning: 'characterized by' }],
+  interlude: [{ text: 'inter', kind: 'prefix', meaning: 'between' }, { text: 'lude', kind: 'root', meaning: 'play, game (lūdus)' }],
+  prelude: [{ text: 'pre', kind: 'prefix', meaning: 'beforehand' }, { text: 'lude', kind: 'root', meaning: 'to play' }],
+  neologism: [{ text: 'neo', kind: 'prefix', meaning: 'new' }, { text: 'log', kind: 'root', meaning: 'word, speech' }, { text: 'ism', kind: 'suffix', meaning: 'usage or coinage' }],
+  eulogy: [{ text: 'eu', kind: 'prefix', meaning: 'well, good' }, { text: 'log', kind: 'root', meaning: 'speech, words' }, { text: 'y', kind: 'suffix', meaning: 'act of' }],
+  protagonist: [{ text: 'prot', kind: 'prefix', meaning: 'first, chief' }, { text: 'agon', kind: 'root', meaning: 'contest, struggle' }, { text: 'ist', kind: 'suffix', meaning: 'combatant, actor' }],
+  antagonist: [{ text: 'ant', kind: 'prefix', meaning: 'against' }, { text: 'agon', kind: 'root', meaning: 'contest, struggle' }, { text: 'ist', kind: 'suffix', meaning: 'one who' }],
+  pseudonym: [{ text: 'pseud', kind: 'prefix', meaning: 'false, feigned' }, { text: 'onym', kind: 'root', meaning: 'name' }],
+  anonymous: [{ text: 'an', kind: 'prefix', meaning: 'without, not' }, { text: 'onym', kind: 'root', meaning: 'name' }, { text: 'ous', kind: 'suffix', meaning: 'having' }],
+  paradox: [{ text: 'para', kind: 'prefix', meaning: 'contrary to, beyond' }, { text: 'dox', kind: 'root', meaning: 'opinion, belief' }],
+  orthodox: [{ text: 'ortho', kind: 'prefix', meaning: 'straight, true' }, { text: 'dox', kind: 'root', meaning: 'opinion, belief' }],
+  heterodox: [{ text: 'hetero', kind: 'prefix', meaning: 'other, different' }, { text: 'dox', kind: 'root', meaning: 'opinion, teaching' }],
+  pandemic: [{ text: 'pan', kind: 'prefix', meaning: 'all, every' }, { text: 'dem', kind: 'root', meaning: 'people' }, { text: 'ic', kind: 'suffix', meaning: 'pertaining to' }],
+  pandemonium: [{ text: 'pan', kind: 'prefix', meaning: 'all' }, { text: 'demon', kind: 'root', meaning: 'spirit, demon' }, { text: 'ium', kind: 'suffix', meaning: 'place or hall' }],
+  euphemism: [{ text: 'eu', kind: 'prefix', meaning: 'good, auspicious' }, { text: 'phem', kind: 'root', meaning: 'to speak' }, { text: 'ism', kind: 'suffix', meaning: 'expression' }],
+  synergy: [{ text: 'syn', kind: 'prefix', meaning: 'together' }, { text: 'erg', kind: 'root', meaning: 'work, action' }, { text: 'y', kind: 'suffix', meaning: 'process' }],
+  antithesis: [{ text: 'anti', kind: 'prefix', meaning: 'against, opposite' }, { text: 'thes', kind: 'root', meaning: 'placing, proposition' }, { text: 'is', kind: 'suffix', meaning: 'act or state' }],
+  hypothesis: [{ text: 'hypo', kind: 'prefix', meaning: 'under, beneath' }, { text: 'thes', kind: 'root', meaning: 'placing' }, { text: 'is', kind: 'suffix', meaning: 'foundation' }],
+  synthesis: [{ text: 'syn', kind: 'prefix', meaning: 'together' }, { text: 'thes', kind: 'root', meaning: 'placing, putting' }, { text: 'is', kind: 'suffix', meaning: 'process' }],
+  perimeter: [{ text: 'peri', kind: 'prefix', meaning: 'around' }, { text: 'meter', kind: 'root', meaning: 'measure' }],
+  barometer: [{ text: 'baro', kind: 'prefix', meaning: 'weight, pressure' }, { text: 'meter', kind: 'root', meaning: 'measure' }],
+  symmetry: [{ text: 'sym', kind: 'prefix', meaning: 'together, alike' }, { text: 'metr', kind: 'root', meaning: 'measure' }, { text: 'y', kind: 'suffix', meaning: 'quality of' }],
+  epidermis: [{ text: 'epi', kind: 'prefix', meaning: 'upon, outer' }, { text: 'derm', kind: 'root', meaning: 'skin, hide' }, { text: 'is', kind: 'suffix', meaning: 'layer' }],
+  pachyderm: [{ text: 'pachy', kind: 'prefix', meaning: 'thick' }, { text: 'derm', kind: 'root', meaning: 'skin, hide' }],
+  taxidermy: [{ text: 'taxi', kind: 'prefix', meaning: 'arrangement, order' }, { text: 'derm', kind: 'root', meaning: 'skin' }, { text: 'y', kind: 'suffix', meaning: 'craft of' }],
+  allegory: [{ text: 'all', kind: 'prefix', meaning: 'other, different (Greek allos)' }, { text: 'egor', kind: 'root', meaning: 'to speak publicly (Greek agoreuein)' }, { text: 'y', kind: 'suffix', meaning: 'act or form of' }],
+  cereal: [{ text: 'cere', kind: 'root', meaning: 'grain, Ceres (Roman goddess of agriculture)' }, { text: 'al', kind: 'suffix', meaning: 'relating to' }],
 };
 
 function stripDiacriticsLower(s: string): string {
@@ -652,7 +839,12 @@ function cleanGloss(raw: string | undefined): string | undefined {
  * etymology text, e.g. `homo- (“same”) + sexual (“relating to sex or sexuality”)`,
  * or a closely matching classical stem like `skeletós, “dried up, withered, dried body”`.
  */
-function extractGlossFromEtymologyText(etymologyText: string | undefined, form: string): string | undefined {
+function extractGlossFromEtymologyText(
+  etymologyText: string | undefined,
+  form: string,
+  allowFuzzyStem = true,
+  wholeWord?: string
+): string | undefined {
   if (!etymologyText || form.length < 2) return undefined;
   const escaped = escapeRegExp(form);
   // 1. Direct match: `form- (“gloss”)`, `-form (“gloss”)`, or `form (translit, “gloss”)`
@@ -665,18 +857,29 @@ function extractGlossFromEtymologyText(etymologyText: string | undefined, form: 
     return cleanGloss(m[1]);
   }
 
+  if (!allowFuzzyStem) return undefined;
+
   // 2. Prefix stem match on transliterated Greek/Latin forms inside parentheses,
-  // e.g. `σκελετός (skeletós, “dried up, withered, dried body...”)` for stem `skelet`
+  // e.g. `σκελετός (skeletós, “dried up, withered, dried body...”)` for stem `skelet`.
+  // Guard length delta (<= 3 chars) and reject candidates matching the whole compound word.
   const stem = stripDiacriticsLower(form);
+  const wholeNorm = wholeWord ? stripDiacriticsLower(wholeWord) : '';
   if (stem.length >= 4) {
     const stemKey = stem.slice(0, Math.min(stem.length, 5));
     const pairRx = /([a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)\s*(?:,\s*[“"']|\(\s*(?:[^()“"']{0,32},\s*)?[“"'])([^”"')]{2,72})[”"']/g;
     let pm: RegExpExecArray | null;
     while ((pm = pairRx.exec(etymologyText)) !== null) {
       const cand = stripDiacriticsLower(pm[1]);
-      if (cand.length >= 4 && (cand.startsWith(stemKey) || stem.startsWith(cand.slice(0, 4)))) {
+      if (wholeNorm && cand.length >= wholeNorm.length - 1 && cand.startsWith(wholeNorm.slice(0, 6))) {
+        continue;
+      }
+      if (
+        cand.length >= 4 &&
+        Math.abs(cand.length - stem.length) <= 3 &&
+        (cand.startsWith(stemKey) || stem.startsWith(cand.slice(0, 4)))
+      ) {
         const g = cleanGloss(pm[2]);
-        if (g && g.toLowerCase() !== form.toLowerCase()) {
+        if (g && g.toLowerCase() !== form.toLowerCase() && (!wholeWord || !g.toLowerCase().includes(wholeWord))) {
           return g;
         }
       }
@@ -827,60 +1030,80 @@ const CLASSICAL_SUFFIX_CANDIDATES = [
   'or', 'er', 'ed', 'ia', 'y',
 ];
 
-function matchStemPrefix(word: string, rawClassicalForm: string): string | null {
-  const norm = stripDiacriticsLower(rawClassicalForm);
-  if (norm.length < 3) return null;
+function latinizeGreekTranslit(s: string): string[] {
+  const base = stripDiacriticsLower(s);
+  if (!base) return [];
+  const variants = new Set<string>([base]);
+  const lat = base
+    .replace(/kh/g, 'ch')
+    .replace(/^rh/, 'r')
+    .replace(/k/g, 'c');
+  variants.add(lat);
+  variants.add(lat.replace(/u/g, 'y'));
+  variants.add(lat.replace(/ai/g, 'ae'));
+  variants.add(lat.replace(/ai/g, 'e'));
+  variants.add(lat.replace(/oi/g, 'e'));
+  variants.add(lat.replace(/ei/g, 'i'));
+  variants.add(lat.replace(/ou/g, 'u'));
+  return Array.from(variants).filter((v) => v.length >= 2);
+}
 
-  // Exact prefix of word matching norm (e.g. "satis" in "satisfy", "bene" in "benefactor")
-  if (word.startsWith(norm) && word.length - norm.length >= 2) {
-    return norm;
-  }
-  // Latin -x -> -c stem alternation (e.g. pāx -> pac- in pacify)
-  if (norm.endsWith('x')) {
-    const cStem = `${norm.slice(0, -1)}c`;
-    if (word.startsWith(cStem) && word.length - cStem.length >= 2) {
-      return cStem;
+function matchStemPrefix(word: string, rawClassicalForm: string, romanizedHint?: string): string | null {
+  const candidates = romanizedHint
+    ? [...latinizeGreekTranslit(romanizedHint), ...latinizeGreekTranslit(rawClassicalForm)]
+    : latinizeGreekTranslit(rawClassicalForm);
+
+  for (const norm of candidates) {
+    if (norm.length < 3) continue;
+
+    // Exact prefix of word matching norm (e.g. "satis" in "satisfy", "bene" in "benefactor")
+    if (word.startsWith(norm) && word.length - norm.length >= 2) {
+      return norm;
     }
-  }
-  // Strip common Latin/Greek nominative endings (-us, -um, -a, -es, -is, -os, -on, -o, -e, -er)
-  const strippedBases = [
-    norm.replace(/(?:us|um|es|is|os|on|ae|er)$/, ''),
-    norm.replace(/[aeiou]$/, ''),
-  ].filter((b) => b.length >= 3);
+    // Latin -x -> -c stem alternation (e.g. pāx -> pac- in pacify)
+    if (norm.endsWith('x')) {
+      const cStem = `${norm.slice(0, -1)}c`;
+      if (word.startsWith(cStem) && word.length - cStem.length >= 2) {
+        return cStem;
+      }
+    }
+    // Strip common Latin/Greek nominative endings (-us, -um, -a, -es, -is, -os, -on, -o, -e, -er, -as)
+    const strippedBases = [
+      norm.replace(/(?:us|um|es|is|os|on|ae|er|as)$/, ''),
+      norm.replace(/[aeiouy]$/, ''),
+    ].filter((b) => b.length >= 3);
 
-  for (const base of strippedBases) {
-    // Linking vowel -i- or -o- (e.g. bellum -> belli-, magnus -> magni-)
-    if (word.startsWith(`${base}i`) && word.length - (base.length + 1) >= 2) {
-      // Only leave 'i' with the second part for '-ify' verbs (clar + ify vs belli + ger, magni + fic + ent)
-      const afterBase = word.slice(base.length);
-      if (afterBase === 'ify') {
+    for (const base of strippedBases) {
+      if (word.startsWith(`${base}i`) && word.length - (base.length + 1) >= 2) {
+        const afterBase = word.slice(base.length);
+        if (afterBase === 'ify') {
+          return base;
+        }
+        return `${base}i`;
+      }
+      if (word.startsWith(`${base}o`) && word.length - (base.length + 1) >= 2) {
+        return `${base}o`;
+      }
+      if (word.startsWith(base) && word.length - base.length >= 2) {
         return base;
       }
-      return `${base}i`;
     }
-    if (word.startsWith(`${base}o`) && word.length - (base.length + 1) >= 2) {
-      return `${base}o`;
-    }
-    if (word.startsWith(base) && word.length - base.length >= 2) {
-      return base;
-    }
-  }
 
-  // Fallback: longest shared prefix >= 3 chars
-  let shared = 0;
-  while (shared < word.length && shared < norm.length && word[shared] === norm[shared]) {
-    shared++;
-  }
-  if (shared >= 3 && word.length - shared >= 2) {
-    return word.slice(0, shared);
+    // Fallback: longest shared prefix >= 3 chars
+    let shared = 0;
+    while (shared < word.length && shared < norm.length && word[shared] === norm[shared]) {
+      shared++;
+    }
+    if (shared >= 3 && word.length - shared >= 2) {
+      return word.slice(0, shared);
+    }
   }
   return null;
 }
 
 /**
  * Extract classical 2-part compounds or root+suffix formations directly from Wiktionary's
- * prose etymology (e.g. `from satis (“enough, sufficient”) + faciō (“to make; to do”)` or
- * `from faciēs (“form, figure; face”) + -ālis (“-al”)`).
+ * prose etymology (supporting both Latin and Ancient Greek Unicode with parenthesized romanization).
  * Strictly verifies that every extracted part maps cleanly onto the exact spelling of `word`.
  */
 function extractClassicalCompoundFromEtymology(
@@ -889,7 +1112,6 @@ function extractClassicalCompoundFromEtymology(
 ): MorphemePart[] | null {
   if (!etymologyText || word.length < 5 || !/^[a-z]+$/.test(word)) return null;
 
-  // Detect dominant classical language mentioned before the '+' formula
   const plusIdx = etymologyText.indexOf('+');
   if (plusIdx === -1) return null;
   const beforePlus = etymologyText.slice(0, plusIdx);
@@ -898,36 +1120,44 @@ function extractClassicalCompoundFromEtymology(
   );
   const classicalLang = langMatch ? langMatch[1] : undefined;
 
-  // Pattern: `formA (optional alt, “glossA”) + formB (optional alt or `(from verb (“glossB”))` or “glossB”)`
+  // Pattern supporting Latin & Greek Unicode headwords + optional romanization before quoted gloss
   const compoundRx =
-    /(?:from|of|;)\s+(?:(?:Medieval|Late|Vulgar|Ancient|Old|Middle)\s+)?(?:(?:Latin|Greek|French)\s+)?([a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)(?:,\s*[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)?\s*\((?:[^()“"']{0,32},\s*)?[“"']([^”"')]{2,90})[”"']\)\s*\+\s*(-?[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)(?:,\s*[a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)?(?:\s*\((?:from\s+([a-zA-Z\u00C0-\u024F\u1E00-\u1EFF-]+)\s*\((?:[^()“"']{0,24},\s*)?[“"']([^”"')]{2,90})[”"']\)|(?:[^()“"']{0,32},\s*)?[“"']([^”"')]{2,90})[”"'][^)]*)\))?/i;
+    /(?:from|of|;)\s+(?:(?:Medieval|Late|Vulgar|Ancient|Old|Middle)\s+)?(?:(?:Latin|Greek|French)\s+)?([*a-zA-Z\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF-]+)(?:,\s*[*a-zA-Z\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF-]+)?\s*\((?:([-a-zA-Z\u00C0-\u024F\u1E00-\u1EFF]+)?[^()“"']{0,24},\s*)?[“"']([^”"')]{2,90})[”"']\)\s*\+\s*(-?[*a-zA-Z\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF-]+)(?:,\s*[*a-zA-Z\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF-]+)?(?:\s*\((?:from\s+([*a-zA-Z\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u1E00-\u1EFF-]+)\s*\((?:([-a-zA-Z\u00C0-\u024F\u1E00-\u1EFF]+)?[^()“"']{0,24},\s*)?[“"']([^”"')]{2,90})[”"']\)|(?:([-a-zA-Z\u00C0-\u024F\u1E00-\u1EFF]+)?[^()“"']{0,24},\s*)?[“"']([^”"')]{2,90})[”"'][^)]*)\))?/i;
 
   const m = etymologyText.match(compoundRx);
   if (!m) return null;
 
   const rawA = m[1];
-  const glossA = m[2];
-  const rawB = m[3];
-  const nestedBForm = m[4];
-  const nestedBGloss = m[5];
-  const directBGloss = m[6];
+  const romA = m[2];
+  const glossA = m[3];
+  const rawB = m[4];
+  const nestedBForm = m[5];
+  const nestedBRom = m[6];
+  const nestedBGloss = m[7];
+  const directBRom = m[8];
+  const directBGloss = m[9];
 
   const effectiveBForm = nestedBForm || rawB;
+  const effectiveBRom = nestedBRom || directBRom;
   const effectiveBGloss = nestedBGloss || directBGloss;
-  const bNorm = stripDiacriticsLower(effectiveBForm);
-  const rawBNorm = stripDiacriticsLower(rawB);
+  const bCandidates = effectiveBRom
+    ? [...latinizeGreekTranslit(effectiveBRom), ...latinizeGreekTranslit(effectiveBForm)]
+    : latinizeGreekTranslit(effectiveBForm);
+  const bNorm = bCandidates[0] || stripDiacriticsLower(effectiveBForm);
+  const rawBNorm = (directBRom ? latinizeGreekTranslit(directBRom)[0] : '') || stripDiacriticsLower(rawB);
 
-  const partA = matchStemPrefix(word, rawA);
+  const partA = matchStemPrefix(word, rawA, romA);
   if (!partA) return null;
 
   const rest = word.slice(partA.length);
   if (rest.length < 2) return null;
 
   const isPrefixA = rawA.endsWith('-') || Boolean(PREFIXES.find((p) => p.form === partA && p.form.length >= 4));
+  const displayA = stripDiacriticsLower(rawA).length >= 2 ? rawA : romA || rawA;
   const firstPart: MorphemePart = {
     text: partA,
     kind: isPrefixA ? 'prefix' : 'root',
-    meaning: formatClassicalMeaning(glossA, rawA, classicalLang),
+    meaning: formatClassicalMeaning(glossA, displayA, classicalLang),
   };
 
   // Case 1: Latin faciō / facere / -ficō / -ficēns compound (satisfy, clarify, amplify, pacify, benefactor, magnificent)
@@ -964,29 +1194,40 @@ function extractClassicalCompoundFromEtymology(
       rawBNorm.startsWith(rest) ||
       (effectiveBGloss && effectiveBGloss.toLowerCase().includes(`-${rest}`));
     if (matchesSuffix && (sDef || CLASSICAL_SUFFIX_CANDIDATES.includes(rest))) {
+      const displayB = stripDiacriticsLower(rawB).length >= 1 ? rawB : effectiveBRom ? `-${effectiveBRom}` : rawB;
       const meaning =
         sDef?.meaning
-          ? `${sDef.meaning}${classicalLang ? ` (${classicalLang} ${rawB})` : ''}`
-          : formatClassicalMeaning(effectiveBGloss, rawB, classicalLang);
+          ? `${sDef.meaning}${classicalLang ? ` (${classicalLang} ${displayB})` : ''}`
+          : formatClassicalMeaning(effectiveBGloss, displayB, classicalLang);
       return [firstPart, { text: rest, kind: 'suffix', meaning }];
     }
   }
 
-  // Case 3: Classical second root + optional English suffix (e.g. `bellum + -ger (from gerō)` -> `belli` + `ger` + `ent`)
-  const bStems = Array.from(
-    new Set([
-      rawBNorm,
-      bNorm,
-      bNorm.replace(/(?:us|um|es|is|os|on|ere|are|ire|or)$/, ''),
-      bNorm.replace(/[aeiou]$/, ''),
-    ])
-  ).filter((s) => s.length >= 2);
+  // Case 3: Classical second root + optional English suffix (e.g. `bellum + -ger` or `καλλι- + -γραφία`)
+  const bStemSet = new Set<string>();
+  if (rawBNorm.length >= 2) bStemSet.add(rawBNorm);
+  for (const bc of bCandidates) {
+    if (bc.length >= 2) bStemSet.add(bc);
+    const s1 = bc.replace(/(?:us|um|es|is|os|on|ere|are|ire|or|ia|ein|amai|omai)$/, '');
+    if (s1.length >= 2) bStemSet.add(s1);
+    const s2 = bc.replace(/[aeiouy]+$/, '');
+    if (s2.length >= 2) {
+      bStemSet.add(s2);
+      if (s2.endsWith('pt') && s2.length >= 4) {
+        bStemSet.add(`${s2.slice(0, -2)}ps`);
+        bStemSet.add(`${s2.slice(0, -2)}pse`);
+      }
+    }
+  }
+  const bStems = Array.from(bStemSet);
+  const displayBForm =
+    stripDiacriticsLower(effectiveBForm).length >= 2 ? effectiveBForm : effectiveBRom || effectiveBForm;
 
   for (const bStem of bStems) {
     if (rest === bStem) {
       return [
         firstPart,
-        { text: rest, kind: 'root', meaning: formatClassicalMeaning(effectiveBGloss, effectiveBForm, classicalLang) },
+        { text: rest, kind: 'root', meaning: formatClassicalMeaning(effectiveBGloss, displayBForm, classicalLang) },
       ];
     }
     if (rest.startsWith(bStem) && rest.length > bStem.length) {
@@ -995,7 +1236,7 @@ function extractClassicalCompoundFromEtymology(
       if (sDef || CLASSICAL_SUFFIX_CANDIDATES.includes(tail)) {
         return [
           firstPart,
-          { text: bStem, kind: 'root', meaning: formatClassicalMeaning(effectiveBGloss, effectiveBForm, classicalLang) },
+          { text: bStem, kind: 'root', meaning: formatClassicalMeaning(effectiveBGloss, displayBForm, classicalLang) },
           { text: tail, kind: 'suffix', meaning: sDef?.meaning },
         ];
       }
@@ -1036,11 +1277,16 @@ function adaptBasePartsToCore(baseParts: MorphemePart[], core: string): Morpheme
 
 const OBSCURE_SENSE_TAGS = new Set(['obsolete', 'archaic', 'dialectal', 'historical', 'dated', 'rare', 'slang']);
 
-function conciseBaseSense(baseDossier: WordDossier): string | undefined {
+function conciseBaseSense(baseDossier: WordDossier, avoidWord?: string): string | undefined {
   const senses = baseDossier.senses || [];
+  const avoidLow = avoidWord?.toLowerCase();
+  const isCleanSense = (s: { gloss?: string; tags?: string[] }) =>
+    Boolean(s.gloss) &&
+    !(s.tags || []).some((t) => OBSCURE_SENSE_TAGS.has(t.toLowerCase())) &&
+    (!avoidLow || !s.gloss!.toLowerCase().includes(avoidLow));
   const preferred =
-    senses.find((s) => !(s.tags || []).some((t) => OBSCURE_SENSE_TAGS.has(t.toLowerCase()))) ||
-    senses[0];
+    senses.find(isCleanSense) ||
+    senses.find((s) => Boolean(s.gloss) && (!avoidLow || !s.gloss!.toLowerCase().includes(avoidLow)));
   const raw = preferred?.gloss;
   if (!raw) return undefined;
   let s = raw
@@ -1060,17 +1306,27 @@ function conciseBaseSense(baseDossier: WordDossier): string | undefined {
  * Only attach a root hint when the word has a single unambiguous root lineage,
  * an explicit inline gloss in Wiktionary's etymology text, or a verified base word gloss.
  */
-function findVerifiedRootHint(dossier: WordDossier, coreText: string, isBaseDossier = false): string | undefined {
+function findVerifiedRootHint(
+  dossier: WordDossier,
+  coreText: string,
+  isBaseDossier = false,
+  derivedWord?: string
+): string | undefined {
+  const wholeWord = derivedWord || dossier.word.toLowerCase();
   // 1. Prefer an explicit inline Wiktionary gloss for this exact morpheme (e.g. `sexual (“relating to sex or sexuality”)`)
-  const inlineGloss = extractGlossFromEtymologyText(dossier.etymologyText, coreText);
+  const inlineGloss = extractGlossFromEtymologyText(dossier.etymologyText, coreText, true, wholeWord);
   if (inlineGloss) {
     return inlineGloss;
   }
 
-  // 2. Check our combining-form / suffix lexicon in case a combining form stayed as core (e.g. "-sexual", "-phobia")
+  // 2. Check our combining-form / suffix / bound-stem lexicon
   const suffixDef = SUFFIXES.find((s) => s.form === coreText);
   if (suffixDef) {
     return suffixDef.meaning;
+  }
+  const boundDef = CLASSICAL_BOUND_STEMS[coreText];
+  if (boundDef) {
+    return boundDef.meaning;
   }
 
   // 3. Check unambiguous root lineage
@@ -1082,20 +1338,29 @@ function findVerifiedRootHint(dossier: WordDossier, coreText: string, isBaseDoss
       const matched = dossier.lineage.find((l) => {
         if (!l.meaning || l.meaning.endsWith(' root')) return false;
         const lf = stripDiacriticsLower(l.form);
+        if (wholeWord && lf.length >= wholeWord.length - 1 && lf.startsWith(wholeWord.slice(0, 6))) return false;
         return lf.startsWith(cleanCore.slice(0, 3)) || cleanCore.startsWith(lf.slice(0, 3));
       });
       if (matched) return `${cleanGloss(matched.meaning) || matched.meaning} (${matched.langName} ${matched.form})`;
     }
-    return isBaseDossier ? conciseBaseSense(dossier) : undefined;
+    return isBaseDossier ? conciseBaseSense(dossier, wholeWord) : undefined;
   }
 
-  const firstMeaning = dossier.lineage.find((l) => l.meaning && !l.meaning.endsWith(' root'));
+  const firstMeaning = dossier.lineage.find((l) => {
+    if (!l.meaning || l.meaning.endsWith(' root')) return false;
+    if (wholeWord) {
+      const lf = stripDiacriticsLower(l.form);
+      if (!isBaseDossier && lf.length > coreText.length + 2 && lf.startsWith(wholeWord.slice(0, 5))) return false;
+      if (l.meaning.toLowerCase().includes(wholeWord)) return false;
+    }
+    return true;
+  });
   if (firstMeaning) {
     return `${cleanGloss(firstMeaning.meaning) || firstMeaning.meaning} (${firstMeaning.langName} ${firstMeaning.form})`;
   }
 
   if (isBaseDossier) {
-    return conciseBaseSense(dossier);
+    return conciseBaseSense(dossier, wholeWord);
   }
   return undefined;
 }
@@ -1139,12 +1404,41 @@ export function analyzeWordMorphemes(
       const first = cleanedMorphemes[0];
       const last = cleanedMorphemes[cleanedMorphemes.length - 1];
 
+      // Handle 2-part bound stem + suffix or prefix + bound stem directly (e.g. ['pyr-', '-ite'], ['gastro-', '-pod'])
+      if (cleanedMorphemes.length === 2 && (first.endsWith('-') || last.startsWith('-'))) {
+        const a = first.replace(/-/g, '');
+        const b = last.replace(/-/g, '');
+        if (a + b === w && a.length >= 2 && b.length >= 2) {
+          const pDef = PREFIXES.find((p) => p.form === a);
+          const sDef = SUFFIXES.find((s) => s.form === b);
+          const aBound = CLASSICAL_BOUND_STEMS[a];
+          const bBound = CLASSICAL_BOUND_STEMS[b];
+          const aGloss =
+            extractGlossFromEtymologyText(dossier.etymologyText, a, !pDef, w) ||
+            aBound?.meaning ||
+            pDef?.meaning ||
+            findVerifiedRootHint(dossier, a, false);
+          const bGloss =
+            extractGlossFromEtymologyText(dossier.etymologyText, b, !sDef, w) ||
+            sDef?.meaning ||
+            bBound?.meaning ||
+            (baseDossier ? conciseBaseSense(baseDossier, w) : undefined);
+          if (aGloss && bGloss) {
+            const firstIsPrefix = first.endsWith('-') && Boolean(pDef) && !last.startsWith('-');
+            return [
+              { text: a, kind: firstIsPrefix ? 'prefix' : 'root', meaning: aGloss },
+              { text: b, kind: last.startsWith('-') || Boolean(sDef) ? 'suffix' : 'root', meaning: bGloss },
+            ];
+          }
+        }
+      }
+
       if (first.endsWith('-')) {
         const pClean = first.replace(/-+$/g, '');
         if (pClean.length >= 2 && core.startsWith(pClean) && core.length - pClean.length >= 3) {
           const def = PREFIXES.find((p) => p.form === pClean);
-          const inline = extractGlossFromEtymologyText(dossier.etymologyText, pClean);
-          matchedPrefix = { text: pClean, meaning: inline || def?.meaning };
+          const inline = extractGlossFromEtymologyText(dossier.etymologyText, pClean, !def, w);
+          matchedPrefix = { text: pClean, meaning: inline || def?.meaning || CLASSICAL_BOUND_STEMS[pClean]?.meaning };
           core = core.slice(pClean.length);
         }
       }
@@ -1153,8 +1447,8 @@ export function analyzeWordMorphemes(
         const sClean = last.replace(/^-+/g, '');
         if (sClean.length >= 1 && core.endsWith(sClean) && core.length - sClean.length >= 3) {
           const def = SUFFIXES.find((s) => s.form === sClean);
-          const inline = extractGlossFromEtymologyText(dossier.etymologyText, sClean);
-          matchedSuffix = { text: sClean, meaning: inline || def?.meaning };
+          const inline = extractGlossFromEtymologyText(dossier.etymologyText, sClean, false, w);
+          matchedSuffix = { text: sClean, meaning: def?.meaning || inline };
           core = core.slice(0, core.length - sClean.length);
         }
       }
@@ -1166,11 +1460,11 @@ export function analyzeWordMorphemes(
         if (a + b === w && a.length >= 2 && b.length >= 2) {
           const pDef = PREFIXES.find((p) => p.form === a);
           const sDef = SUFFIXES.find((s) => s.form === b);
-          const aGloss = extractGlossFromEtymologyText(dossier.etymologyText, a);
-          const bGloss = extractGlossFromEtymologyText(dossier.etymologyText, b);
+          const aGloss = extractGlossFromEtymologyText(dossier.etymologyText, a, !pDef, w);
+          const bGloss = extractGlossFromEtymologyText(dossier.etymologyText, b, !sDef, w);
           return [
-            { text: a, kind: pDef ? 'prefix' : 'root', meaning: aGloss || pDef?.meaning },
-            { text: b, kind: sDef ? 'suffix' : 'root', meaning: bGloss || sDef?.meaning },
+            { text: a, kind: pDef ? 'prefix' : 'root', meaning: aGloss || pDef?.meaning || CLASSICAL_BOUND_STEMS[a]?.meaning },
+            { text: b, kind: sDef ? 'suffix' : 'root', meaning: bGloss || sDef?.meaning || CLASSICAL_BOUND_STEMS[b]?.meaning },
           ];
         }
       }
@@ -1195,8 +1489,8 @@ export function analyzeWordMorphemes(
             parts.push(...expandedBase);
           } else {
             const hint =
-              findVerifiedRootHint(dossier, core, false) ||
-              (baseDossier ? findVerifiedRootHint(baseDossier, core, true) : undefined);
+              (baseDossier ? findVerifiedRootHint(baseDossier, core, true, w) : undefined) ||
+              findVerifiedRootHint(dossier, core, false, w);
             parts.push({ text: core, kind: 'root', meaning: hint });
           }
         }
@@ -1218,16 +1512,15 @@ export function analyzeWordMorphemes(
     return classical;
   }
 
-  // 3. Classical bound-stem & lineage-verified prefix + stem (+ suffix) breakdown for borrowed Latin/Greek compounds
+  // 3. Classical bound-stem & lineage-verified prefix + stem (+ suffix) or stem + suffix breakdown
   if (w.length >= 6 && (dossier.origin === 'Latin' || dossier.origin === 'Greek' || dossier.origin === 'French')) {
     const lineageSteps = (dossier.lineage || []).filter(
       (l) => l.lang !== 'en' && l.meaning && !l.meaning.endsWith(' root')
     );
 
-    const matchClassicalCore = (core: string): string | undefined => {
+    const matchClassicalCore = (core: string, isPrefixed: boolean): string | undefined => {
       const bound = CLASSICAL_BOUND_STEMS[core];
       if (bound) {
-        // Confirm semantic/formal alignment in etymologyText or lineage to prevent homograph false positives
         const etLow = stripDiacriticsLower(dossier.etymologyText || '');
         if (
           bound.clues.some((c) => etLow.includes(c)) ||
@@ -1239,9 +1532,19 @@ export function analyzeWordMorphemes(
           return bound.meaning;
         }
       }
+      if (!isPrefixed && core.length >= 4) {
+        const inline = extractGlossFromEtymologyText(dossier.etymologyText, core, true, w);
+        if (inline && !inline.toLowerCase().includes(w)) {
+          return inline;
+        }
+      }
       const lMatch = lineageSteps.find((l) => {
         const lf = stripDiacriticsLower(l.form).replace(/^[*+-]+|[-+]+$/g, '');
-        return lf.length >= 3 && lf.startsWith(core.slice(0, 3)) && !lf.startsWith(w.slice(0, 5));
+        if (lf.length < 3 || !lf.startsWith(core.slice(0, 3))) return false;
+        if (isPrefixed) return !lf.startsWith(w.slice(0, 5));
+        if (lf === w || lf.length > core.length + 2) return false;
+        const mLow = (l.meaning || '').toLowerCase();
+        return !mLow.includes(w) && !mLow.includes(core);
       });
       if (lMatch) {
         return `${cleanGloss(lMatch.meaning) || lMatch.meaning} (${lMatch.langName} ${lMatch.form})`;
@@ -1255,7 +1558,7 @@ export function analyzeWordMorphemes(
       if (afterP.length < 3) continue;
 
       if (afterP.length <= 8 && (p.form.length >= 3 || Boolean(CLASSICAL_BOUND_STEMS[afterP]))) {
-        const directMeaning = matchClassicalCore(afterP);
+        const directMeaning = matchClassicalCore(afterP, true);
         if (directMeaning) {
           return [
             { text: p.form, kind: 'prefix', meaning: p.meaning },
@@ -1269,7 +1572,7 @@ export function analyzeWordMorphemes(
         const core = afterP.slice(0, afterP.length - s.form.length);
         if (core.length < 3) continue;
         if (p.form.length < 3 && !CLASSICAL_BOUND_STEMS[core]) continue;
-        const coreMeaning = matchClassicalCore(core);
+        const coreMeaning = matchClassicalCore(core, true);
         if (coreMeaning) {
           return [
             { text: p.form, kind: 'prefix', meaning: p.meaning },
@@ -1279,12 +1582,48 @@ export function analyzeWordMorphemes(
         }
       }
     }
+
+    // 3b. Unprefixed classical bound-stem + suffix (e.g. bellic+ose, greg+arious, fabric+ate, found+ation, text+ile, fort+itude, luc+id)
+    for (const s of SUFFIXES) {
+      if (s.form.length < 2 || !w.endsWith(s.form)) continue;
+      const core = w.slice(0, w.length - s.form.length);
+      if (core.length < 3 || core.length > 9) continue;
+      if (!CLASSICAL_BOUND_STEMS[core]) {
+        if (s.form.length >= 3 && core.length >= 4) {
+          const linCoreMeaning = matchClassicalCore(core, false);
+          if (linCoreMeaning) {
+            return [
+              { text: core, kind: 'root', meaning: linCoreMeaning },
+              { text: s.form, kind: 'suffix', meaning: s.meaning },
+            ];
+          }
+        }
+        continue;
+      }
+      const coreMeaning = matchClassicalCore(core, false);
+      if (coreMeaning) {
+        return [
+          { text: core, kind: 'root', meaning: coreMeaning },
+          { text: s.form, kind: 'suffix', meaning: s.meaning },
+        ];
+      }
+    }
   }
 
   return null;
 }
 
 const CLASSICAL_BOUND_STEMS: Record<string, { meaning: string; clues: string[] }> = {
+  text: { meaning: 'to weave (Latin texere)', clues: ['texo', 'texer', 'textil', 'weave', 'woven'] },
+  fabric: { meaning: 'workshop, craft (Latin fabrica)', clues: ['fabrica', 'faber', 'workshop', 'fashion'] },
+  found: { meaning: 'bottom, base (Latin fundus)', clues: ['fundus', 'fundat', 'bottom', 'founding'] },
+  fund: { meaning: 'bottom, base (Latin fundus)', clues: ['fundus', 'fundam', 'bottom'] },
+  torqu: { meaning: 'to twist (Latin torquēre)', clues: ['torquer', 'tort', 'twist'] },
+  tort: { meaning: 'to twist (Latin torquēre)', clues: ['torquer', 'tort', 'twist'] },
+  torm: { meaning: 'twisting instrument (Latin tormentum)', clues: ['torment', 'torquer', 'twist'] },
+  cert: { meaning: 'settled, sure (Latin certus)', clues: ['certus', 'cerno', 'certain', 'sure'] },
+  certain: { meaning: 'settled, sure (Latin certus)', clues: ['certus', 'certain', 'sure'] },
+  obitu: { meaning: 'going down, death (Latin obitus)', clues: ['obitus', 'obire', 'death'] },
   flu: { meaning: 'to flow (Latin fluere)', clues: ['flu', 'flow'] },
   flux: { meaning: 'to flow (Latin fluere)', clues: ['flu', 'flow'] },
   spect: { meaning: 'to look, observe (Latin specere)', clues: ['spec', 'spic', 'spek', 'look', 'observ'] },
@@ -1306,11 +1645,14 @@ const CLASSICAL_BOUND_STEMS: Record<string, { meaning: string; clues: string[] }
   plic: { meaning: 'to fold (Latin plicāre)', clues: ['plic', 'plek', 'fold'] },
   vers: { meaning: 'to turn (Latin vertere)', clues: ['vert', 'vers', 'turn'] },
   vert: { meaning: 'to turn (Latin vertere)', clues: ['vert', 'vers', 'turn'] },
+  versat: { meaning: 'to turn repeatedly (Latin versāre)', clues: ['vers', 'vert', 'turn'] },
   volv: { meaning: 'to roll, turn (Latin volvere)', clues: ['volv', 'volut', 'roll'] },
   volut: { meaning: 'to roll, turn (Latin volvere)', clues: ['volv', 'volut', 'roll'] },
+  volat: { meaning: 'to fly (Latin volāre)', clues: ['volar', 'volat', 'fly', 'wing'] },
   capt: { meaning: 'to take, seize (Latin capere)', clues: ['cap', 'cept', 'cip', 'take', 'seiz'] },
   cept: { meaning: 'to take, receive (Latin capere)', clues: ['cap', 'cept', 'cip', 'take'] },
   cip: { meaning: 'to take (Latin capere)', clues: ['cap', 'cept', 'cip', 'take'] },
+  cap: { meaning: 'to take, hold (Latin capere)', clues: ['capax', 'capere', 'capac', 'hold', 'roomy'] },
   prehend: { meaning: 'to grasp, seize (Latin prehendere)', clues: ['prehend', 'prehens', 'grasp', 'seiz'] },
   prehens: { meaning: 'to grasp, seize (Latin prehendere)', clues: ['prehend', 'prehens', 'grasp', 'seiz'] },
   pend: { meaning: 'to hang, weigh (Latin pendere)', clues: ['pend', 'pens', 'hang', 'weigh'] },
@@ -1324,15 +1666,15 @@ const CLASSICAL_BOUND_STEMS: Record<string, { meaning: string; clues: string[] }
   clus: { meaning: 'to close, shut (Latin claudere)', clues: ['claud', 'clud', 'clus', 'shut', 'close'] },
   pel: { meaning: 'to drive, push (Latin pellere)', clues: ['pell', 'puls', 'drive', 'push'] },
   puls: { meaning: 'to drive, push (Latin pellere)', clues: ['pell', 'puls', 'drive', 'push'] },
-  voc: { meaning: 'to call, voice (Latin vocāre)', clues: ['voc', 'vok', 'call', 'voice'] },
-  vok: { meaning: 'to call, voice (Latin vocāre)', clues: ['voc', 'vok', 'call', 'voice'] },
+  voc: { meaning: 'to call, voice (Latin vocāre)', clues: ['voc', 'vok', 'vox', 'call', 'voice'] },
+  vok: { meaning: 'to call, voice (Latin vocāre)', clues: ['voc', 'vok', 'vox', 'call', 'voice'] },
   vid: { meaning: 'to see (Latin vidēre)', clues: ['vid', 'vis', 'see'] },
   vis: { meaning: 'to see (Latin vidēre)', clues: ['vid', 'vis', 'see'] },
   curr: { meaning: 'to run, flow (Latin currere)', clues: ['curr', 'curs', 'run'] },
   curs: { meaning: 'to run (Latin currere)', clues: ['curr', 'curs', 'run'] },
   grad: { meaning: 'to step, walk (Latin gradī)', clues: ['grad', 'gress', 'step'] },
   gress: { meaning: 'to step, go (Latin gradī)', clues: ['grad', 'gress', 'step'] },
-  greg: { meaning: 'flock, herd (Latin grex)', clues: ['greg', 'grex', 'flock'] },
+  greg: { meaning: 'flock, herd (Latin grex)', clues: ['greg', 'grex', 'flock', 'herd'] },
   loqu: { meaning: 'to speak (Latin loquī)', clues: ['loqu', 'locut', 'speak'] },
   locut: { meaning: 'to speak (Latin loquī)', clues: ['loqu', 'locut', 'speak'] },
   mort: { meaning: 'death (Latin mors)', clues: ['mors', 'mort', 'death', 'die'] },
@@ -1344,5 +1686,104 @@ const CLASSICAL_BOUND_STEMS: Record<string, { meaning: string; clues: string[] }
   phot: { meaning: 'light (Greek phōs)', clues: ['phot', 'phos', 'light'] },
   therm: { meaning: 'heat (Greek thermos)', clues: ['therm', 'heat', 'warm'] },
   hydr: { meaning: 'water (Greek hydōr)', clues: ['hydr', 'hudor', 'water'] },
+  bell: { meaning: 'war (Latin bellum)', clues: ['bellum', 'bellic', 'war'] },
+  bellic: { meaning: 'warlike, of war (Latin bellicus)', clues: ['bellum', 'bellic', 'war'] },
+  pugn: { meaning: 'to fight, fist (Latin pugnāre)', clues: ['pugn', 'fight', 'fist'] },
+  ten: { meaning: 'to hold fast (Latin tenēre)', clues: ['tenax', 'tener', 'tenac', 'hold'] },
+  tin: { meaning: 'to hold (Latin tenēre)', clues: ['tener', 'tinere', 'hold'] },
+  vor: { meaning: 'to devour, swallow (Latin vorāre)', clues: ['vorar', 'vorax', 'vorac', 'devour', 'swallow'] },
+  aud: { meaning: 'to dare (Latin audēre)', clues: ['audax', 'auder', 'audac', 'dare', 'bold'] },
+  mend: { meaning: 'fault, falsehood (Latin mendum)', clues: ['mendax', 'mendac', 'false', 'lie'] },
+  sag: { meaning: 'keenly perceptive (Latin sagīre)', clues: ['sagax', 'sagac', 'sagir', 'keen', 'perceive'] },
+  rap: { meaning: 'to seize, snatch (Latin rapere)', clues: ['rapax', 'rapac', 'raper', 'seize', 'snatch'] },
+  fall: { meaning: 'to deceive, err (Latin fallere)', clues: ['fallax', 'fallac', 'faller', 'deceiv'] },
+  ver: { meaning: 'true, truth (Latin vērus)', clues: ['verax', 'verus', 'verac', 'true', 'truth'] },
+  luc: { meaning: 'light, shine (Latin lūx)', clues: ['lucer', 'lucid', 'lux', 'light', 'shine', 'clear'] },
+  lumin: { meaning: 'light (Latin lūmen)', clues: ['lumen', 'lumin', 'light'] },
+  cand: { meaning: 'to shine white, glow (Latin candēre)', clues: ['cander', 'candid', 'white', 'shine', 'glow'] },
+  splend: { meaning: 'to shine, gleam (Latin splendēre)', clues: ['splend', 'shine', 'gleam', 'bright'] },
+  plac: { meaning: 'to please, calm (Latin placēre)', clues: ['placer', 'placid', 'placat', 'calm', 'please', 'appease'] },
+  ferv: { meaning: 'to boil, glow (Latin fervēre)', clues: ['ferver', 'fervid', 'fervor', 'boil', 'hot'] },
+  pall: { meaning: 'to be pale (Latin pallēre)', clues: ['paller', 'pallid', 'pale'] },
+  torp: { meaning: 'to be numb, sluggish (Latin torpēre)', clues: ['torper', 'torpid', 'numb', 'stiff'] },
+  morb: { meaning: 'disease (Latin morbus)', clues: ['morbus', 'morbid', 'diseas', 'sick'] },
+  sord: { meaning: 'filth, dirt (Latin sordēs)', clues: ['sordes', 'sordid', 'filth', 'dirty'] },
+  frig: { meaning: 'cold (Latin frīgus)', clues: ['frigus', 'frigid', 'cold'] },
+  rig: { meaning: 'to be stiff (Latin rigēre)', clues: ['riger', 'rigid', 'stiff'] },
+  turg: { meaning: 'to swell (Latin turgēre)', clues: ['turger', 'turgid', 'swell', 'swollen'] },
+  sip: { meaning: 'to taste, be wise (Latin sapere)', clues: ['saper', 'sapid', 'insipid', 'taste'] },
+  sap: { meaning: 'to taste, be wise (Latin sapere)', clues: ['saper', 'sapid', 'sapien', 'wise', 'taste'] },
+  trep: { meaning: 'to tremble (Latin trepidus)', clues: ['trepid', 'trembl', 'alarm'] },
+  fort: { meaning: 'strong, brave (Latin fortis)', clues: ['fortis', 'fortitud', 'strong', 'strength'] },
+  sol: { meaning: 'alone, single (Latin sōlus)', clues: ['solus', 'solitud', 'alone', 'solitar'] },
+  plen: { meaning: 'full (Latin plēnus)', clues: ['plenus', 'plenitud', 'full'] },
+  rect: { meaning: 'straight, right (Latin rēctus)', clues: ['rectus', 'reger', 'straight', 'upright'] },
+  serv: { meaning: 'slave, serve (Latin servus)', clues: ['servus', 'servir', 'servitud', 'slave', 'serve'] },
+  grat: { meaning: 'pleasing, thankful (Latin grātus)', clues: ['gratus', 'gratitud', 'thank', 'pleas'] },
+  apt: { meaning: 'fitted, suited (Latin aptus)', clues: ['aptus', 'aptitud', 'fit'] },
+  frag: { meaning: 'to break (Latin frangere)', clues: ['frang', 'fragil', 'fract', 'break'] },
+  fract: { meaning: 'to break (Latin frangere)', clues: ['frang', 'fract', 'break'] },
+  doc: { meaning: 'to teach (Latin docēre)', clues: ['docer', 'docil', 'doct', 'teach'] },
+  tact: { meaning: 'to touch (Latin tangere)', clues: ['tang', 'tact', 'touch'] },
+  tang: { meaning: 'to touch (Latin tangere)', clues: ['tang', 'tact', 'touch'] },
+  puer: { meaning: 'boy, child (Latin puer)', clues: ['puer', 'boy', 'child'] },
+  sen: { meaning: 'old (Latin senex)', clues: ['senex', 'senil', 'old'] },
+  vir: { meaning: 'man, vigor (Latin vir)', clues: ['viril', 'man', 'manly'] },
+  host: { meaning: 'stranger, enemy (Latin hostis)', clues: ['hostis', 'hostil', 'enemy', 'stranger'] },
+  fut: { meaning: 'to pour out easily (Latin fūtilis)', clues: ['futil', 'fundere', 'pour', 'leaky'] },
+  fert: { meaning: 'to bear, produce (Latin ferre)', clues: ['fertil', 'ferre', 'bear', 'carry'] },
+  fer: { meaning: 'to bear, carry (Latin ferre)', clues: ['ferre', 'phor', 'bear', 'carry'] },
+  phor: { meaning: 'to bear, carry (Greek pherein)', clues: ['pher', 'phor', 'bear', 'carry'] },
+  culp: { meaning: 'fault, blame (Latin culpa)', clues: ['culpa', 'blame', 'fault', 'guilt'] },
+  tempor: { meaning: 'time (Latin tempus)', clues: ['tempus', 'tempor', 'time'] },
+  corpor: { meaning: 'body (Latin corpus)', clues: ['corpus', 'corpor', 'body'] },
+  corp: { meaning: 'body (Latin corpus)', clues: ['corpus', 'corpor', 'body'] },
+  sanguin: { meaning: 'blood (Latin sanguis)', clues: ['sanguis', 'sanguin', 'blood'] },
+  somn: { meaning: 'sleep (Latin somnus)', clues: ['somnus', 'somn', 'sleep'] },
+  nocturn: { meaning: 'of the night (Latin nocturnus)', clues: ['nox', 'noct', 'night'] },
+  diurn: { meaning: 'of the day (Latin diurnus)', clues: ['dies', 'diurn', 'day'] },
+  matern: { meaning: 'motherly (Latin māternus)', clues: ['mater', 'mother'] },
+  patern: { meaning: 'fatherly (Latin paternus)', clues: ['pater', 'father'] },
+  fratern: { meaning: 'brotherly (Latin frāternus)', clues: ['frater', 'brother'] },
+  vern: { meaning: 'spring (Latin vēr)', clues: ['vernal', 'spring'] },
+  sanct: { meaning: 'sacred, holy (Latin sānctus)', clues: ['sanct', 'sancir', 'holy', 'sacred'] },
+  agr: { meaning: 'field, land (Latin ager)', clues: ['ager', 'agrari', 'field', 'land'] },
+  mund: { meaning: 'world (Latin mundus)', clues: ['mundus', 'mundan', 'world'] },
+  urb: { meaning: 'city (Latin urbs)', clues: ['urbs', 'urban', 'city'] },
+  anim: { meaning: 'breath, spirit, mind (Latin animus)', clues: ['anim', 'spirit', 'soul', 'mind', 'breath'] },
+  magn: { meaning: 'great, large (Latin magnus)', clues: ['magnus', 'magnitud', 'great', 'large'] },
+  mult: { meaning: 'many (Latin multus)', clues: ['multus', 'multitud', 'many'] },
+  memor: { meaning: 'mindful, remembering (Latin memor)', clues: ['memor', 'mindful', 'rememb'] },
+  nomin: { meaning: 'name (Latin nōmen)', clues: ['nomen', 'nomin', 'name'] },
+  nov: { meaning: 'new (Latin novus)', clues: ['novus', 'novel', 'new'] },
+  pac: { meaning: 'peace (Latin pāx)', clues: ['pax', 'pac', 'peace'] },
+  grav: { meaning: 'heavy, serious (Latin gravis)', clues: ['gravis', 'gravit', 'heavy'] },
+  lev: { meaning: 'light in weight, lift (Latin levis)', clues: ['levis', 'levit', 'leviar', 'light', 'lift'] },
+  liber: { meaning: 'free (Latin līber)', clues: ['liber', 'free'] },
+  jur: { meaning: 'law, oath (Latin iūs)', clues: ['ius', 'iur', 'jur', 'law', 'oath'] },
+  judic: { meaning: 'judge (Latin iūdex)', clues: ['iudex', 'judic', 'judge'] },
+  leg: { meaning: 'to read, choose, or law (Latin legere / lēx)', clues: ['leger', 'lex', 'legis', 'read', 'choose', 'law'] },
+  lect: { meaning: 'to gather, read, choose (Latin legere)', clues: ['leger', 'lect', 'read', 'choose', 'gather'] },
+  mit: { meaning: 'to send (Latin mittere)', clues: ['mitter', 'miss', 'send'] },
+  miss: { meaning: 'to send (Latin mittere)', clues: ['mitter', 'miss', 'send'] },
+  mov: { meaning: 'to move (Latin movēre)', clues: ['mover', 'mot', 'move'] },
+  mot: { meaning: 'to move (Latin movēre)', clues: ['mover', 'mot', 'move'] },
+  mut: { meaning: 'to change (Latin mūtāre)', clues: ['mutar', 'mutab', 'change'] },
+  nat: { meaning: 'to be born (Latin nāscī)', clues: ['nasci', 'natus', 'born', 'birth'] },
+  nav: { meaning: 'ship (Latin nāvis)', clues: ['navis', 'ship', 'sail'] },
+  path: { meaning: 'feeling, suffering (Greek pathos)', clues: ['pathos', 'path', 'feel', 'suffer'] },
+  anthrop: { meaning: 'human, humankind (Greek anthrōpos)', clues: ['anthrop', 'human', 'man'] },
+  gyn: { meaning: 'woman (Greek gynē)', clues: ['gyn', 'gun', 'woman'] },
+  soph: { meaning: 'wise, wisdom (Greek sophos)', clues: ['soph', 'wise', 'wisdom'] },
+  graph: { meaning: 'to write, draw (Greek graphein)', clues: ['graph', 'write', 'draw'] },
+  log: { meaning: 'word, reason, study (Greek logos)', clues: ['logos', 'logia', 'word', 'speech', 'study'] },
+  arch: { meaning: 'rule, chief, first (Greek arkhē)', clues: ['arkh', 'arch', 'rule', 'chief', 'first'] },
+  crat: { meaning: 'power, rule (Greek kratos)', clues: ['krat', 'crat', 'power', 'rule'] },
+  dem: { meaning: 'people (Greek dēmos)', clues: ['demos', 'people'] },
+  thet: { meaning: 'placed, set (Greek tithenai)', clues: ['tithen', 'thet', 'thes', 'place', 'put'] },
+  thes: { meaning: 'placing, proposition (Greek thesis)', clues: ['tithen', 'thesis', 'place', 'put'] },
+  clast: { meaning: 'broken, breaker (Greek klastos)', clues: ['klast', 'clast', 'break'] },
+  antho: { meaning: 'flower, blossom (Greek anthos)', clues: ['anthos', 'flower'] },
+  anth: { meaning: 'flower, blossom (Greek anthos)', clues: ['anthos', 'flower'] },
 };
 

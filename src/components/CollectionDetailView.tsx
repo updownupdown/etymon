@@ -1,8 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { GraduationCap, Volume2, X } from 'lucide-react';
 import type { CuratedTrack } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
-import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import {
+  getCachedUkIpa,
+  getEntryIpa,
+  loadUkIpa,
+  loadWordDossier,
+  type LexiconCore,
+} from '../lib/lexiconStore';
 import { playWordPronunciation } from '../lib/ipaData';
 
 interface CollectionDetailViewProps {
@@ -24,6 +30,19 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
   onPracticeCollection,
   onRemoveWord,
 }) => {
+  const [ukIpaMap, setUkIpaMap] = useState<Record<string, string> | null>(() => getCachedUkIpa());
+
+  useEffect(() => {
+    if (ipaAccent !== 'uk' || ukIpaMap) return;
+    let cancelled = false;
+    loadUkIpa().then((m) => {
+      if (!cancelled) setUkIpaMap(m);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ipaAccent, ukIpaMap]);
+
   const mastered = track.wordIds.filter((id) => userWords[id]?.status === 'mastered').length;
   const learning = track.wordIds.filter((id) => userWords[id]?.status === 'learning').length;
   const pctM = Math.round((mastered / Math.max(1, track.wordIds.length)) * 100);
@@ -76,6 +95,7 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
           {track.wordIds.map((wid) => {
             const entry = core.indexMap.get(wid);
             const st = userWords[wid]?.status || 'undiscovered';
+            const displayIpa = entry ? getEntryIpa(entry, ipaAccent, ukIpaMap) : '';
 
             return (
               <div
@@ -139,9 +159,9 @@ export const CollectionDetailView: React.FC<CollectionDetailViewProps> = ({
                     )}
                   </div>
                 </div>
-                {entry?.ipa && (
+                {displayIpa && (
                   <div className="mono-ipa" style={{ fontSize: '0.9rem', color: 'var(--ipa-accent)' }}>
-                    {entry.ipa}
+                    {displayIpa}
                   </div>
                 )}
                 {entry?.shortGloss && (

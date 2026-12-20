@@ -2,7 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Earth, Link2 } from 'lucide-react';
 import type { IndexEntry, LineageStep, RootEntry, WordDossier } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
-import { loadCognates, type CognateTuple, type CognatesData, type LexiconCore } from '../lib/lexiconStore';
+import {
+  loadCognates,
+  loadDoublets,
+  type CognateTuple,
+  type CognatesData,
+  type LexiconCore,
+} from '../lib/lexiconStore';
+import type { DoubletPair } from '../lib/doubletsData';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { PieNotationHelper } from './PieNotationHelper';
 import { CountryFlag } from './CountryFlag';
@@ -102,6 +109,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
 }) => {
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
   const [cognatesDb, setCognatesDb] = useState<CognatesData | null>(null);
+  const [doubletsList, setDoubletsList] = useState<DoubletPair[] | null>(null);
 
   useEffect(() => {
     setExpandedKeys({});
@@ -118,6 +126,19 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!dossier.doublets || dossier.doublets.length === 0 || doubletsList) return;
+    let cancelled = false;
+    loadDoublets()
+      .then((list) => {
+        if (!cancelled) setDoubletsList(list);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [dossier.doublets, doubletsList]);
 
   const toggleExpand = (key: string) => {
     setExpandedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -354,9 +375,30 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
   }, [core, dossier, baseDossier]);
 
   const doublets = useMemo(
-    () => (dossier.doublets || []).filter((d) => d !== dossier.id && core.indexMap.has(d)),
+    () => (dossier.doublets || []).filter((d) => d !== dossier.id && (core.indexMap.has(d) || !core.isFullLoaded)),
     [dossier, core]
   );
+
+  const doubletNote = useMemo<string | null>(() => {
+    if (!doubletsList || doublets.length === 0) return null;
+    const wid = dossier.id.toLowerCase();
+    const matches = doubletsList.filter(
+      (p) => p.left.toLowerCase() === wid || p.right.toLowerCase() === wid
+    );
+    if (matches.length === 0) return null;
+    const doubletSet = new Set(doublets.map((d) => d.toLowerCase()));
+    const preferred =
+      matches.find((p) => {
+        const other = p.left.toLowerCase() === wid ? p.right.toLowerCase() : p.left.toLowerCase();
+        return doubletSet.has(other) && p.note && !p.note.startsWith('Both descend from ');
+      }) ||
+      matches.find((p) => {
+        const other = p.left.toLowerCase() === wid ? p.right.toLowerCase() : p.left.toLowerCase();
+        return doubletSet.has(other) && Boolean(p.note);
+      }) ||
+      matches[0];
+    return preferred?.note || null;
+  }, [doubletsList, doublets, dossier.id]);
 
   const livingCognates = useMemo<{ items: CognateTuple[]; viaRoot?: string; viaRootColor?: string }>(() => {
     if (!cognatesDb) return { items: [] };
@@ -456,7 +498,7 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                   className="word-specimen"
                   style={{
                     fontSize: '1.14rem',
-                    fontWeight: 600,
+                    fontWeight: rung.lang === 'en' ? 600 : 500,
                     fontStyle: rung.lang === 'en' ? 'normal' : 'italic',
                     color: styleMeta.color,
                     lineHeight: 1.25,
@@ -703,13 +745,18 @@ export const UnifiedEtymologyTimeline: React.FC<UnifiedEtymologyTimelineProps> =
                 type="button"
                 className="chip chip-clickable"
                 onClick={() => onSelectWord(d)}
-                style={{ padding: '0.24rem 0.7rem', flexShrink: 0, fontWeight: 600 }}
+                style={{ padding: '0.24rem 0.7rem', flexShrink: 0, fontWeight: 500 }}
               >
                 <span className={`status-dot ${userWords[d]?.status || 'undiscovered'}`} />
-                <span className="word-specimen" style={{ fontSize: '1rem' }}>{d}</span>
+                <span className="word-specimen" style={{ fontSize: '1rem', fontWeight: 500 }}>{d}</span>
               </button>
             ))}
           </div>
+          {doubletNote && (
+            <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', lineHeight: 1.48 }}>
+              {doubletNote}
+            </div>
+          )}
         </div>
       )}
 

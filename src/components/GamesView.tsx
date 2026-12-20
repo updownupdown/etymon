@@ -34,7 +34,12 @@ export const GamesView: React.FC<GamesViewProps> = ({
   onSelectRoot,
 }) => {
   const totalKinship = useMemo(() => Math.max(12, getAvailableKinshipCount(core)), [core]);
-  const [kinshipIdx, setKinshipIdx] = useState(() => Math.floor(Math.random() * 10000));
+  const [kinshipIdx, setKinshipIdx] = useState(() => {
+    const initialCap = core.isFullLoaded
+      ? Math.max(12, getAvailableKinshipCount(core))
+      : Math.max(1, core.collections.kinshipPuzzles.length);
+    return Math.floor(Math.random() * initialCap);
+  });
   const [resetSignal, setResetSignal] = useState(0);
   const [revealSignal, setRevealSignal] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
@@ -305,6 +310,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
 
           {activeGameId === 'forge' && (
             <WordForgeGame
+              core={core}
               onSelectWord={onSelectWord}
               resetSignal={resetSignal}
               clearSignal={clearSignal}

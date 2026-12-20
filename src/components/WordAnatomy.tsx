@@ -18,6 +18,10 @@ function ensureMorphemesMod(): Promise<MorphemesMod> {
   return morphemesModPromise;
 }
 
+export function preloadMorphemesEngine(): Promise<MorphemesMod> {
+  return ensureMorphemesMod();
+}
+
 function useMorphemesEngine(): MorphemesMod | null {
   const [mod, setMod] = useState<MorphemesMod | null>(() => morphemesModCache);
   useEffect(() => {
@@ -37,6 +41,26 @@ function useMorphemesEngine(): MorphemesMod | null {
 }
 
 const baseDossierCache = new Map<string, WordDossier | null>();
+
+export async function preloadMorphemesForDossier(
+  dossier: WordDossier | null,
+  core?: LexiconCore
+): Promise<WordDossier | null> {
+  const mod = await ensureMorphemesMod();
+  if (!dossier || !core) return null;
+  const baseWord = mod.extractEnglishBaseWord(dossier);
+  if (!baseWord || !core.indexMap.has(baseWord)) return null;
+  if (baseDossierCache.has(baseWord)) {
+    return baseDossierCache.get(baseWord) ?? null;
+  }
+  try {
+    const bd = await loadWordDossier(core, baseWord);
+    baseDossierCache.set(baseWord, bd);
+    return bd;
+  } catch {
+    return null;
+  }
+}
 
 function useResolvedBaseDossier(dossier: WordDossier, core: LexiconCore | undefined, mod: MorphemesMod | null): WordDossier | null {
   const baseWord = useMemo(() => (mod ? mod.extractEnglishBaseWord(dossier) : null), [mod, dossier]);

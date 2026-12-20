@@ -8,7 +8,13 @@ import {
   Volume2,
 } from 'lucide-react';
 import type { IndexEntry } from '../types/lexicon';
-import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import {
+  getCachedUkIpa,
+  getEntryIpa,
+  loadUkIpa,
+  loadWordDossier,
+  type LexiconCore,
+} from '../lib/lexiconStore';
 import { isCleanGameWord } from '../lib/gameControls';
 import { IPA_PHONEMES, lookupPhoneme, playWordPronunciation, tokenizeIpa, type PhonemeInfo } from '../lib/ipaData';
 import { useHorizontalSwipe } from '../lib/useSwipe';
@@ -79,6 +85,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
   onSelectWord,
 }) => {
   const [chartMode, setChartMode] = useState<ChartViewMode>('groups');
+  const [ukIpaMap, setUkIpaMap] = useState<Record<string, string> | null>(() => getCachedUkIpa());
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 960px)').matches : true
   );
@@ -90,6 +97,17 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     return null;
   });
   const [mobileModalOpen, setMobileModalOpen] = useState<boolean>(Boolean(initialSymbol));
+
+  useEffect(() => {
+    if (ipaAccent !== 'uk' || ukIpaMap) return;
+    let cancelled = false;
+    loadUkIpa().then((m) => {
+      if (!cancelled) setUkIpaMap(m);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ipaAccent, ukIpaMap]);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 960px)');
@@ -153,10 +171,11 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
     }[] = [];
 
     for (const entry of core.index) {
-      if (!entry.ipa || !/^[a-z]+$/.test(entry.word)) continue;
+      const targetIpa = getEntryIpa(entry, ipaAccent, ukIpaMap);
+      if (!targetIpa || !/^[a-z]+$/.test(entry.word)) continue;
       if (entry.word.length < 3 || entry.word.length > 13) continue;
       if (!isCleanGameWord(entry.word, entry.shortGloss)) continue;
-      const ipaSplit = splitAroundPhoneme(entry.ipa, sym);
+      const ipaSplit = splitAroundPhoneme(targetIpa, sym);
       if (!ipaSplit) continue;
 
       let score = 0;
@@ -192,7 +211,7 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
       if (rows.length >= 10) break;
     }
     return rows;
-  }, [core, activeInspectorPhoneme]);
+  }, [core, activeInspectorPhoneme, ipaAccent, ukIpaMap]);
 
   const stepPhoneme = useCallback(
     (delta: -1 | 1) => {

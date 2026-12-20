@@ -4,7 +4,10 @@ import type { IndexEntry, OriginBucket, RootEntry } from '../types/lexicon';
 import type { CustomSet, UserWordRecord } from '../types/user';
 import {
   foldDiacritics,
+  getCachedUkIpa,
+  getEntryIpa,
   loadFormulas,
+  loadUkIpa,
   searchLexicon,
   type LexiconCore,
   type WordFormulaTuple,
@@ -17,6 +20,7 @@ interface SearchModalProps {
   core: LexiconCore;
   userWords: Record<string, UserWordRecord>;
   customSets: CustomSet[];
+  ipaAccent?: 'us' | 'uk';
   onClose: () => void;
   onSelectWord: (wordId: string) => void;
   onSelectRoot: (rootId: string) => void;
@@ -37,6 +41,7 @@ const ORIGINS: Array<OriginBucket | 'All'> = [
   'Norse',
   'Arabic',
   'Sanskrit',
+  'Other',
 ];
 
 function loadRecentSearches(): string[] {
@@ -110,6 +115,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   core,
   userWords,
   customSets,
+  ipaAccent = 'us',
   onClose,
   onSelectWord,
   onSelectRoot,
@@ -121,6 +127,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [recentSearches, setRecentSearches] = useState<string[]>(() => loadRecentSearches());
   const [formulas, setFormulas] = useState<Record<string, WordFormulaTuple> | null>(null);
+  const [ukIpaMap, setUkIpaMap] = useState<Record<string, string> | null>(() => getCachedUkIpa());
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -134,12 +141,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         if (active) setFormulas(map);
       })
       .catch(() => {});
+    if (ipaAccent === 'uk' && !ukIpaMap) {
+      loadUkIpa()
+        .then((map) => {
+          if (active) setUkIpaMap(map);
+        })
+        .catch(() => {});
+    }
     const t = window.setTimeout(() => inputRef.current?.focus(), 20);
     return () => {
       active = false;
       window.clearTimeout(t);
     };
-  }, [open]);
+  }, [open, ipaAccent, ukIpaMap]);
 
   const bookmarkedSet = useMemo(() => {
     const s = new Set<string>();
@@ -214,9 +228,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         }
         const w = e.word.toLowerCase();
         const lit = formulas?.[e.id]?.[0];
+        const targetIpa = getEntryIpa(e, ipaAccent, ukIpaMap);
         if (
           w.includes(q) ||
-          (qStripped && e.ipa.toLowerCase().includes(qStripped)) ||
+          (qStripped && (targetIpa.toLowerCase().includes(qStripped) || e.ipa.toLowerCase().includes(qStripped))) ||
           (lit && qFolded.length >= 3 && foldDiacritics(lit).includes(qFolded)) ||
           e.shortGloss.toLowerCase().includes(q) ||
           e.rootIds.some((r) => r.toLowerCase().includes(q) || foldDiacritics(r).includes(qFolded))
@@ -252,8 +267,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         .map((id) => core.indexMap.get(id))
         .filter((x): x is IndexEntry => Boolean(x));
     }
-    return searchLexicon(core, query, { origin, limit: 24, formulas });
-  }, [open, core, query, origin, scope, bookmarkedSet, userWords, formulas]);
+    return searchLexicon(core, query, { origin, limit: 24, formulas, accent: ipaAccent, ukIpa: ukIpaMap });
+  }, [open, core, query, origin, scope, bookmarkedSet, userWords, formulas, ipaAccent, ukIpaMap]);
 
   const rootResults: RootEntry[] = useMemo(() => {
     if (!open || !query.trim() || scope !== 'all') return [];
@@ -560,21 +575,36 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         )}
 
         <div>
-          <div className="eyebrow" style={{ padding: '0.35rem 0.65rem' }}>
-            {scopeHeading}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.5rem',
+              padding: '0.35rem 0.65rem',
+            }}
+          >
+            <span className="eyebrow">{scopeHeading}</span>
+            {!core.isFullLoaded && (
+              <span style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+                Loading full 28,000-word index…
+              </span>
+            )}
           </div>
           {wordResults.length === 0 ? (
             <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.9rem' }}>
-              {scope === 'bookmarked' && scopeCounts.bookmarked === 0
-                ? 'No bookmarked words yet — tap the bookmark icon on any word to save it to a custom set.'
-                : scope === 'learning' && scopeCounts.learning === 0
-                  ? 'No words currently in Learning — start a Practice session or mark a word to track it here.'
-                  : (
-                      <>
-                        No matching words found. Try searching a root like <code>*spek-</code>, an IPA phoneme like{' '}
-                        <code>/ʃəs/</code>, or a broader filter.
-                      </>
-                    )}
+              {!core.isFullLoaded ? (
+                'Loading full 28,000-word lexicon…'
+              ) : scope === 'bookmarked' && scopeCounts.bookmarked === 0 ? (
+                'No bookmarked words yet — tap the bookmark icon on any word to save it to a custom set.'
+              ) : scope === 'learning' && scopeCounts.learning === 0 ? (
+                'No words currently in Learning — start a Practice session or mark a word to track it here.'
+              ) : (
+                <>
+                  No matching words found. Try searching a root like <code>*spek-</code>, an IPA phoneme like{' '}
+                  <code>/ʃəs/</code>, or a broader filter.
+                </>
+              )}
             </div>
           ) : (
             wordResults.map((w, idx) => {
@@ -585,6 +615,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               const qFolded = foldDiacritics(query.trim());
               const rawLit = formulas?.[w.id]?.[0];
               const showLitMatch = Boolean(rawLit && qFolded.length >= 3 && foldDiacritics(rawLit).includes(qFolded));
+              const displayIpa = getEntryIpa(w, ipaAccent, ukIpaMap);
               return (
                 <button
                   key={w.id}
@@ -620,9 +651,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       <span style={{ fontSize: '0.84rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
                         {w.pos}
                       </span>
-                      {w.ipa && (
+                      {displayIpa && (
                         <span className="mono-ipa" style={{ fontSize: '0.88rem', color: 'var(--ipa-accent)' }}>
-                          <HighlightedText text={w.ipa} query={query} />
+                          <HighlightedText text={displayIpa} query={query} />
                         </span>
                       )}
                     </div>

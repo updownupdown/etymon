@@ -83,8 +83,8 @@ export const RootsBrowserView: React.FC<RootsBrowserViewProps> = ({
     onSelectRoot(null);
   };
 
-  if (selectedRootId && !activeRoot && !core.isFullLoaded) {
-    return <LoadingSpinner minHeight="42vh" label="Loading root family" />;
+  if (!core.isFullLoaded) {
+    return <LoadingSpinner minHeight="42vh" label={selectedRootId ? 'Loading root family' : 'Loading root families'} />;
   }
 
   if (activeRoot) {

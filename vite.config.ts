@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: /\/data\/(manifest|boot|index|roots|collections|attestations|cognates|formulas|doublets|nuances|quotes)\.json$/,
+            urlPattern: /\/data\/(manifest|boot|index|roots|collections|attestations|cognates|formulas|doublets|nuances|quotes|ipa_uk)\.json$/,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'etymon-core-data-v1',
@@ -69,13 +69,13 @@ export default defineConfig(({ mode }) => {
             }
           },
           {
-            urlPattern: /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/transcoded\/.*\.mp3$/i,
+            urlPattern: /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/.*\.(?:mp3|ogg|wav)$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'etymon-audio-on-demand-v1',
               expiration: {
-                maxEntries: 120,
-                maxAgeSeconds: 60 * 60 * 24 * 7
+                maxEntries: 150,
+                maxAgeSeconds: 60 * 60 * 24 * 14
               }
             }
           },

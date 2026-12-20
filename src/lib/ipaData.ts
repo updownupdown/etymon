@@ -543,7 +543,7 @@ export function playWordPronunciation(word: string, audioUrl?: string, accent: '
       speakWithVoice();
     };
 
-    if (audioUrl && navigator.onLine !== false) {
+    if (audioUrl) {
       try {
         const audio = new Audio(audioUrl);
         activeAudio = audio;

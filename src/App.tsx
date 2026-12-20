@@ -1034,18 +1034,24 @@ export function App() {
           )}
 
           {tab === 'practice' && (
-            <PracticeView
-              core={core}
-              userWords={userWords}
-              practiceMode={preferences.practiceMode}
-              ipaAccent={preferences.ipaAccent}
-              collectionTrack={practiceTrack}
-              onClearCollection={clearPracticeCollection}
-              onModeChange={(mode: PracticeMode) => handleUpdatePreferences({ practiceMode: mode })}
-              onRateCard={handleRateCard}
-              onSelectWord={openWord}
-              onSelectRoot={(rid) => openRoot(rid)}
-            />
+            !core.isFullLoaded &&
+            typeof window !== 'undefined' &&
+            window.location.hash.startsWith('#practice/root/') ? (
+              <ViewFallback />
+            ) : (
+              <PracticeView
+                core={core}
+                userWords={userWords}
+                practiceMode={preferences.practiceMode}
+                ipaAccent={preferences.ipaAccent}
+                collectionTrack={practiceTrack}
+                onClearCollection={clearPracticeCollection}
+                onModeChange={(mode: PracticeMode) => handleUpdatePreferences({ practiceMode: mode })}
+                onRateCard={handleRateCard}
+                onSelectWord={openWord}
+                onSelectRoot={(rid) => openRoot(rid)}
+              />
+            )
           )}
         </Suspense>
       </main>
@@ -1079,6 +1085,7 @@ export function App() {
             core={core}
             userWords={userWords}
             customSets={customSets}
+            ipaAccent={preferences.ipaAccent}
             onClose={() => setActiveModal(null)}
             onSelectWord={openWord}
             onSelectRoot={(rid) => openRoot(rid)}

@@ -57,6 +57,12 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
   const [revealed, setRevealed] = useState(false);
   const lastResetRef = useRef(resetSignal);
   const lastRevealRef = useRef(revealSignal);
+  const coreRef = useRef(core);
+  coreRef.current = core;
+  const [roundState, setRoundState] = useState<{ nonce: number; words: DatedWord[] }>({
+    nonce: -1,
+    words: [],
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -68,18 +74,21 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
     };
   }, []);
 
-  const roundWords = useMemo<DatedWord[]>(() => {
-    if (!attestations) return [];
+  useEffect(() => {
+    if (!attestations) return;
+    if (roundState.nonce === roundNonce && roundState.words.length === 4) return;
+
+    const activeCore = coreRef.current;
     const candidates: DatedWord[] = [];
     for (const [wid, label] of Object.entries(attestations)) {
       const yr = parseAttestationYear(label);
       if (yr === null) continue;
-      const entry = core.indexMap.get(wid);
+      const entry = activeCore.indexMap.get(wid);
       if (!entry || entry.tier > 2 || entry.word.length < 4 || entry.word.length > 13) continue;
       if (!/^[a-z]+$/.test(entry.word) || !isCleanGameWord(entry.word, entry.shortGloss)) continue;
       candidates.push({ id: wid, word: entry.word, label, year: yr, gloss: entry.shortGloss });
     }
-    if (candidates.length < 4) return [];
+    if (candidates.length < 4) return;
 
     // Bucket into 4 distinct historical eras so ordering is fair, unambiguous, and genuinely enlightening
     const buckets: DatedWord[][] = [
@@ -100,7 +109,7 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
       if (b.length === 0) continue;
       picked.push(b[rand() % b.length]);
     }
-    if (picked.length < 4) return [];
+    if (picked.length < 4) return;
 
     // Shuffle presentation order and guarantee it is NEVER already in chronological order
     const sortedIds = [...picked].sort((a, b) => a.year - b.year).map((w) => w.id);
@@ -113,8 +122,14 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
       [shuffled[0], shuffled[2]] = [shuffled[2], shuffled[0]];
       [shuffled[1], shuffled[3]] = [shuffled[3], shuffled[1]];
     }
-    return shuffled;
-  }, [attestations, core, roundNonce]);
+
+    setRoundState({ nonce: roundNonce, words: shuffled });
+    setOrdered(shuffled.map((w) => w.id));
+    setSolved(false);
+    setRevealed(false);
+  }, [attestations, roundNonce, core.isFullLoaded, roundState.nonce, roundState.words.length]);
+
+  const roundWords = roundState.words;
 
   const wordMap = useMemo(() => {
     const m = new Map<string, DatedWord>();
@@ -126,15 +141,6 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
     () => [...roundWords].sort((a, b) => a.year - b.year).map((w) => w.id),
     [roundWords]
   );
-
-  // Pre-place all 4 words in their scrambled order whenever a new round loads
-  useEffect(() => {
-    if (roundWords.length === 4) {
-      setOrdered(roundWords.map((w) => w.id));
-      setSolved(false);
-      setRevealed(false);
-    }
-  }, [roundWords]);
 
   const handleNext = useCallback(() => {
     setRoundNonce((n) => n + 1 + Math.floor(Math.random() * 17));

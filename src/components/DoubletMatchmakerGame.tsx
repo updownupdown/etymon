@@ -5,7 +5,12 @@ import { STARTER_DOUBLETS, type DoubletPair } from '../lib/doubletsData';
 import { loadDoublets } from '../lib/lexiconStore';
 import { useGameAdvance } from '../lib/useSwipe';
 
-const PAIR_COLORS = ['#0D766E', '#4349C4', '#0284C7', '#2A7E3B'];
+const PAIR_COLORS = [
+  'var(--origin-pie)',
+  'var(--origin-latin)',
+  'var(--origin-greek)',
+  'var(--origin-germanic)',
+];
 
 function shuffleDeck(items: DoubletPair[]): DoubletPair[] {
   const arr = [...items];
@@ -90,18 +95,19 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   const lastResetRef = useRef(resetSignal);
   const lastClearRef = useRef(clearSignal);
   const lastRevealRef = useRef(revealSignal);
-  const hasInteractedRef = useRef(false);
+  const initialWordsRef = useRef<Set<string>>(
+    new Set(pairs.flatMap((p) => [p.left.toLowerCase(), p.right.toLowerCase()]))
+  );
 
   useEffect(() => {
     let cancelled = false;
     loadDoublets().then((fullList) => {
       if (cancelled || fullList.length < 8) return;
       sourceRef.current = fullList;
-      deckRef.current = shuffleDeck(fullList);
-      if (!hasInteractedRef.current) {
-        setPairs(dealFourDistinct(deckRef, sourceRef));
-        setRoundId((r) => r + 1);
-      }
+      const used = initialWordsRef.current;
+      deckRef.current = shuffleDeck(
+        fullList.filter((p) => !used.has(p.left.toLowerCase()) && !used.has(p.right.toLowerCase()))
+      );
     });
     return () => {
       cancelled = true;
@@ -160,7 +166,6 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   const allMatched = matchedLefts.length === pairs.length;
 
   const handleNext = useCallback(() => {
-    hasInteractedRef.current = true;
     setPairs(dealFourDistinct(deckRef, sourceRef));
     setRoundId((r) => r + 1);
     setPickedLeft(null);
@@ -171,7 +176,6 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   }, []);
 
   const handleReveal = useCallback(() => {
-    hasInteractedRef.current = true;
     setMatchedLefts(pairs.map((p) => p.left));
     setPickedLeft(null);
     setPickedRight(null);
@@ -217,7 +221,6 @@ export const DoubletMatchmakerGame: React.FC<DoubletMatchmakerGameProps> = ({
   }, [onStatusChange, allMatched, hasProgress, handleNext]);
 
   const evaluatePair = (l: string, r: string) => {
-    hasInteractedRef.current = true;
     const match = pairs.find((p) => p.left === l && p.right === r);
     if (match) {
       setMatchedLefts((prev) => [...prev, l]);

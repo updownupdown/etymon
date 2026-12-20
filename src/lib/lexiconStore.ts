@@ -21,6 +21,34 @@ export interface LexiconCore {
   rootMap: Map<string, RootEntry>;
   collections: CollectionsData;
   isFullLoaded: boolean;
+  noClozeSet: Set<string>;
+  clozeReadySet: Set<string> | null;
+}
+
+function decodeClozeReadySet(b64: string | undefined, index: IndexEntry[]): Set<string> | null {
+  if (!b64 || typeof atob !== 'function') return null;
+  try {
+    const bin = atob(b64);
+    const ready = new Set<string>();
+    const n = index.length;
+    for (let i = 0; i < n; i++) {
+      const byteIdx = i >> 3;
+      if (byteIdx < bin.length && (bin.charCodeAt(byteIdx) & (1 << (i & 7))) !== 0) {
+        ready.add(index[i].id);
+      }
+    }
+    return ready;
+  } catch {
+    return null;
+  }
+}
+
+export function hasClozePrompt(core: LexiconCore, wordId: string): boolean {
+  const key = wordId.toLowerCase();
+  if (core.clozeReadySet) {
+    return core.clozeReadySet.has(key);
+  }
+  return !core.noClozeSet.has(key);
 }
 
 const shardCache = new Map<string, Record<string, WordDossier>>();
@@ -83,6 +111,8 @@ export function loadBootCore(): Promise<LexiconCore> {
           rootMap: new Map<string, RootEntry>(),
           collections: data.collections,
           isFullLoaded: false,
+          noClozeSet: new Set(data.collections.noClozeIds || []),
+          clozeReadySet: null,
         };
       } catch {
         return loadLexiconCore();
@@ -120,7 +150,17 @@ export function loadLexiconCore(): Promise<LexiconCore> {
         rootMap.set(r.id, r);
       }
 
-      return { manifest, index, indexMap, roots, rootMap, collections, isFullLoaded: true };
+      return {
+        manifest,
+        index,
+        indexMap,
+        roots,
+        rootMap,
+        collections,
+        isFullLoaded: true,
+        noClozeSet: new Set(collections.noClozeIds || []),
+        clozeReadySet: decodeClozeReadySet(manifest.clozeBits, index),
+      };
     })();
   }
   return corePromise;
@@ -295,6 +335,47 @@ export function loadQuotes(): Promise<Record<string, CuratedQuote>> {
   return quotesPromise;
 }
 
+let ukIpaPromise: Promise<Record<string, string>> | null = null;
+let ukIpaCache: Record<string, string> | null = null;
+
+export function getCachedUkIpa(): Record<string, string> | null {
+  return ukIpaCache;
+}
+
+export function loadUkIpa(): Promise<Record<string, string>> {
+  if (ukIpaCache) return Promise.resolve(ukIpaCache);
+  if (!ukIpaPromise) {
+    ukIpaPromise = fetch(dataUrl('ipa_uk.json'))
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const map = Object.assign(
+          Object.create(null) as Record<string, string>,
+          await res.json()
+        );
+        ukIpaCache = map;
+        return map;
+      })
+      .catch(() => {
+        ukIpaPromise = null;
+        return Object.create(null);
+      });
+  }
+  return ukIpaPromise;
+}
+
+export function getEntryIpa(
+  entry: Pick<IndexEntry, 'id' | 'ipa'>,
+  accent: 'us' | 'uk' = 'us',
+  ukMap?: Record<string, string> | null
+): string {
+  if (accent === 'uk') {
+    const resolvedMap = ukMap ?? ukIpaCache;
+    const uk = resolvedMap?.[entry.id];
+    if (uk) return uk;
+  }
+  return entry.ipa;
+}
+
 export function searchLexicon(
   core: LexiconCore,
   query: string,
@@ -303,13 +384,15 @@ export function searchLexicon(
     tier?: 0 | 1 | 2 | 3;
     limit?: number;
     formulas?: Record<string, WordFormulaTuple> | null;
+    accent?: 'us' | 'uk';
+    ukIpa?: Record<string, string> | null;
   } = {}
 ): IndexEntry[] {
   const q = query.trim().toLowerCase();
   const qFolded = foldDiacritics(q);
-  const { origin = 'All', tier = 0, limit = 40, formulas = null } = options;
+  const { origin = 'All', tier = 0, limit = 40, formulas = null, accent = 'us', ukIpa = null } = options;
 
-  const isIpaQuery = q.startsWith('/') || /[ˈˌəɜɪɛæʃʒθðŋɔʊɑ]/.test(q);
+  const isIpaQuery = q.startsWith('/') || /[ˈˌəɜɪɛæʃʒθðŋɔʊɑɒ]/.test(q);
   const cleanIpa = q.replace(/^\/|\/$/g, '');
 
   const exact: IndexEntry[] = [];
@@ -330,7 +413,8 @@ export function searchLexicon(
     }
 
     if (isIpaQuery) {
-      if (e.ipa && e.ipa.toLowerCase().includes(cleanIpa)) {
+      const targetIpa = getEntryIpa(e, accent, ukIpa);
+      if ((targetIpa && targetIpa.toLowerCase().includes(cleanIpa)) || (e.ipa && e.ipa.toLowerCase().includes(cleanIpa))) {
         glossOrIpa.push(e);
         if (glossOrIpa.length >= limit) break;
       }
@@ -408,10 +492,10 @@ export async function downloadFullOfflinePack(
   const shardCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-lexicon-shards-v1') : null;
   const coreCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-core-data-v1') : null;
 
-  // Also cache Tier B enrichment files so offline dossiers & games include attestations, cognates, formulas, doublets, nuances & quotes
+  // Also cache Tier B enrichment files so offline dossiers & games include attestations, cognates, formulas, doublets, nuances, quotes & UK IPA
   if (coreCacheStore) {
     await Promise.all(
-      ['attestations.json', 'cognates.json', 'formulas.json', 'doublets.json', 'nuances.json', 'quotes.json'].map(async (fname) => {
+      ['attestations.json', 'cognates.json', 'formulas.json', 'doublets.json', 'nuances.json', 'quotes.json', 'ipa_uk.json'].map(async (fname) => {
         const url = dataUrl(fname);
         try {
           const res = await fetch(url);
