@@ -66,7 +66,6 @@ const DB_VERSION = 1;
 export const DEFAULT_PREFS: UserPreferences = {
   theme: 'system',
   ipaAccent: 'us',
-  dailyGoal: 12,
   practiceMode: 'mixed',
 };
 

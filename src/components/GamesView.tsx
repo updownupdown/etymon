@@ -1,18 +1,39 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, ChevronDown, Dices, Eye, RefreshCw, RotateCcw } from 'lucide-react';
 import type { LexiconCore } from '../lib/lexiconStore';
 import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
 import { GAMES_CATALOG, type GameId, type GameMeta } from '../lib/gamesCatalog';
 import type { GameStageStatus } from '../lib/gameControls';
-import { KinshipPuzzleCard } from './KinshipPuzzleCard';
-import { WordForgeGame } from './WordForgeGame';
-import { IpaSprintGame } from './IpaSprintGame';
-import { CognateDetectiveGame } from './CognateDetectiveGame';
-import { CenturySorterGame } from './CenturySorterGame';
-import { RootConnectionsGame } from './RootConnectionsGame';
-import { DoubletMatchmakerGame } from './DoubletMatchmakerGame';
 import { LoadingSpinner } from './LoadingSpinner';
+
+const KinshipPuzzleCard = lazy(() =>
+  import('./KinshipPuzzleCard').then((m) => ({ default: m.KinshipPuzzleCard }))
+);
+const WordForgeGame = lazy(() =>
+  import('./WordForgeGame').then((m) => ({ default: m.WordForgeGame }))
+);
+const IpaSprintGame = lazy(() =>
+  import('./IpaSprintGame').then((m) => ({ default: m.IpaSprintGame }))
+);
+const CognateDetectiveGame = lazy(() =>
+  import('./CognateDetectiveGame').then((m) => ({ default: m.CognateDetectiveGame }))
+);
+const CenturySorterGame = lazy(() =>
+  import('./CenturySorterGame').then((m) => ({ default: m.CenturySorterGame }))
+);
+const RootConnectionsGame = lazy(() =>
+  import('./RootConnectionsGame').then((m) => ({ default: m.RootConnectionsGame }))
+);
+const DoubletMatchmakerGame = lazy(() =>
+  import('./DoubletMatchmakerGame').then((m) => ({ default: m.DoubletMatchmakerGame }))
+);
+const RegisterLadderGame = lazy(() =>
+  import('./RegisterLadderGame').then((m) => ({ default: m.RegisterLadderGame }))
+);
+const LiteralMatchGame = lazy(() =>
+  import('./LiteralMatchGame').then((m) => ({ default: m.LiteralMatchGame }))
+);
 
 export { GAMES_CATALOG, type GameId, type GameMeta };
 
@@ -290,96 +311,129 @@ export const GamesView: React.FC<GamesViewProps> = ({
 
         {/* Vertically Centered Game Board */}
         <div className="game-stage-center view-enter">
-          {activeGameId === 'kinship' &&
-            (kinshipPuzzle ? (
-              <KinshipPuzzleCard
-                puzzle={kinshipPuzzle}
-                onNextPuzzle={nextRandomKinship}
+          <Suspense
+            fallback={
+              <div className="card" style={{ padding: '2rem' }}>
+                <LoadingSpinner size={30} minHeight="180px" label="Loading game" />
+              </div>
+            }
+          >
+            {activeGameId === 'kinship' &&
+              (kinshipPuzzle ? (
+                <KinshipPuzzleCard
+                  puzzle={kinshipPuzzle}
+                  onNextPuzzle={nextRandomKinship}
+                  onSelectWord={onSelectWord}
+                  clearSignal={clearSignal}
+                  revealSignal={revealSignal}
+                  onStatusChange={handleGameStatus}
+                  hideHeader
+                  stickyFooter
+                />
+              ) : (
+                <div className="card" style={{ padding: '2rem' }}>
+                  <LoadingSpinner size={30} minHeight="180px" label="Loading root puzzle" />
+                </div>
+              ))}
+
+            {activeGameId === 'forge' && (
+              <WordForgeGame
+                core={core}
                 onSelectWord={onSelectWord}
+                resetSignal={resetSignal}
                 clearSignal={clearSignal}
                 revealSignal={revealSignal}
                 onStatusChange={handleGameStatus}
                 hideHeader
                 stickyFooter
               />
-            ) : (
-              <div className="card" style={{ padding: '2rem' }}>
-                <LoadingSpinner size={30} minHeight="180px" label="Loading root puzzle" />
-              </div>
-            ))}
+            )}
 
-          {activeGameId === 'forge' && (
-            <WordForgeGame
-              core={core}
-              onSelectWord={onSelectWord}
-              resetSignal={resetSignal}
-              clearSignal={clearSignal}
-              revealSignal={revealSignal}
-              onStatusChange={handleGameStatus}
-              hideHeader
-              stickyFooter
-            />
-          )}
+            {activeGameId === 'connections' && (
+              <RootConnectionsGame
+                core={core}
+                onSelectWord={onSelectWord}
+                onSelectRoot={onSelectRoot}
+                resetSignal={resetSignal}
+                clearSignal={clearSignal}
+                revealSignal={revealSignal}
+                onStatusChange={handleGameStatus}
+                hideHeader
+                stickyFooter
+              />
+            )}
 
-          {activeGameId === 'connections' && (
-            <RootConnectionsGame
-              core={core}
-              onSelectWord={onSelectWord}
-              onSelectRoot={onSelectRoot}
-              resetSignal={resetSignal}
-              clearSignal={clearSignal}
-              revealSignal={revealSignal}
-              onStatusChange={handleGameStatus}
-              hideHeader
-              stickyFooter
-            />
-          )}
+            {activeGameId === 'cognates' && (
+              <CognateDetectiveGame
+                onSelectWord={onSelectWord}
+                resetSignal={resetSignal}
+                revealSignal={revealSignal}
+                onStatusChange={handleGameStatus}
+                hideHeader
+                stickyFooter
+              />
+            )}
 
-          {activeGameId === 'cognates' && (
-            <CognateDetectiveGame
-              onSelectWord={onSelectWord}
-              resetSignal={resetSignal}
-              revealSignal={revealSignal}
-              onStatusChange={handleGameStatus}
-              hideHeader
-              stickyFooter
-            />
-          )}
+            {activeGameId === 'century' && (
+              <CenturySorterGame
+                core={core}
+                onSelectWord={onSelectWord}
+                resetSignal={resetSignal}
+                revealSignal={revealSignal}
+                onStatusChange={handleGameStatus}
+                hideHeader
+                stickyFooter
+              />
+            )}
 
-          {activeGameId === 'century' && (
-            <CenturySorterGame
-              core={core}
-              onSelectWord={onSelectWord}
-              resetSignal={resetSignal}
-              revealSignal={revealSignal}
-              onStatusChange={handleGameStatus}
-              hideHeader
-              stickyFooter
-            />
-          )}
+            {activeGameId === 'doublets' && (
+              <DoubletMatchmakerGame
+                onSelectWord={onSelectWord}
+                resetSignal={resetSignal}
+                clearSignal={clearSignal}
+                revealSignal={revealSignal}
+                onStatusChange={handleGameStatus}
+                hideHeader
+                stickyFooter
+              />
+            )}
 
-          {activeGameId === 'doublets' && (
-            <DoubletMatchmakerGame
-              onSelectWord={onSelectWord}
-              resetSignal={resetSignal}
-              clearSignal={clearSignal}
-              revealSignal={revealSignal}
-              onStatusChange={handleGameStatus}
-              hideHeader
-              stickyFooter
-            />
-          )}
+            {activeGameId === 'registers' && (
+              <RegisterLadderGame
+                onSelectWord={onSelectWord}
+                resetSignal={resetSignal}
+                clearSignal={clearSignal}
+                revealSignal={revealSignal}
+                onStatusChange={handleGameStatus}
+                hideHeader
+                stickyFooter
+              />
+            )}
 
-          {activeGameId === 'ipa' && (
-            <IpaSprintGame
-              core={core}
-              ipaAccent={ipaAccent}
-              onSelectWord={onSelectWord}
-              resetSignal={resetSignal}
-              onStatusChange={handleGameStatus}
-              hideHeader
-            />
-          )}
+            {activeGameId === 'literal' && (
+              <LiteralMatchGame
+                core={core}
+                onSelectWord={onSelectWord}
+                resetSignal={resetSignal}
+                clearSignal={clearSignal}
+                revealSignal={revealSignal}
+                onStatusChange={handleGameStatus}
+                hideHeader
+                stickyFooter
+              />
+            )}
+
+            {activeGameId === 'ipa' && (
+              <IpaSprintGame
+                core={core}
+                ipaAccent={ipaAccent}
+                onSelectWord={onSelectWord}
+                resetSignal={resetSignal}
+                onStatusChange={handleGameStatus}
+                hideHeader
+              />
+            )}
+          </Suspense>
         </div>
 
         {/* Sticky Footer Bar for Next */}
@@ -408,7 +462,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
             Word Games
           </h1>
           <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', marginTop: '0.28rem' }}>
-            Seven quick etymology &amp; phonetics puzzles powered by Etymon’s lexicon.
+            Nine quick etymology &amp; phonetics puzzles powered by Etymon’s lexicon.
           </div>
         </div>
 

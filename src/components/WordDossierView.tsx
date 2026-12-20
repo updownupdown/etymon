@@ -27,6 +27,7 @@ import { LoadingSpinner } from './LoadingSpinner';
 import { IpaStudio } from './IpaStudio';
 import { ColoredWord, HighlightedQuote, preloadMorphemesForDossier, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
+import { getOriginVisualStyle } from './OriginBadge';
 import { UnifiedEtymologyTimeline } from './UnifiedEtymologyTimeline';
 
 interface WordDossierViewProps {
@@ -409,19 +410,64 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                             </div>
                           )}
 
-                          {s.synonyms && s.synonyms.some((syn) => core.indexMap.has(syn)) && (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.45rem' }}>
+                          {s.synonyms && s.synonyms.some((syn) => core.indexMap.has(syn.toLowerCase())) && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.48rem' }}>
                               <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>Synonyms:</span>
                               {s.synonyms
-                                .filter((syn) => core.indexMap.has(syn))
-                                .map((syn) => (
+                                .filter((syn) => core.indexMap.has(syn.toLowerCase()))
+                                .map((syn) => {
+                                  const synEntry = core.indexMap.get(syn.toLowerCase());
+                                  const oStyle = synEntry ? getOriginVisualStyle('', synEntry.origin) : null;
+                                  return (
+                                    <button
+                                      key={syn}
+                                      className="chip chip-clickable word-specimen"
+                                      style={{
+                                        padding: '0.16rem 0.65rem',
+                                        fontSize: '0.95rem',
+                                        background: oStyle?.bg,
+                                        color: oStyle?.color,
+                                        borderColor: oStyle
+                                          ? `color-mix(in srgb, ${oStyle.color} 28%, transparent)`
+                                          : undefined,
+                                        gap: '0.32rem',
+                                      }}
+                                      title={synEntry ? `${syn} (${synEntry.origin})` : syn}
+                                      onClick={() => onSelectWord(syn.toLowerCase())}
+                                    >
+                                      <span>{syn}</span>
+                                      {synEntry && (
+                                        <span
+                                          style={{
+                                            fontFamily: 'var(--font-sans)',
+                                            fontSize: '0.68rem',
+                                            fontWeight: 500,
+                                            opacity: 0.78,
+                                            letterSpacing: '0.01em',
+                                          }}
+                                        >
+                                          {synEntry.origin}
+                                        </span>
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                            </div>
+                          )}
+
+                          {s.antonyms && s.antonyms.some((ant) => core.indexMap.has(ant.toLowerCase())) && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.42rem' }}>
+                              <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>Antonyms:</span>
+                              {s.antonyms
+                                .filter((ant) => core.indexMap.has(ant.toLowerCase()))
+                                .map((ant) => (
                                   <button
-                                    key={syn}
+                                    key={ant}
                                     className="chip chip-clickable word-specimen"
-                                    style={{ padding: '0.16rem 0.65rem', fontSize: '0.96rem' }}
-                                    onClick={() => onSelectWord(syn)}
+                                    style={{ padding: '0.16rem 0.65rem', fontSize: '0.95rem' }}
+                                    onClick={() => onSelectWord(ant.toLowerCase())}
                                   >
-                                    {syn}
+                                    {ant}
                                   </button>
                                 ))}
                             </div>

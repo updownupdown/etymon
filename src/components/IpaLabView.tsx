@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Grid3X3,
+  Headphones,
   List,
+  RefreshCw,
   Speech,
   Volume2,
 } from 'lucide-react';
@@ -27,7 +30,131 @@ interface IpaLabViewProps {
   onSelectWord: (wordId: string) => void;
 }
 
-type ChartViewMode = 'groups' | 'mouth' | 'list';
+type ChartViewMode = 'groups' | 'mouth' | 'list' | 'minimal';
+
+interface MinimalPairSet {
+  id: string;
+  label: string;
+  leftSym: string;
+  rightSym: string;
+  tip: string;
+  pairs: [string, string][];
+}
+
+const MINIMAL_PAIR_SETS: MinimalPairSet[] = [
+  {
+    id: 'i-iy',
+    label: '/ɪ/ vs /iː/',
+    leftSym: 'ɪ',
+    rightSym: 'iː',
+    tip: 'Short, relaxed front vowel vs. tense, higher “ee” vowel.',
+    pairs: [
+      ['ship', 'sheep'],
+      ['bit', 'beat'],
+      ['live', 'leave'],
+      ['slip', 'sleep'],
+      ['sit', 'seat'],
+      ['fill', 'feel'],
+    ],
+  },
+  {
+    id: 'ae-eh',
+    label: '/æ/ vs /ɛ/',
+    leftSym: 'æ',
+    rightSym: 'ɛ',
+    tip: 'Lower, wider jaw opening for /æ/ vs. mid-front /ɛ/.',
+    pairs: [
+      ['bat', 'bet'],
+      ['pan', 'pen'],
+      ['sand', 'send'],
+      ['tan', 'ten'],
+      ['bad', 'bed'],
+      ['man', 'men'],
+    ],
+  },
+  {
+    id: 'th-dh',
+    label: '/θ/ vs /ð/ & /t/',
+    leftSym: 'θ',
+    rightSym: 'ð',
+    tip: 'Soft airflow between teeth: voiceless /θ/ vs. voiced /ð/ (or stopped /t/).',
+    pairs: [
+      ['bath', 'bathe'],
+      ['breath', 'breathe'],
+      ['ether', 'either'],
+      ['thank', 'tank'],
+      ['three', 'tree'],
+    ],
+  },
+  {
+    id: 'b-v',
+    label: '/b/ vs /v/',
+    leftSym: 'b',
+    rightSym: 'v',
+    tip: 'Both lips stop the air for /b/; lower lip meets upper teeth continuously for /v/.',
+    pairs: [
+      ['berry', 'very'],
+      ['best', 'vest'],
+      ['boat', 'vote'],
+      ['ban', 'van'],
+      ['curb', 'curve'],
+    ],
+  },
+  {
+    id: 'l-r',
+    label: '/l/ vs /ɹ/',
+    leftSym: 'l',
+    rightSym: 'ɹ',
+    tip: 'Tongue tip touches the ridge for /l/; bunches or curls back freely for /ɹ/.',
+    pairs: [
+      ['light', 'right'],
+      ['lock', 'rock'],
+      ['lead', 'read'],
+      ['collect', 'correct'],
+      ['long', 'wrong'],
+    ],
+  },
+  {
+    id: 's-sh',
+    label: '/s/ vs /ʃ/',
+    leftSym: 's',
+    rightSym: 'ʃ',
+    tip: 'Sharp alveolar hiss /s/ vs. rounded, pulled-back palatal hush /ʃ/.',
+    pairs: [
+      ['see', 'she'],
+      ['sell', 'shell'],
+      ['sip', 'ship'],
+      ['sock', 'shock'],
+      ['save', 'shave'],
+    ],
+  },
+  {
+    id: 'ch-j',
+    label: '/tʃ/ vs /dʒ/',
+    leftSym: 'tʃ',
+    rightSym: 'dʒ',
+    tip: 'Voiceless affricate /tʃ/ vs. voiced counterpart /dʒ/.',
+    pairs: [
+      ['cheap', 'jeep'],
+      ['choke', 'joke'],
+      ['rich', 'ridge'],
+      ['batch', 'badge'],
+    ],
+  },
+  {
+    id: 'n-ng',
+    label: '/n/ vs /ŋ/',
+    leftSym: 'n',
+    rightSym: 'ŋ',
+    tip: 'Front tongue-tip nasal /n/ vs. back velar nasal /ŋ/.',
+    pairs: [
+      ['sin', 'sing'],
+      ['win', 'wing'],
+      ['thin', 'thing'],
+      ['ban', 'bang'],
+    ],
+  },
+];
 
 const VOWEL_MAP_ROWS: { height: string; front: string[]; central: string[]; back: string[] }[] = [
   { height: 'Close', front: ['iː', 'ɪ'], central: [], back: ['ʊ', 'uː'] },
@@ -144,15 +271,51 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
 
   const activeInspectorPhoneme = inspectPhoneme || (isDesktop ? lookupPhoneme('θ') || IPA_PHONEMES[0] : null);
 
+  const [minimalSetId, setMinimalSetId] = useState<string>(MINIMAL_PAIR_SETS[0].id);
+  const [speakingWord, setSpeakingWord] = useState<string | null>(null);
+  const [quizActive, setQuizActive] = useState(false);
+  const [quizPair, setQuizPair] = useState<[string, string] | null>(null);
+  const [quizTarget, setQuizTarget] = useState<0 | 1>(0);
+  const [quizPick, setQuizPick] = useState<0 | 1 | null>(null);
+
+  const activeMinimalSet = useMemo(
+    () => MINIMAL_PAIR_SETS.find((s) => s.id === minimalSetId) || MINIMAL_PAIR_SETS[0],
+    [minimalSetId]
+  );
+
+  const handleSpeakWord = useCallback(
+    async (wordId: string) => {
+      setSpeakingWord(wordId);
+      try {
+        const dossier = await loadWordDossier(core, wordId);
+        const primaryUrl = ipaAccent === 'uk' ? dossier?.audio?.uk : dossier?.audio?.us;
+        const fallbackRealUrl = ipaAccent === 'uk' ? dossier?.audio?.us : dossier?.audio?.uk;
+        await playWordPronunciation(wordId, primaryUrl || fallbackRealUrl, ipaAccent);
+      } catch {
+        await playWordPronunciation(wordId, undefined, ipaAccent);
+      } finally {
+        setSpeakingWord((cur) => (cur === wordId ? null : cur));
+      }
+    },
+    [core, ipaAccent]
+  );
+
+  const dealQuizPair = useCallback(
+    (set: MinimalPairSet, autoPlay = true) => {
+      const pair = set.pairs[Math.floor(Math.random() * set.pairs.length)];
+      const target: 0 | 1 = Math.random() < 0.5 ? 0 : 1;
+      setQuizPair(pair);
+      setQuizTarget(target);
+      setQuizPick(null);
+      if (autoPlay) {
+        void handleSpeakWord(pair[target]);
+      }
+    },
+    [handleSpeakWord]
+  );
+
   const handleSpeakExample = async (entry: IndexEntry) => {
-    try {
-      const dossier = await loadWordDossier(core, entry.id);
-      const primaryUrl = ipaAccent === 'uk' ? dossier?.audio?.uk : dossier?.audio?.us;
-      const fallbackRealUrl = ipaAccent === 'uk' ? dossier?.audio?.us : dossier?.audio?.uk;
-      await playWordPronunciation(entry.word, primaryUrl || fallbackRealUrl, ipaAccent);
-    } catch {
-      await playWordPronunciation(entry.word, undefined, ipaAccent);
-    }
+    await handleSpeakWord(entry.id);
   };
 
   const alignedWords = useMemo(() => {
@@ -540,6 +703,247 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
           })}
         </div>
       )}
+      {chartMode === 'minimal' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+          {/* Contrast Selector Pills (constant font-weight prevents shift) */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
+            {MINIMAL_PAIR_SETS.map((set) => {
+              const active = set.id === minimalSetId;
+              return (
+                <button
+                  key={set.id}
+                  type="button"
+                  onClick={() => {
+                    setMinimalSetId(set.id);
+                    if (quizActive) dealQuizPair(set, false);
+                  }}
+                  className="mono-ipa"
+                  style={{
+                    padding: '0.36rem 0.78rem',
+                    borderRadius: 'var(--radius-pill)',
+                    fontSize: '0.9rem',
+                    fontWeight: 500,
+                    background: active ? 'var(--ipa-accent)' : 'var(--bg-subtle)',
+                    color: active ? 'var(--ipa-ink)' : 'var(--ink-primary)',
+                    border: '1px solid transparent',
+                    transition: 'background 130ms ease, color 130ms ease',
+                  }}
+                >
+                  {set.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '0.65rem',
+              padding: '0.65rem 0.9rem',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--bg-subtle)',
+            }}
+          >
+            <div style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
+              {activeMinimalSet.tip}
+            </div>
+            <button
+              type="button"
+              className={quizActive ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'}
+              onClick={() => {
+                if (quizActive) {
+                  setQuizActive(false);
+                } else {
+                  setQuizActive(true);
+                  dealQuizPair(activeMinimalSet, true);
+                }
+              }}
+              style={{ flexShrink: 0, fontWeight: 500 }}
+            >
+              <Headphones size={14} /> {quizActive ? 'Exit quiz' : 'Listen & pick'}
+            </button>
+          </div>
+
+          {quizActive && quizPair ? (
+            <div
+              style={{
+                padding: '1.3rem 1.2rem',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '1rem',
+                textAlign: 'center',
+              }}
+            >
+              <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
+                Which word did you hear?
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void handleSpeakWord(quizPair[quizTarget])}
+                style={{ padding: '0.6rem 1.25rem', fontWeight: 500 }}
+              >
+                <Volume2 size={18} style={{ color: 'var(--ipa-accent)' }} />
+                {speakingWord === quizPair[quizTarget] ? 'Playing…' : 'Play sound'}
+              </button>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                  width: '100%',
+                  maxWidth: '420px',
+                }}
+              >
+                {([0, 1] as const).map((side) => {
+                  const wordId = quizPair[side];
+                  const entry = core.indexMap.get(wordId);
+                  const ipa = entry ? getEntryIpa(entry, ipaAccent, ukIpaMap) : '';
+                  const answered = quizPick !== null;
+                  const isCorrectSide = side === quizTarget;
+                  const isPickedSide = side === quizPick;
+                  let bg = 'var(--bg-surface)';
+                  let border = 'var(--border-strong)';
+                  if (answered) {
+                    if (isCorrectSide) {
+                      bg = 'var(--accent-sage-soft)';
+                      border = 'var(--accent-sage)';
+                    } else if (isPickedSide) {
+                      bg = 'var(--accent-amber-soft)';
+                      border = 'var(--accent-amber)';
+                    }
+                  }
+                  return (
+                    <button
+                      key={wordId}
+                      type="button"
+                      onClick={() => {
+                        if (quizPick === null) setQuizPick(side);
+                      }}
+                      style={{
+                        padding: '0.95rem 0.75rem',
+                        borderRadius: 'var(--radius-md)',
+                        background: bg,
+                        border: `1.5px solid ${border}`,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: '0.25rem',
+                        cursor: answered ? 'default' : 'pointer',
+                        transition: 'background 140ms ease, border-color 140ms ease',
+                      }}
+                    >
+                      <span className="word-specimen" style={{ fontSize: '1.28rem', fontWeight: 500, color: 'var(--ink-primary)' }}>
+                        {wordId}
+                      </span>
+                      {answered && ipa && (
+                        <span className="mono-ipa" style={{ fontSize: '0.94rem', fontWeight: 500, color: 'var(--ipa-accent)' }}>
+                          {ipa}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {quizPick !== null && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => dealQuizPair(activeMinimalSet, true)}
+                  style={{ fontWeight: 500 }}
+                >
+                  <RefreshCw size={14} /> Next pair
+                </button>
+              )}
+            </div>
+          ) : (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
+                gap: '0.65rem',
+              }}
+            >
+              {activeMinimalSet.pairs.map(([w1, w2]) => (
+                <div
+                  key={`${w1}-${w2}`}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    padding: '0.65rem 0.75rem',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--bg-subtle)',
+                  }}
+                >
+                  {[w1, w2].map((wid, i) => {
+                    const entry = core.indexMap.get(wid);
+                    const ipa = entry ? getEntryIpa(entry, ipaAccent, ukIpaMap) : '';
+                    const isPlaying = speakingWord === wid;
+                    return (
+                      <React.Fragment key={wid}>
+                        {i === 1 && (
+                          <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', userSelect: 'none' }}>
+                            vs
+                          </span>
+                        )}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.16rem', minWidth: 0 }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', minWidth: 0 }}>
+                            <button
+                              type="button"
+                              onClick={() => onSelectWord(wid)}
+                              className="word-specimen"
+                              style={{
+                                fontSize: '1.14rem',
+                                fontWeight: 500,
+                                color: 'var(--ink-primary)',
+                                padding: 0,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.14rem',
+                                textAlign: 'left',
+                              }}
+                              title={`Open ${wid}`}
+                            >
+                              {wid}
+                              <ArrowUpRight size={12} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />
+                            </button>
+                            <button
+                              type="button"
+                              className="bare-icon-btn"
+                              onClick={() => void handleSpeakWord(wid)}
+                              aria-label={`Pronounce ${wid}`}
+                              style={{ padding: '0.2rem', color: isPlaying ? 'var(--ipa-accent)' : 'var(--ink-secondary)' }}
+                            >
+                              <Volume2 size={15} />
+                            </button>
+                          </div>
+                          {ipa && (
+                            <span className="mono-ipa" style={{ fontSize: '0.88rem', fontWeight: 500, color: 'var(--ipa-accent)' }}>
+                              {ipa}
+                            </span>
+                          )}
+                        </div>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 
@@ -575,11 +979,19 @@ export const IpaLabView: React.FC<IpaLabViewProps> = ({
           >
             <List size={15} /> List
           </button>
+          <button
+            role="tab"
+            aria-selected={chartMode === 'minimal'}
+            className={`segmented-btn ${chartMode === 'minimal' ? 'active' : ''}`}
+            onClick={() => setChartMode('minimal')}
+          >
+            <Headphones size={15} /> Minimal Pairs
+          </button>
         </div>
       </div>
 
-      {/* Desktop (>=960px) Side-by-Side Chart + Sticky Sound Inspector; Mobile (<960px) Full-Width Chart + Modal */}
-      {isDesktop ? (
+      {/* Desktop (>=960px) Side-by-Side Chart + Sticky Sound Inspector; Minimal Pairs uses full width */}
+      {isDesktop && chartMode !== 'minimal' ? (
         <div className="ipa-desktop-split">
           {chartCard}
           {activeInspectorPhoneme && (

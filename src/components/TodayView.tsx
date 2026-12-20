@@ -36,8 +36,14 @@ const IpaSprintGame = lazy(() =>
 const CenturySorterGame = lazy(() =>
   import('./CenturySorterGame').then((m) => ({ default: m.CenturySorterGame }))
 );
+const RegisterLadderGame = lazy(() =>
+  import('./RegisterLadderGame').then((m) => ({ default: m.RegisterLadderGame }))
+);
+const LiteralMatchGame = lazy(() =>
+  import('./LiteralMatchGame').then((m) => ({ default: m.LiteralMatchGame }))
+);
 
-const HOME_PROMO_GAMES: GameId[] = ['kinship', 'forge', 'cognates', 'doublets', 'century', 'ipa'];
+const HOME_PROMO_GAMES: GameId[] = ['kinship', 'forge', 'cognates', 'doublets', 'century', 'ipa', 'registers', 'literal'];
 
 interface TodayViewProps {
   core: LexiconCore;
@@ -395,6 +401,27 @@ export const TodayView: React.FC<TodayViewProps> = ({
               core={core}
               onSelectWord={onSelectWord}
               resetSignal={gameResetSignal}
+              revealSignal={gameRevealSignal}
+              onStatusChange={handleGameStatus}
+              hideHeader
+            />
+          )}
+          {featuredGame === 'registers' && (
+            <RegisterLadderGame
+              onSelectWord={onSelectWord}
+              resetSignal={gameResetSignal}
+              clearSignal={gameClearSignal}
+              revealSignal={gameRevealSignal}
+              onStatusChange={handleGameStatus}
+              hideHeader
+            />
+          )}
+          {featuredGame === 'literal' && (
+            <LiteralMatchGame
+              core={core}
+              onSelectWord={onSelectWord}
+              resetSignal={gameResetSignal}
+              clearSignal={gameClearSignal}
               revealSignal={gameRevealSignal}
               onStatusChange={handleGameStatus}
               hideHeader

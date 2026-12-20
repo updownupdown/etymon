@@ -10,6 +10,9 @@ import {
   ChevronDown,
   GitBranch,
   Layers,
+  Link2,
+  Quote,
+  RotateCcw,
   Volume2,
   X,
 } from 'lucide-react';
@@ -17,12 +20,14 @@ import type { CuratedTrack, WordDossier } from '../types/lexicon';
 import type { PracticeMode, UserWordRecord } from '../types/user';
 import {
   hasClozePrompt,
+  loadDoublets,
   loadFormulas,
   loadQuotes,
   loadWordDossier,
   type LexiconCore,
   type WordFormulaTuple,
 } from '../lib/lexiconStore';
+import type { DoubletPair } from '../lib/doubletsData';
 import { isRecordDue, Rating, type Grade } from '../lib/userDb';
 import { playWordPronunciation } from '../lib/ipaData';
 import { buildClozeTargetRegex, pickBestClozeQuote, pickBestQuote } from '../lib/literaryQuotes';
@@ -46,22 +51,35 @@ interface PracticeViewProps {
   onSelectRoot: (rootId: string) => void;
 }
 
-type PromptKind = 'meaning' | 'root' | 'cloze' | 'ipa';
+type PromptKind = 'meaning' | 'root' | 'cloze' | 'ipa' | 'doublet' | 'literal';
 
 const PRACTICE_MODE_OPTIONS: { value: PracticeMode; label: string }[] = [
   { value: 'mixed', label: 'Smart Mix' },
   { value: 'meaning', label: 'Word Meaning' },
   { value: 'root', label: 'Root Detective' },
   { value: 'cloze', label: 'Sentence Context' },
+  { value: 'doublet', label: 'Doublet Twins' },
+  { value: 'literal', label: 'Literal Meaning' },
   { value: 'ipa', label: 'IPA Pronunciation' },
 ];
+
+function buildMaskedWordHint(word: string): string {
+  if (word.length <= 2) return word[0] + ' _';
+  return `${word[0]} ${'_ '.repeat(Math.min(7, Math.max(2, word.length - 2)))}${word[word.length - 1]}`;
+}
 
 function buildClozeSegments(text: string, targetWord: string): string[] | null {
   const segments = text.split(buildClozeTargetRegex(targetWord));
   return segments.length >= 3 ? segments : null;
 }
 
-function choosePromptKind(mode: PracticeMode, dossier: WordDossier, idx: number): PromptKind {
+function choosePromptKind(
+  mode: PracticeMode,
+  dossier: WordDossier,
+  idx: number,
+  hasDoublet: boolean,
+  hasLiteral: boolean
+): PromptKind {
   const hasRoot = dossier.lineage.length > 0 && Boolean(dossier.lineage[0].form);
   const hasIpa = Boolean(dossier.ipa.us || dossier.ipa.uk);
   const clozeQuote = pickBestClozeQuote(dossier.word, dossier.senses);
@@ -71,10 +89,14 @@ function choosePromptKind(mode: PracticeMode, dossier: WordDossier, idx: number)
   if (mode === 'root') return hasRoot ? 'root' : 'meaning';
   if (mode === 'cloze') return hasCloze ? 'cloze' : 'meaning';
   if (mode === 'ipa') return hasIpa ? 'ipa' : 'meaning';
+  if (mode === 'doublet') return hasDoublet ? 'doublet' : 'meaning';
+  if (mode === 'literal') return hasLiteral ? 'literal' : 'meaning';
 
   const pool: PromptKind[] = ['meaning'];
   if (hasRoot) pool.push('root');
   if (hasCloze) pool.push('cloze');
+  if (hasDoublet) pool.push('doublet');
+  if (hasLiteral) pool.push('literal');
   if (hasIpa) pool.push('ipa');
   return pool[idx % pool.length];
 }
@@ -129,6 +151,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [sessionReviewed, setSessionReviewed] = useState(0);
+  const [sessionResults, setSessionResults] = useState<Array<{ wordId: string; grade: Grade }>>([]);
   const [speaking, setSpeaking] = useState(false);
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
   const [modeMenuCoords, setModeMenuCoords] = useState<{ top: number; left: number; width: number } | null>(null);
@@ -145,14 +168,22 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   collectionTrackRef.current = collectionTrack;
 
   const [quotesReady, setQuotesReady] = useState(false);
+  const [formulasReady, setFormulasReady] = useState(false);
+  const [doubletsList, setDoubletsList] = useState<DoubletPair[] | null>(null);
+  const [doubletsReady, setDoubletsReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     loadFormulas()
       .then((m) => {
-        if (!cancelled) setFormulasMap(m);
+        if (!cancelled) {
+          setFormulasMap(m);
+          setFormulasReady(true);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setFormulasReady(true);
+      });
     loadQuotes()
       .then(() => {
         if (!cancelled) setQuotesReady(true);
@@ -160,10 +191,36 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       .catch(() => {
         if (!cancelled) setQuotesReady(true);
       });
+    loadDoublets()
+      .then((list) => {
+        if (!cancelled) {
+          setDoubletsList(list);
+          setDoubletsReady(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setDoubletsReady(true);
+      });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const doubletByWord = useMemo(() => {
+    const map = new Map<string, { partner: string; source: string; sourceLang: string; note: string }>();
+    if (!doubletsList) return map;
+    for (const pair of doubletsList) {
+      const l = pair.left.toLowerCase();
+      const r = pair.right.toLowerCase();
+      if (!map.has(l)) {
+        map.set(l, { partner: pair.right, source: pair.source, sourceLang: pair.sourceLang, note: pair.note });
+      }
+      if (!map.has(r)) {
+        map.set(r, { partner: pair.left, source: pair.source, sourceLang: pair.sourceLang, note: pair.note });
+      }
+    }
+    return map;
+  }, [doubletsList]);
 
   useEffect(() => {
     if (!modeMenuOpen) return;
@@ -219,9 +276,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       if (practiceMode === 'root') return entry.rootIds.length > 0;
       if (practiceMode === 'ipa') return Boolean(entry.ipa);
       if (practiceMode === 'cloze') return hasClozePrompt(core, id);
+      if (practiceMode === 'doublet') return doubletByWord.has(id.toLowerCase());
+      if (practiceMode === 'literal') return Boolean(formulasMap[id]?.[0] || formulasMap[entry.word.toLowerCase()]?.[0]);
       return true;
     },
-    [core, practiceMode]
+    [core, practiceMode, doubletByWord, formulasMap]
   );
 
   const buildNextBatch = useCallback(
@@ -250,7 +309,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         );
       }
 
-      const eligiblePool = curatedPool.filter(matchesMode);
+      const eligiblePool =
+        practiceMode === 'doublet'
+          ? Array.from(doubletByWord.keys()).filter((id) => core.indexMap.has(id))
+          : curatedPool.filter(matchesMode);
       const pool = eligiblePool.length > 0 ? eligiblePool : curatedPool;
 
       const dueIds = shuffleArray(
@@ -279,18 +341,21 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
       return Array.from(picked);
     },
-    [core, curatedPool, matchesMode]
+    [core, curatedPool, matchesMode, practiceMode, doubletByWord]
   );
 
   const buildNextBatchRef = useRef(buildNextBatch);
   buildNextBatchRef.current = buildNextBatch;
 
   const trackKey = collectionTrack?.id ?? '__smart_mix__';
-  const clozeReady = practiceMode !== 'cloze' || quotesReady;
+  const modeDataReady =
+    (practiceMode !== 'cloze' || quotesReady) &&
+    (practiceMode !== 'doublet' || doubletsReady) &&
+    (practiceMode !== 'literal' || formulasReady);
 
-  // Initialize queue ONLY when track identity or practiceMode changes (never when bootCore upgrades to fullCore)
+  // Initialize queue ONLY when track identity, practiceMode, or required mode dataset becomes ready
   useEffect(() => {
-    if (!clozeReady) {
+    if (!modeDataReady) {
       setQueueInitialized(false);
       return;
     }
@@ -298,12 +363,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setSessionQueue(batch);
     setCursor(0);
     setSessionReviewed(0);
+    setSessionResults([]);
     setRevealed(false);
     setActiveDossier(null);
     setLoadError(null);
     setQueueInitialized(true);
     setRetryNonce((n) => n + 1);
-  }, [trackKey, practiceMode, clozeReady]);
+  }, [trackKey, practiceMode, modeDataReady]);
 
   const currentWordId = sessionQueue[cursor] || null;
 
@@ -355,8 +421,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     if (next2) loadWordDossier(core, next2).catch(() => {});
   }, [core, sessionQueue, cursor]);
 
+  const activeDoublet = activeDossier ? doubletByWord.get(activeDossier.id.toLowerCase()) || doubletByWord.get(activeDossier.word.toLowerCase()) || null : null;
+  const activeLiteralTuple = activeDossier ? formulasMap[activeDossier.id] || formulasMap[activeDossier.word.toLowerCase()] || null : null;
+
   const promptKind: PromptKind = activeDossier
-    ? choosePromptKind(practiceMode, activeDossier, cursor)
+    ? choosePromptKind(practiceMode, activeDossier, cursor, Boolean(activeDoublet), Boolean(activeLiteralTuple?.[0]))
     : 'meaning';
 
   const handleReveal = useCallback(() => {
@@ -372,6 +441,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       onRateCard(currentWordId, finalGrade);
       seenInSessionRef.current.add(currentWordId);
       setSessionReviewed((n) => n + 1);
+      setSessionResults((prev) => {
+        const filtered = prev.filter((item) => item.wordId !== currentWordId);
+        return [...filtered, { wordId: currentWordId, grade: finalGrade }];
+      });
       setRevealed(false);
 
       if (finalGrade === Rating.Again) {
@@ -392,6 +465,16 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setSessionQueue(nextBatch);
     setCursor(0);
     setSessionReviewed(0);
+    setSessionResults([]);
+    setRevealed(false);
+  };
+
+  const handleRequeueLearning = (learningIds: string[]) => {
+    if (learningIds.length === 0) return;
+    setSessionQueue(shuffleArray(learningIds));
+    setCursor(0);
+    setSessionReviewed(0);
+    setSessionResults([]);
     setRevealed(false);
   };
 
@@ -443,16 +526,25 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   };
 
   if (queueInitialized && !currentWordId) {
+    const learningWords = sessionResults.filter((r) => r.grade === Rating.Again).map((r) => r.wordId);
+    const familiarWords = sessionResults.filter((r) => r.grade === Rating.Hard).map((r) => r.wordId);
+    const confidentWords = sessionResults.filter((r) => r.grade === Rating.Good).map((r) => r.wordId);
+    const recapGroups = [
+      { key: 'learning', label: 'Learning', color: 'var(--accent-amber)', bg: 'var(--accent-amber-soft)', ids: learningWords },
+      { key: 'familiar', label: 'Familiar', color: 'var(--accent)', bg: 'var(--accent-soft)', ids: familiarWords },
+      { key: 'confident', label: 'Confident', color: 'var(--accent-sage)', bg: 'var(--accent-sage-soft)', ids: confidentWords },
+    ].filter((g) => g.ids.length > 0);
+
     return (
-      <div className="view-enter" style={{ maxWidth: '600px', margin: '0.5rem auto', textAlign: 'center' }}>
+      <div className="view-enter" style={{ maxWidth: '640px', margin: '0.5rem auto', textAlign: 'center' }}>
         <div
           className="card celebrate"
-          style={{ padding: '2.5rem 2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}
+          style={{ padding: '2.2rem 1.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.15rem' }}
         >
           <div
             style={{
-              width: 56,
-              height: 56,
+              width: 52,
+              height: 52,
               borderRadius: '50%',
               background: 'var(--accent-sage-soft)',
               color: 'var(--accent-sage)',
@@ -461,22 +553,96 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               justifyContent: 'center',
             }}
           >
-            <CheckCircle2 size={28} />
+            <CheckCircle2 size={26} />
           </div>
-          <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.85rem' }}>
-            Round complete
-          </h1>
-          <p style={{ margin: 0, color: 'var(--ink-secondary)', maxWidth: '420px', fontSize: '0.98rem' }}>
-            {collectionTrack
-              ? `Reviewed ${sessionReviewed} ${sessionReviewed === 1 ? 'word' : 'words'} from “${collectionTrack.title}”.`
-              : `Reviewed ${sessionReviewed} ${sessionReviewed === 1 ? 'word' : 'words'}. Ready for a fresh mix?`}
-          </p>
-          <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.3rem' }}>
-            <button className="btn btn-primary" onClick={handleStartAnotherBatch}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+            <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.8rem' }}>
+              Round complete
+            </h1>
+            <p style={{ margin: 0, color: 'var(--ink-secondary)', maxWidth: '420px', fontSize: '0.96rem' }}>
+              {collectionTrack
+                ? `Reviewed ${sessionReviewed} ${sessionReviewed === 1 ? 'word' : 'words'} from “${collectionTrack.title}”.`
+                : `Reviewed ${sessionReviewed} ${sessionReviewed === 1 ? 'word' : 'words'}. Ready for a fresh mix?`}
+            </p>
+          </div>
+
+          {recapGroups.length > 0 && (
+            <div
+              style={{
+                width: '100%',
+                borderTop: '1px solid var(--border-subtle)',
+                paddingTop: '1rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.85rem',
+                textAlign: 'left',
+              }}
+            >
+              {recapGroups.map((grp) => (
+                <div key={grp.key} style={{ display: 'flex', flexDirection: 'column', gap: '0.42rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                    <span
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        background: grp.color,
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span className="eyebrow" style={{ color: grp.color }}>
+                      {grp.label} ({grp.ids.length})
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                    {grp.ids.map((wid) => {
+                      const entry = core.indexMap.get(wid);
+                      return (
+                        <button
+                          key={wid}
+                          type="button"
+                          onClick={() => onSelectWord(wid)}
+                          style={{
+                            padding: '0.3rem 0.72rem',
+                            borderRadius: 'var(--radius-pill)',
+                            background: grp.bg,
+                            color: 'var(--ink-primary)',
+                            fontSize: '0.98rem',
+                            fontWeight: 500,
+                            border: '1px solid transparent',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.25rem',
+                          }}
+                          className="word-specimen"
+                          title={`Explore ${entry?.word || wid}`}
+                        >
+                          {entry?.word || wid}
+                          <ArrowUpRight size={12} style={{ color: 'var(--ink-muted)' }} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.2rem' }}>
+            {learningWords.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => handleRequeueLearning(learningWords)}
+              >
+                <RotateCcw size={15} /> Re-queue {learningWords.length} Learning
+              </button>
+            )}
+            <button type="button" className="btn btn-primary" onClick={handleStartAnotherBatch}>
               <Layers size={16} /> Keep practicing
             </button>
             {collectionTrack && onClearCollection && (
-              <button className="btn btn-secondary" onClick={onClearCollection}>
+              <button type="button" className="btn btn-secondary" onClick={onClearCollection}>
                 Return to Smart Mix
               </button>
             )}
@@ -514,7 +680,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       ? BookOpen
       : promptKind === 'root'
         ? GitBranch
-        : AudioLines;
+        : promptKind === 'doublet'
+          ? Link2
+          : promptKind === 'literal'
+            ? Quote
+            : AudioLines;
 
   // Combined prompt + reveal label (tells the user directly what they are guessing in one place!)
   const combinedRevealLabel =
@@ -524,7 +694,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         ? 'Reveal meaning'
         : promptKind === 'root'
           ? `Reveal the ${activeDossier.primaryPos}`
-          : 'Reveal word';
+          : promptKind === 'doublet'
+            ? 'Reveal twin word'
+            : 'Reveal word';
 
   const clozeSegments =
     promptKind === 'cloze' && activeDossier && quote
@@ -865,6 +1037,85 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               </>
             )}
 
+            {promptKind === 'doublet' && activeDoublet && (
+              <>
+                <div className="eyebrow" style={{ color: 'var(--origin-latin)' }}>
+                  Shared ancestral root
+                </div>
+                <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <span className="word-specimen" style={{ fontSize: 'clamp(1.75rem, 4.5vw, 2.2rem)', fontWeight: 500, color: 'var(--ink-primary)' }}>
+                    {activeDoublet.partner}
+                  </span>
+                  <span style={{ fontSize: '0.92rem', color: 'var(--ink-muted)' }}>
+                    ← {activeDoublet.sourceLang}{' '}
+                    <em className="word-specimen" style={{ color: getOriginVisualStyle('', activeDoublet.sourceLang).color, fontWeight: 500 }}>
+                      {activeDoublet.source}
+                    </em>
+                  </span>
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-sans)',
+                    fontSize: '1.18rem',
+                    fontWeight: 500,
+                    letterSpacing: '0.14em',
+                    color: 'var(--accent)',
+                    padding: '0.45rem 1.05rem',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--accent-soft)',
+                    marginTop: '0.15rem',
+                  }}
+                >
+                  {buildMaskedWordHint(activeDossier.word)}
+                </div>
+                <div style={{ fontSize: '0.92rem', color: 'var(--ink-muted)' }}>
+                  <em>{activeDossier.primaryPos}</em> · {activeDossier.word.length} letters
+                </div>
+              </>
+            )}
+
+            {promptKind === 'literal' && activeLiteralTuple && (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <span
+                    style={{
+                      fontSize: '0.7rem',
+                      fontWeight: 700,
+                      letterSpacing: '0.09em',
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    LIT.
+                  </span>
+                  <span style={{ fontSize: '0.88rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
+                    {activeDossier.primaryPos}
+                  </span>
+                </div>
+                <div
+                  className="word-specimen"
+                  style={{
+                    fontSize: 'clamp(1.65rem, 4.4vw, 2.25rem)',
+                    fontStyle: 'italic',
+                    fontWeight: 500,
+                    color: 'var(--ink-primary)',
+                    maxWidth: '520px',
+                    lineHeight: 1.32,
+                  }}
+                >
+                  “{activeLiteralTuple[0]}”
+                </div>
+                <div
+                  style={{
+                    fontSize: '0.94rem',
+                    color: 'var(--ink-muted)',
+                    letterSpacing: '0.12em',
+                  }}
+                >
+                  {buildMaskedWordHint(activeDossier.word)}
+                </div>
+              </>
+            )}
+
             {promptKind === 'ipa' && (
               <>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
@@ -943,6 +1194,21 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   }}
                 >
                   {activeDossier.senses[0]?.gloss}
+                </div>
+              )}
+
+              {promptKind === 'doublet' && activeDoublet?.note && (
+                <div
+                  style={{
+                    fontSize: '0.92rem',
+                    color: 'var(--ink-secondary)',
+                    background: 'var(--bg-subtle)',
+                    padding: '0.68rem 0.9rem',
+                    borderRadius: 'var(--radius-md)',
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {activeDoublet.note}
                 </div>
               )}
 

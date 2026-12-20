@@ -6,6 +6,7 @@ import {
   foldDiacritics,
   getCachedUkIpa,
   getEntryIpa,
+  loadDoublets,
   loadFormulas,
   loadUkIpa,
   searchLexicon,
@@ -28,6 +29,11 @@ interface SearchModalProps {
 }
 
 type LibraryScope = 'all' | 'bookmarked' | 'learning' | 'mastered';
+type FeatureFilter = 'none' | 'doublet' | 'lit' | 'usuk';
+
+function stripIpaBrackets(s: string): string {
+  return s.trim().replace(/^[/[]|[/\]]$/g, '').replace(/\u0361|\u035c/g, '').replace(/\s+/g, '');
+}
 
 const RECENT_SEARCHES_KEY = 'etymon-recent-searches-v1';
 const MAX_RECENT_SEARCHES = 5;
@@ -124,9 +130,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [query, setQuery] = useState('');
   const [origin, setOrigin] = useState<OriginBucket | 'All'>('All');
   const [scope, setScope] = useState<LibraryScope>('all');
+  const [featureFilter, setFeatureFilter] = useState<FeatureFilter>('none');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [recentSearches, setRecentSearches] = useState<string[]>(() => loadRecentSearches());
   const [formulas, setFormulas] = useState<Record<string, WordFormulaTuple> | null>(null);
+  const [doubletSet, setDoubletSet] = useState<Set<string> | null>(null);
   const [ukIpaMap, setUkIpaMap] = useState<Record<string, string> | null>(() => getCachedUkIpa());
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -141,10 +149,23 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         if (active) setFormulas(map);
       })
       .catch(() => {});
-    if (ipaAccent === 'uk' && !ukIpaMap) {
+    if ((ipaAccent === 'uk' || featureFilter === 'usuk') && !ukIpaMap) {
       loadUkIpa()
         .then((map) => {
           if (active) setUkIpaMap(map);
+        })
+        .catch(() => {});
+    }
+    if (featureFilter === 'doublet' && !doubletSet) {
+      loadDoublets()
+        .then((list) => {
+          if (!active) return;
+          const set = new Set<string>();
+          for (const pair of list) {
+            set.add(pair.left.toLowerCase());
+            set.add(pair.right.toLowerCase());
+          }
+          setDoubletSet(set);
         })
         .catch(() => {});
     }
@@ -153,7 +174,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       active = false;
       window.clearTimeout(t);
     };
-  }, [open, ipaAccent, ukIpaMap]);
+  }, [open, ipaAccent, ukIpaMap, featureFilter, doubletSet]);
 
   const bookmarkedSet = useMemo(() => {
     const s = new Set<string>();
@@ -206,10 +227,30 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const wordResults: IndexEntry[] = useMemo(() => {
     if (!open) return [];
 
+    const matchesFeature = (e: IndexEntry): boolean => {
+      if (featureFilter === 'none') return true;
+      if (featureFilter === 'doublet') {
+        if (!doubletSet) return false;
+        return doubletSet.has(e.id.toLowerCase()) || doubletSet.has(e.word.toLowerCase());
+      }
+      if (featureFilter === 'lit') {
+        if (!formulas) return false;
+        return Boolean(formulas[e.id]?.[0] || formulas[e.word.toLowerCase()]?.[0]);
+      }
+      if (featureFilter === 'usuk') {
+        if (!ukIpaMap || !e.ipa) return false;
+        const uk = ukIpaMap[e.id] || ukIpaMap[e.word.toLowerCase()];
+        if (!uk) return false;
+        return stripIpaBrackets(e.ipa) !== stripIpaBrackets(uk);
+      }
+      return true;
+    };
+
     // When filtering by Bookmarked / Learning / Mastered, search across the user's vocabulary
     if (scope !== 'all') {
       const matchesScope = (e: IndexEntry) => {
         if (origin !== 'All' && e.origin !== origin) return false;
+        if (!matchesFeature(e)) return false;
         if (scope === 'bookmarked') return bookmarkedSet.has(e.id);
         if (scope === 'learning') return userWords[e.id]?.status === 'learning';
         return userWords[e.id]?.status === 'mastered';
@@ -261,14 +302,26 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       return pool.slice(0, 32);
     }
 
+    if (featureFilter !== 'none' && !query.trim()) {
+      const pool: IndexEntry[] = [];
+      for (const e of core.index) {
+        if (origin !== 'All' && e.origin !== origin) continue;
+        if (!matchesFeature(e)) continue;
+        pool.push(e);
+        if (pool.length >= 60) break;
+      }
+      return pool.slice(0, 32);
+    }
+
     if (!query.trim() && origin === 'All') {
       return core.collections.dailyPool
         .slice(0, 14)
         .map((id) => core.indexMap.get(id))
         .filter((x): x is IndexEntry => Boolean(x));
     }
-    return searchLexicon(core, query, { origin, limit: 24, formulas, accent: ipaAccent, ukIpa: ukIpaMap });
-  }, [open, core, query, origin, scope, bookmarkedSet, userWords, formulas, ipaAccent, ukIpaMap]);
+    const base = searchLexicon(core, query, { origin, limit: featureFilter === 'none' ? 24 : 160, formulas, accent: ipaAccent, ukIpa: ukIpaMap });
+    return featureFilter === 'none' ? base : base.filter(matchesFeature).slice(0, 32);
+  }, [open, core, query, origin, scope, featureFilter, doubletSet, bookmarkedSet, userWords, formulas, ipaAccent, ukIpaMap]);
 
   const rootResults: RootEntry[] = useMemo(() => {
     if (!open || !query.trim() || scope !== 'all') return [];
@@ -291,7 +344,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   useEffect(() => {
     setSelectedIdx(0);
-  }, [query, origin, scope]);
+  }, [query, origin, scope, featureFilter]);
 
   useEffect(() => {
     if (!open) return;
@@ -385,7 +438,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         ? `Learning (${wordResults.length})`
         : scope === 'mastered'
           ? `Mastered (${wordResults.length})`
-          : query.trim() || origin !== 'All'
+          : query.trim() || origin !== 'All' || featureFilter !== 'none'
             ? `Words (${wordResults.length})`
             : 'Suggested Words';
 
@@ -442,6 +495,24 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               <span style={{ opacity: 0.78 }}>{scopeCounts.mastered}</span>
             </button>
           )}
+          <span style={{ width: '1px', height: '16px', background: 'var(--border-subtle)', margin: '0 0.12rem' }} aria-hidden="true" />
+          {(
+            [
+              ['doublet', 'Has Doublet'],
+              ['lit', 'Has LIT.'],
+              ['usuk', 'US ≠ UK'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={`chip ${featureFilter === key ? 'chip-active' : 'chip-clickable'}`}
+              onClick={() => setFeatureFilter((cur) => (cur === key ? 'none' : key))}
+              style={{ fontSize: '0.78rem', padding: '0.24rem 0.62rem' }}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem' }}>
@@ -689,7 +760,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       <HighlightedText text={w.shortGloss} query={query} />
                     </div>
                   </div>
-                  <span className="chip" style={{ flexShrink: 0, fontSize: '0.8rem' }}>
+                  <span
+                    className="chip"
+                    style={{
+                      flexShrink: 0,
+                      fontSize: '0.8rem',
+                      color: getOriginVisualStyle('', w.origin).color,
+                      background: getOriginVisualStyle('', w.origin).bg,
+                      borderColor: 'transparent',
+                    }}
+                  >
                     {w.origin}
                   </span>
                 </button>

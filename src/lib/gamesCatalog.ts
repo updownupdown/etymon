@@ -5,7 +5,9 @@ import {
   Earth,
   Grid2X2,
   Hammer,
+  Layers,
   Link2,
+  Quote,
   Sparkles,
 } from 'lucide-react';
 
@@ -16,7 +18,9 @@ export type GameId =
   | 'cognates'
   | 'century'
   | 'doublets'
-  | 'ipa';
+  | 'ipa'
+  | 'registers'
+  | 'literal';
 
 export interface GameMeta {
   id: GameId;
@@ -75,6 +79,22 @@ export const GAMES_CATALOG: GameMeta[] = [
     accent: 'var(--origin-latin)',
     soft: 'var(--origin-latin-soft)',
     icon: Link2,
+  },
+  {
+    id: 'registers',
+    title: 'Register Ladder',
+    tagline: 'Rank three synonyms from everyday Germanic to literary French to formal Latin.',
+    accent: 'var(--origin-french)',
+    soft: 'var(--origin-french-soft)',
+    icon: Layers,
+  },
+  {
+    id: 'literal',
+    title: 'Literal Match',
+    tagline: 'Connect vivid literal root meanings back to the modern words they became.',
+    accent: 'var(--accent)',
+    soft: 'var(--accent-soft)',
+    icon: Quote,
   },
   {
     id: 'ipa',

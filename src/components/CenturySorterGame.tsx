@@ -10,21 +10,49 @@ interface DatedWord {
   word: string;
   label: string;
   year: number;
+  minYr: number;
+  maxYr: number;
   gloss: string;
 }
 
-function parseAttestationYear(label: string): number | null {
+interface AttestationInterval {
+  minYr: number;
+  maxYr: number;
+  midYr: number;
+}
+
+function parseAttestationInterval(label: string): AttestationInterval | null {
   const s = label.trim().toLowerCase();
-  if (s === 'old english') return 900;
-  const exact = s.match(/(?:c\.\s*)?(\d{4})s?/);
-  if (exact) return parseInt(exact[1], 10);
+  if (s === 'old english') return { minYr: 600, maxYr: 1100, midYr: 900 };
+  if (s === 'middle english') return { minYr: 1100, maxYr: 1500, midYr: 1300 };
+
+  const exact = s.match(/(?:c\.\s*)?(\d{4})(s)?/);
+  if (exact) {
+    const y = parseInt(exact[1], 10);
+    if (exact[2]) return { minYr: y, maxYr: y + 9, midYr: y + 4 };
+    return { minYr: y, maxYr: y, midYr: y };
+  }
+
+  // Range labels like "12th–15th c.", "14th-16th c.", "17th–19th c."
+  const range = s.match(/^(\d{1,2})(?:st|nd|rd|th)\s*[–\-]\s*(\d{1,2})(?:st|nd|rd|th)\s*c\.?$/);
+  if (range) {
+    const c1 = parseInt(range[1], 10);
+    const c2 = parseInt(range[2], 10);
+    if (c1 >= 1 && c2 >= c1 && c2 <= 21) {
+      const minYr = (c1 - 1) * 100;
+      const maxYr = c2 * 100;
+      return { minYr, maxYr, midYr: Math.round((minYr + maxYr) / 2) };
+    }
+  }
+
   const cent = s.match(/^(early|mid|late)?\s*(\d{1,2})(?:st|nd|rd|th)\s*c\.?$/);
   if (cent) {
     const c = parseInt(cent[2], 10);
     const base = (c - 1) * 100;
-    if (cent[1] === 'early') return base + 20;
-    if (cent[1] === 'late') return base + 80;
-    return base + 50;
+    if (cent[1] === 'early') return { minYr: base, maxYr: base + 35, midYr: base + 20 };
+    if (cent[1] === 'mid') return { minYr: base + 30, maxYr: base + 70, midYr: base + 50 };
+    if (cent[1] === 'late') return { minYr: base + 65, maxYr: base + 100, midYr: base + 80 };
+    return { minYr: base, maxYr: base + 99, midYr: base + 50 };
   }
   return null;
 }
@@ -81,21 +109,30 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
     const activeCore = coreRef.current;
     const candidates: DatedWord[] = [];
     for (const [wid, label] of Object.entries(attestations)) {
-      const yr = parseAttestationYear(label);
-      if (yr === null) continue;
+      const iv = parseAttestationInterval(label);
+      if (!iv) continue;
       const entry = activeCore.indexMap.get(wid);
       if (!entry || entry.tier > 2 || entry.word.length < 4 || entry.word.length > 13) continue;
       if (!/^[a-z]+$/.test(entry.word) || !isCleanGameWord(entry.word, entry.shortGloss)) continue;
-      candidates.push({ id: wid, word: entry.word, label, year: yr, gloss: entry.shortGloss });
+      candidates.push({
+        id: wid,
+        word: entry.word,
+        label,
+        year: iv.midYr,
+        minYr: iv.minYr,
+        maxYr: iv.maxYr,
+        gloss: entry.shortGloss,
+      });
     }
     if (candidates.length < 4) return;
 
-    // Bucket into 4 distinct historical eras so ordering is fair, unambiguous, and genuinely enlightening
+    // Bucket into 4 distinct historical eras using interval bounds so range labels
+    // (like 12th–15th c.) participate cleanly when unambiguous
     const buckets: DatedWord[][] = [
-      candidates.filter((c) => c.year <= 1350),
-      candidates.filter((c) => c.year >= 1450 && c.year <= 1600),
-      candidates.filter((c) => c.year >= 1650 && c.year <= 1820),
-      candidates.filter((c) => c.year >= 1860),
+      candidates.filter((c) => c.maxYr <= 1399),
+      candidates.filter((c) => c.minYr >= 1400 && c.maxYr <= 1620),
+      candidates.filter((c) => c.minYr >= 1621 && c.maxYr <= 1839),
+      candidates.filter((c) => c.minYr >= 1840),
     ];
 
     let s = roundNonce * 2654435761 + 13;
@@ -104,10 +141,43 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
       return s;
     };
 
-    const picked: DatedWord[] = [];
-    for (const b of buckets) {
-      if (b.length === 0) continue;
-      picked.push(b[rand() % b.length]);
+    let picked: DatedWord[] = [];
+    // Attempt disjoint picks across the 4 buckets (falling back to a wider pool if any bucket is sparse)
+    for (let attempt = 0; attempt < 24; attempt++) {
+      const attemptPick: DatedWord[] = [];
+      let disjoint = true;
+      for (const b of buckets) {
+        if (b.length === 0) {
+          disjoint = false;
+          break;
+        }
+        attemptPick.push(b[rand() % b.length]);
+      }
+      if (attemptPick.length === 4) {
+        const sorted = [...attemptPick].sort((a, b) => a.minYr - b.minYr);
+        for (let i = 0; i < sorted.length - 1; i++) {
+          if (sorted[i].maxYr >= sorted[i + 1].minYr) {
+            disjoint = false;
+            break;
+          }
+        }
+        if (disjoint) {
+          picked = attemptPick;
+          break;
+        }
+      }
+    }
+    // Fallback: greedily select 4 strictly disjoint words across all candidates
+    if (picked.length < 4) {
+      const fallbackBuckets = [
+        candidates.filter((c) => c.maxYr <= 1500),
+        candidates.filter((c) => c.minYr >= 1501 && c.maxYr <= 1699),
+        candidates.filter((c) => c.minYr >= 1700 && c.maxYr <= 1859),
+        candidates.filter((c) => c.minYr >= 1860),
+      ];
+      for (const b of fallbackBuckets) {
+        if (b.length > 0) picked.push(b[rand() % b.length]);
+      }
     }
     if (picked.length < 4) return;
 
@@ -260,101 +330,130 @@ export const CenturySorterGame: React.FC<CenturySorterGameProps> = ({
 
           const canUp = !solved && slotIdx > 0;
           const canDown = !solved && slotIdx < ordered.length - 1;
+          const nextItem = slotIdx < ordered.length - 1 ? wordMap.get(ordered[slotIdx + 1]) : null;
+          const yearGap = solved && nextItem ? Math.max(0, nextItem.year - item.year) : 0;
+          const gapLabel =
+            yearGap >= 100
+              ? `~${Math.round(yearGap / 10) * 10} yrs later`
+              : yearGap > 0
+                ? `+${yearGap} yrs`
+                : null;
 
           return (
-            <div
-              key={item.id}
-              className={`cs-slot-row ${solved ? 'cs-solved' : ''}`}
-              role={solved ? 'button' : undefined}
-              tabIndex={solved ? 0 : undefined}
-              onClick={solved ? () => onSelectWord(item.id) : undefined}
-              onKeyDown={
-                solved
-                  ? (e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onSelectWord(item.id);
+            <React.Fragment key={item.id}>
+              <div
+                className={`cs-slot-row ${solved ? 'cs-solved' : ''}`}
+                role={solved ? 'button' : undefined}
+                tabIndex={solved ? 0 : undefined}
+                onClick={solved ? () => onSelectWord(item.id) : undefined}
+                onKeyDown={
+                  solved
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectWord(item.id);
+                        }
                       }
-                    }
-                  : undefined
-              }
-              style={{
-                borderColor: solved
-                  ? revealed
-                    ? 'var(--border-strong)'
-                    : 'var(--accent-sage)'
-                  : 'var(--border-subtle)',
-                background: solved
-                  ? revealed
-                    ? 'var(--bg-surface)'
-                    : 'var(--accent-sage-soft)'
-                  : 'var(--bg-subtle)',
-                cursor: solved ? 'pointer' : 'default',
-              }}
-            >
-              {/* Left: Up Arrow */}
-              <div className={`cs-arrow-slot ${solved ? 'collapsed' : ''}`}>
-                <button
-                  type="button"
-                  className="bare-icon-btn touch-icon-btn reorder-btn"
-                  disabled={!canUp}
-                  tabIndex={solved ? -1 : 0}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    moveSlot(slotIdx, -1);
-                  }}
-                  aria-label={`Move ${item.word} earlier`}
-                  title="Move earlier"
-                >
-                  <ChevronUp size={22} />
-                </button>
-              </div>
+                    : undefined
+                }
+                style={{
+                  borderColor: solved
+                    ? revealed
+                      ? 'var(--border-strong)'
+                      : 'var(--accent-sage)'
+                    : 'var(--border-subtle)',
+                  background: solved
+                    ? revealed
+                      ? 'var(--bg-surface)'
+                      : 'var(--accent-sage-soft)'
+                    : 'var(--bg-subtle)',
+                  cursor: solved ? 'pointer' : 'default',
+                }}
+              >
+                {/* Left: Up Arrow */}
+                <div className={`cs-arrow-slot ${solved ? 'collapsed' : ''}`}>
+                  <button
+                    type="button"
+                    className="bare-icon-btn touch-icon-btn reorder-btn"
+                    disabled={!canUp}
+                    tabIndex={solved ? -1 : 0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      moveSlot(slotIdx, -1);
+                    }}
+                    aria-label={`Move ${item.word} earlier`}
+                    title="Move earlier"
+                  >
+                    <ChevronUp size={22} />
+                  </button>
+                </div>
 
-              {/* Center Track: centered word glides smoothly left when solved, date appears right */}
-              <div className="cs-word-track">
-                <span className={`cs-spacer-left ${solved ? 'collapsed' : ''}`} aria-hidden="true" />
-                <span
-                  className="word-specimen cs-word-label"
-                  style={{
-                    fontSize: '1.22rem',
-                    fontWeight: 500,
-                    color: 'var(--ink-primary)',
-                    lineHeight: 1.2,
-                  }}
-                >
-                  {item.word}
-                </span>
-                <span className="cs-spacer-right" aria-hidden="true" />
-                <span
-                  className={`cs-date-label ${solved ? 'visible' : ''}`}
-                  style={{
-                    fontSize: '0.88rem',
-                    fontWeight: 500,
-                    color: revealed ? 'var(--ink-secondary)' : 'var(--accent-sage)',
-                  }}
-                >
-                  {item.label}
-                </span>
-              </div>
+                {/* Center Track: centered word glides smoothly left when solved, date appears right */}
+                <div className="cs-word-track">
+                  <span className={`cs-spacer-left ${solved ? 'collapsed' : ''}`} aria-hidden="true" />
+                  <span
+                    className="word-specimen cs-word-label"
+                    style={{
+                      fontSize: '1.22rem',
+                      fontWeight: 500,
+                      color: 'var(--ink-primary)',
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    {item.word}
+                  </span>
+                  <span className="cs-spacer-right" aria-hidden="true" />
+                  <span
+                    className={`cs-date-label ${solved ? 'visible' : ''}`}
+                    style={{
+                      fontSize: '0.88rem',
+                      fontWeight: 500,
+                      color: revealed ? 'var(--ink-secondary)' : 'var(--accent-sage)',
+                    }}
+                  >
+                    {item.label}
+                  </span>
+                </div>
 
-              {/* Right: Down Arrow */}
-              <div className={`cs-arrow-slot ${solved ? 'collapsed' : ''}`}>
-                <button
-                  type="button"
-                  className="bare-icon-btn touch-icon-btn reorder-btn"
-                  disabled={!canDown}
-                  tabIndex={solved ? -1 : 0}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    moveSlot(slotIdx, 1);
-                  }}
-                  aria-label={`Move ${item.word} later`}
-                  title="Move later"
-                >
-                  <ChevronDown size={22} />
-                </button>
+                {/* Right: Down Arrow */}
+                <div className={`cs-arrow-slot ${solved ? 'collapsed' : ''}`}>
+                  <button
+                    type="button"
+                    className="bare-icon-btn touch-icon-btn reorder-btn"
+                    disabled={!canDown}
+                    tabIndex={solved ? -1 : 0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      moveSlot(slotIdx, 1);
+                    }}
+                    aria-label={`Move ${item.word} later`}
+                    title="Move later"
+                  >
+                    <ChevronDown size={22} />
+                  </button>
+                </div>
               </div>
-            </div>
+              {solved && gapLabel && (
+                <div
+                  className="cs-gap-badge view-enter"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.45rem',
+                    fontSize: '0.72rem',
+                    fontWeight: 500,
+                    color: 'var(--ink-muted)',
+                    lineHeight: 1,
+                    margin: '-0.12rem 0',
+                  }}
+                >
+                  <span style={{ height: '1px', width: '24px', background: 'var(--border-subtle)' }} />
+                  <span>{gapLabel}</span>
+                  <span style={{ height: '1px', width: '24px', background: 'var(--border-subtle)' }} />
+                </div>
+              )}
+            </React.Fragment>
           );
         })}
       </div>

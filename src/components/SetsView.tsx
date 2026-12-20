@@ -24,6 +24,7 @@ export const SetsView: React.FC<SetsViewProps> = ({
   onDeleteCustomSet,
 }) => {
   const [tagFilter, setTagFilter] = useState<string>('All');
+  const [sortMode, setSortMode] = useState<'default' | 'progress' | 'unstarted' | 'alpha'>('default');
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
   const [newTitle, setNewTitle] = useState('');
@@ -57,7 +58,7 @@ export const SetsView: React.FC<SetsViewProps> = ({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return allTracks.filter((t) => {
+    const list = allTracks.filter((t) => {
       if (tagFilter !== 'All' && t.tag !== tagFilter) return false;
       if (!q) return true;
       return (
@@ -67,7 +68,27 @@ export const SetsView: React.FC<SetsViewProps> = ({
         t.wordIds.some((w) => w.includes(q))
       );
     });
-  }, [allTracks, tagFilter, query]);
+    if (sortMode === 'alpha') {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    const progressRatio = (t: CuratedTrack) => {
+      const len = Math.max(1, t.wordIds.length);
+      let done = 0;
+      for (const id of t.wordIds) {
+        const st = userWords[id]?.status;
+        if (st === 'mastered') done += 1;
+        else if (st === 'learning') done += 0.35;
+      }
+      return done / len;
+    };
+    if (sortMode === 'progress') {
+      return [...list].sort((a, b) => progressRatio(b) - progressRatio(a) || a.title.localeCompare(b.title));
+    }
+    if (sortMode === 'unstarted') {
+      return [...list].sort((a, b) => progressRatio(a) - progressRatio(b) || a.title.localeCompare(b.title));
+    }
+    return list;
+  }, [allTracks, tagFilter, query, sortMode, userWords]);
 
   // Distributed progress indicator across all curated sets
   const overallProgress = useMemo(() => {
@@ -178,29 +199,53 @@ export const SetsView: React.FC<SetsViewProps> = ({
         </form>
       )}
 
-      {/* Category Filter Pills (uniform font-weight prevents 1px shift on toggle) */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-        {tags.map((tag) => {
-          const active = tagFilter === tag;
-          return (
+      {/* Category Filter Pills + Sort Controls (uniform font-weight prevents 1px shift on toggle) */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.6rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+          {tags.map((tag) => {
+            const active = tagFilter === tag;
+            return (
+              <button
+                key={tag}
+                className="chip chip-clickable"
+                style={
+                  active
+                    ? {
+                        background: 'var(--set-accent)',
+                        color: 'var(--set-ink)',
+                        borderColor: 'var(--set-accent)',
+                      }
+                    : undefined
+                }
+                onClick={() => setTagFilter(tag)}
+              >
+                {tag}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="segmented-bar" role="group" aria-label="Sort sets" style={{ flexShrink: 0 }}>
+          {(
+            [
+              ['default', 'Default'],
+              ['progress', 'Most Progress'],
+              ['unstarted', 'Unstarted'],
+              ['alpha', 'A–Z'],
+            ] as const
+          ).map(([key, label]) => (
             <button
-              key={tag}
-              className="chip chip-clickable"
-              style={
-                active
-                  ? {
-                      background: 'var(--set-accent)',
-                      color: 'var(--set-ink)',
-                      borderColor: 'var(--set-accent)',
-                    }
-                  : undefined
-              }
-              onClick={() => setTagFilter(tag)}
+              key={key}
+              type="button"
+              aria-pressed={sortMode === key}
+              className={`segmented-btn ${sortMode === key ? 'active' : ''}`}
+              style={{ fontSize: '0.8rem', padding: '0.32rem 0.62rem' }}
+              onClick={() => setSortMode(key)}
             >
-              {tag}
+              {label}
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
       {/* Sets Grid */}

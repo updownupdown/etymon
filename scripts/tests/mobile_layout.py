@@ -56,7 +56,10 @@ ROUTES = [
     ("#games/cognates", "Game: Cognate Detective"),
     ("#games/century", "Game: Century Sorter"),
     ("#games/doublets", "Game: Doublet Matchmaker"),
+    ("#games/registers", "Game: Register Ladder"),
+    ("#games/literal", "Game: Literal Match"),
     ("#games/ipa", "Game: IPA Sound Sprint"),
+    ("#word/boast", "Word: boast (US/UK diff)"),
     ("#ipa", "IPA Guide"),
 ]
 

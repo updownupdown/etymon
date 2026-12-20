@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Hammer, RefreshCw } from 'lucide-react';
-import type { LexiconCore } from '../lib/lexiconStore';
+import { ArrowRight, Hammer, RefreshCw, Volume2 } from 'lucide-react';
+import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
+import { playWordPronunciation } from '../lib/ipaData';
 import type { GameStageStatus } from '../lib/gameControls';
 import { useGameAdvance } from '../lib/useSwipe';
 
@@ -1777,6 +1778,10 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
   const [slots, setSlots] = useState<Partial<Record<ForgeRole, ForgePiece>>>({});
   const [solved, setSolved] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const [litPeeked, setLitPeeked] = useState(false);
+  const [solvedIpa, setSolvedIpa] = useState<string | null>(null);
+  const [solvedAudioUrl, setSolvedAudioUrl] = useState<string | undefined>(undefined);
+  const [speaking, setSpeaking] = useState(false);
   const lastResetRef = React.useRef(resetSignal);
   const lastClearRef = React.useRef(clearSignal);
   const lastRevealRef = React.useRef(revealSignal);
@@ -1784,6 +1789,38 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
   const challenge = FORGE_CHALLENGES[index % FORGE_CHALLENGES.length];
   const columns = useMemo<ForgeRole[]>(() => challenge.solution.map((s) => s.kind), [challenge]);
   const filledCount = columns.filter((r) => Boolean(slots[r])).length;
+
+  React.useEffect(() => {
+    setLitPeeked(false);
+    setSolvedIpa(null);
+    setSolvedAudioUrl(undefined);
+  }, [challenge.word, index]);
+
+  React.useEffect(() => {
+    if (!solved || !core) return;
+    let cancelled = false;
+    loadWordDossier(core, challenge.word.toLowerCase())
+      .then((d) => {
+        if (cancelled || !d) return;
+        setSolvedIpa(d.ipa.us || d.ipa.uk || null);
+        setSolvedAudioUrl(d.audio?.us || d.audio?.uk);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [solved, core, challenge.word]);
+
+  const handleSpeakSolved = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (speaking) return;
+    setSpeaking(true);
+    try {
+      await playWordPronunciation(challenge.word, solvedAudioUrl, 'us');
+    } finally {
+      setSpeaking(false);
+    }
+  };
 
   const handleNext = React.useCallback(() => {
     setIndex((cur) => {
@@ -1802,6 +1839,7 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
     setSlots({});
     setSolved(false);
     setRevealed(false);
+    setLitPeeked(false);
   }, []);
 
   const handleReveal = React.useCallback(() => {
@@ -1973,17 +2011,68 @@ export const WordForgeGame: React.FC<WordForgeGameProps> = ({
         <div style={{ fontSize: 'clamp(1.02rem, 3.2vw, 1.15rem)', fontWeight: 600, color: 'var(--ink-primary)', lineHeight: 1.35 }}>
           “{challenge.clue}”
         </div>
-        <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', lineHeight: 1.35 }}>
-          <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', marginRight: '0.4rem' }}>
-            LIT.
-          </span>
-          <span
-            key={`${index}-${challenge.word}`}
-            className={`word-specimen ${solved ? '' : 'lit-unblur'}`}
-            style={{ fontStyle: 'italic' }}
-          >
-            “{challenge.literal}”
-          </span>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.6rem',
+            flexWrap: 'wrap',
+            fontSize: '0.94rem',
+            color: 'var(--ink-secondary)',
+            lineHeight: 1.35,
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', marginRight: '0.4rem' }}>
+              LIT.
+            </span>
+            <span
+              key={`${index}-${challenge.word}`}
+              role={!solved ? 'button' : undefined}
+              tabIndex={!solved ? 0 : undefined}
+              aria-label={!solved && !litPeeked ? 'Tap to peek literal meaning' : undefined}
+              title={!solved && !litPeeked ? 'Tap to peek' : undefined}
+              onClick={!solved ? () => setLitPeeked((v) => !v) : undefined}
+              onKeyDown={
+                !solved
+                  ? (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setLitPeeked((v) => !v);
+                      }
+                    }
+                  : undefined
+              }
+              className={`word-specimen ${solved || litPeeked ? '' : 'lit-unblur'}`}
+              style={{
+                fontStyle: 'italic',
+                cursor: !solved ? 'pointer' : 'default',
+              }}
+            >
+              “{challenge.literal}”
+            </span>
+          </div>
+
+          {solved && (solvedIpa || solvedAudioUrl || core) && (
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem', flexShrink: 0 }}>
+              {solvedIpa && (
+                <span className="mono-ipa" style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--ipa-accent)' }}>
+                  {solvedIpa}
+                </span>
+              )}
+              <button
+                type="button"
+                className="bare-icon-btn"
+                onClick={handleSpeakSolved}
+                aria-label={`Pronounce ${challenge.word}`}
+                title={`Hear ${challenge.word}`}
+                style={{ padding: '0.18rem', color: speaking ? 'var(--ipa-accent)' : 'var(--ink-secondary)' }}
+              >
+                <Volume2 size={16} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
