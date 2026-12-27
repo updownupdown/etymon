@@ -122,8 +122,8 @@ def spelling_target(sense: dict[str, Any]) -> str | None:
     return m.group(1) if m else None
 
 
-def is_form_of_sense(sense: dict[str, Any]) -> bool:
-    if sense.get("form_of") or sense.get("alt_of") or spelling_target(sense):
+def is_form_of_sense(sense: dict[str, Any], keep_spelling: bool = False) -> bool:
+    if sense.get("form_of") or sense.get("alt_of") or (spelling_target(sense) and not keep_spelling):
         return True
     glosses = sense.get("glosses") or []
     if not glosses:
@@ -306,10 +306,10 @@ def curated_words() -> set[str]:
     return keep
 
 
-def read_senses(raw: dict[str, Any], pos_label: str) -> list[dict[str, Any]]:
+def read_senses(raw: dict[str, Any], pos_label: str, keep_spelling: bool) -> list[dict[str, Any]]:
     out = []
     for s in raw.get("senses") or []:
-        if is_form_of_sense(s):
+        if is_form_of_sense(s, keep_spelling):
             continue
         gloss = ((s.get("glosses") or [""])[0]).strip()
         if len(gloss) < 4:
@@ -338,7 +338,11 @@ def living(o: dict[str, Any]) -> int:
     return sum(1 for s in o["senses"] if not set(s.get("tags") or []) & OBSCURE)
 
 
-def order_origins(origs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+# Spellings where the listed order and the counts both miss the everyday word: a piece of its meaning.
+EVERYDAY = {"found": "an institution"}
+
+
+def order_origins(wid: str, origs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The word most people mean comes first.
 
     Wiktionary usually lists that one first, so the listed order stands unless a later one is used
@@ -346,12 +350,14 @@ def order_origins(origs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     spelling ("from the noun") never leads.
     """
     def rank(o: dict[str, Any]) -> float:
+        if wid in EVERYDAY and any(EVERYDAY[wid] in s["gloss"] for s in o["senses"]):
+            return float("inf")
         score = max(o["score"], 1.0)
         if not living(o):
             score *= 0.1
         if re.match(r"(?:[^.;,]{0,60}, )*from the (?:noun|verb|adjective|adverb)\b", o["text"], re.I):
             score *= 0.4
-        return score / (1.0 if o["order"] == 0 else 1.8)
+        return score / (1.0 if o["order"] == 0 else 2.2)
 
     return sorted(origs, key=lambda o: (-rank(o), o["order"]))
 
@@ -367,6 +373,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
 
     entries: dict[str, dict[str, Any]] = {}
     forms: dict[str, dict[tuple[str, str], int]] = defaultdict(lambda: defaultdict(int))
+    told: dict[str, str] = {}  # spelling -> the word its own meaning names, as in "British spelling of gray"
     lines_seen = 0
     print(f"[ETL] Reading {dump_path} ...", flush=True)
     with gzip.open(dump_path, "rt", encoding="utf-8", errors="ignore") as f:
@@ -409,8 +416,9 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
                     elif t := spelling_target(s):
                         if t.lower() != wid:
                             forms[wid][(t.lower(), "spelling")] += 1
+                            told.setdefault(wid, t.lower())
 
-            senses = read_senses(raw, pos_label)
+            senses = read_senses(raw, pos_label, wid in old)
             if not senses:
                 continue
             ipa, audio = extract_ipa_and_audio(raw.get("sounds") or [])
@@ -443,7 +451,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
             # editors translate the common sense first.
             weight = (
                 12.0 * len(modern) + 2.0 * len(faded) + 4.0 * sum(1 for s in senses if s.get("examples"))
-                + (4.0 if pos_raw in ("noun", "verb", "adj") else 1.0) + min(len(raw.get("translations") or []), 150) * 0.5
+                + (4.0 if pos_raw in ("noun", "verb", "adj") else 1.0) + min(len(raw.get("translations") or []), 60) * 0.6
             )
             o["score"] += weight
             o["by_pos"][pos_label] = o["by_pos"].get(pos_label, 0.0) + weight
@@ -452,7 +460,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
     words: dict[str, dict[str, Any]] = {}
     scores: dict[str, float] = {}
     for wid, e in entries.items():
-        origs = order_origins(list(e["origs"].values()))
+        origs = order_origins(wid, list(e["origs"].values()))
         for o in origs:
             # The most used part of speech first; a word already in the app keeps the one it had.
             had = old.get(wid, {}).get("primaryPos")
@@ -530,6 +538,8 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
             n = d.pop("_n")
             if (f := as_form(wid)) and f[0] in selected and f[1] in ("past", "plural", "comparison"):
                 d["formOf"] = list(f)
+            elif told.get(wid) in selected and spelling_target({"glosses": [d["senses"][0]["gloss"]]}):
+                d["formOf"] = [told[wid], "spelling"]
             d["tier"] = 1 if n >= 5 and len(wid) <= 9 else 2 if n >= 2 or (d.get("audio") or {}).get("us") or wid in curated else 3
             if ws := [w for w in related if w in selected and w != wid][:10]:
                 d["related"] = ws
