@@ -70,7 +70,7 @@ def _slim_part(p: dict[str, Any]) -> dict[str, Any]:
 
 def read_origin(note: str, word: str) -> dict[str, Any]:
     """The origin fields for one note: line (oldest first), parts, and what is in doubt."""
-    got = parse_note(note or "")
+    got = parse_note(note or "", word)
     steps: list[dict[str, Any]] = []
     for st in got["steps"]:
         if steps and too_young(st["lang"], steps[-1]["lang"]):

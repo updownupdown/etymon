@@ -9,7 +9,9 @@ line; it never fills a gap with a guess.
 
 from __future__ import annotations
 
+import difflib
 import re
+import unicodedata
 from typing import Any
 
 from languages import CODE_TO_NAME, FAMILIES, QUALIFIER, lang_code, match_language
@@ -279,6 +281,8 @@ _TOKEN = re.compile(r"[^\s,;:⟦⟧“”+]+")
 
 
 class _Reader:
+    word = ""
+
     def __init__(self, text: str):
         self.raw = text
         self.flat, self.parens, self.offs = flatten(text)
@@ -339,6 +343,10 @@ class _Reader:
             nxt = flat[e:end].lstrip(" ")
             if nxt and nxt[0] not in ",;.⟦+:" and not re.match(r"(?:and|or|from|of|via|meaning)\b", nxt):
                 return None
+        # "Middle French etiquet m": the letter is the gender, not part of the word.
+        g = re.search(r"\s+(?:[mfn]|pl)$", form)
+        if g and len(toks) > 1:
+            return form[: g.start()], s, e
         return form, s, e
 
     def _glossed(self, pos: int, end: int) -> bool:
@@ -452,6 +460,29 @@ class _Reader:
                 return None
         return (items, pos) if len(items) >= 2 else None
 
+    def pair(self, pos: int, end: int, label: str, first: dict[str, Any]) -> tuple[list[dict[str, Any]] | None, int] | None:
+        """"X and Y" where Y is another word, so X is only half of the origin. Two spellings of one word are not a pair."""
+        flat = self.flat
+        m = re.compile(r"\s*(?:and|with|&)\s+").match(flat, pos, end)
+        if not m or self.languages(QUALIFIER.match(flat, m.end()).end(), end):
+            return None
+        p = self.part(m.end(), end, label)
+        if not p:
+            return None
+        second, e = p
+        word = second["form"]
+        marked = word.startswith(("-", "*")) or not word.isascii() or "meaning" in second or "translit" in second
+        if not marked and not ("and" in m.group(0) and re.match(r"\s*(?:$|\.)", flat[e:end]) and word.lower() not in _COMMON_ENGLISH):
+            return None
+        if not word.startswith("-") and same_word(first, second, classical=bool(_LATIN_GREEK.search(label) or "Sanskrit" in label)):
+            return None
+        readable = bool(_LATIN_GREEK.search(label) or "Sanskrit" in label) and not re.match(r"\s*(?:and|\+|&|or)\b", flat[e:end])
+        if not readable:
+            return None, e
+        if word in _ENGLISH_ONLY:
+            second.pop("lang", None)
+        return [{**first, "lang": label}, second], e
+
     # -- the chain ------------------------------------------------------------
 
     def chain(self, pos: int, end: int, unsure: bool, out: dict[str, Any]) -> int:
@@ -461,6 +492,9 @@ class _Reader:
         relation: str | None = None
         via = False
         for _ in range(16):
+            isv = re.compile(r"(?:the\s+)?[Ii]nternational\s+[Ss]cientific\s+[Vv]ocabulary\s*,\s*(?:from|reflecting)\s+").match(flat, pos, end)
+            if isv:
+                pos = isv.end()
             if relation is None:
                 g0 = self.grammar_link(pos, end)
                 if g0 and (self.languages(QUALIFIER.match(flat, g0[1]).end(), end) or prev_lang):
@@ -504,7 +538,7 @@ class _Reader:
                         if w and not steps:
                             info, e = self.brackets(w[2], end, w[0])
                             n = re.compile(r"\s*,\s*(?:itself\s+)?(?:borrowed\s+|inherited\s+)?from\s+").match(flat, e, end)
-                            if n and self.languages(QUALIFIER.match(flat, n.end()).end(), end) and not w[0].endswith("-") and not w[0].startswith("-") and w[0].lower() not in _COMMON_ENGLISH:
+                            if n and self.languages(QUALIFIER.match(flat, n.end()).end(), end) and not w[0].endswith("-") and not w[0].startswith("-") and w[0].lower() not in _COMMON_ENGLISH and w[0] not in _NOTE_WORDS:
                                 steps.append({"lang": "en", "langName": "English", "form": w[0], "at": self.offs[w[1]], **info, **({"uncertain": True} if unsure else {})})
                                 pos, prev_lang = n.end(), "English"
                                 continue
@@ -554,12 +588,26 @@ class _Reader:
             if form.lower() in _WORD_CLASSES and re.search(r"\b(?:the|an?|its|this|that|same)\s+(?:[^\s,;.]+\s+){0,3}$", flat[max(0, s - 60) : s]):
                 out["stop"] = "aside"  # "from the noun", "nominal use of the adjective"
                 return pos
+            after = flat[e : e + 1]
+            if form.isascii() and "meaning" not in self.brackets(e, end, form)[0] and form.lower() != self.word and (
+                form in _NOTE_WORDS
+                or (re.search(r"\b(?:an?|some)\s+(?:(?!(?:from|of|to|in|by|via|for|and|or)\b)[A-Za-z-]+\s+){1,4}$", flat[max(0, s - 50) : s]) and form.islower() and form.isalpha() and after not in ("", "⟦") and names and "English" not in names[0])
+            ):
+                out["stop"] = "aside"  # "from a Bantu language", "the Old English strong verb x"
+                return pos
             if via and not came_through(steps[-1]["langName"] if steps else "English", label):
                 # "From Italian x, via French y": the route is newer than x, so it isn't the next stage back.
                 out["stop"] = "route"
                 return pos
             via = False
             info, e = self.brackets(e, end, form)
+            pair = self.pair(e, end, label, {"form": form, "at": self.offs[s], **info})
+            if pair:
+                # "From Ancient Greek páthos and -logía": two halves put together, not one older form.
+                if pair[0] and not relation:
+                    out["parts"], out["partsKind"], out["partsUnsure"] = pair[0], "formed", unsure
+                out["stop"] = "compound"
+                return pair[1]
             e = self.variants(e, end, info)
             if re.compile(r"\s*(?:\+|,?\s*(?:an?\s+|the\s+)?(?:\w+\s+){0,2}(?:form|variant|allomorph|stem)\s+of\s+[^,.;+]{1,40},?\s*\+)").match(flat, e, end):
                 out["stop"] = "compound"  # one half of a compound whose other half couldn't be read
@@ -692,10 +740,32 @@ class _Reader:
 
 
 _NEVER_FORM = {"origin", "origins", "source", "sources", "speakers", "etc", "word", "words", "root", "roots", "dialect", "dialects", "language", "languages", "etymology", "from", "via", "and", "or", "of", "of", "ultimately", "itself", "unknown", "uncertain", "possibly", "perhaps", "probably"} - {"language"}
+# Ordinary words of the notes themselves. As an old form they are only believed for a word spelled the same way.
+_NOTE_WORDS = set("""language Language languages vocabulary dialect slang student military immigrants medical goddess god city town familiar
+common strong weak corresponding antecedent one adjective adjectives noun verb participle past-participle action c ca circa equivalent
+ancestor descendant counterpart derivative cognate suffix prefix c. ca. compound unattested unrecorded""".split())
 _LATIN_GREEK = re.compile(r"\b(?:Latin|Ancient Greek|Koine Greek|Byzantine Greek|Medieval Greek)\b")
 _ENGLISH_ONLY = {"-ic", "-ous", "-y", "-ly", "-ness", "-ism", "-ist", "-er", "-ed", "-ing", "-al", "-ize", "-ise", "-ate", "-ation", "-ity", "-ive", "-ical", "-ology", "-logy", "-ish", "-less", "-ful", "-ite", "-ide", "-ine", "-oid", "-ian", "-an", "-ary", "-ory", "-ic acid", "-gen", "-meter", "-graph", "-scope"}
 _ENGLISH_STAGE = {"English", "Middle English", "Late Middle English", "Early Middle English", "Old English", "Early Modern English"}
 _TO_ENGLISH = re.compile(r"\b(?:French|Norman|Latin|Greek|Dutch|Low German|Norse)\b")
+
+
+def _bare(item: dict[str, Any]) -> str:
+    t = unicodedata.normalize("NFKD", item.get("translit") or item["form"]).lower()
+    t = "".join(c for c in t if c.isalpha())
+    return re.sub(r"^ge(?=[^aeiou])", "", t)
+
+
+def same_word(a: dict[str, Any], b: dict[str, Any], classical: bool) -> bool:
+    """Two spellings or forms of one word, going by their letters and meanings."""
+    x, y = _bare(a), _bare(b)
+    if not x or not y:
+        return True
+    if x[:3] == y[:3] or difflib.SequenceMatcher(None, x, y).ratio() >= (0.5 if x[0] == y[0] else 0.65):
+        return True
+    if set(re.findall(r"[a-z]{4,}", a.get("meaning", ""))) & set(re.findall(r"[a-z]{4,}", b.get("meaning", ""))):
+        return True
+    return not classical and x[0] == y[0]
 
 
 def came_through(younger: str, route: str) -> bool:
@@ -720,13 +790,14 @@ initials letters letter surname english french latin greek german its their our 
 """.split())
 
 
-def parse_note(text: str) -> dict[str, Any]:
+def parse_note(text: str, word: str = "") -> dict[str, Any]:
     """Read a note. `steps` runs from the newest form to the oldest; `parts` is what the word was built from."""
     out: dict[str, Any] = {"steps": []}
     t = strip_tree(text)
     if not t:
         return out
     rd = _Reader(t)
+    rd.word = word.lower()
     flat = rd.flat
     spans = sentences(flat)
     out["text"] = t

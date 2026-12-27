@@ -27,6 +27,12 @@ DOUBT = re.compile(r"\b(?:uncertain|unknown|obscure|disputed|unclear|perhaps|pos
 
 WORD_CLASSES = set("noun verb adjective adverb name surname term word phrase participle plural singular stem root form sense infinitive expression compound".split())
 
+NOTE_WORDS = set(
+    "language Language languages vocabulary dialect slang student military immigrants medical goddess god city town familiar common strong weak "
+    "corresponding antecedent one adjective adjectives noun verb participle past-participle action c ca circa equivalent ancestor "
+    "descendant counterpart derivative cognate suffix prefix compound unattested unrecorded".split()
+)
+
 fails: dict[str, list[str]] = defaultdict(list)
 
 
@@ -98,6 +104,10 @@ def blank_brackets(s: str) -> str:
     return "".join(out)
 
 
+def first_letter(form: str) -> str:
+    return unicodedata.normalize("NFD", form.strip("*-"))[:1]
+
+
 def find_form(text: str, form: str, start: int) -> int:
     rx = re.compile(r"(?<![\w*])" + re.escape(form) + r"(?![\w])")
     m = rx.search(text, start)
@@ -141,6 +151,13 @@ def check_line(word: str, note: str, o: dict[str, Any]) -> None:
             fails["name of a word class read as a form"].append(f"{word}: {form}")
         if re.match(r"\s*(?:\+|,?\s*(?:an?\s+|the\s+)?(?:\w+\s+){0,2}(?:form|variant|allomorph|stem)\s+of\s+[^,.;+]{1,40},?\s*\+)", blank_brackets(raw)[at + len(form) :]):
             fails["half of a compound read as a stage"].append(f"{word}: {form}")
+        if form in NOTE_WORDS and not form.lower().startswith(word.lower()) and not st.get("meaning"):
+            fails["ordinary word of the note read as a form"].append(f"{word}: {form}")
+        if re.search(r"\s(?:[mfn]|pl)$", form):
+            fails["gender letter left on a form"].append(f"{word}: {form}")
+        half = re.match(r"(?:\s*\([^()]*\))?\s+(?:and|&|with)\s+(-[^\W\d_]+|[\u0370-\u03ff\u1f00-\u1fff]+)", nfc(raw)[at + len(form) :]) if len(raw) == len(seen) else None
+        if half and form.isascii() is False and first_letter(form) != first_letter(half.group(1)) and i == len(steps) - 1:
+            fails["half of a pair read as a stage"].append(f"{word}: {form} and {half.group(1)}")
         plain = form.lstrip("*")
         if plain.startswith("-") or (plain.endswith("-") and not form.startswith("*")):
             fails["prefix or suffix used as a stage"].append(f"{word}: {form}")
