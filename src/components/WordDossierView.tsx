@@ -1,36 +1,33 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Bookmark,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Dices,
-  Plus,
-  Scale,
-  Search,
-  X,
-} from 'lucide-react';
+import { Bookmark, Check, Home, Plus, Search, Volume2, X } from 'lucide-react';
 import type { WordDossier } from '../types/lexicon';
 import type { CustomSet, UserWordRecord } from '../types/user';
 import {
   loadAttestations,
+  loadCognates,
+  loadDoublets,
   loadNuances,
   loadQuotes,
   loadWordDossier,
+  type CognatesData,
   type FormKind,
   type LexiconCore,
 } from '../lib/lexiconStore';
+import type { DoubletPair } from '../lib/doubletsData';
+import { playWordPronunciation } from '../lib/ipaData';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { getNuanceGroupForWord } from '../lib/nuancePairs';
+import { abroadHint, familyHint, hasOrigin, insightFor, originHint, relatives, type WordTab } from '../lib/wordStory';
 import { LoadingSpinner } from './LoadingSpinner';
-import { IpaStudio } from './IpaStudio';
-import { ColoredWord, HighlightedQuote } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
-import { getOriginVisualStyle } from './OriginBadge';
-import { OriginCard } from './OriginCard';
-import { WordFamilyCard } from './WordFamilyCard';
 import { findWord, FORM_KIND_TEXT, suggestWords, type FoundWord } from '../lib/findWord';
+import { WordPager, type PagerTab } from './word/WordPager';
+import { WordTabMain } from './word/WordTabMain';
+import { OriginTab } from './word/OriginTab';
+import { FamilyTab } from './word/FamilyTab';
+import { AbroadTab, LettersTab, MeaningsTab } from './word/MoreTabs';
+import '../styles/word-page.css';
 
 interface WordDossierViewProps {
   core: LexiconCore;
@@ -47,7 +44,63 @@ interface WordDossierViewProps {
   onSurpriseMe: () => void;
   onJumpToIpaLab: (symbol: string) => void;
   onOpenSearch: () => void;
+  onGoHome: () => void;
 }
+
+/** Everything the page shows about one word, fetched together so that its tabs don't pop in one by one. */
+interface Loaded {
+  dossier: WordDossier;
+  /** The words this one was built from, nearest first: "facially" comes from "facial", then "face". */
+  bases: WordDossier[];
+  /** Set when the address held another form of this word, such as "cajoled". */
+  found: FoundWord | null;
+  date: string | null;
+  cognates: CognatesData;
+  doubletPairs: DoubletPair[] | null;
+}
+
+async function loadBases(core: LexiconCore, dossier: WordDossier): Promise<WordDossier[]> {
+  const list: WordDossier[] = [];
+  let next = dossier.base;
+  while (next && list.length < 4 && next !== dossier.id && !list.some((b) => b.id === next)) {
+    const b = await loadWordDossier(core, next).catch(() => null);
+    if (!b) break;
+    list.push(b);
+    next = b.base;
+  }
+  return list;
+}
+
+/** Bars of a sound recording: the header's button plays the word, as the sound card further down does. */
+const HearButton: React.FC<{ dossier: WordDossier; accent: 'us' | 'uk' }> = ({ dossier, accent }) => {
+  const [playing, setPlaying] = useState(false);
+  const ipa = (accent === 'uk' ? dossier.ipa.uk || dossier.ipa.us : dossier.ipa.us || dossier.ipa.uk)?.replace(/[\u0361\u035c]/g, '');
+  const audio = accent === 'uk' ? dossier.audio?.uk || dossier.audio?.us : dossier.audio?.us || dossier.audio?.uk;
+  return (
+    <button
+      type="button"
+      className="wp-hear"
+      aria-label={`Listen to ${dossier.word}`}
+      onClick={async () => {
+        if (playing) return;
+        setPlaying(true);
+        await playWordPronunciation(dossier.word, audio, accent);
+        setPlaying(false);
+      }}
+    >
+      {ipa && <span className="mono-ipa">{ipa}</span>}
+      {playing ? (
+        <span className="soundwave" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+      ) : (
+        <Volume2 size={19} />
+      )}
+    </button>
+  );
+};
 
 export const WordDossierView: React.FC<WordDossierViewProps> = ({
   core,
@@ -64,16 +117,15 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   onSurpriseMe,
   onJumpToIpaLab,
   onOpenSearch,
+  onGoHome,
 }) => {
-  const [dossier, setDossier] = useState<WordDossier | null>(null);
-  /** Set when the address held another form of this word, such as "cajoled". */
-  const [found, setFound] = useState<FoundWord | null>(null);
-  const [attestation, setAttestation] = useState<string | null>(null);
+  const [page, setPage] = useState<Loaded | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
-  const [showAllSenses, setShowAllSenses] = useState(false);
-  const [enrichTick, setEnrichTick] = useState(0);
+  const [, setEnrichTick] = useState(0);
+  const goRef = useRef<((id: string) => void) | null>(null);
+  const dossier = page?.dossier ?? null;
 
   // Bookmark / Save-to-Set Popover
   const [bookmarkOpen, setBookmarkOpen] = useState(false);
@@ -142,46 +194,113 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     let cancelled = false;
     setLoading(true);
     setLoadErr(null);
-    setAttestation(null);
-    setFound(null);
-    setShowAllSenses(false);
-
     (async () => {
       let word = await loadWordDossier(core, wordId);
-      let via: FoundWord | null = null;
+      let found: FoundWord | null = null;
       if (!word) {
-        via = await findWord(wordId);
-        if (via) word = await loadWordDossier(core, via.entry.id);
+        found = await findWord(wordId);
+        if (found) word = await loadWordDossier(core, found.entry.id);
       }
       if (cancelled) return;
-      setFound(via);
-      setDossier(word);
-      setLoading(false);
-      if (word) {
-        const dates = await loadAttestations();
-        if (!cancelled) setAttestation(dates[word.id] || null);
-      }
-    })().catch(() => {
-      if (!cancelled) {
-        setDossier(null);
-        setLoadErr('Could not load this word. If you are offline, download the Offline Pack in Settings.');
+      if (!word) {
+        setPage(null);
         setLoading(false);
+        return;
       }
+      const [bases, dates, cognates, pairs] = await Promise.all([
+        loadBases(core, word),
+        loadAttestations(),
+        loadCognates(),
+        word.doublets?.length ? loadDoublets() : null,
+      ]);
+      if (cancelled) return;
+      setPage({ dossier: word, bases, found, date: dates[word.id] || null, cognates, doubletPairs: pairs });
+      setLoading(false);
+    })().catch(() => {
+      if (cancelled) return;
+      setPage(null);
+      setLoadErr('Could not load this word. If you are offline, download the Offline Pack in Settings.');
+      setLoading(false);
     });
     return () => {
       cancelled = true;
     };
   }, [core, wordId, retryNonce]);
 
-  const visibleSenses = dossier
-    ? showAllSenses
-      ? dossier.senses
-      : dossier.senses.slice(0, 3)
-    : [];
+  // The tab a reader was on comes back with the phone's Back button; a word opened afresh starts on its first tab.
+  const rememberTab = useCallback((id: string) => {
+    window.history.replaceState({ ...window.history.state, wordTab: id }, '');
+  }, []);
 
-  void enrichTick;
-  const curatedQuote = dossier ? pickBestQuote(dossier.word) : null;
-  const nuanceGroup = dossier ? getNuanceGroupForWord(dossier.id) : null;
+  const buildTabs = (): PagerTab[] => {
+    if (!page) return [];
+    const { dossier: d, bases, found, date, cognates, doubletPairs } = page;
+    const insight = insightFor(d.id);
+    const list: Array<{ id: Exclude<WordTab, 'Word'>; hint: string; node: React.ReactNode }> = [];
+    if (hasOrigin(d)) {
+      list.push({
+        id: 'Origin',
+        hint: originHint(d, bases),
+        node: <OriginTab core={core} dossier={d} bases={bases} date={date} onSelectWord={onSelectWord} onSelectRoot={onSelectRoot} />,
+      });
+    }
+    if (insight?.letters) list.push({ id: 'Letters', hint: insight.letters.hint, node: <LettersTab story={insight.letters} sources={insight.sources} /> });
+    if (insight?.meanings) list.push({ id: 'Meanings', hint: insight.meanings.hint, node: <MeaningsTab story={insight.meanings} sources={insight.sources} /> });
+    const doublets = (d.doublets ?? []).filter((x) => x !== d.id && (core.indexMap.has(x) || !core.isFullLoaded));
+    if (d.rootIds.length || doublets.length) {
+      list.push({
+        id: 'Family',
+        hint: familyHint(core, d) ?? 'Words from the same source.',
+        node: <FamilyTab core={core} dossier={d} doublets={doublets} doubletPairs={doubletPairs} onSelectWord={onSelectWord} onSelectRoot={onSelectRoot} />,
+      });
+    }
+    const rel = relatives(d, cognates);
+    if (insight?.abroad || rel.items.length > 1) {
+      list.push({
+        id: 'Abroad',
+        hint: insight?.abroad?.hint ?? abroadHint(rel.items),
+        node: <AbroadTab core={core} dossier={d} groups={insight?.abroad?.groups} sources={insight?.sources} items={rel.items} via={rel.via} />,
+      });
+    }
+    const formOf = !found?.from && d.formOf && core.indexMap.has(d.formOf[0]) ? d.formOf : null;
+    const notice =
+      found?.from || formOf ? (
+        <p className="wp-notice" role={found?.from ? 'status' : undefined}>
+          {found?.from ? (
+            <>
+              “{found.from}” is {FORM_KIND_TEXT[found.kind ?? 'form']} <strong>{d.word}</strong>.
+            </>
+          ) : (
+            <>
+              Also {FORM_KIND_TEXT[(formOf![1] in FORM_KIND_TEXT ? formOf![1] : 'form') as FormKind]}{' '}
+              <button type="button" onClick={() => onSelectWord(formOf![0])}>
+                {core.indexMap.get(formOf![0])?.word}
+              </button>
+              .
+            </>
+          )}
+        </p>
+      ) : null;
+    const main = (
+      <WordTabMain
+        core={core}
+        dossier={d}
+        bases={bases}
+        tabs={list}
+        notice={notice}
+        quote={pickBestQuote(d.word)}
+        nuance={getNuanceGroupForWord(d.id)}
+        ipaAccent={ipaAccent}
+        onAccentChange={onAccentChange}
+        onJumpToIpaLab={onJumpToIpaLab}
+        onOpenTab={(id) => goRef.current?.(id)}
+        onSelectWord={onSelectWord}
+        onSurpriseMe={onSurpriseMe}
+      />
+    );
+    return [{ id: 'Word', node: main }, ...list.map(({ id, node }) => ({ id, node }))];
+  };
+  const tabs = buildTabs();
 
   const handleBookmarkClick = () => {
     if (!dossier) return;
@@ -205,393 +324,79 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     ? customSets
     : [{ id: 'saved', title: 'Saved Words', wordIds: [], createdAt: 0 }, ...customSets];
 
+  const homeButton = (
+    <button type="button" className="wp-ic wp-home" onClick={onGoHome} aria-label="Home">
+      <Home size={22} />
+    </button>
+  );
+  const searchButton = (
+    <button type="button" className="wp-ic wp-search" onClick={onOpenSearch} aria-label="Search words, roots, or IPA">
+      <Search size={23} />
+    </button>
+  );
+
+  if (!dossier || loadErr) {
+    return (
+      <div className="wp wp-plain">
+        <div className="wp-bar">
+          {homeButton}
+          <span className="wp-gap" />
+          {searchButton}
+        </div>
+        <div className="wp-plain-in">
+          {loading ? (
+            <LoadingSpinner label={`Loading ${wordId}`} minHeight="42vh" />
+          ) : loadErr ? (
+            <div className="wp-group wp-err">
+              <p>{loadErr}</p>
+              <button className="btn btn-primary btn-sm" onClick={() => setRetryNonce((n) => n + 1)}>
+                Retry “{wordId}”
+              </button>
+            </div>
+          ) : (
+            <MissingWord core={core} word={wordId} onSelectWord={onSelectWord} onOpenSearch={onOpenSearch} />
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-      {loading ? (
-        <div className="card" style={{ padding: '2rem', display: 'flex', minHeight: '220px' }}>
-          <LoadingSpinner label={`Loading ${wordId}`} />
-        </div>
-      ) : loadErr ? (
-        <div className="card" style={{ padding: '2.5rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.85rem' }}>
-          <div style={{ color: 'var(--ink-secondary)', maxWidth: '460px', fontSize: '0.98rem' }}>{loadErr}</div>
-          <button className="btn btn-primary btn-sm" onClick={() => setRetryNonce((n) => n + 1)}>
-            Retry “{wordId}”
-          </button>
-        </div>
-      ) : !dossier ? (
-        <MissingWord core={core} word={wordId} onSelectWord={onSelectWord} onOpenSearch={onOpenSearch} />
-      ) : (
-        <div className="explore-grid word-grid">
-          <div className="dossier-col">
-          <article className="card dossier-card wp-head" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-            {found?.from && (
-              <div className="form-note" role="status">
-                “{found.from}” is {FORM_KIND_TEXT[found.kind ?? 'form']} <strong>{dossier.word}</strong>.
-              </div>
-            )}
-            {/* Eyebrow Metadata (pos · origin · attestation) Above United Color-Coded Headword */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.65rem', minWidth: 0 }}>
-              <div style={{ minWidth: 0, flex: '1 1 auto' }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    flexWrap: 'wrap',
-                    marginBottom: '0.28rem',
-                    fontSize: '0.88rem',
-                    color: 'var(--ink-secondary)',
-                  }}
-                >
-                  <span style={{ fontStyle: 'italic', fontWeight: 500 }}>{dossier.pos.join(', ')}</span>
-                  {dossier.origin !== 'Other' && (
-                    <>
-                      <span style={{ color: 'var(--border-strong)' }}>·</span>
-                      <span>{dossier.origin}</span>
-                    </>
-                  )}
-                  {attestation && (
-                    <>
-                      <span style={{ color: 'var(--border-strong)' }}>·</span>
-                      <span style={{ color: 'var(--ink-muted)', fontWeight: 500 }}>{attestation}</span>
-                    </>
-                  )}
-                </div>
-                <h1 style={{ margin: 0, lineHeight: 1.06 }}>
-                  <ColoredWord dossier={dossier} style={{ fontSize: 'clamp(1.95rem, 6.2vw, 3.15rem)' }} />
-                </h1>
-              </div>
-
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.15rem', flexShrink: 0 }}>
-                <button
-                  ref={bookmarkBtnRef}
-                  className="bare-icon-btn touch-icon-btn"
-                  onClick={handleBookmarkClick}
-                  title={isBookmarked ? 'Saved to My Sets' : 'Save to My Sets'}
-                  aria-label={isBookmarked ? 'Manage saved sets for this word' : 'Bookmark this word'}
-                  style={{ color: isBookmarked ? 'var(--set-accent)' : 'var(--ink-muted)' }}
-                >
-                  <Bookmark size={20} fill={isBookmarked ? 'currentColor' : 'none'} />
-                </button>
-                <KnowledgeBadge
-                  record={record}
-                  onChangeLevel={(lvl) => onSetKnowledgeLevel(dossier.id, lvl)}
-                  size={42}
-                />
-              </div>
-            </div>
-
-            {!found?.from && dossier.formOf && core.indexMap.has(dossier.formOf[0]) && (
-              <div className="form-note">
-                Also {FORM_KIND_TEXT[(dossier.formOf[1] in FORM_KIND_TEXT ? dossier.formOf[1] : 'form') as FormKind]}{' '}
-                <button type="button" className="origin-form-link" style={{ fontWeight: 600, color: 'var(--accent)', padding: 0 }} onClick={() => onSelectWord(dossier.formOf![0])}>
-                  {core.indexMap.get(dossier.formOf[0])?.word}
-                </button>
-                .
-              </div>
-            )}
-            {dossier.senses[0] && (
-              <p className="wp-gist">{dossier.senses[0].gloss}</p>
-            )}
-
-            {/* Readable Normally-Spaced IPA Studio + Expandable Sound Breakdown */}
-            <IpaStudio
-              dossier={dossier}
-              defaultAccent={ipaAccent}
-              onAccentChange={onAccentChange}
-              onJumpToIpaLab={onJumpToIpaLab}
-            />
-
-          </article>
-
-          <article className="card dossier-card wp-defs" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
-            {/* Featured Verified Literary Quote */}
-            {curatedQuote && (
-              <HighlightedQuote
-                text={curatedQuote.text}
-                author={curatedQuote.author}
-                targetWord={dossier.word}
-              />
-            )}
-
-            {/* Definitions & Highlighted Examples (Full POS + topic on own subtle line above flush-left definition) */}
-            <section style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div className="eyebrow">Definitions</div>
-              <ol
-                style={{
-                  margin: 0,
-                  paddingLeft: 0,
-                  listStyle: 'none',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.95rem',
-                  fontSize: '1.02rem',
-                }}
-              >
-                {visibleSenses.map((s, idx) => {
-                  const metaParts: string[] = [];
-                  if ((dossier.pos.length > 1 || s.o) && s.pos) {
-                    metaParts.push(s.pos.trim().toLowerCase());
-                  }
-                  if (s.tags && s.tags.length > 0) {
-                    for (const t of s.tags) metaParts.push(t.toLowerCase());
-                  }
-                  const hasMeta = metaParts.length > 0;
-                  const newOrigin = Boolean(s.o) && s.o !== visibleSenses[idx - 1]?.o;
-
-                  return (
-                    <li
-                      key={idx}
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                      }}
-                    >
-                      {newOrigin && (
-                        <div className="sense-origin">Another word spelled “{dossier.word}”</div>
-                      )}
-                      {hasMeta && (
-                        <div
-                          style={{
-                            paddingLeft: '1.65rem',
-                            fontSize: '0.8rem',
-                            fontWeight: 500,
-                            fontStyle: 'italic',
-                            color: 'var(--ink-muted)',
-                            lineHeight: 1.3,
-                            marginBottom: 0,
-                          }}
-                        >
-                          {metaParts.join(' · ')}
-                        </div>
-                      )}
-                      <div
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: '1.45rem minmax(0, 1fr)',
-                          alignItems: 'baseline',
-                          columnGap: '0.2rem',
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: '1rem',
-                            fontWeight: 500,
-                            color: 'var(--ink-primary)',
-                            lineHeight: 1.58,
-                            fontVariantNumeric: 'tabular-nums',
-                          }}
-                        >
-                          {idx + 1}.
-                        </span>
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ lineHeight: 1.58 }}>
-                            {s.gloss}
-                          </div>
-
-                          {s.examples && s.examples.length > 0 && !(idx === 0 && curatedQuote) && (
-                            <div style={{ marginTop: '0.45rem' }}>
-                              <HighlightedQuote text={s.examples[0]} targetWord={dossier.word} />
-                            </div>
-                          )}
-
-                          {s.synonyms && s.synonyms.some((syn) => core.indexMap.has(syn.toLowerCase())) && (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.48rem' }}>
-                              <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>Synonyms:</span>
-                              {s.synonyms
-                                .filter((syn) => core.indexMap.has(syn.toLowerCase()))
-                                .map((syn) => {
-                                  const synEntry = core.indexMap.get(syn.toLowerCase());
-                                  const oStyle = synEntry ? getOriginVisualStyle('', synEntry.origin) : null;
-                                  return (
-                                    <button
-                                      key={syn}
-                                      className="chip chip-clickable word-specimen"
-                                      style={{
-                                        padding: '0.16rem 0.65rem',
-                                        fontSize: '0.95rem',
-                                        background: oStyle?.bg,
-                                        color: oStyle?.color,
-                                        borderColor: oStyle
-                                          ? `color-mix(in srgb, ${oStyle.color} 28%, transparent)`
-                                          : undefined,
-                                        gap: '0.32rem',
-                                      }}
-                                      title={synEntry ? `${syn} (${synEntry.origin})` : syn}
-                                      onClick={() => onSelectWord(syn.toLowerCase())}
-                                    >
-                                      <span>{syn}</span>
-                                      {synEntry && synEntry.origin !== 'Other' && (
-                                        <span
-                                          style={{
-                                            fontFamily: 'var(--font-sans)',
-                                            fontSize: '0.68rem',
-                                            fontWeight: 500,
-                                            opacity: 0.78,
-                                            letterSpacing: '0.01em',
-                                          }}
-                                        >
-                                          {synEntry.origin}
-                                        </span>
-                                      )}
-                                    </button>
-                                  );
-                                })}
-                            </div>
-                          )}
-
-                          {s.antonyms && s.antonyms.some((ant) => core.indexMap.has(ant.toLowerCase())) && (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.42rem' }}>
-                              <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>Antonyms:</span>
-                              {s.antonyms
-                                .filter((ant) => core.indexMap.has(ant.toLowerCase()))
-                                .map((ant) => (
-                                  <button
-                                    key={ant}
-                                    className="chip chip-clickable word-specimen"
-                                    style={{ padding: '0.16rem 0.65rem', fontSize: '0.95rem' }}
-                                    onClick={() => onSelectWord(ant.toLowerCase())}
-                                  >
-                                    {ant}
-                                  </button>
-                                ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-
-              {dossier.senses.length > 3 && (
-                <div>
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setShowAllSenses((v) => !v)}
-                  >
-                    {showAllSenses ? (
-                      <>
-                        <ChevronUp size={15} /> Show fewer
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown size={15} /> Show {dossier.senses.length - 3} more
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-            </section>
-
-            {/* Often Confused / Nuance Pairs Callout */}
-            {nuanceGroup && (
-              <section
-                className="card-subtle"
-                style={{
-                  padding: '0.95rem 1.05rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.55rem',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.38rem',
-                    fontSize: '0.75rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.07em',
-                    textTransform: 'uppercase',
-                    color: 'var(--accent)',
-                  }}
-                >
-                  <Scale size={14} /> Often Confused With
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.48rem' }}>
-                  {nuanceGroup.words.map((item) => {
-                    const isCurrent = item.word.toLowerCase() === dossier.id;
-                    const exists = core.indexMap.has(item.word.toLowerCase());
-                    return (
-                      <div key={item.word} style={{ fontSize: '0.92rem', lineHeight: 1.48, color: 'var(--ink-secondary)' }}>
-                        {isCurrent || !exists ? (
-                          <span
-                            className="word-specimen"
-                            style={{ fontWeight: 700, fontSize: '1.02rem', color: 'var(--ink-primary)', marginRight: '0.4rem' }}
-                          >
-                            {item.word}
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => onSelectWord(item.word.toLowerCase())}
-                            className="word-specimen"
-                            style={{
-                              fontWeight: 700,
-                              fontSize: '1.02rem',
-                              color: 'var(--accent)',
-                              textDecoration: 'underline',
-                              textDecorationStyle: 'dotted',
-                              textUnderlineOffset: '3px',
-                              marginRight: '0.4rem',
-                            }}
-                          >
-                            {item.word}
-                          </button>
-                        )}
-                        <span>— {item.note}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-          </article>
-          </div>
-
-          <div className="dossier-col">
-            <div className="wp-origin">
-              <OriginCard core={core} dossier={dossier} onSelectWord={onSelectWord} onSelectRoot={onSelectRoot} />
-            </div>
-            <div className="wp-family">
-              <WordFamilyCard
-                core={core}
-                dossier={dossier}
-                userWords={userWords}
-                onSelectWord={onSelectWord}
-                onSelectRoot={onSelectRoot}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Subtle Plateless Random Word Trigger at Bottom of Page */}
-      {!loading && dossier && (
-        <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '0.35rem' }}>
-          <button
-            type="button"
-            onClick={onSurpriseMe}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              padding: '0.45rem 0.75rem',
-              fontSize: '0.88rem',
-              fontWeight: 500,
-              color: 'var(--ink-muted)',
-              transition: 'color 140ms ease',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--ink-primary)')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--ink-muted)')}
-          >
-            <Dices size={16} />
-            <span>Random word</span>
-          </button>
-        </div>
-      )}
-
+    <>
+      <WordPager
+        key={dossier.id}
+        word={dossier.word}
+        goRef={goRef}
+        startTab={window.history.state?.wordTab}
+        onTab={rememberTab}
+        tabs={tabs}
+        bar={
+          <>
+            {homeButton}
+            <span className="wp-gap" />
+            {searchButton}
+            <button
+              ref={bookmarkBtnRef}
+              type="button"
+              className={`wp-ic ${isBookmarked ? 'saved' : ''}`}
+              onClick={handleBookmarkClick}
+              aria-label={isBookmarked ? 'Manage saved sets for this word' : 'Save this word'}
+            >
+              <Bookmark size={22} fill={isBookmarked ? 'currentColor' : 'none'} />
+            </button>
+            <KnowledgeBadge record={record} onChangeLevel={(lvl) => onSetKnowledgeLevel(dossier.id, lvl)} size={42} />
+          </>
+        }
+        sub={
+          <>
+            <HearButton dossier={dossier} accent={ipaAccent} />
+            <span>
+              {dossier.pos.slice(0, 2).join(', ')}
+              {page!.date && ` · ${page!.date}`}
+            </span>
+          </>
+        }
+      />
       {/* Save-to-Set Portaled Popover */}
       {bookmarkOpen && dossier && popoverCoords &&
         createPortal(
@@ -689,7 +494,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
           </div>,
           document.body
         )}
-    </div>
+    </>
   );
 };
 

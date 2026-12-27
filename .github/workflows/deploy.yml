@@ -47,6 +47,9 @@ jobs:
           python3 scripts/etl/check_data.py public/data
           ls -lh public/data/manifest.json public/data/attestations.json public/data/cognates.json public/data/formulas.json public/data/doublets.json public/data/nuances.json public/data/quotes.json public/data/ipa_uk.json
 
+      - name: Check the hand-written entries against the word data
+        run: python3 scripts/check_insights.py public/data
+
       - name: Build Etymon PWA
         env:
           VITE_BASE_PATH: '/${{ github.event.repository.name }}/'

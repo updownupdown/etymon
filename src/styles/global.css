@@ -1099,46 +1099,6 @@ a:hover {
   transition: width 320ms var(--ease-spring);
 }
 
-/* Unified Etymology Timeline (Option 1: Inline Rails + Expand) */
-.uet-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: relative;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.uet-rung {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.72rem;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.uet-line {
-  position: absolute;
-  left: 11.25px;
-  top: 24px;
-  bottom: 0;
-  width: 1.5px;
-  background: var(--border-subtle);
-}
-
-.uet-circle {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  z-index: 1;
-}
-
 /* Horizontal Scrollable Cousin Pill Rail (strictly contained inside parent width) */
 .pill-rail {
   display: flex;
@@ -1592,46 +1552,6 @@ a:hover {
     bottom: 5.2rem;
   }
 }
-
-/* Word page: origin first. Two columns on a wide screen, one on a phone in the order
-   head, origin, definitions, family. */
-.dossier-col {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  min-width: 0;
-}
-
-@media (max-width: 960px) {
-  .explore-grid.word-grid {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.9rem;
-  }
-  .word-grid .dossier-col {
-    display: contents;
-  }
-  .word-grid .wp-head { order: 1; }
-  .word-grid .wp-origin { order: 2; }
-  .word-grid .wp-defs { order: 3; }
-  .word-grid .wp-family { order: 4; }
-}
-
-.origin-rung-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  min-height: 24px;
-}
-.origin-rung-form {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.1rem 0.36rem;
-  min-width: 0;
-}
 .origin-form {
   font-size: 1.16rem;
   font-weight: 500;
@@ -1648,15 +1568,6 @@ a:hover {
   font-size: 0.94em;
   opacity: 0.86;
 }
-.origin-lang {
-  flex-shrink: 0;
-  max-width: 46%;
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: right;
-  color: var(--ink-muted);
-}
 .origin-maybe {
   padding: 0.08rem 0.42rem;
   border: 1px dashed var(--border-strong);
@@ -1665,107 +1576,10 @@ a:hover {
   font-weight: 600;
   color: var(--ink-secondary);
 }
-.origin-gloss {
-  font-size: 0.9rem;
-  line-height: 1.4;
-  color: var(--ink-secondary);
-}
 .origin-sub {
   font-size: 0.82rem;
   line-height: 1.4;
   color: var(--ink-muted);
-}
-.origin-status {
-  font-size: 0.88rem;
-  line-height: 1.45;
-  color: var(--ink-secondary);
-}
-.origin-note {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--border-subtle);
-}
-.origin-note p {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.62;
-  color: var(--ink-primary);
-  overflow-wrap: break-word;
-}
-.origin-others {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--border-subtle);
-}
-.origin-other + .origin-other {
-  border-top: 1px dashed var(--border-subtle);
-}
-.origin-other-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  width: 100%;
-  min-height: 44px;
-  padding: 0.35rem 0;
-  text-align: left;
-}
-.origin-other-gloss {
-  display: block;
-  font-size: 0.86rem;
-  line-height: 1.4;
-  color: var(--ink-secondary);
-}
-.family-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-.family-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  min-width: 0;
-}
-.family-group + .family-group {
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--border-subtle);
-}
-.family-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 28px;
-}
-.family-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.36rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-}
-.family-more {
-  align-self: flex-start;
-  padding: 0.2rem 0;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--root-accent);
-}
-.relative-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  max-width: 100%;
-  padding: 0.3rem 0.68rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--bg-subtle);
 }
 
 /* Word parts, as the origin note gives them */
@@ -1801,34 +1615,8 @@ a:hover {
   font-size: 0.95rem;
   color: var(--ink-muted);
 }
-.sense-origin {
-  padding-top: 0.5rem;
-  border-top: 1px dashed var(--border-subtle);
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-}
 .missing-word {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-}
-.form-note {
-  padding: 0.55rem 0.85rem;
-  border-radius: var(--radius-md);
-  background: var(--accent-soft);
-  font-size: 0.92rem;
-  line-height: 1.45;
-  color: var(--ink-primary);
-}
-
-.wp-gist {
-  margin: 0;
-  font-size: 1.02rem;
-  line-height: 1.5;
-  color: var(--ink-primary);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
 }

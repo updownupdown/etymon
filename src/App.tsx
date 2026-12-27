@@ -894,7 +894,7 @@ export function App() {
   return (
     <>
       {/* Top Header: Home Icon + Section Name + Hierarchy & History Dropdown */}
-      <header className="app-header">
+      <header className={`app-header ${tab === 'word' ? 'app-header-word' : ''}`}>
         <div className="header-inner">
           <HeaderBreadcrumb
             isHome={tab === 'home'}
@@ -950,7 +950,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`app-main ${tab === 'practice' ? 'app-main-practice' : ''} ${tab === 'games' && activeGameId ? 'app-main-game' : ''}`}>
+      <main className={`app-main ${tab === 'word' ? 'app-main-word' : ''} ${tab === 'practice' ? 'app-main-practice' : ''} ${tab === 'games' && activeGameId ? 'app-main-game' : ''}`}>
         {tab === 'home' && (
           <TodayView
             core={core}
@@ -983,6 +983,7 @@ export function App() {
               onSurpriseMe={handleSurpriseMe}
               onJumpToIpaLab={handleJumpToIpaLab}
               onOpenSearch={() => setActiveModal('search')}
+              onGoHome={() => switchTab('home')}
             />
           )}
           {tab === 'sets' && (

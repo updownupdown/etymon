@@ -45,6 +45,9 @@ jobs:
       - name: Check every origin against its note (stops here if anything is wrong)
         run: python3 scripts/etl/check_data.py public/data --previous current/data
 
+      - name: Check the hand-written entries against the new data
+        run: python3 scripts/check_insights.py public/data
+
       - name: Archive compiled lexicon bundle
         run: |
           tar -czf lexicon-bundle.tar.gz -C public data
