@@ -463,7 +463,7 @@ class _Reader:
     def pair(self, pos: int, end: int, label: str, first: dict[str, Any]) -> tuple[list[dict[str, Any]] | None, int] | None:
         """"X and Y" where Y is another word, so X is only half of the origin. Two spellings of one word are not a pair."""
         flat = self.flat
-        m = re.compile(r"\s*(?:and|with|&)\s+").match(flat, pos, end)
+        m = re.compile(r"(?:\s*,\s*(?:due to|because of|for|in reference to|referring to|on account of)\s[^,;.⟦]*,)?\s*(?:and|with|&)\s+").match(flat, pos, end)
         if not m or self.languages(QUALIFIER.match(flat, m.end()).end(), end):
             return None
         p = self.part(m.end(), end, label)
@@ -672,6 +672,12 @@ class _Reader:
             # What links this form to the next one?
             tail = flat[e:end]
             g = _GLUE_RX.match(flat, e, end)
+            if g and re.search(r"\band\s+(?:\w+\s+)?partly\b", g.group(0)):
+                out["mixed"] = True  # "partly from x, and partly from y": y is another source, not an older stage
+                own = None if self.languages(QUALIFIER.match(flat, g.end()).end(), end) else self.parts(g.end(), end, "English")
+                if own:  # "... and partly from mason + -ry"
+                    out["parts"], out["partsKind"] = own[0], "surface"
+                return e
             if g:
                 unsure = unsure or bool(g.group("h1") or g.group("h2") or g.group("unk"))
                 pos = g.end()
