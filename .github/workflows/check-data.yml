@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # only while this branch is being tested: lets the draft below be saved
+  contents: read
 
 concurrency:
   group: check-data-${{ github.ref }}
@@ -57,10 +57,3 @@ jobs:
           name: fresh-word-data
           path: lexicon-bundle.tar.gz
           retention-days: 7
-      - name: Keep a private draft copy for testing (not the live release)
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view lexicon-test >/dev/null 2>&1 || gh release create lexicon-test --draft --title "Test data (draft)" --notes "Test build from the fixes branch. Safe to delete." --target "$GITHUB_SHA"
-          gh release upload lexicon-test lexicon-bundle.tar.gz --clobber
