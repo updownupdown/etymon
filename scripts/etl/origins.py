@@ -439,6 +439,8 @@ class _Reader:
             if not p:
                 return None
             item, pos = p
+            if item["form"] in _ENGLISH_ONLY and items and _LATIN_GREEK.search(item.get("lang") or ""):
+                del item["lang"]  # "From Ancient Greek x + -ic": the ending is English
             if item.get("lang"):
                 cur = item["lang"]
             items.append(item)
@@ -457,6 +459,7 @@ class _Reader:
         steps: list[dict[str, Any]] = out["steps"]
         prev_lang: str | None = None
         relation: str | None = None
+        via = False
         for _ in range(16):
             if relation is None:
                 g0 = self.grammar_link(pos, end)
@@ -536,6 +539,7 @@ class _Reader:
                         pos = g.end()
                         prev_lang = label
                         relation = None
+                        via = False
                         out["gap"] = True
                         continue
                     out["stop"] = "no-form"
@@ -550,6 +554,11 @@ class _Reader:
             if form.lower() in _WORD_CLASSES and re.search(r"\b(?:the|an?|its|this|that|same)\s+(?:[^\s,;.]+\s+){0,3}$", flat[max(0, s - 60) : s]):
                 out["stop"] = "aside"  # "from the noun", "nominal use of the adjective"
                 return pos
+            if via and not came_through(steps[-1]["langName"] if steps else "English", label):
+                # "From Italian x, via French y": the route is newer than x, so it isn't the next stage back.
+                out["stop"] = "route"
+                return pos
+            via = False
             info, e = self.brackets(e, end, form)
             e = self.variants(e, end, info)
             if re.compile(r"\s*(?:\+|,?\s*(?:an?\s+|the\s+)?(?:\w+\s+){0,2}(?:form|variant|allomorph|stem)\s+of\s+[^,.;+]{1,40},?\s*\+)").match(flat, e, end):
@@ -619,6 +628,7 @@ class _Reader:
                 unsure = unsure or bool(g.group("h1") or g.group("h2") or g.group("unk"))
                 pos = g.end()
                 lead = flat[e:g.end()]
+                via = bool(re.search(r"\b(?:via|through|by way of)\s*$", re.sub(rf"(?:\s+(?:{_HEDGE}|the|an?))+\s*$", "", lead.rstrip())))
                 rm = re.search(r"\b(back-formation|diminutive|alteration|corruption|contraction|deverbal|clipping)\b", lead)
                 relation = rm.group(1) + " from" if rm else None
                 if re.compile(r"\d|the\s+\d").match(flat, pos):
@@ -682,6 +692,21 @@ class _Reader:
 
 
 _NEVER_FORM = {"origin", "origins", "source", "sources", "speakers", "etc", "word", "words", "root", "roots", "dialect", "dialects", "language", "languages", "etymology", "from", "via", "and", "or", "of", "of", "ultimately", "itself", "unknown", "uncertain", "possibly", "perhaps", "probably"} - {"language"}
+_LATIN_GREEK = re.compile(r"\b(?:Latin|Ancient Greek|Koine Greek|Byzantine Greek|Medieval Greek)\b")
+_ENGLISH_ONLY = {"-ic", "-ous", "-y", "-ly", "-ness", "-ism", "-ist", "-er", "-ed", "-ing", "-al", "-ize", "-ise", "-ate", "-ation", "-ity", "-ive", "-ical", "-ology", "-logy", "-ish", "-less", "-ful", "-ite", "-ide", "-ine", "-oid", "-ian", "-an", "-ary", "-ory", "-ic acid", "-gen", "-meter", "-graph", "-scope"}
+_ENGLISH_STAGE = {"English", "Middle English", "Late Middle English", "Early Middle English", "Old English", "Early Modern English"}
+_TO_ENGLISH = re.compile(r"\b(?:French|Norman|Latin|Greek|Dutch|Low German|Norse)\b")
+
+
+def came_through(younger: str, route: str) -> bool:
+    """Whether "from X, via Y" can only mean that Y is older than X. Otherwise the note may mean the reverse."""
+    if younger in _ENGLISH_STAGE:
+        return younger != "English" and bool(_TO_ENGLISH.search(route))
+    if _LATIN_GREEK.search(younger):
+        return "Latin" in younger and "Greek" in route
+    return bool(_LATIN_GREEK.search(route))
+
+
 _WORD_CLASSES = {"noun", "verb", "adjective", "adverb", "name", "surname", "term", "word", "phrase", "participle", "plural", "singular", "stem", "root", "form", "sense", "infinitive", "expression", "compound"}
 _SIDE_BY_SIDE = {"Anglo-Norman", "Old French", "Middle French", "Old Northern French", "Norman", "Norwegian Bokmål", "Norwegian Nynorsk"}
 _ASIDES = {"ultimately", "itself", "possibly", "perhaps", "probably", "originally", "likely", "eventually", "respectively", "also", "etc", "maybe", "apparently", "presumably", "however", "though", "thus", "hence", "whence", "cognate", "compare", "akin", "therefore", "borrowed", "inherited", "derived"}
@@ -764,6 +789,8 @@ def parse_note(text: str) -> dict[str, Any]:
                     break
                 out["steps"].append(step)
                 g = _GLUE_RX.match(flat, e2, body_end)
+                if g and re.search(r"\b(?:via|through|by way of)\b", g.group(0)):
+                    break
                 if g:
                     sub: dict[str, Any] = {"steps": []}
                     rd.chain(g.end(), body_end, bool(step.get("uncertain") or g.group("h1") or g.group("h2") or g.group("unk")), sub)
@@ -825,7 +852,7 @@ def note_doubt(text: str) -> bool:
     cut = _TAIL_RX.search(bare)
     head = bare[: cut.start()] if cut and cut.start() > 12 else bare
     rest = bare[len(head):]
-    head = re.sub(r"\bcould\b|\bmight\b(?=\s+be\s+used)|\bmay\b(?!\s+(?:\w+ly\s+)?(?:be|have|come|derive|represent|also be|also have|reflect|originate|go back|stem))", " ", head)
+    head = re.sub(r"\bcould\b|\bmight\b(?=\s+be\s+used)|\b(?:may|might)\b(?!\s+(?:\w+ly\s+)?(?:be|have|come|derive|represent|also be|also have|reflect|originate|go back|stem))", " ", head)
     if DOUBT_RX.search(head):
         return True
     return bool(re.search(r"\b(?:origin|etymology|ultimately|further|derivation)\b[^.]{0,60}\b(?:uncertain|unknown|obscure|disputed|unclear|debated)\b|\b(?:uncertain|unknown|obscure|disputed|unclear)\s+(?:origin|etymology)\b", rest))

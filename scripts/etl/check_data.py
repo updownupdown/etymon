@@ -79,6 +79,15 @@ def visible(note: str) -> str:
     return "".join(out)
 
 
+def older_route(lang: str, route: str) -> bool:
+    """"From X via Y": only a classical source, or a source of early English, is surely older than X."""
+    if "English" in lang:
+        return lang != "English" and re.search(r"French|Norman|Latin|Greek|Dutch|Low German|Norse", route) is not None
+    if "Greek" in lang:
+        return False
+    return "Greek" in route or ("Latin" in route and "Latin" not in lang)
+
+
 def blank_brackets(s: str) -> str:
     """The note with every bracket blanked out, keeping each letter where it was."""
     out, depth = [], 0
@@ -117,6 +126,8 @@ def check_line(word: str, note: str, o: dict[str, Any]) -> None:
         if i:
             if not LINK.search(between):
                 fails["no 'from' between two forms"].append(f"{word}: …{between[-60:]}{form}")
+            if re.search(r"\b(?:via|through|by way of)\s+(?:[A-Z][\w-]*\s+){0,4}\W*$", between) and not older_route(steps[i - 1]["langName"], st["langName"]):
+                fails["route read as an older stage"].append(f"{word}: {steps[i - 1]['langName']} via {st['langName']}")
             # Other spellings may sit between; a cognate, comparison or + may not.
             if BLOCK.search(between):
                 fails["cognate, comparison or compound read as a stage"].append(f"{word}: …{between[-80:]}{form}")
