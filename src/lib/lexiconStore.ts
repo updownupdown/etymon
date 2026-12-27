@@ -51,6 +51,11 @@ export function hasClozePrompt(core: LexiconCore, wordId: string): boolean {
   return !core.noClozeSet.has(key);
 }
 
+/** Names of the on-device copies. Raise the number, here and in vite.config.ts, when old copies must not be shown again. */
+const CORE_CACHE = 'etymon-core-data-v2';
+const SHARD_CACHE = 'etymon-lexicon-shards-v2';
+const RETIRED_CACHES = ['etymon-core-data-v1', 'etymon-lexicon-shards-v1'];
+
 const shardCache = new Map<string, Record<string, WordDossier>>();
 const pendingShardFetches = new Map<string, Promise<Record<string, WordDossier>>>();
 
@@ -204,7 +209,38 @@ export async function loadWordDossier(core: LexiconCore, wordId: string): Promis
   }
   if (!entry) return null;
   const shard = await loadShard(entry.shard);
-  return shard[key] || null;
+  if (shard[key]) return shard[key];
+  // The list of words is newer than this device's copy of the shard: fetch the shard again, past that copy.
+  try {
+    const url = dataUrl(`shards/${entry.shard}.json`);
+    const res = await fetch(`${url}?fresh=${encodeURIComponent(core.manifest.builtAt)}`);
+    if (!res.ok) return null;
+    if (typeof caches !== 'undefined') await (await caches.open(SHARD_CACHE)).put(url, res.clone());
+    const fresh = Object.assign(Object.create(null), await res.json()) as Record<string, WordDossier>;
+    shardCache.set(entry.shard, fresh);
+    return fresh[key] || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Removes copies kept by older versions, whose origins were wrong. If the whole offline pack was on
+ * the device, the new one is fetched first, so the app keeps working offline.
+ */
+export async function retireOldCopies(): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  const old = await caches.keys().then((names) => names.filter((n) => RETIRED_CACHES.includes(n)));
+  if (!old.length) return;
+  const core = await loadLexiconCore();
+  const oldShards = old.includes('etymon-lexicon-shards-v1')
+    ? (await (await caches.open('etymon-lexicon-shards-v1')).keys()).length
+    : 0;
+  if (oldShards >= core.manifest.shardCount) {
+    const { succeeded, total } = await downloadFullOfflinePack(core.manifest, () => {});
+    if (succeeded < total) return; // offline or interrupted: try again next time
+  }
+  await Promise.all(old.map((n) => caches.delete(n)));
 }
 
 /** Compact tuple: [langCode, langName, form, optionalGloss] */
@@ -509,8 +545,8 @@ export async function downloadFullOfflinePack(
   let succeeded = 0;
   onProgress(0, total);
 
-  const shardCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-lexicon-shards-v1') : null;
-  const coreCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-core-data-v1') : null;
+  const shardCacheStore = typeof caches !== 'undefined' ? await caches.open(SHARD_CACHE) : null;
+  const coreCacheStore = typeof caches !== 'undefined' ? await caches.open(CORE_CACHE) : null;
 
   // Also cache Tier B enrichment files so offline dossiers & games include attestations, cognates, formulas, doublets, nuances, quotes & UK IPA
   if (coreCacheStore) {
@@ -560,7 +596,7 @@ export async function downloadFullOfflinePack(
 export async function getCachedShardCount(manifest: LexiconManifest): Promise<number> {
   if (typeof caches === 'undefined') return shardCache.size;
   try {
-    const cache = await caches.open('etymon-lexicon-shards-v1');
+    const cache = await caches.open(SHARD_CACHE);
     const keys = await cache.keys();
     return Math.min(manifest.shardCount, keys.length);
   } catch {

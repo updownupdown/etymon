@@ -20,6 +20,7 @@ import {
   loadBootCore,
   loadLexiconCore,
   pickRandomFascinatingWord,
+  retireOldCopies,
   type LexiconCore,
 } from './lib/lexiconStore';
 import {
@@ -288,6 +289,7 @@ export function App() {
         if (!bootCore.isFullLoaded) {
           loadLexiconCore()
             .then((fullCore) => {
+              void retireOldCopies().catch(() => {});
               if (!cancelled) {
                 setCore(fullCore);
                 const h = window.location.hash.replace(/^#/, '');
