@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Bookmark,
@@ -8,27 +8,29 @@ import {
   Dices,
   Plus,
   Scale,
+  Search,
   X,
 } from 'lucide-react';
 import type { WordDossier } from '../types/lexicon';
 import type { CustomSet, UserWordRecord } from '../types/user';
 import {
   loadAttestations,
-  loadFormulas,
   loadNuances,
   loadQuotes,
   loadWordDossier,
+  type FormKind,
   type LexiconCore,
-  type WordFormulaTuple,
 } from '../lib/lexiconStore';
 import { pickBestQuote } from '../lib/literaryQuotes';
 import { getNuanceGroupForWord } from '../lib/nuancePairs';
 import { LoadingSpinner } from './LoadingSpinner';
 import { IpaStudio } from './IpaStudio';
-import { ColoredWord, HighlightedQuote, preloadMorphemesForDossier, WordAnatomy } from './WordAnatomy';
+import { ColoredWord, HighlightedQuote } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
 import { getOriginVisualStyle } from './OriginBadge';
-import { UnifiedEtymologyTimeline } from './UnifiedEtymologyTimeline';
+import { OriginCard } from './OriginCard';
+import { WordFamilyCard } from './WordFamilyCard';
+import { findWord, FORM_KIND_TEXT, suggestWords, type FoundWord } from '../lib/findWord';
 
 interface WordDossierViewProps {
   core: LexiconCore;
@@ -44,6 +46,7 @@ interface WordDossierViewProps {
   onCreateCustomSet: (title: string, initialWordId?: string) => void;
   onSurpriseMe: () => void;
   onJumpToIpaLab: (symbol: string) => void;
+  onOpenSearch: () => void;
 }
 
 export const WordDossierView: React.FC<WordDossierViewProps> = ({
@@ -60,11 +63,12 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   onCreateCustomSet,
   onSurpriseMe,
   onJumpToIpaLab,
+  onOpenSearch,
 }) => {
   const [dossier, setDossier] = useState<WordDossier | null>(null);
-  const [baseDossier, setBaseDossier] = useState<WordDossier | null>(null);
+  /** Set when the address held another form of this word, such as "cajoled". */
+  const [found, setFound] = useState<FoundWord | null>(null);
   const [attestation, setAttestation] = useState<string | null>(null);
-  const [formula, setFormula] = useState<WordFormulaTuple | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
@@ -78,8 +82,9 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const [popoverCoords, setPopoverCoords] = useState<{ top: number; left: number; width: number } | null>(null);
 
-  const record = userWords[wordId];
-  const isBookmarked = customSets.some((s) => s.wordIds.includes(wordId));
+  const pageId = dossier?.id ?? wordId;
+  const record = userWords[pageId];
+  const isBookmarked = customSets.some((s) => s.wordIds.includes(pageId));
 
   useEffect(() => {
     setBookmarkOpen(false);
@@ -135,45 +140,34 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    const key = wordId.toLowerCase();
     setLoading(true);
     setLoadErr(null);
-    setBaseDossier(null);
     setAttestation(null);
-    setFormula(null);
+    setFound(null);
     setShowAllSenses(false);
 
-    loadAttestations()
-      .then((map) => {
-        if (!cancelled) {
-          setAttestation(map[key] || null);
-        }
-      })
-      .catch(() => {});
-
-    loadFormulas()
-      .then((map) => {
-        if (!cancelled) {
-          setFormula(map[key] || null);
-        }
-      })
-      .catch(() => {});
-
-    loadWordDossier(core, wordId)
-      .then(async (res) => {
-        const bd = res ? await preloadMorphemesForDossier(res, core) : null;
-        if (cancelled) return;
-        setBaseDossier(bd);
-        setDossier(res);
+    (async () => {
+      let word = await loadWordDossier(core, wordId);
+      let via: FoundWord | null = null;
+      if (!word) {
+        via = await findWord(wordId);
+        if (via) word = await loadWordDossier(core, via.entry.id);
+      }
+      if (cancelled) return;
+      setFound(via);
+      setDossier(word);
+      setLoading(false);
+      if (word) {
+        const dates = await loadAttestations();
+        if (!cancelled) setAttestation(dates[word.id] || null);
+      }
+    })().catch(() => {
+      if (!cancelled) {
+        setDossier(null);
+        setLoadErr('Could not load this word. If you are offline, download the Offline Pack in Settings.');
         setLoading(false);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setDossier(null);
-          setLoadErr('Could not load this word. If you are offline, download the Offline Pack in Settings.');
-          setLoading(false);
-        }
-      });
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -225,13 +219,16 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
           </button>
         </div>
       ) : !dossier ? (
-        <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
-          Word “{wordId}” wasn’t found in this lexicon snapshot.
-        </div>
+        <MissingWord core={core} word={wordId} onSelectWord={onSelectWord} onOpenSearch={onOpenSearch} />
       ) : (
-        <div className="explore-grid">
-          {/* LEFT COLUMN: STREAMLINED WORD DOSSIER */}
-          <article className="card dossier-card" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+        <div className="explore-grid word-grid">
+          <div className="dossier-col">
+          <article className="card dossier-card wp-head" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            {found?.from && (
+              <div className="form-note" role="status">
+                “{found.from}” is {FORM_KIND_TEXT[found.kind ?? 'form']} <strong>{dossier.word}</strong>.
+              </div>
+            )}
             {/* Eyebrow Metadata (pos · origin · attestation) Above United Color-Coded Headword */}
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.65rem', minWidth: 0 }}>
               <div style={{ minWidth: 0, flex: '1 1 auto' }}>
@@ -247,8 +244,12 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                   }}
                 >
                   <span style={{ fontStyle: 'italic', fontWeight: 500 }}>{dossier.pos.join(', ')}</span>
-                  <span style={{ color: 'var(--border-strong)' }}>·</span>
-                  <span>{dossier.origin}</span>
+                  {dossier.origin !== 'Other' && (
+                    <>
+                      <span style={{ color: 'var(--border-strong)' }}>·</span>
+                      <span>{dossier.origin}</span>
+                    </>
+                  )}
                   {attestation && (
                     <>
                       <span style={{ color: 'var(--border-strong)' }}>·</span>
@@ -257,7 +258,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                   )}
                 </div>
                 <h1 style={{ margin: 0, lineHeight: 1.06 }}>
-                  <ColoredWord dossier={dossier} core={core} style={{ fontSize: 'clamp(1.95rem, 6.2vw, 3.15rem)' }} />
+                  <ColoredWord dossier={dossier} style={{ fontSize: 'clamp(1.95rem, 6.2vw, 3.15rem)' }} />
                 </h1>
               </div>
 
@@ -280,41 +281,18 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               </div>
             </div>
 
-            {/* Single-Row Color-Coded Morpheme Breakdown + Option A Word Formula with LIT. label */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              <WordAnatomy dossier={dossier} core={core} />
-
-              {formula && (
-                <div
-                  style={{
-                    fontSize: '0.92rem',
-                    lineHeight: 1.5,
-                    color: 'var(--ink-secondary)',
-                    padding: '0 0.1rem',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: '0.68rem',
-                      fontWeight: 700,
-                      letterSpacing: '0.08em',
-                      color: 'var(--accent)',
-                      marginRight: '0.42rem',
-                      verticalAlign: '1px',
-                    }}
-                  >
-                    LIT.
-                  </span>
-                  <span className="word-specimen" style={{ fontStyle: 'italic', fontSize: '1.02rem', color: 'var(--ink-primary)' }}>
-                    “{formula[0]}”
-                  </span>
-                  <span style={{ margin: '0 0.42rem', color: 'var(--ink-muted)' }}>→</span>
-                  <span style={{ color: 'var(--ink-primary)', fontWeight: 500 }}>
-                    {formula[1]}
-                  </span>
-                </div>
-              )}
-            </div>
+            {!found?.from && dossier.formOf && core.indexMap.has(dossier.formOf[0]) && (
+              <div className="form-note">
+                Also {FORM_KIND_TEXT[(dossier.formOf[1] in FORM_KIND_TEXT ? dossier.formOf[1] : 'form') as FormKind]}{' '}
+                <button type="button" className="origin-form-link" style={{ fontWeight: 600, color: 'var(--accent)', padding: 0 }} onClick={() => onSelectWord(dossier.formOf![0])}>
+                  {core.indexMap.get(dossier.formOf[0])?.word}
+                </button>
+                .
+              </div>
+            )}
+            {dossier.senses[0] && (
+              <p className="wp-gist">{dossier.senses[0].gloss}</p>
+            )}
 
             {/* Readable Normally-Spaced IPA Studio + Expandable Sound Breakdown */}
             <IpaStudio
@@ -324,6 +302,9 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               onJumpToIpaLab={onJumpToIpaLab}
             />
 
+          </article>
+
+          <article className="card dossier-card wp-defs" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
             {/* Featured Verified Literary Quote */}
             {curatedQuote && (
               <HighlightedQuote
@@ -349,13 +330,14 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               >
                 {visibleSenses.map((s, idx) => {
                   const metaParts: string[] = [];
-                  if (dossier.pos.length > 1 && s.pos) {
+                  if ((dossier.pos.length > 1 || s.o) && s.pos) {
                     metaParts.push(s.pos.trim().toLowerCase());
                   }
                   if (s.tags && s.tags.length > 0) {
                     for (const t of s.tags) metaParts.push(t.toLowerCase());
                   }
                   const hasMeta = metaParts.length > 0;
+                  const newOrigin = Boolean(s.o) && s.o !== visibleSenses[idx - 1]?.o;
 
                   return (
                     <li
@@ -365,6 +347,9 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                         flexDirection: 'column',
                       }}
                     >
+                      {newOrigin && (
+                        <div className="sense-origin">Another word spelled “{dossier.word}”</div>
+                      )}
                       {hasMeta && (
                         <div
                           style={{
@@ -563,17 +548,21 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
               </section>
             )}
           </article>
+          </div>
 
-          {/* RIGHT COLUMN: UNIFIED ETYMOLOGY TIMELINE + INLINE WORD FAMILY RAILS */}
-          <div className="dossier-sticky-col">
-            <UnifiedEtymologyTimeline
-              core={core}
-              dossier={dossier}
-              baseDossier={baseDossier}
-              userWords={userWords}
-              onSelectWord={onSelectWord}
-              onSelectRoot={onSelectRoot}
-            />
+          <div className="dossier-col">
+            <div className="wp-origin">
+              <OriginCard core={core} dossier={dossier} onSelectWord={onSelectWord} onSelectRoot={onSelectRoot} />
+            </div>
+            <div className="wp-family">
+              <WordFamilyCard
+                core={core}
+                dossier={dossier}
+                userWords={userWords}
+                onSelectWord={onSelectWord}
+                onSelectRoot={onSelectRoot}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -700,6 +689,42 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
           </div>,
           document.body
         )}
+    </div>
+  );
+};
+
+/** Shown when an address or link holds a word that has no page, with the nearest words to try. */
+const MissingWord: React.FC<{
+  core: LexiconCore;
+  word: string;
+  onSelectWord: (wordId: string) => void;
+  onOpenSearch: () => void;
+}> = ({ core, word, onSelectWord, onOpenSearch }) => {
+  const near = useMemo(() => suggestWords(core, word), [core, word]);
+  return (
+    <div className="card dossier-card missing-word">
+      <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.4rem', overflowWrap: 'anywhere' }}>
+        No page for “{word}” yet
+      </h1>
+      {near.length > 0 && (
+        <>
+          <div style={{ color: 'var(--ink-secondary)' }}>Did you mean one of these?</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+            {near.map((e) => (
+              <button key={e.id} type="button" className="chip chip-clickable" style={{ minHeight: '40px' }} onClick={() => onSelectWord(e.id)}>
+                <span className="word-specimen" style={{ fontSize: '1.05rem', fontWeight: 500 }}>
+                  {e.word}
+                </span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <div>
+        <button type="button" className="btn btn-primary btn-sm" onClick={onOpenSearch}>
+          <Search size={16} /> Search
+        </button>
+      </div>
     </div>
   );
 };

@@ -22,8 +22,10 @@ from typing import Any
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEDGE = re.compile(r"\b(?:perhaps|possibly|probably|maybe|likely|presumably|apparently|seemingly|supposedly|allegedly|conceivably|plausibly|purportedly)\b", re.I)
 LINK = re.compile(r"\b(?:from|via|through|of|to|for)\b|\band (?:its|their) (?:\w+ )?(?:etymon|source)\b", re.I)
-BLOCK = re.compile(r"\b(?:cognates?|compare|cf|akin|related|displaced|replaced|doublet|whence|see|influenced|confused|unrelated|equivalent|surface analysis)\b|\+", re.I)
+BLOCK = re.compile(r"\b(?:cognates?|compare|cf|akin|related|displaced|replaced|doublet|whence|see(?= (?:also|under|there|above|below|more))|influenced|confused|unrelated|equivalent|surface analysis)\b|\+", re.I)
 DOUBT = re.compile(r"\b(?:uncertain|unknown|obscure|disputed|unclear|perhaps|possibly|probably|maybe|presumably|apparently)\b", re.I)
+
+WORD_CLASSES = set("noun verb adjective adverb name surname term word phrase participle plural singular stem root form sense infinitive expression compound".split())
 
 fails: dict[str, list[str]] = defaultdict(list)
 
@@ -77,6 +79,16 @@ def visible(note: str) -> str:
     return "".join(out)
 
 
+def blank_brackets(s: str) -> str:
+    """The note with every bracket blanked out, keeping each letter where it was."""
+    out, depth = [], 0
+    for ch in s:
+        depth += ch in "(["
+        out.append(" " if depth else ch)
+        depth -= ch in ")]" and depth > 0
+    return "".join(out)
+
+
 def find_form(text: str, form: str, start: int) -> int:
     rx = re.compile(r"(?<![\w*])" + re.escape(form) + r"(?![\w])")
     m = rx.search(text, start)
@@ -114,6 +126,10 @@ def check_line(word: str, note: str, o: dict[str, Any]) -> None:
             unsure = True
         if unsure and not st.get("uncertain"):
             fails["doubt in the note not shown on the line"].append(f"{word}: {form}")
+        if form.lower() in WORD_CLASSES and form.lower() != word and re.search(r"\b(?:the|an?|its|this|that|same)\b[^,;.]{0,40}$", seen[:at]):
+            fails["name of a word class read as a form"].append(f"{word}: {form}")
+        if re.match(r"\s*(?:\+|,?\s*(?:an?\s+|the\s+)?(?:\w+\s+){0,2}(?:form|variant|allomorph|stem)\s+of\s+[^,.;+]{1,40},?\s*\+)", blank_brackets(raw)[at + len(form) :]):
+            fails["half of a compound read as a stage"].append(f"{word}: {form}")
         plain = form.lstrip("*")
         if plain.startswith("-") or (plain.endswith("-") and not form.startswith("*")):
             fails["prefix or suffix used as a stage"].append(f"{word}: {form}")

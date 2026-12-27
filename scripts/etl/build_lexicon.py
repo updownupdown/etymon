@@ -28,6 +28,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from curated_data import CURATED_DOUBLETS, CURATED_KINSHIP_PUZZLES, CURATED_TRACKS
+from origins import strip_tree
 
 KAIKKI_EN_URL = "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz"
 NUM_SHARDS = 64
@@ -233,7 +234,7 @@ def clip_note(text: str, limit: int = 1500) -> str:
     return cut.rsplit(" ", 1)[0] + "…"
 
 
-def form_kind(sense: dict[str, Any]) -> str | None:
+def form_kind(sense: dict[str, Any], pos: str = "") -> str | None:
     """How a "form of" entry relates to its word, in the few kinds the app words differently."""
     tags = set(sense.get("tags") or [])
     if "misspelling" in tags:
@@ -243,9 +244,9 @@ def form_kind(sense: dict[str, Any]) -> str | None:
     if sense.get("form_of"):
         if tags & {"obsolete", "archaic", "dialectal", "nonstandard"}:
             return None
-        if "plural" in tags and "third-person" not in tags:
+        if "plural" in tags and pos != "verb":
             return "plural"
-        if tags & {"past", "participle"}:
+        if "past" in tags:
             return "past"
         if tags & {"comparative", "superlative"}:
             return "comparison"
@@ -324,6 +325,28 @@ def read_senses(raw: dict[str, Any], pos_label: str) -> list[dict[str, Any]]:
     return out
 
 
+def living(o: dict[str, Any]) -> int:
+    return sum(1 for s in o["senses"] if not set(s.get("tags") or []) & OBSCURE)
+
+
+def order_origins(origs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The word most people mean comes first.
+
+    Wiktionary usually lists that one first, so the listed order stands unless a later one is used
+    far more, or the first has only dead meanings. An origin made from another one of the same
+    spelling ("from the noun") never leads.
+    """
+    def rank(o: dict[str, Any]) -> float:
+        score = max(o["score"], 1.0)
+        if not living(o):
+            score *= 0.1
+        if re.match(r"(?:[^.;,]{0,60}, )*from the (?:noun|verb|adjective|adverb)\b", o["text"], re.I):
+            score *= 0.4
+        return score / (1.0 if o["order"] == 0 else 2.2)
+
+    return sorted(origs, key=lambda o: (-rank(o), o["order"]))
+
+
 def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: Path | None) -> None:
     curated = curated_words()
     common = {w for w in (SCRIPT_DIR / "common_words.txt").read_text(encoding="utf-8").split() if w}
@@ -368,7 +391,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
 
             if not capital:
                 for s in raw.get("senses") or []:
-                    kind = form_kind(s)
+                    kind = form_kind(s, pos_raw)
                     if kind:
                         for t in (s.get("form_of") or s.get("alt_of") or [])[:1]:
                             target = (t.get("word") or "").strip()
@@ -379,7 +402,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
             if not senses:
                 continue
             ipa, audio = extract_ipa_and_audio(raw.get("sounds") or [])
-            note = clip_note(clean_etymology_prose(raw.get("etymology_text") or ""))
+            note = clip_note(strip_tree(clean_etymology_prose(raw.get("etymology_text") or "")))
             num = raw.get("etymology_number")
             sig = f"{word}:{num}" if num is not None else f"{word}:{note[:120]}"
             names = lambda key, n: [w for x in (raw.get(key) or [])[:n] if WORD_RE.match(w := (x.get("word") or "").strip().lower())]
@@ -389,7 +412,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
             e = entries.setdefault(wid, {"origs": {}})
             o = e["origs"].setdefault(sig, {
                 "word": word, "text": "", "senses": [], "pos": [], "ipa": {}, "audio": {}, "derived": [], "related": [],
-                "score": -4.0 * len(e["origs"]) - (40.0 if capital else 0.0), "count": 0, "dates": [],
+                "order": len(e["origs"]), "score": -40.0 if capital else 0.0, "count": 0, "dates": [], "by_pos": {},
             })
             if len(note) > len(o["text"]):
                 o["text"] = note
@@ -404,21 +427,27 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
                     o[slot].setdefault(k, v)
             for key, n in (("derived", 16), ("related", 12)):
                 o[key] += [w for w in names(key, n) if w not in o[key]]
-            # The main origin is the one with the most living meanings. Translations are a good sign
-            # of an everyday word, since editors translate the common sense first.
-            o["score"] += (
+            # How much a part of speech is used: its living meanings, and its translations, since
+            # editors translate the common sense first.
+            weight = (
                 12.0 * len(modern) + 2.0 * len(faded) + 4.0 * sum(1 for s in senses if s.get("examples"))
                 + (4.0 if pos_raw in ("noun", "verb", "adj") else 1.0) + min(len(raw.get("translations") or []), 60) * 0.6
             )
+            o["score"] += weight
+            o["by_pos"][pos_label] = o["by_pos"].get(pos_label, 0.0) + weight
     print(f"[ETL] {len(entries):,} words read", flush=True)
 
     words: dict[str, dict[str, Any]] = {}
     scores: dict[str, float] = {}
     for wid, e in entries.items():
-        origs = sorted(e["origs"].values(), key=lambda o: -o["score"])
+        origs = order_origins(list(e["origs"].values()))
+        for o in origs:
+            # The most used part of speech first; a word already in the app keeps the one it had.
+            had = old.get(wid, {}).get("primaryPos")
+            o["pos"].sort(key=lambda p: (p != had, -o["by_pos"][p]))
+            o["senses"].sort(key=lambda s: (bool(set(s.get("tags") or []) & OBSCURE), o["pos"].index(s["pos"])))
         top = origs[0]
         senses = [dict(s) for s in top["senses"]]
-        senses.sort(key=lambda s: bool(set(s.get("tags") or []) & OBSCURE))
         senses = senses[:6]
         others = []
         for o in origs[1:5]:
@@ -458,7 +487,23 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
         scores[wid] = score
 
     always = {w for w in curated | set(old) | common | {c.lower() for c in CAPITALISED} if w in words}
-    ranked = sorted((w for w in words if w not in always), key=lambda w: (-scores[w], w))
+
+    def as_form(wid: str) -> tuple[str, str] | None:
+        """The word this spelling is mostly a form of: "feet" is the plural of foot before it is anything else."""
+        ranked = sorted(((n, scores.get(t, 0), t, k) for (t, k), n in forms.get(wid, {}).items() if t in words), reverse=True)
+        return (ranked[0][2], ranked[0][3]) if ranked else None
+
+    # A new word that is mostly a form or a spelling of another gets no page of its own; it leads there.
+    keep = curated | set(old) | {c.lower() for c in CAPITALISED}
+    only_forms = set()
+    for wid in words:
+        if wid in keep or not (f := as_form(wid)) or f[0] not in always:
+            continue
+        if f[1] in ("past", "plural", "comparison", "misspelling") or scores[f[0]] > scores[wid]:
+            only_forms.add(wid)
+    always -= only_forms
+    print(f"[ETL] {len(only_forms):,} spellings lead to another word instead of having a page", flush=True)
+    ranked = sorted((w for w in words if w not in always and w not in only_forms), key=lambda w: (-scores[w], w))
     selected = always | set(ranked[: max(0, max_words - len(always))])
     gone = sorted(set(old) - set(words))
     print(f"[ETL] {len(selected):,} words chosen: {len(always):,} fixed, the rest by richness. {len(gone)} kept from the old data", flush=True)
@@ -470,6 +515,8 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
             d = words[wid]
             derived, related = d.pop("_rel")
             n = d.pop("_n")
+            if (f := as_form(wid)) and f[0] in selected and f[1] != "misspelling":
+                d["formOf"] = list(f)
             d["tier"] = 1 if n >= 5 and len(wid) <= 9 else 2 if n >= 2 or (d.get("audio") or {}).get("us") or wid in curated else 3
             if ws := [w for w in related if w in selected and w != wid][:10]:
                 d["related"] = ws
@@ -485,7 +532,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
     # Other spellings and irregular forms. Regular endings are left out: the app works those out itself.
     out_forms: dict[str, list[str]] = {}
     for form, targets in sorted(forms.items()):
-        if form in selected or "'" in form:
+        if form in selected or ("'" in form and form not in common):
             continue
         ranked_t = sorted(((n, scores.get(t, 0), t, k) for (t, k), n in targets.items() if t in selected), reverse=True)
         if not ranked_t:

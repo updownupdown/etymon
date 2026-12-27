@@ -517,6 +517,8 @@ def derive_words(words: dict[str, dict[str, Any]], separated: bool) -> None:
     for wid, d in words.items():
         for k in ORIGIN_FIELDS + ("morphemes",):
             d.pop(k, None)
+        for o in [d, *(d.get("others") or [])]:
+            o["etymologyText"] = strip_tree(o.get("etymologyText") or "")
         d.update(read_origin(d.get("etymologyText") or "", wid))
         for o in d.get("others") or []:
             for k in ORIGIN_FIELDS:

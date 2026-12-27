@@ -156,6 +156,7 @@ export const OriginLineage: React.FC<OriginLineageProps> = ({
         return (
           <li key={`${step.lang}-${step.form}-${i}`} className={`lineage-item ${isRootStep ? 'root-step' : ''}`}>
             <span className="lineage-dot">{compound ? '•' : i + 1}</span>
+            {step.uncertain && <span className="origin-maybe" style={{ marginRight: '0.4rem' }}>possibly</span>}
             <RootToken
               form={step.form}
               lang={step.lang}

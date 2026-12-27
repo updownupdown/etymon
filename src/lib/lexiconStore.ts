@@ -215,6 +215,26 @@ export interface CognatesData {
   byWord: Record<string, CognateTuple[]>;
 }
 
+export type FormKind = 'past' | 'plural' | 'comparison' | 'form' | 'spelling' | 'misspelling';
+
+let formsPromise: Promise<Record<string, [string, FormKind]>> | null = null;
+
+/** Other forms and spellings that lead to a word page: { "children": ["child", "plural"] }. */
+export function loadForms(): Promise<Record<string, [string, FormKind]>> {
+  if (!formsPromise) {
+    formsPromise = fetch(dataUrl('forms.json'))
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return Object.assign(Object.create(null), await res.json());
+      })
+      .catch(() => {
+        formsPromise = null;
+        return Object.create(null);
+      });
+  }
+  return formsPromise;
+}
+
 let attestationsPromise: Promise<Record<string, string>> | null = null;
 let cognatesPromise: Promise<CognatesData> | null = null;
 
@@ -256,8 +276,8 @@ import type { DoubletPair } from './doubletsData';
 import { hydrateNuanceGroups, type NuanceGroup } from './nuancePairs';
 import { hydrateLiteraryQuotes, type CuratedQuote } from './literaryQuotes';
 
-/** Compact tuple: [literalPhrase, modernSense] */
-export type WordFormulaTuple = [string, string];
+/** Compact tuple: [literal meaning, today's meaning, the older form it translates] */
+export type WordFormulaTuple = [string, string, string?];
 
 let formulasPromise: Promise<Record<string, WordFormulaTuple>> | null = null;
 let doubletsPromise: Promise<DoubletPair[]> | null = null;
@@ -495,7 +515,7 @@ export async function downloadFullOfflinePack(
   // Also cache Tier B enrichment files so offline dossiers & games include attestations, cognates, formulas, doublets, nuances, quotes & UK IPA
   if (coreCacheStore) {
     await Promise.all(
-      ['attestations.json', 'cognates.json', 'formulas.json', 'doublets.json', 'nuances.json', 'quotes.json', 'ipa_uk.json'].map(async (fname) => {
+      ['forms.json', 'attestations.json', 'cognates.json', 'formulas.json', 'doublets.json', 'nuances.json', 'quotes.json', 'ipa_uk.json'].map(async (fname) => {
         const url = dataUrl(fname);
         try {
           const res = await fetch(url);

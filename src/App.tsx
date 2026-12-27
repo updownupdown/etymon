@@ -1,6 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  AudioLines,
   BookOpen,
   Gamepad2,
   GitBranch,
@@ -99,6 +98,14 @@ function pushHash(hash: string): void {
   }
 }
 
+function safeDecode(part: string): string {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+}
+
 function customSetToTrack(s: CustomSet): CuratedTrack {
   return {
     id: `custom:${s.id}`,
@@ -176,8 +183,9 @@ export function App() {
       const sets = setsSnapshot ?? customSets;
 
       if (hash.startsWith('word/')) {
-        const wid = decodeURIComponent(hash.slice(5)).toLowerCase();
-        if (c.indexMap.has(wid) || !c.isFullLoaded) {
+        // The word page finds other forms ("cajoled") itself, and says so when a word has no page.
+        const wid = safeDecode(hash.slice(5)).trim().toLowerCase();
+        if (wid) {
           setActiveWordId(wid);
           setTab('word');
           return;
@@ -866,9 +874,9 @@ export function App() {
                   ? 'IPA'
                   : 'Word';
 
-  // 5-Tab Navigation: Roots · Practice · Sets · Games · IPA (no number badge on Practice!)
+  // Main tabs. The IPA guide opens from a word's sound breakdown.
   const navItems: {
-    id: 'roots' | 'practice' | 'sets' | 'games' | 'ipa';
+    id: 'roots' | 'practice' | 'sets' | 'games';
     label: string;
     icon: React.ComponentType<{ size?: number }>;
     accentColor: string;
@@ -877,7 +885,6 @@ export function App() {
     { id: 'practice', label: 'Practice', icon: GraduationCap, accentColor: 'var(--accent)' },
     { id: 'sets', label: 'Sets', icon: Layers, accentColor: 'var(--set-accent)' },
     { id: 'games', label: 'Games', icon: Gamepad2, accentColor: 'var(--accent)' },
-    { id: 'ipa', label: 'IPA', icon: AudioLines, accentColor: 'var(--ipa-accent)' },
   ];
 
   return (
@@ -894,7 +901,7 @@ export function App() {
             onGoHome={() => switchTab('home')}
           />
 
-          {/* Desktop 5-Tab Primary Nav: Roots · Practice · Sets · Games · IPA */}
+          {/* Desktop nav: Roots · Practice · Sets · Games */}
           <nav className="desktop-nav" aria-label="Main navigation">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -971,6 +978,7 @@ export function App() {
               onCreateCustomSet={handleCreateCustomSet}
               onSurpriseMe={handleSurpriseMe}
               onJumpToIpaLab={handleJumpToIpaLab}
+              onOpenSearch={() => setActiveModal('search')}
             />
           )}
           {tab === 'sets' && (
@@ -1056,7 +1064,7 @@ export function App() {
         </Suspense>
       </main>
 
-      {/* Mobile PWA 5-Tab Bottom Navigation: Roots · Practice · Sets · Games · IPA */}
+      {/* Bottom navigation: Roots · Practice · Sets · Games */}
       <nav className="mobile-nav" aria-label="Mobile navigation">
         <div className="mobile-nav-grid">
           {navItems.map((item) => {

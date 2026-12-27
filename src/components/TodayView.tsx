@@ -12,9 +12,9 @@ import type { WordDossier } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { getDailyWordId, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
 import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
-import { GAMES_CATALOG, type GameId } from '../lib/gamesCatalog';
+import { GAMES_CATALOG, PLAYABLE_GAMES, type GameId } from '../lib/gamesCatalog';
 import type { GameStageStatus } from '../lib/gameControls';
-import { ColoredWord, preloadMorphemesForDossier, WordAnatomy } from './WordAnatomy';
+import { ColoredWord, WordAnatomy } from './WordAnatomy';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
 import { LoadingSpinner } from './LoadingSpinner';
 
@@ -43,7 +43,9 @@ const LiteralMatchGame = lazy(() =>
   import('./LiteralMatchGame').then((m) => ({ default: m.LiteralMatchGame }))
 );
 
-const HOME_PROMO_GAMES: GameId[] = ['kinship', 'forge', 'cognates', 'doublets', 'century', 'ipa', 'registers', 'literal'];
+const HOME_PROMO_GAMES: GameId[] = (['kinship', 'forge', 'cognates', 'doublets', 'century', 'ipa', 'registers', 'literal'] as GameId[]).filter(
+  (id) => PLAYABLE_GAMES.some((g) => g.id === id)
+);
 
 interface TodayViewProps {
   core: LexiconCore;
@@ -100,8 +102,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
     let cancelled = false;
     const activeCore = coreRef.current;
     loadWordDossier(activeCore, dailyWordId)
-      .then(async (res) => {
-        if (res) await preloadMorphemesForDossier(res, activeCore);
+      .then((res) => {
         if (!cancelled) setDailyDossier(res);
       })
       .catch(() => {});
@@ -243,13 +244,14 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.75rem' }}>
                   <div>
                     <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', marginBottom: '0.18rem' }}>
-                      <em>{dailyDossier.primaryPos}</em> · {dailyDossier.origin}
+                      <em>{dailyDossier.primaryPos}</em>
+                      {dailyDossier.origin !== 'Other' && <> · {dailyDossier.origin}</>}
                     </div>
                     <button
                       onClick={() => onSelectWord(dailyDossier.id)}
                       style={{ textAlign: 'left', padding: 0 }}
                     >
-                      <ColoredWord dossier={dailyDossier} core={core} style={{ fontSize: '2.35rem' }} />
+                      <ColoredWord dossier={dailyDossier} style={{ fontSize: '2.35rem' }} />
                     </button>
                   </div>
                   <KnowledgeBadge
@@ -281,7 +283,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   {dailyDossier.senses[0]?.gloss}
                 </p>
 
-                <WordAnatomy dossier={dailyDossier} core={core} compact />
+                <WordAnatomy origin={dailyDossier} core={core} compact />
               </div>
             ) : (
               <LoadingSpinner size={28} minHeight="140px" label="Loading word of the day" />

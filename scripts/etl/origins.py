@@ -139,6 +139,12 @@ def strip_tree(text: str) -> str:
     if 0 < at < 400 and not re.search(r"\b[Ff]rom (?:%s)" % "Middle|Old|Latin|French|Proto", t[:at]):
         said = re.match(r"(?:The |Partly |Probably |Perhaps |Possibly )?(?:[Ff]rom|[Bb]orrowed|[Ii]nherited|[Dd]erived|[Ll]earned|[Bb]lend|[Cc]lipping|[Cc]oined|\w+ is )\b", t)
         t = t[:at].strip() if said else t[at:]  # the picture follows the text, or its caption came first
+    # Some pictures come without their caption: "Ancient Greek Xder. Latin Ybor. English z From ...".
+    bare = re.sub(r"^\*?\s*(?:PIE word (?:\*\S+(?:\s*\([^)]*\))?\s*)+)?", "", t)
+    if not bare.startswith("Etymology tree") and match_language(bare, 0) and re.search(
+        r"(?<=[^\s.,;])(?:der|bor|lbor|slbor|ubor|inh|clip|ellip|cal|calq|blend|bf|sl|abbr)\.\??\s|\bEnglish \S+(?: \S+)? (?:From|Inherited|Borrowed|Learned|Blend) ", bare[:1500]
+    ):
+        t = "Etymology tree " + bare
     if t.startswith("Etymology tree"):
         # The picture ends where the first full sentence starts.
         m = re.search(
@@ -541,8 +547,14 @@ class _Reader:
             if affix or len(form) > 48 or "⟧" in form:
                 out["stop"] = "affix"
                 return pos
+            if form.lower() in _WORD_CLASSES and re.search(r"\b(?:the|an?|its|this|that|same)\s+(?:[^\s,;.]+\s+){0,3}$", flat[max(0, s - 60) : s]):
+                out["stop"] = "aside"  # "from the noun", "nominal use of the adjective"
+                return pos
             info, e = self.brackets(e, end, form)
             e = self.variants(e, end, info)
+            if re.compile(r"\s*(?:\+|,?\s*(?:an?\s+|the\s+)?(?:\w+\s+){0,2}(?:form|variant|allomorph|stem)\s+of\s+[^,.;+]{1,40},?\s*\+)").match(flat, e, end):
+                out["stop"] = "compound"  # one half of a compound whose other half couldn't be read
+                return pos
             step: dict[str, Any] = {
                 "lang": lang_code(names[0]) if names else (steps[-1]["lang"] if steps else "en"),
                 "langName": label,
@@ -670,6 +682,7 @@ class _Reader:
 
 
 _NEVER_FORM = {"origin", "origins", "source", "sources", "speakers", "etc", "word", "words", "root", "roots", "dialect", "dialects", "language", "languages", "etymology", "from", "via", "and", "or", "of", "of", "ultimately", "itself", "unknown", "uncertain", "possibly", "perhaps", "probably"} - {"language"}
+_WORD_CLASSES = {"noun", "verb", "adjective", "adverb", "name", "surname", "term", "word", "phrase", "participle", "plural", "singular", "stem", "root", "form", "sense", "infinitive", "expression", "compound"}
 _SIDE_BY_SIDE = {"Anglo-Norman", "Old French", "Middle French", "Old Northern French", "Norman", "Norwegian Bokmål", "Norwegian Nynorsk"}
 _ASIDES = {"ultimately", "itself", "possibly", "perhaps", "probably", "originally", "likely", "eventually", "respectively", "also", "etc", "maybe", "apparently", "presumably", "however", "though", "thus", "hence", "whence", "cognate", "compare", "akin", "therefore", "borrowed", "inherited", "derived"}
 FAMILIES_LOW = {f.lower() for f in FAMILIES}
@@ -733,6 +746,8 @@ def parse_note(text: str) -> dict[str, Any]:
             if p:
                 break
             f = rd.form(re.compile(r"\s*").match(flat, at).end(), body_end, True)
+            if f and f[0].lower() in _WORD_CLASSES and re.search(r"\bthe\s+(?:\w+\s+)?$", flat[:f[1]]):
+                f = None  # "back-formation from the plural"
             if f and not f[0].startswith("-") and not f[0].endswith("-") and re.match(r"\s*(?:$|[,;.⟦]|(?:from|and|in|by|with|which|used|due|under|after|influenced|via)\b)", flat[f[2] : body_end]):
                 info, e2 = rd.brackets(f[2], body_end, f[0])
                 step = {
@@ -810,7 +825,8 @@ def note_doubt(text: str) -> bool:
     cut = _TAIL_RX.search(bare)
     head = bare[: cut.start()] if cut and cut.start() > 12 else bare
     rest = bare[len(head):]
-    if DOUBT_RX.search(re.sub(r"\bcould\b|\bmight\b(?=\s+be\s+used)", " ", head)):
+    head = re.sub(r"\bcould\b|\bmight\b(?=\s+be\s+used)|\bmay\b(?!\s+(?:\w+ly\s+)?(?:be|have|come|derive|represent|also be|also have|reflect|originate|go back|stem))", " ", head)
+    if DOUBT_RX.search(head):
         return True
     return bool(re.search(r"\b(?:origin|etymology|ultimately|further|derivation)\b[^.]{0,60}\b(?:uncertain|unknown|obscure|disputed|unclear|debated)\b|\b(?:uncertain|unknown|obscure|disputed|unclear)\s+(?:origin|etymology)\b", rest))
 

@@ -7,40 +7,6 @@ function stripTieBars(s: string): string {
   return s.replace(/[\u0361\u035c]/g, '');
 }
 
-/**
- * Computes prefix/middle/suffix diff spans between normalized US and UK IPA transcriptions
- * using phoneme tokens so only genuinely diverging sounds (e.g. /oʊ/ vs /əʊ/) are highlighted.
- */
-function computeIpaDiff(
-  usRaw: string,
-  ukRaw: string
-): { usParts: { text: string; diff: boolean }[]; ukParts: { text: string; diff: boolean }[] } | null {
-  const usClean = stripTieBars(usRaw).trim();
-  const ukClean = stripTieBars(ukRaw).trim();
-  if (!usClean || !ukClean || usClean === ukClean) return null;
-
-  const a = tokenizeIpa(usClean.replace(/^[/[]|[/\]]$/g, '')).map((t) => t.text);
-  const b = tokenizeIpa(ukClean.replace(/^[/[]|[/\]]$/g, '')).map((t) => t.text);
-  let p = 0;
-  while (p < a.length && p < b.length && a[p] === b[p]) p++;
-  let sA = a.length;
-  let sB = b.length;
-  while (sA > p && sB > p && a[sA - 1] === b[sB - 1]) {
-    sA--;
-    sB--;
-  }
-  if (p === a.length && p === b.length) return null;
-
-  const pack = (arr: string[], start: number, end: number) => {
-    const out: { text: string; diff: boolean }[] = [];
-    if (start > 0) out.push({ text: arr.slice(0, start).join(''), diff: false });
-    if (end > start) out.push({ text: arr.slice(start, end).join(''), diff: true });
-    if (end < arr.length) out.push({ text: arr.slice(end).join(''), diff: false });
-    return out;
-  };
-  return { usParts: pack(a, p, sA), ukParts: pack(b, p, sB) };
-}
-
 interface IpaStudioProps {
   dossier: WordDossier;
   defaultAccent: 'us' | 'uk';
@@ -70,12 +36,8 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
   }, [dossier.id, defaultAccent, hasUs, hasUk]);
 
   const rawIpa = accent === 'uk' ? dossier.ipa.uk || dossier.ipa.us : dossier.ipa.us || dossier.ipa.uk;
-  // Defense-in-depth strip of combining tie-bars (U+0361 / U+035C) that render as tofu on some mobile fonts
+  // Strip of combining tie-bars (U+0361 / U+035C) that render as tofu on some mobile fonts
   const activeIpa = rawIpa ? stripTieBars(rawIpa) : undefined;
-  const ipaDiff = useMemo(
-    () => (dossier.ipa.us && dossier.ipa.uk ? computeIpaDiff(dossier.ipa.us, dossier.ipa.uk) : null),
-    [dossier.ipa.us, dossier.ipa.uk]
-  );
   const exactAudio = accent === 'uk' ? dossier.audio?.uk : dossier.audio?.us;
   const fallbackAccent: 'us' | 'uk' = accent === 'uk' ? 'us' : 'uk';
   const fallbackHumanAudio = accent === 'uk' ? dossier.audio?.us : dossier.audio?.uk;
@@ -124,30 +86,6 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
   const speakerTitle = usingCrossAccentHuman
     ? `Listen (${fallbackAccent.toUpperCase()} human recording)`
     : `Listen (${accent.toUpperCase()})`;
-
-  const renderDiffParts = (parts: { text: string; diff: boolean }[]) => (
-    <>
-      /
-      {parts.map((seg, i) =>
-        seg.diff ? (
-          <span
-            key={i}
-            style={{
-              background: 'color-mix(in srgb, var(--ipa-accent) 18%, transparent)',
-              color: 'var(--ipa-accent)',
-              borderRadius: '4px',
-              padding: '0 2px',
-            }}
-          >
-            {seg.text}
-          </span>
-        ) : (
-          <React.Fragment key={i}>{seg.text}</React.Fragment>
-        )
-      )}
-      /
-    </>
-  );
 
   return (
     <div className="ipa-studio">
@@ -242,33 +180,6 @@ export const IpaStudio: React.FC<IpaStudioProps> = ({
           )}
         </div>
       </div>
-
-      {/* Compact US vs. UK Diff Strip (only shown when both exist and genuinely diverge) */}
-      {ipaDiff && (
-        <div
-          style={{
-            marginTop: '0.5rem',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.45rem 0.9rem',
-            flexWrap: 'wrap',
-            fontSize: '0.84rem',
-            color: 'var(--ink-muted)',
-          }}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.05em' }}>
-              {accent === 'us' ? 'UK' : 'US'}
-            </span>
-            <span className="mono-ipa" style={{ fontSize: '0.96rem', fontWeight: 500, color: 'var(--ink-secondary)' }}>
-              {renderDiffParts(accent === 'us' ? ipaDiff.ukParts : ipaDiff.usParts)}
-            </span>
-          </span>
-          <span style={{ fontSize: '0.76rem', opacity: 0.78 }}>
-            (diff highlighted)
-          </span>
-        </div>
-      )}
 
       {/* Expandable Sound-by-Sound Breakdown Drawer */}
       {expanded && clickablePhonemes.length > 0 && (
