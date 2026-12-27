@@ -36,7 +36,7 @@ ROUTES = [
     ("#today", "Home / Today"),
     ("#word/perspicacious", "Word: perspicacious"),
     ("#word/verisimilitude", "Word: verisimilitude"),
-    ("#word/facially", "Word: facially"),
+    ("#word/captain", "Word: facially"),
     ("#word/satisfying", "Word: satisfying"),
     ("#word/cavalier", "Word: cavalier"),
     ("#word/specious", "Word: specious"),
@@ -158,7 +158,7 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         failures.append(f"[mobile-360] First stage of the origin line is below the first screen: {first}")
 
     # 2b. Word family: the chevron is easy to tap and opens the row in place
-    page.goto(f"{base_url}#word/facially", wait_until="networkidle")
+    page.goto(f"{base_url}#word/captain", wait_until="networkidle")
     page.wait_for_selector(".family-card", timeout=10000)
     page.wait_for_timeout(350)
     chev = page.locator(".family-card button.touch-icon-btn").first
@@ -173,7 +173,7 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         page.wait_for_timeout(250)
         if page.locator(".family-card .pill-rail-expanded button.chip").count() == 0:
             failures.append("[mobile-360] Word family row did not open")
-    check_no_overflow(page, "Word: facially (family open)", "mobile-360", failures)
+    check_no_overflow(page, "Word: captain (family open)", "mobile-360", failures)
 
     # 2c. A form of a word leads to that word, and a word without a page offers near ones
     page.goto(f"{base_url}#word/cajoled", wait_until="networkidle")
@@ -184,7 +184,7 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
     page.wait_for_timeout(700)
     if page.locator(".missing-word button", has_text="perspicacious").count() == 0:
         failures.append("[mobile-360] No near word offered for a misspelled address")
-    page.goto(f"{base_url}#word/facially", wait_until="networkidle")
+    page.goto(f"{base_url}#word/captain", wait_until="networkidle")
     page.wait_for_timeout(350)
 
     # 3. Verify IPA studio expand chevron is touch-friendly (>=36px hit target, >=21px icon) & no overflow when expanded
