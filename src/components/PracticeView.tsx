@@ -31,7 +31,8 @@ import type { DoubletPair } from '../lib/doubletsData';
 import { isRecordDue, Rating, type Grade } from '../lib/userDb';
 import { playWordPronunciation } from '../lib/ipaData';
 import { buildClozeTargetRegex, pickBestClozeQuote, pickBestQuote } from '../lib/literaryQuotes';
-import { ColoredWord, HighlightedQuote, preloadMorphemesForDossier, WordAnatomy } from './WordAnatomy';
+import { ColoredWord, HighlightedQuote, WordAnatomy } from './WordAnatomy';
+import { oldestSureStep } from '../lib/origin';
 import { OriginLineage, RootToken, sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { getOriginVisualStyle } from './OriginBadge';
 import { useHorizontalSwipe } from '../lib/useSwipe';
@@ -80,7 +81,7 @@ function choosePromptKind(
   hasDoublet: boolean,
   hasLiteral: boolean
 ): PromptKind {
-  const hasRoot = dossier.lineage.length > 0 && Boolean(dossier.lineage[0].form);
+  const hasRoot = Boolean(oldestSureStep(dossier));
   const hasIpa = Boolean(dossier.ipa.us || dossier.ipa.uk);
   const clozeQuote = pickBestClozeQuote(dossier.word, dossier.senses);
   const hasCloze = Boolean(clozeQuote && buildClozeSegments(clozeQuote.text, dossier.word));
@@ -390,7 +391,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setLoadError(null);
     loadWordDossier(activeCore, currentWordId)
       .then(async (d) => {
-        if (d) await preloadMorphemesForDossier(d, activeCore);
         if (cancelled) return;
         if (!d) {
           setActiveDossier(null);
@@ -675,6 +675,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         : pickBestQuote(activeDossier.word, activeDossier.senses[0]?.examples?.[0], activeDossier.senses)
       : null;
 
+  /** Only a stage the note is sure of may be asked about. */
+  const rootStep = cardReady && activeDossier ? oldestSureStep(activeDossier) : null;
+
   const RevealIcon =
     promptKind === 'meaning' || promptKind === 'cloze'
       ? BookOpen
@@ -872,7 +875,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             {promptKind === 'meaning' && (
               <>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <ColoredWord dossier={activeDossier} core={core} style={{ fontSize: 'clamp(2.4rem, 5.5vw, 3.25rem)' }} />
+                  <ColoredWord dossier={activeDossier} style={{ fontSize: 'clamp(2.4rem, 5.5vw, 3.25rem)' }} />
                   {revealed && (
                     <button
                       className="bare-icon-btn"
@@ -923,23 +926,23 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   {activeDossier.senses[0]?.gloss}
                 </div>
 
-                {activeDossier.lineage[0] && (
+                {rootStep && (
                   <div
                     style={{
                       padding: '0.5rem 1rem',
                       borderRadius: 'var(--radius-md)',
-                      background: getOriginVisualStyle(activeDossier.lineage[0].lang, activeDossier.lineage[0].langName).bg,
+                      background: getOriginVisualStyle(rootStep.lang, rootStep.langName).bg,
                       marginTop: '0.15rem',
                     }}
                   >
                     <RootToken
-                      form={activeDossier.lineage[0].form}
-                      lang={activeDossier.lineage[0].lang}
+                      form={rootStep.form}
+                      lang={rootStep.lang}
                       meaning={
-                        activeDossier.lineage[0].meaning ||
+                        rootStep.meaning ||
                         (primaryRoot?.meaning && !/\broot$/i.test(primaryRoot.meaning) ? primaryRoot.meaning : undefined)
                       }
-                      langName={activeDossier.lineage[0].langName}
+                      langName={rootStep.langName}
                       size="lg"
                     />
                   </div>
@@ -1012,9 +1015,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   <span style={{ fontSize: '0.86rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
                     {activeDossier.primaryPos}
                   </span>
-                  {activeDossier.lineage[0] && (() => {
+                  {rootStep && (() => {
                     const rawMeaning =
-                      activeDossier.lineage[0].meaning ||
+                      rootStep.meaning ||
                       (primaryRoot?.meaning && !/\broot$/i.test(primaryRoot.meaning) ? primaryRoot.meaning : '');
                     const cleanMeaning = rawMeaning && !/\broot$/i.test(rawMeaning) ? rawMeaning : '';
                     return (
@@ -1023,11 +1026,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         <span
                           style={{
                             fontSize: '0.86rem',
-                            color: getOriginVisualStyle(activeDossier.lineage[0].lang, activeDossier.lineage[0].langName).color,
+                            color: getOriginVisualStyle(rootStep.lang, rootStep.langName).color,
                             fontWeight: 500,
                           }}
                         >
-                          root <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 500 }}>{sanitizeHistoricalForm(activeDossier.lineage[0].form)}</span>
+                          root <span className="word-specimen" style={{ fontStyle: 'italic', fontWeight: 500 }}>{sanitizeHistoricalForm(rootStep.form)}</span>
                           {cleanMeaning ? ` “${cleanMeaning}”` : ''}
                         </span>
                       </>
@@ -1156,7 +1159,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               {promptKind !== 'meaning' && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
-                    <ColoredWord dossier={activeDossier} core={core} style={{ fontSize: '2.15rem' }} />
+                    <ColoredWord dossier={activeDossier} style={{ fontSize: '2.15rem' }} />
                     <button
                       className="bare-icon-btn"
                       onClick={() => onSelectWord(activeDossier.id)}
@@ -1220,7 +1223,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 />
               )}
 
-              <WordAnatomy dossier={activeDossier} core={core} compact />
+              <WordAnatomy origin={activeDossier} core={core} compact />
 
               {promptKind === 'meaning' && activeFormula && (
                 <div style={{ fontSize: '0.92rem', lineHeight: 1.5, color: 'var(--ink-secondary)' }}>

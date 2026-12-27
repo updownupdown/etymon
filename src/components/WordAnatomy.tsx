@@ -1,232 +1,105 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import type { WordDossier } from '../types/lexicon';
-import { loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
-import type { MorphemeKind, MorphemePart } from '../lib/morphemes';
+import React, { useMemo } from 'react';
+import type { WordDossier, WordOrigin, WordPart } from '../types/lexicon';
+import type { LexiconCore } from '../lib/lexiconStore';
+import { partKind, splitWord, type PartKind } from '../lib/origin';
+import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 
-type MorphemesMod = typeof import('../lib/morphemes');
-let morphemesModCache: MorphemesMod | null = null;
-let morphemesModPromise: Promise<MorphemesMod> | null = null;
-
-function ensureMorphemesMod(): Promise<MorphemesMod> {
-  if (morphemesModCache) return Promise.resolve(morphemesModCache);
-  if (!morphemesModPromise) {
-    morphemesModPromise = import('../lib/morphemes').then((m) => {
-      morphemesModCache = m;
-      return m;
-    });
-  }
-  return morphemesModPromise;
-}
-
-export function preloadMorphemesEngine(): Promise<MorphemesMod> {
-  return ensureMorphemesMod();
-}
-
-function useMorphemesEngine(): MorphemesMod | null {
-  const [mod, setMod] = useState<MorphemesMod | null>(() => morphemesModCache);
-  useEffect(() => {
-    if (morphemesModCache) {
-      setMod(morphemesModCache);
-      return;
-    }
-    let cancelled = false;
-    ensureMorphemesMod().then((m) => {
-      if (!cancelled) setMod(m);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  return mod;
-}
-
-const baseDossierCache = new Map<string, WordDossier | null>();
-
-export async function preloadMorphemesForDossier(
-  dossier: WordDossier | null,
-  core?: LexiconCore
-): Promise<WordDossier | null> {
-  const mod = await ensureMorphemesMod();
-  if (!dossier || !core) return null;
-  const baseWord = mod.extractEnglishBaseWord(dossier);
-  if (!baseWord || !core.indexMap.has(baseWord)) return null;
-  if (baseDossierCache.has(baseWord)) {
-    return baseDossierCache.get(baseWord) ?? null;
-  }
-  try {
-    const bd = await loadWordDossier(core, baseWord);
-    baseDossierCache.set(baseWord, bd);
-    return bd;
-  } catch {
-    return null;
-  }
-}
-
-function useResolvedBaseDossier(dossier: WordDossier, core: LexiconCore | undefined, mod: MorphemesMod | null): WordDossier | null {
-  const baseWord = useMemo(() => (mod ? mod.extractEnglishBaseWord(dossier) : null), [mod, dossier]);
-  const [baseDossier, setBaseDossier] = useState<WordDossier | null>(() => {
-    if (!baseWord) return null;
-    return baseDossierCache.has(baseWord) ? baseDossierCache.get(baseWord) ?? null : null;
-  });
-
-  useEffect(() => {
-    if (!baseWord || !core || !core.indexMap.has(baseWord)) {
-      setBaseDossier(null);
-      return;
-    }
-    if (baseDossierCache.has(baseWord)) {
-      setBaseDossier(baseDossierCache.get(baseWord) ?? null);
-      return;
-    }
-    let cancelled = false;
-    loadWordDossier(core, baseWord)
-      .then((res) => {
-        baseDossierCache.set(baseWord, res);
-        if (!cancelled) setBaseDossier(res);
-      })
-      .catch(() => {
-        if (!cancelled) setBaseDossier(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [baseWord, core]);
-
-  return baseDossier;
-}
-
-const KIND_STYLE: Record<MorphemeKind, { label: string; bg: string; color: string }> = {
-  prefix: { label: 'PREFIX', bg: 'var(--morph-prefix-bg)', color: 'var(--morph-prefix-ink)' },
-  root: { label: 'ROOT', bg: 'var(--morph-root-bg)', color: 'var(--morph-root-ink)' },
-  suffix: { label: 'SUFFIX', bg: 'var(--morph-suffix-bg)', color: 'var(--morph-suffix-ink)' },
-  connector: { label: 'LINK', bg: 'var(--bg-subtle)', color: 'var(--ink-muted)' },
+const KIND_STYLE: Record<PartKind, { bg: string; color: string }> = {
+  prefix: { bg: 'var(--morph-prefix-bg)', color: 'var(--morph-prefix-ink)' },
+  root: { bg: 'var(--morph-root-bg)', color: 'var(--morph-root-ink)' },
+  suffix: { bg: 'var(--morph-suffix-bg)', color: 'var(--morph-suffix-ink)' },
 };
 
 interface ColoredWordProps {
   dossier: WordDossier;
-  core?: LexiconCore;
   className?: string;
   style?: React.CSSProperties;
 }
 
-/**
- * Renders the main word large and united (no gaps/dashes), with each morpheme
- * subtly color-coded by prefix / root / suffix for effortless structural recognition.
- */
-export const ColoredWord: React.FC<ColoredWordProps> = ({ dossier, core, className = 'display-word', style }) => {
-  const mod = useMorphemesEngine();
-  const baseDossier = useResolvedBaseDossier(dossier, core, mod);
-  const parts: MorphemePart[] | null = useMemo(
-    () => (mod ? mod.analyzeWordMorphemes(dossier, baseDossier) : null),
-    [mod, dossier, baseDossier]
-  );
-
-  if (!parts || parts.length < 2) {
-    return (
-      <span className={className} style={style}>
-        {dossier.word}
-      </span>
-    );
-  }
-
+/** The headword, tinted by its parts when the word's own note names them and they spell the word out. */
+export const ColoredWord: React.FC<ColoredWordProps> = ({ dossier, className = 'display-word', style }) => {
+  const parts = useMemo(() => splitWord(dossier), [dossier]);
   return (
     <span className={className} style={style}>
-      {parts.map((part, idx) => (
-        <span
-          key={`${part.text}-${idx}`}
-          style={{ color: KIND_STYLE[part.kind].color }}
-          title={`${KIND_STYLE[part.kind].label}: ${part.meaning || ''}`}
-        >
-          {part.text}
-        </span>
-      ))}
+      {parts
+        ? parts.map((part, i) => (
+            <span key={i} style={{ color: KIND_STYLE[part.kind].color }}>
+              {part.text}
+            </span>
+          ))
+        : dossier.word}
     </span>
   );
 };
 
 interface WordAnatomyProps {
-  dossier: WordDossier;
+  origin: WordOrigin;
   core?: LexiconCore;
+  /** Only today's parts, without the caption. */
   compact?: boolean;
+  onSelectWord?: (wordId: string) => void;
 }
 
-/**
- * Option 1: Borderless, pale-tinted proportional columns on ONE single row — zero repeated
- * morpheme text (the color-coded headword already shows the segments), with the meaning on top
- * and the PREFIX / ROOT / SUFFIX micro-label neatly aligned at the bottom.
- */
-export const WordAnatomy: React.FC<WordAnatomyProps> = ({ dossier, core, compact = false }) => {
-  const mod = useMorphemesEngine();
-  const baseDossier = useResolvedBaseDossier(dossier, core, mod);
-  const parts: MorphemePart[] | null = useMemo(
-    () => (mod ? mod.analyzeWordMorphemes(dossier, baseDossier) : null),
-    [mod, dossier, baseDossier]
+/** The parts a word was built from, exactly as its origin note gives them. Shows nothing when the note has none. */
+export const WordAnatomy: React.FC<WordAnatomyProps> = ({ origin, core, compact = false, onSelectWord }) => {
+  const { parts, today } = origin;
+  if (!parts) return null;
+  const items: WordPart[] = compact ? today ?? (parts.of ? [] : parts.items) : parts.items;
+  if (items.length < 2) return null;
+
+  const caption = parts.of ? (
+    <>
+      <em className="word-specimen">{sanitizeHistoricalForm(parts.of)}</em> {parts.uncertain ? 'may have been' : 'was'} built from
+    </>
+  ) : parts.kind === 'blend' ? (
+    parts.uncertain ? 'Possibly a blend of' : 'A blend of'
+  ) : parts.kind === 'surface' ? (
+    'Its parts today'
+  ) : parts.uncertain ? (
+    'Possibly built from'
+  ) : (
+    'Built from'
   );
 
-  if (!parts || parts.length < 2) return null;
-  if (!parts.every((p) => p.kind === 'connector' || Boolean(p.meaning))) return null;
-
-  const weights = parts.map((p) => {
-    const meaningLen = p.meaning ? p.meaning.length : 12;
-    const glossWeight = Math.sqrt(Math.max(14, meaningLen));
-    const fragBonus = Math.min(2.2, p.text.length * 0.22);
-    return Number((glossWeight + fragBonus).toFixed(2));
-  });
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'stretch',
-        gap: compact ? '0.42rem' : '0.5rem',
-        width: '100%',
-        minWidth: 0,
-      }}
-    >
-      {parts.map((part, idx) => {
-        const meta = KIND_STYLE[part.kind];
-        return (
-          <div
-            key={`${part.text}-${idx}`}
-            style={{
-              flex: `${weights[idx]} 1 0`,
-              minWidth: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'flex-start',
-              alignItems: 'flex-start',
-              gap: '0.28rem',
-              padding: compact ? '0.52rem 0.65rem' : '0.62rem 0.78rem',
-              borderRadius: 'var(--radius-md)',
-              background: meta.bg,
-            }}
-          >
-            <span
-              style={{
-                fontSize: '0.66rem',
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                color: meta.color,
-                opacity: 0.92,
-                lineHeight: 1,
-              }}
-            >
-              {meta.label}
-            </span>
-            <span
-              style={{
-                fontSize: compact ? '0.9rem' : '1rem',
-                color: 'var(--ink-primary)',
-                lineHeight: 1.32,
-                overflowWrap: 'break-word',
-                width: '100%',
-              }}
-            >
-              {part.meaning || part.text}
-            </span>
-          </div>
-        );
-      })}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: 0 }}>
+      {!compact && <div className="origin-sub">{caption}</div>}
+      <div className="part-row">
+        {items.map((part, i) => {
+          const look = KIND_STYLE[partKind(part.form)];
+          const form = sanitizeHistoricalForm(part.form) || part.translit || part.form;
+          const page = part.lang ? '' : part.form.toLowerCase();
+          const canOpen = Boolean(onSelectWord && page && core?.indexMap.has(page));
+          return (
+            <React.Fragment key={`${part.form}-${i}`}>
+              {i > 0 && (
+                <span className="part-plus" aria-hidden="true">
+                  +
+                </span>
+              )}
+              <div className="part" style={{ background: look.bg }}>
+                {canOpen ? (
+                  <button
+                    type="button"
+                    className="word-specimen part-form origin-form-link"
+                    style={{ color: look.color, padding: 0 }}
+                    onClick={() => onSelectWord!(page)}
+                  >
+                    {form}
+                  </button>
+                ) : (
+                  <span className="word-specimen part-form" style={{ color: look.color, fontStyle: part.lang ? 'italic' : 'normal' }}>
+                    {form}
+                    {part.translit && part.translit !== form && <span className="origin-translit"> {part.translit}</span>}
+                  </span>
+                )}
+                {part.meaning && <span className="part-gloss">{part.meaning}</span>}
+                {part.lang && !compact && <span className="origin-sub" style={{ fontSize: '0.74rem' }}>{part.lang}</span>}
+              </div>
+            </React.Fragment>
+          );
+        })}
+      </div>
     </div>
   );
 };

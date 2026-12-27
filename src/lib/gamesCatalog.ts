@@ -29,6 +29,8 @@ export interface GameMeta {
   accent: string;
   soft: string;
   icon: React.ComponentType<{ size?: number }>;
+  /** Kept out of the lists and off Home; its address shows a short notice instead. */
+  paused?: boolean;
 }
 
 export const GAMES_CATALOG: GameMeta[] = [
@@ -39,6 +41,7 @@ export const GAMES_CATALOG: GameMeta[] = [
     accent: 'var(--root-accent)',
     soft: 'var(--root-soft)',
     icon: Sparkles,
+    paused: true,
   },
   {
     id: 'forge',
@@ -71,6 +74,7 @@ export const GAMES_CATALOG: GameMeta[] = [
     accent: 'var(--set-accent)',
     soft: 'var(--set-soft)',
     icon: Clock,
+    paused: true,
   },
   {
     id: 'doublets',
@@ -105,3 +109,6 @@ export const GAMES_CATALOG: GameMeta[] = [
     icon: AudioLines,
   },
 ];
+
+/** Games on offer. Paused ones stay in the catalog so their addresses still work. */
+export const PLAYABLE_GAMES: GameMeta[] = GAMES_CATALOG.filter((g) => !g.paused);

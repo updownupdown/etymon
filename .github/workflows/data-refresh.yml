@@ -27,11 +27,23 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Compile & enrich lexicon from Kaikki.org Wiktionary dump
+      - name: Fetch the current word data (its words all stay)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          MAX_WORDS="${{ github.event.inputs.max_words || '28000' }}"
-          python3 scripts/etl/build_lexicon.py --mode full --out public/data --max-words "$MAX_WORDS"
+          mkdir -p current
+          gh release download lexicon-latest -p lexicon-bundle.tar.gz -O current/lexicon-bundle.tar.gz
+          tar -xzf current/lexicon-bundle.tar.gz -C current
+
+      - name: Compile & enrich lexicon from Kaikki.org Wiktionary dump
+        env:
+          MAX_WORDS: ${{ github.event.inputs.max_words || '28000' }}
+        run: |
+          python3 scripts/etl/build_lexicon.py --mode full --out public/data --max-words "$MAX_WORDS" --previous current/data
           python3 scripts/etl/build_enrichments.py public/data
+
+      - name: Check every origin against its note (stops here if anything is wrong)
+        run: python3 scripts/etl/check_data.py public/data --previous current/data
 
       - name: Archive compiled lexicon bundle
         run: |
@@ -43,6 +55,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view lexicon-latest >/dev/null 2>&1; then
+            # Keep the data being replaced, so it can be put back.
+            cp current/lexicon-bundle.tar.gz lexicon-bundle-previous.tar.gz
+            gh release upload lexicon-latest lexicon-bundle-previous.tar.gz --clobber
             gh release upload lexicon-latest lexicon-bundle.tar.gz --clobber
           else
             gh release create lexicon-latest lexicon-bundle.tar.gz \

@@ -390,7 +390,7 @@ CURATED_TRACKS = [
     {
         "id": "hidden-everyday-origins",
         "title": "Hidden Everyday Origins",
-        "subtitle": "Ordinary words concealing Roman soldiers, medieval hawks, star-gazers, and ancient salt.",
+        "subtitle": "Everyday words whose older meanings are nothing like today's.",
         "tag": "Stories",
         "wordIds": [
             "salary", "salad", "disaster", "consider", "desire",
@@ -569,7 +569,7 @@ CURATED_TRACKS = [
     {
         "id": "money-trade-commerce",
         "title": "Money, Trade & Commerce",
-        "subtitle": "From Roman salt rations and broken benches to modern markets and finance.",
+        "subtitle": "Where the words of money, trade and finance come from.",
         "tag": "Stories",
         "wordIds": [
             "salary", "pecuniary", "bankrupt", "mortgage", "capital",

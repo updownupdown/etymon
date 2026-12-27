@@ -51,6 +51,11 @@ export function hasClozePrompt(core: LexiconCore, wordId: string): boolean {
   return !core.noClozeSet.has(key);
 }
 
+/** Names of the on-device copies. Raise the number, here and in vite.config.ts, when old copies must not be shown again. */
+const CORE_CACHE = 'etymon-core-data-v2';
+const SHARD_CACHE = 'etymon-lexicon-shards-v2';
+const RETIRED_CACHES = ['etymon-core-data-v1', 'etymon-lexicon-shards-v1'];
+
 const shardCache = new Map<string, Record<string, WordDossier>>();
 const pendingShardFetches = new Map<string, Promise<Record<string, WordDossier>>>();
 
@@ -204,7 +209,38 @@ export async function loadWordDossier(core: LexiconCore, wordId: string): Promis
   }
   if (!entry) return null;
   const shard = await loadShard(entry.shard);
-  return shard[key] || null;
+  if (shard[key]) return shard[key];
+  // The list of words is newer than this device's copy of the shard: fetch the shard again, past that copy.
+  try {
+    const url = dataUrl(`shards/${entry.shard}.json`);
+    const res = await fetch(`${url}?fresh=${encodeURIComponent(core.manifest.builtAt)}`);
+    if (!res.ok) return null;
+    if (typeof caches !== 'undefined') await (await caches.open(SHARD_CACHE)).put(url, res.clone());
+    const fresh = Object.assign(Object.create(null), await res.json()) as Record<string, WordDossier>;
+    shardCache.set(entry.shard, fresh);
+    return fresh[key] || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Removes copies kept by older versions, whose origins were wrong. If the whole offline pack was on
+ * the device, the new one is fetched first, so the app keeps working offline.
+ */
+export async function retireOldCopies(): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  const old = await caches.keys().then((names) => names.filter((n) => RETIRED_CACHES.includes(n)));
+  if (!old.length) return;
+  const core = await loadLexiconCore();
+  const oldShards = old.includes('etymon-lexicon-shards-v1')
+    ? (await (await caches.open('etymon-lexicon-shards-v1')).keys()).length
+    : 0;
+  if (oldShards >= core.manifest.shardCount) {
+    const { succeeded, total } = await downloadFullOfflinePack(core.manifest, () => {});
+    if (succeeded < total) return; // offline or interrupted: try again next time
+  }
+  await Promise.all(old.map((n) => caches.delete(n)));
 }
 
 /** Compact tuple: [langCode, langName, form, optionalGloss] */
@@ -213,6 +249,26 @@ export type CognateTuple = [string, string, string, string?];
 export interface CognatesData {
   byRoot: Record<string, CognateTuple[]>;
   byWord: Record<string, CognateTuple[]>;
+}
+
+export type FormKind = 'past' | 'plural' | 'comparison' | 'form' | 'spelling' | 'misspelling';
+
+let formsPromise: Promise<Record<string, [string, FormKind]>> | null = null;
+
+/** Other forms and spellings that lead to a word page: { "children": ["child", "plural"] }. */
+export function loadForms(): Promise<Record<string, [string, FormKind]>> {
+  if (!formsPromise) {
+    formsPromise = fetch(dataUrl('forms.json'))
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return Object.assign(Object.create(null), await res.json());
+      })
+      .catch(() => {
+        formsPromise = null;
+        return Object.create(null);
+      });
+  }
+  return formsPromise;
 }
 
 let attestationsPromise: Promise<Record<string, string>> | null = null;
@@ -256,8 +312,8 @@ import type { DoubletPair } from './doubletsData';
 import { hydrateNuanceGroups, type NuanceGroup } from './nuancePairs';
 import { hydrateLiteraryQuotes, type CuratedQuote } from './literaryQuotes';
 
-/** Compact tuple: [literalPhrase, modernSense] */
-export type WordFormulaTuple = [string, string];
+/** Compact tuple: [literal meaning, today's meaning, the older form it translates] */
+export type WordFormulaTuple = [string, string, string?];
 
 let formulasPromise: Promise<Record<string, WordFormulaTuple>> | null = null;
 let doubletsPromise: Promise<DoubletPair[]> | null = null;
@@ -489,13 +545,13 @@ export async function downloadFullOfflinePack(
   let succeeded = 0;
   onProgress(0, total);
 
-  const shardCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-lexicon-shards-v1') : null;
-  const coreCacheStore = typeof caches !== 'undefined' ? await caches.open('etymon-core-data-v1') : null;
+  const shardCacheStore = typeof caches !== 'undefined' ? await caches.open(SHARD_CACHE) : null;
+  const coreCacheStore = typeof caches !== 'undefined' ? await caches.open(CORE_CACHE) : null;
 
   // Also cache Tier B enrichment files so offline dossiers & games include attestations, cognates, formulas, doublets, nuances, quotes & UK IPA
   if (coreCacheStore) {
     await Promise.all(
-      ['attestations.json', 'cognates.json', 'formulas.json', 'doublets.json', 'nuances.json', 'quotes.json', 'ipa_uk.json'].map(async (fname) => {
+      ['forms.json', 'attestations.json', 'cognates.json', 'formulas.json', 'doublets.json', 'nuances.json', 'quotes.json', 'ipa_uk.json'].map(async (fname) => {
         const url = dataUrl(fname);
         try {
           const res = await fetch(url);
@@ -540,7 +596,7 @@ export async function downloadFullOfflinePack(
 export async function getCachedShardCount(manifest: LexiconManifest): Promise<number> {
   if (typeof caches === 'undefined') return shardCache.size;
   try {
-    const cache = await caches.open('etymon-lexicon-shards-v1');
+    const cache = await caches.open(SHARD_CACHE);
     const keys = await cache.keys();
     return Math.min(manifest.shardCount, keys.length);
   } catch {

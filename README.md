@@ -4,12 +4,12 @@ An installable Progressive Web App (PWA) for deeply exploring the English langua
 
 ## Highlights
 
-- **28,000+ English Lemmas & 1,700+ Root Constellations** — Compiled ahead of time from [Kaikki.org](https://kaikki.org/) (`wiktextract` structured Wiktionary JSONL dumps), so the app never hammers live Wiktionary pages.
-- **Interactive SVG Etymology Constellations** — Pan, zoom, and traverse historical word families from Proto-Indo-European, Latin, Ancient Greek, Old English, Old French, and Old Norse down to Modern English cousins, with **Fog-of-War mastery illumination**.
-- **Interactive IPA Studio & Phoneme Lab** — Side-by-side US/UK IPA transcriptions, Wikimedia Commons audio playback (with Web Speech offline fallback), clickable IPA symbols explaining tongue placement and stress, and an IPA Quick Drill.
-- **FSRS Spaced Repetition (`ts-fsrs`)** — Local-first scheduling stored in IndexedDB with multi-angle cards (*Meaning & Nuance*, *Root Detective*, *IPA Decode*, *Smart Mix*) and JSON backup/restore.
-- **Daily Rituals & Root Kinship Puzzles** — Deterministic *Etymon of the Day*, curated learning tracks (including *Etymological Doublets* and *Precision & Rhetoric*), and ~96 interactive *Root Kinship* puzzles.
-- **Offline-Ready PWA** — Installable on desktop, iOS, and Android, with automatic shard caching and a one-click **Full Offline Pack** downloader.
+- **About 47,000 words** compiled ahead of time from [Kaikki.org](https://kaikki.org/) (structured Wiktionary dumps), so the app never touches live Wiktionary pages. Other forms and common misspellings ("cajoled", "children", "recieve") lead to the right page.
+- **Origins read from the word's own note.** Every stage in an origin line is found in that note, in the note's order. Doubt in the note shows as "possibly", separate origins of one spelling stay apart, and a blank beats a guess.
+- **Root families** grouped from those same lines, with an interactive tree.
+- **Sounds:** US and UK transcriptions, recordings from Wikimedia Commons, and a guide to the symbols.
+- **Practice** with spaced repetition (`ts-fsrs`), stored on the device, with backup and restore.
+- **Works offline** once installed, with an optional full offline pack.
 
 ## Local Development
 
@@ -21,10 +21,22 @@ npm run data:full
 npm run dev
 ```
 
-## GitHub Actions & Deployment
+## How the word data is built and checked
 
-1. **[`.github/workflows/data-refresh.yml`](.github/workflows/data-refresh.yml)** runs monthly (or manually via *Run workflow*) to compile the latest Kaikki.org Wiktionary dump into `lexicon-bundle.tar.gz` and publish it to the `lexicon-latest` GitHub Release.
-2. **[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)** runs on every push to `main`, fetches `lexicon-bundle.tar.gz` (or builds fresh if absent), builds the Vite PWA with `VITE_BASE_PATH=/etymon/`, and deploys to GitHub Pages.
+| Step | File |
+| --- | --- |
+| Read the dump, keep separate origins apart, collect other forms | `scripts/etl/build_lexicon.py` |
+| Read each origin note into stages, parts and doubt | `scripts/etl/origins.py` |
+| Work out lines, parts, dates, families and relatives | `scripts/etl/derive.py`, `scripts/etl/build_enrichments.py` |
+| Check all of it again, with separate code | `scripts/etl/check_data.py` |
+
+`check_data.py` stops the build when, for example, a stage isn't in the word's note, a cognate is read as an ancestor, doubt isn't shown, a date has no source, a word page would disappear, or one of the well-known origins in `known_origins.json` comes out differently. Add a word there whenever a wrong origin is found.
+
+1. **[`check-data.yml`](.github/workflows/check-data.yml)** builds and checks the data on branches that change the build. It touches neither the release nor the site.
+2. **[`data-refresh.yml`](.github/workflows/data-refresh.yml)** runs monthly (or by hand), checks the new data, keeps the old bundle as `lexicon-bundle-previous.tar.gz`, and publishes the new one to the `lexicon-latest` release.
+3. **[`deploy.yml`](.github/workflows/deploy.yml)** runs on every push to `main`. It fetches that bundle, works the origins out again, checks them, builds the app and publishes it.
+
+To put the previous data back, download `lexicon-bundle-previous.tar.gz` from the release, upload it again as `lexicon-bundle.tar.gz`, and run the deploy workflow.
 
 ## Data License & Attribution
 

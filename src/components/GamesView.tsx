@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, ChevronDown, Dices, Eye, RefreshCw, RotateCcw } from 'lucide-react';
 import type { LexiconCore } from '../lib/lexiconStore';
 import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
-import { GAMES_CATALOG, type GameId, type GameMeta } from '../lib/gamesCatalog';
+import { GAMES_CATALOG, PLAYABLE_GAMES, type GameId, type GameMeta } from '../lib/gamesCatalog';
 import type { GameStageStatus } from '../lib/gameControls';
 import { LoadingSpinner } from './LoadingSpinner';
 
@@ -148,7 +148,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
   };
 
   const openRandomGame = () => {
-    const pick = GAMES_CATALOG[Math.floor(Math.random() * GAMES_CATALOG.length)];
+    const pick = PLAYABLE_GAMES[Math.floor(Math.random() * PLAYABLE_GAMES.length)];
     onSelectGame(pick.id);
   };
 
@@ -156,6 +156,22 @@ export const GamesView: React.FC<GamesViewProps> = ({
   if (activeGameId) {
     const currentMeta = GAMES_CATALOG.find((g) => g.id === activeGameId) || GAMES_CATALOG[0];
     const CurrentIcon = currentMeta.icon;
+
+    if (currentMeta.paused) {
+      return (
+        <div className="card view-enter" style={{ padding: '1.6rem', display: 'flex', flexDirection: 'column', gap: '0.8rem', alignItems: 'flex-start' }}>
+          <h1 className="ui-heading" style={{ margin: 0, fontSize: '1.4rem' }}>
+            {currentMeta.title} is paused
+          </h1>
+          <p style={{ margin: 0, color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
+            It marked some right answers as wrong. It will stay off until its answers have been checked.
+          </p>
+          <button type="button" className="btn btn-primary" onClick={() => onSelectGame(null)}>
+            See the other games
+          </button>
+        </div>
+      );
+    }
 
     return (
       <div className={`game-stage ${showNext ? 'has-footer' : ''}`}>
@@ -273,7 +289,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
                 gap: '0.18rem',
               }}
             >
-              {GAMES_CATALOG.map((g) => {
+              {PLAYABLE_GAMES.map((g) => {
                 const Icon = g.icon;
                 const active = g.id === activeGameId;
                 return (
@@ -462,7 +478,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
             Word Games
           </h1>
           <div style={{ fontSize: '0.94rem', color: 'var(--ink-secondary)', marginTop: '0.28rem' }}>
-            Nine quick etymology &amp; phonetics puzzles powered by Etymon’s lexicon.
+            Quick puzzles about where words come from and how they sound.
           </div>
         </div>
 
@@ -491,7 +507,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
           gap: '1rem',
         }}
       >
-        {GAMES_CATALOG.map((g) => {
+        {PLAYABLE_GAMES.map((g) => {
           const Icon = g.icon;
           return (
             <button

@@ -1,0 +1,439 @@
+{
+ "about": "Well-known origins, written down from standard reference works and not from this data. 'line' lists patterns that must appear in this order, oldest first; 'not' lists mistakes that must never come back.",
+ "words": {
+  "bitter": {
+   "line": [
+    "Proto-Germanic \\*bitraz",
+    "Old English bit",
+    "Middle English bitter"
+   ],
+   "not": [
+    "binary",
+    "digit"
+   ]
+  },
+  "egg": {
+   "line": [
+    "Old Norse egg",
+    "Middle English eg"
+   ],
+   "not": [
+    "eggja"
+   ]
+  },
+  "window": {
+   "line": [
+    "Old Norse vindauga",
+    "Middle English w[iy]nd"
+   ]
+  },
+  "sky": {
+   "line": [
+    "Old Norse sk[yý]",
+    "Middle English sk"
+   ]
+  },
+  "knife": {
+   "line": [
+    "Old English cn[iī]f",
+    "Middle English kn"
+   ]
+  },
+  "husband": {
+   "line": [
+    "Old English h[uū]sb[oō]nda"
+   ]
+  },
+  "robot": {
+   "line": [
+    "Czech robot"
+   ],
+   "not": [
+    "German Robot"
+   ]
+  },
+  "unstable": {
+   "not": [
+    "stabulum"
+   ]
+  },
+  "stable": {
+   "line": [
+    "Latin stab"
+   ]
+  },
+  "partisan": {
+   "line": [
+    "Italian partigiano",
+    "French partisan"
+   ],
+   "not": [
+    "partizana",
+    "partigiana"
+   ]
+  },
+  "shout": {
+   "line": [
+    "Middle English s[hc]"
+   ],
+   "not": [
+    "sch[uü]it"
+   ]
+  },
+  "dog": {
+   "line": [
+    "Old English do(?:c|gg?)"
+   ],
+   "doubt": true
+  },
+  "nice": {
+   "line": [
+    "Latin nescius",
+    "Old French nice"
+   ]
+  },
+  "silly": {
+   "line": [
+    "Proto-West Germanic|Proto-Germanic",
+    "Old English s[æǣ]l"
+   ]
+  },
+  "cajole": {
+   "line": [
+    "French cajoler"
+   ]
+  },
+  "salary": {
+   "line": [
+    "Latin s[aā]l",
+    "Latin sal[aā]rium",
+    "Middle English sal"
+   ]
+  },
+  "disaster": {
+   "line": [
+    "Italian disastro",
+    "French d[ée]sastre"
+   ]
+  },
+  "candidate": {
+   "line": [
+    "Latin candid"
+   ]
+  },
+  "knight": {
+   "line": [
+    "Proto-West Germanic|Proto-Germanic",
+    "Old English cniht",
+    "Middle English kni"
+   ]
+  },
+  "king": {
+   "line": [
+    "Proto-Germanic \\*kuningaz",
+    "Old English c"
+   ]
+  },
+  "queen": {
+   "line": [
+    "Proto-Germanic \\*kw[eē]niz",
+    "Old English cw[eē]n"
+   ]
+  },
+  "father": {
+   "line": [
+    "Proto-Indo-European \\*ph₂t",
+    "Proto-Germanic \\*fad",
+    "Old English fæder"
+   ]
+  },
+  "mother": {
+   "line": [
+    "Proto-Indo-European \\*m[eé]h₂t",
+    "Old English m[oō]d"
+   ]
+  },
+  "water": {
+   "line": [
+    "Proto-Indo-European \\*w[oóeé]d",
+    "Old English wæter"
+   ]
+  },
+  "fire": {
+   "line": [
+    "Proto-Indo-European \\*p",
+    "Old English f[yȳ]r"
+   ]
+  },
+  "wine": {
+   "line": [
+    "Proto-Germanic \\*w[iī]n",
+    "Old English w[iī]n"
+   ]
+  },
+  "street": {
+   "line": [
+    "Latin str[aā]ta",
+    "Old English str"
+   ]
+  },
+  "cheese": {
+   "line": [
+    "Latin c[aā]seus",
+    "Old English"
+   ]
+  },
+  "beef": {
+   "line": [
+    "Latin b[oō](?:s|v)",
+    "(?:Old French|Anglo-Norman) b"
+   ]
+  },
+  "royal": {
+   "line": [
+    "Latin r[eē]g[aā]l",
+    "Old French r"
+   ]
+  },
+  "royalty": {
+   "line": [
+    "Old French r"
+   ]
+  },
+  "language": {
+   "line": [
+    "Latin lingua",
+    "Old French lang"
+   ]
+  },
+  "journey": {
+   "line": [
+    "Old French jorn"
+   ]
+  },
+  "parliament": {
+   "line": [
+    "Old French parlement|Anglo-Norman parl"
+   ]
+  },
+  "voice": {
+   "line": [
+    "Latin v[oō]",
+    "Middle English vo"
+   ]
+  },
+  "fragile": {
+   "line": [
+    "Latin fragilis"
+   ]
+  },
+  "poison": {
+   "line": [
+    "Latin p[oō]ti[oō]",
+    "Old French p"
+   ]
+  },
+  "biology": {
+   "not": [
+    "Latin vivus"
+   ]
+  },
+  "democracy": {
+   "line": [
+    "Ancient Greek δημοκρατ"
+   ]
+  },
+  "philosophy": {
+   "line": [
+    "Ancient Greek φιλοσοφ",
+    "Latin philosophia"
+   ]
+  },
+  "theatre": {
+   "line": [
+    "Ancient Greek θέατρον",
+    "Latin the[aā]trum"
+   ]
+  },
+  "theater": {
+   "line": [
+    "Ancient Greek θέατρον",
+    "Latin the[aā]trum"
+   ]
+  },
+  "school": {
+   "line": [
+    "Ancient Greek σχολ",
+    "Latin schola"
+   ]
+  },
+  "church": {
+   "line": [
+    "Ancient Greek κ[υῡῡ]ρ",
+    "Old English [cċ]iri[cċ]e"
+   ]
+  },
+  "angel": {
+   "line": [
+    "Old English enġel|Old English [ae]nġ?g?el"
+   ]
+  },
+  "algebra": {
+   "line": [
+    "Arabic ",
+    "Latin algebra"
+   ]
+  },
+  "sugar": {
+   "line": [
+    "Sanskrit ",
+    "Persian |Middle Persian ",
+    "Arabic "
+   ]
+  },
+  "coffee": {
+   "line": [
+    "Arabic ",
+    "Ottoman Turkish "
+   ]
+  },
+  "tea": {
+   "line": [
+    "Dutch thee"
+   ]
+  },
+  "tsunami": {
+   "line": [
+    "Japanese "
+   ]
+  },
+  "chocolate": {
+   "line": [
+    "Nahuatl ",
+    "Spanish chocolate"
+   ],
+   "doubt": true
+  },
+  "tomato": {
+   "line": [
+    "Nahuatl ",
+    "Spanish tomate"
+   ]
+  },
+  "potato": {
+   "line": [
+    "Spanish patata"
+   ]
+  },
+  "kindergarten": {
+   "line": [
+    "German Kindergarten"
+   ]
+  },
+  "yacht": {
+   "line": [
+    "Dutch jacht"
+   ]
+  },
+  "boss": {
+   "line": [
+    "Dutch baas"
+   ]
+  },
+  "piano": {
+   "line": [
+    "Italian piano"
+   ]
+  },
+  "volcano": {
+   "line": [
+    "Latin Vulc?[aā]nus|Latin Volc[aā]nus|Italian v[ou]lcano"
+   ]
+  },
+  "mosquito": {
+   "line": [
+    "Latin musca",
+    "Spanish mosquito"
+   ]
+  },
+  "galore": {
+   "line": [
+    "Irish go"
+   ]
+  },
+  "slogan": {
+   "line": [
+    "(?:Scottish Gaelic|Scots|Irish) s"
+   ]
+  },
+  "avatar": {
+   "line": [
+    "Sanskrit "
+   ]
+  },
+  "mansion": {
+   "line": [
+    "Latin m[aā]n[sē]",
+    "Anglo-Norman mansion|Old French mansion"
+   ],
+   "not": [
+    "man[iī]a"
+   ]
+  },
+  "second": {
+   "line": [
+    "Latin sec?und"
+   ]
+  },
+  "obsequious": {
+   "line": [
+    "Latin obsequi"
+   ]
+  },
+  "island": {
+   "line": [
+    "Old English [iīeē]"
+   ],
+   "not": [
+    "Latin [iī]nsula"
+   ]
+  },
+  "anticipate": {
+   "not": [
+    "anti-"
+   ]
+  },
+  "burn": {
+   "not": [
+    "Scottish Gaelic burn"
+   ]
+  },
+  "music": {
+   "line": [
+    "Ancient Greek μουσικ",
+    "Latin m[uū]sica"
+   ]
+  },
+  "paper": {
+   "line": [
+    "Ancient Greek πάπ",
+    "Latin pap[yȳ]rus"
+   ]
+  },
+  "ketchup": {
+   "doubt": true
+  },
+  "trouble": {
+   "line": [
+    "Latin turb",
+    "Old French tr",
+    "Middle English t"
+   ]
+  },
+  "lord": {
+   "not": [
+    "laird"
+   ]
+  }
+ }
+}
