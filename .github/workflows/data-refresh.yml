@@ -46,7 +46,9 @@ jobs:
         run: python3 scripts/etl/check_data.py public/data --previous current/data
 
       - name: Check the hand-written entries against the new data
-        run: python3 scripts/check_insights.py public/data
+        run: |
+          python3 scripts/check_insights.py public/data
+          python3 scripts/check_games.py public/data
 
       - name: Archive compiled lexicon bundle
         run: |

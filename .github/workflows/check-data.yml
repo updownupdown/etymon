@@ -7,6 +7,8 @@ on:
     branches-ignore: ['main']
     paths:
       - 'scripts/etl/**'
+      - 'scripts/check_games.py'
+      - 'src/data/games/**'
       - '.github/workflows/check-data.yml'
   workflow_dispatch:
 
@@ -37,6 +39,7 @@ jobs:
           cp -r current stored
           python3 scripts/etl/build_enrichments.py stored/data
           python3 scripts/etl/check_data.py stored/data --previous current/data
+          python3 scripts/check_games.py stored/data
       - uses: actions/cache@v4
         with:
           path: scripts/etl/.cache
@@ -47,7 +50,9 @@ jobs:
           python3 scripts/etl/build_lexicon.py --out fresh/data --previous current/data
           python3 scripts/etl/build_enrichments.py fresh/data
       - name: Check the fresh data
-        run: python3 scripts/etl/check_data.py fresh/data --previous current/data
+        run: |
+          python3 scripts/etl/check_data.py fresh/data --previous current/data
+          python3 scripts/check_games.py fresh/data
       - name: Keep the fresh data as a download
         if: always()
         run: tar -czf lexicon-bundle.tar.gz -C fresh data

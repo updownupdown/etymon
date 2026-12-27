@@ -34,6 +34,8 @@ npm run dev
 
 The Letters and Meanings tabs on a word page, and a few of the sentences on why a word is the way it is, are written by hand in `src/data/insights.json`. Each entry names at least two sources, and `scripts/check_insights.py` stops the build when an entry doesn't fit the word data.
 
+The answers in Cognate Detective, Register Ladder, Word Forge and Root Connections are lists in `src/data/games/`, read one by one against the words’ notes, and against other dictionaries for the false friends and the ladder. `scripts/check_games.py` stops the build when an answer doesn’t fit the word data or when another choice on the screen would be just as right.
+
 1. **[`check-data.yml`](.github/workflows/check-data.yml)** builds and checks the data on branches that change the build. It touches neither the release nor the site.
 2. **[`data-refresh.yml`](.github/workflows/data-refresh.yml)** runs monthly (or by hand), checks the new data, keeps the old bundle as `lexicon-bundle-previous.tar.gz`, and publishes the new one to the `lexicon-latest` release.
 3. **[`deploy.yml`](.github/workflows/deploy.yml)** runs on every push to `main`. It fetches that bundle, works the origins out again, checks them, builds the app and publishes it.
