@@ -62,7 +62,7 @@ export const GAMES_CATALOG: GameMeta[] = [
   {
     id: 'cognates',
     title: 'Cognate Detective',
-    tagline: 'Catch the deceptive false friend hiding among living European cognates.',
+    tagline: 'Catch the false friend: it looks like the English word, but means something else.',
     accent: 'var(--origin-greek)',
     soft: 'var(--origin-greek-soft)',
     icon: Earth,
@@ -87,7 +87,7 @@ export const GAMES_CATALOG: GameMeta[] = [
   {
     id: 'registers',
     title: 'Register Ladder',
-    tagline: 'Rank three synonyms from everyday Germanic to literary French to formal Latin.',
+    tagline: 'Sort three words for one idea by their road into English: Germanic, through French, or straight from Latin.',
     accent: 'var(--origin-french)',
     soft: 'var(--origin-french-soft)',
     icon: Layers,

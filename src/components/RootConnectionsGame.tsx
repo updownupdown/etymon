@@ -1,116 +1,73 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Grid2X2, RefreshCw } from 'lucide-react';
-import type { RootEntry } from '../types/lexicon';
 import type { LexiconCore } from '../lib/lexiconStore';
-import { isCleanGameWord, type GameStageStatus } from '../lib/gameControls';
+import type { GameStageStatus } from '../lib/gameControls';
 import { sanitizeHistoricalForm } from './LinguisticPrimitives';
 import { getOriginVisualStyle, OriginIconCircle } from './OriginBadge';
 import { useGameAdvance } from '../lib/useSwipe';
 import { LoadingSpinner } from './LoadingSpinner';
+import familiesJson from '../data/games/root-families.json';
+
+interface RootFamily {
+  /** Id of the family's own page. */
+  root: string;
+  /** Families with the same kin go back to one root, or might, so they never share a board. */
+  kin: string;
+  form: string;
+  lang: string;
+  langName: string;
+  meaning: string;
+  words: string[];
+  also?: string[];
+}
 
 interface ConnectionGroup {
-  root: RootEntry;
+  root: RootFamily;
   words: string[];
 }
 
-function tryPickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGroup[] {
-  const eligible = core.roots.filter((r) => {
-    const m = (r.meaning || '').trim();
-    return r.wordIds.length >= 6 && m.length >= 2 && !/\broot$/i.test(m);
-  });
-  if (eligible.length < 4) return [];
+/** Read one by one against each word's note; scripts/check_games.py guards the file. */
+const FAMILIES = familiesJson.families as RootFamily[];
 
-  let s = (seed * 2654435761 + 97) >>> 0;
-  const rand = () => {
-    s = (Math.imul(s ^ (s >>> 15), 2246822507) + 1013904223) >>> 0;
-    return s;
-  };
-
-  const shuffledRoots = [...eligible];
-  for (let i = shuffledRoots.length - 1; i > 0; i--) {
-    const j = rand() % (i + 1);
-    [shuffledRoots[i], shuffledRoots[j]] = [shuffledRoots[j], shuffledRoots[i]];
+/** Four words with no shared opening or ending, so the spelling alone doesn't give the family away. */
+function pickWords(core: LexiconCore, words: string[]): string[] {
+  const picked: string[] = [];
+  const stems = new Set<string>();
+  const endings = new Set<string>();
+  for (const w of words) {
+    if (!core.indexMap.has(w)) continue;
+    const stem = w.slice(0, 3);
+    const ending = w.length >= 6 ? w.slice(-4) : '';
+    if (stems.has(stem) || (ending && endings.has(ending))) continue;
+    picked.push(w);
+    stems.add(stem);
+    if (ending) endings.add(ending);
+    if (picked.length === 4) break;
   }
-
-  const chosenGroups: ConnectionGroup[] = [];
-  const usedWords = new Set<string>();
-  const usedRootIds = new Set<string>();
-  const boardRootCounts = new Map<string, number>();
-
-  for (const r of shuffledRoots) {
-    if (chosenGroups.length >= 4) break;
-    if (usedRootIds.has(r.id)) continue;
-    if ((boardRootCounts.get(r.id) || 0) > 0) continue;
-
-    const cands = r.wordIds
-      .map((wid) => core.indexMap.get(wid))
-      .filter((e): e is NonNullable<typeof e> =>
-        Boolean(
-          e &&
-            e.tier <= 2 &&
-            e.word.length >= 4 &&
-            e.word.length <= 12 &&
-            /^[a-z]+$/.test(e.word) &&
-            isCleanGameWord(e.word, e.shortGloss) &&
-            !usedWords.has(e.id) &&
-            !e.rootIds.some((rid) => usedRootIds.has(rid))
-        )
-      );
-
-    for (let i = cands.length - 1; i > 0; i--) {
-      const j = rand() % (i + 1);
-      [cands[i], cands[j]] = [cands[j], cands[i]];
-    }
-
-    const picked: string[] = [];
-    const stems = new Set<string>();
-    const endings = new Set<string>();
-    const groupSecondaryRoots = new Map<string, number>();
-    for (const c of cands) {
-      const st = c.word.slice(0, 3);
-      const en = c.word.length >= 6 ? c.word.slice(-4) : '';
-      if (stems.has(st)) continue;
-      if (en && endings.has(en)) continue;
-      // Prevent 3+ words across the board from secretly sharing a 5th secondary root (e.g. -logy)
-      const causesAmbiguousFifthRoot = c.rootIds.some(
-        (rid) =>
-          rid !== r.id &&
-          (boardRootCounts.get(rid) || 0) + (groupSecondaryRoots.get(rid) || 0) >= 2
-      );
-      if (causesAmbiguousFifthRoot) continue;
-      picked.push(c.id);
-      stems.add(st);
-      if (en) endings.add(en);
-      for (const rid of c.rootIds) {
-        if (rid !== r.id) {
-          groupSecondaryRoots.set(rid, (groupSecondaryRoots.get(rid) || 0) + 1);
-        }
-      }
-      if (picked.length === 4) break;
-    }
-
-    if (picked.length === 4) {
-      chosenGroups.push({ root: r, words: picked });
-      usedRootIds.add(r.id);
-      for (const w of picked) {
-        usedWords.add(w);
-        const entry = core.indexMap.get(w);
-        if (entry) {
-          for (const rid of entry.rootIds) {
-            boardRootCounts.set(rid, (boardRootCounts.get(rid) || 0) + 1);
-          }
-        }
-      }
-    }
-  }
-
-  return chosenGroups.length === 4 ? chosenGroups : [];
+  return picked;
 }
 
 function pickConnectionsBoard(core: LexiconCore, seed: number): ConnectionGroup[] {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const board = tryPickConnectionsBoard(core, seed + attempt * 37);
-    if (board.length === 4) return board;
+  let s = (seed * 2654435761 + 97) >>> 0;
+  const shuffle = <T,>(items: T[]): T[] => {
+    const arr = [...items];
+    for (let i = arr.length - 1; i > 0; i--) {
+      s = (Math.imul(s ^ (s >>> 15), 2246822507) + 1013904223) >>> 0;
+      const j = s % (i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+
+  const groups: ConnectionGroup[] = [];
+  const kin = new Set<string>();
+  for (const family of shuffle(FAMILIES)) {
+    if (kin.has(family.kin)) continue;
+    const words = pickWords(core, shuffle(family.words));
+    if (words.length < 4) continue;
+    groups.push({ root: family, words });
+    kin.add(family.kin);
+    if (groups.length === 4) return groups;
   }
   return [];
 }
@@ -153,7 +110,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
   const remainingWords = useMemo(() => {
     const solvedSet = new Set(solvedRootIds);
     const words = groups
-      .filter((g) => !solvedSet.has(g.root.id))
+      .filter((g) => !solvedSet.has(g.root.root))
       .flatMap((g) => g.words);
     let s = (seed * 16777619 + 31) >>> 0;
     const arr = [...words];
@@ -176,7 +133,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
   }, []);
 
   const handleRevealAll = useCallback(() => {
-    setSolvedRootIds(groups.map((g) => g.root.id));
+    setSolvedRootIds(groups.map((g) => g.root.root));
     setSelected([]);
     setHintText(null);
   }, [groups]);
@@ -224,14 +181,14 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
       const next = [...prev, word];
       if (next.length === 4) {
         const matched = groups.find(
-          (g) => !solvedRootIds.includes(g.root.id) && next.every((w) => g.words.includes(w))
+          (g) => !solvedRootIds.includes(g.root.root) && next.every((w) => g.words.includes(w))
         );
         if (matched) {
-          setSolvedRootIds((cur) => [...cur, matched.root.id]);
+          setSolvedRootIds((cur) => [...cur, matched.root.root]);
           return [];
         }
         const oneAway = groups.some(
-          (g) => !solvedRootIds.includes(g.root.id) && next.filter((w) => g.words.includes(w)).length === 3
+          (g) => !solvedRootIds.includes(g.root.root) && next.filter((w) => g.words.includes(w)).length === 3
         );
         setHintText(oneAway ? 'One away!' : null);
       }
@@ -285,13 +242,13 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
         </div>
       )}
 
-      <p className="game-instruction">Group into 4 shared-root families</p>
+      <p className="game-instruction">Group into 4 families that share a root</p>
 
       {/* Solved Root Family Boxes — compact, icon+root vertically centered left, meaning right-aligned, zero checkmarks */}
       {solvedRootIds.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
           {solvedRootIds.map((rid) => {
-            const g = groups.find((x) => x.root.id === rid);
+            const g = groups.find((x) => x.root.root === rid);
             if (!g) return null;
             const style = getOriginVisualStyle(g.root.lang, g.root.langName);
             return (
@@ -312,7 +269,7 @@ export const RootConnectionsGame: React.FC<RootConnectionsGameProps> = ({
                     <OriginIconCircle lang={g.root.lang} langName={g.root.langName} size={24} iconSize={18} />
                     <button
                       type="button"
-                      onClick={() => onSelectRoot(g.root.id)}
+                      onClick={() => onSelectRoot(g.root.root)}
                       className="word-specimen"
                       style={{ fontSize: '1.14rem', fontWeight: 500, fontStyle: 'italic', color: style.color, padding: 0, lineHeight: 1.1 }}
                     >

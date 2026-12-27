@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""
+Checks the hand-written answers behind the games in src/data/games/ before the app is built.
+
+  python3 scripts/check_games.py public/data
+
+A game's answer has to fit the word data, and no other answer on the screen may be just as right:
+  false-friends.json    one false friend among three translations, and never one known to be a true match
+  register-ladder.json  the middle word's note names French; the last word's note names Latin and not French
+  word-forge.json       the parts spell the word, and no wrong tile is the right part under another name
+  root-families.json    every word goes back to its family's root, and to no other family on the board
+"""
+
+from __future__ import annotations
+
+import glob
+import json
+import os
+import re
+import sys
+import unicodedata
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GAMES = os.path.join(HERE, "..", "src", "data", "games")
+
+# Notes that mention French without having come that way: a cousin, a later influence, a second opinion.
+FRENCH_ONLY_MENTIONED = {"initiate", "demonstrate", "aqueous", "minute"}
+# Word data moves a little with each refresh. The game skips a word whose page is gone.
+DRIFT = 0.03
+
+SMALL_WORDS = {"to", "of", "the", "a", "an", "in", "on", "for", "and", "or", "not", "be"}
+
+
+def flat(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
+
+
+def note(d: dict) -> str:
+    return " ".join([d.get("etymologyText") or ""] + [o.get("etymologyText") or "" for o in d.get("others") or []])
+
+
+def senses(s: str) -> set[str]:
+    return set(re.findall(r"[^\W\d_]+", re.sub(r"\([^)]*\)", "", s.lower()))) - SMALL_WORDS
+
+
+def false_friends(data: dict, words: dict) -> list[str]:
+    bad = []
+    never = {(n["lang"], n["word"].lower()): n for n in data["never"]}
+    seen = set()
+    for r in data["rounds"]:
+        w, opts = r["word"], r["options"]
+        if w not in words:
+            bad.append(f"{w}: no such page")
+        if w in seen:
+            bad.append(f"{w}: two rounds")
+        seen.add(w)
+        wrong = [o for o in opts if o.get("false")]
+        if len(opts) != 4 or len(wrong) != 1:
+            bad.append(f"{w}: needs four options and one false friend")
+        if len({o["lang"] for o in opts}) != 4:
+            bad.append(f"{w}: two options in one language")
+        for o in wrong:
+            if (o["lang"], o["word"].lower()) in never:
+                bad.append(f"{w}: {o['lang']} {o['word']} {never[(o['lang'], o['word'].lower())]['because']}")
+            if re.search(rf"\b{re.escape(w)}\b", o["means"].lower()):
+                bad.append(f"{w}: the false friend {o['word']} is given the English meaning")
+    return bad
+
+
+def ladder(data: dict, words: dict) -> list[str]:
+    bad = []
+    seen: set[str] = set()
+    for s in data["sets"]:
+        g, f, l = s["germanic"], s["french"], s["latin"]
+        for w in (g, f, l):
+            if w not in words:
+                bad.append(f"{w}: no such page")
+            if w in seen:
+                bad.append(f"{w}: in two sets")
+            seen.add(w)
+        if not all(w in words for w in (g, f, l)):
+            continue
+        if not re.search(r"Germanic|Old English|Old Norse|Middle English|\+ -en\b", note(words[g])):
+            bad.append(f"{g}: its note doesn't call it Germanic")
+        if not re.search(r"French|Anglo-Norman", note(words[f])):
+            bad.append(f"{f}: its note doesn't name French")
+        if "Latin" not in note(words[l]):
+            bad.append(f"{l}: its note doesn't name Latin")
+        if re.search(r"French|Anglo-Norman", note(words[l])) and l not in FRENCH_ONLY_MENTIONED:
+            bad.append(f"{l}: its note names French")
+    return bad
+
+
+def forge(data: dict, words: dict) -> list[str]:
+    bad = []
+    seen = set()
+    for c in data["words"]:
+        w, parts = c["word"], c["parts"]
+        if w not in words:
+            bad.append(f"{w}: no such page")
+        if w in seen:
+            bad.append(f"{w}: listed twice")
+        seen.add(w)
+        if "".join(p["text"] for p in parts) != w:
+            bad.append(f"{w}: the parts don't spell it")
+        right = {p["kind"]: p for p in parts}
+        if len(right) != len(parts):
+            bad.append(f"{w}: two parts of one kind")
+        for d in c["decoys"]:
+            r = right.get(d["kind"])
+            if not r:
+                bad.append(f"{w}: wrong tile {d['text']} has no column")
+            elif d["text"].startswith(r["text"]) or r["text"].startswith(d["text"]):
+                bad.append(f"{w}: wrong tile {d['text']} is {r['text']} in another spelling")
+            elif senses(d["means"]) & senses(r["means"]):
+                bad.append(f"{w}: wrong tile {d['text']} means the same as {r['text']}")
+            else:
+                other = "".join(d["text"] if p is r else p["text"] for p in parts)
+                if other in words and d["kind"] == "suffix":
+                    bad.append(f"{w}: the wrong ending {d['text']} makes {other}, from the same root")
+    return bad
+
+
+def families(data: dict, words: dict) -> tuple[list[str], list[str], int]:
+    bad, drift, total = [], [], 0
+    home: dict[str, str] = {}
+    never = {(n["root"], n["word"]): n["because"] for n in data["not"]}
+    if len({f["kin"] for f in data["families"]}) < 4:
+        bad.append("fewer than four separate roots")
+    for f in data["families"]:
+        root = f["root"]
+        if len({w[:3] for w in f["words"]}) < 4:
+            bad.append(f"{root}: can't fill a row with four different openings")
+        keys = [root] + f.get("also", [])
+        forms = [flat(k.split(":", 1)[1].split("~")[0]).strip("*-") for k in keys]
+        for w in f["words"]:
+            total += 1
+            if w in home:
+                bad.append(f"{w}: in {home[w]} and in {root}")
+            home[w] = root
+            if (root, w) in never:
+                bad.append(f"{w}: not under {root}, it is {never[(root, w)]}")
+            d = words.get(w)
+            if not d:
+                drift.append(f"{w}: no such page")
+            elif not set(keys) & set(d.get("rootIds") or []) and not any(x in flat(note(d)) for x in forms):
+                drift.append(f"{w}: its page no longer leads to {root}")
+    return bad, drift, total
+
+
+def main() -> int:
+    where = sys.argv[1] if len(sys.argv) > 1 else "public/data"
+    words: dict = {}
+    for f in glob.glob(os.path.join(where, "shards", "*.json")):
+        with open(f, encoding="utf-8") as fh:
+            words.update(json.load(fh))
+
+    def load(name: str) -> dict:
+        with open(os.path.join(GAMES, name), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    ff, reg, fo, fam = (load(n + ".json") for n in ("false-friends", "register-ladder", "word-forge", "root-families"))
+    bad = false_friends(ff, words) + ladder(reg, words) + forge(fo, words)
+    more, drift, total = families(fam, words)
+    bad += more
+    if len(drift) > total * DRIFT:
+        bad += drift
+    else:
+        for d in drift:
+            print(f"[games] note: {d}")
+    for b in bad:
+        print(f"[games] FAILED {b}")
+    if not bad:
+        print(
+            f"[games] checked {len(ff['rounds'])} false friends, {len(reg['sets'])} ladder sets, "
+            f"{len(fo['words'])} forge words, {len(fam['families'])} root families ({total} words)"
+        )
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
