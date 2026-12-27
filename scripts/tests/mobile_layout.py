@@ -36,7 +36,7 @@ ROUTES = [
     ("#today", "Home / Today"),
     ("#word/perspicacious", "Word: perspicacious"),
     ("#word/verisimilitude", "Word: verisimilitude"),
-    ("#word/captain", "Word: facially"),
+    ("#word/captain", "Word: captain"),
     ("#word/satisfying", "Word: satisfying"),
     ("#word/cavalier", "Word: cavalier"),
     ("#word/specious", "Word: specious"),
@@ -86,8 +86,9 @@ def check_no_overflow(page, label: str, viewport_name: str, failures: list[str])
             const docSW = document.documentElement.scrollWidth;
             const bodySW = document.body.scrollWidth;
             const offenders = [];
-            const nodes = document.querySelectorAll('.card, .dossier-card, .ipa-studio, .uet-rung, h1, header');
+            const nodes = document.querySelectorAll('.card, .dossier-card, .ipa-studio, h1, header, .wp-panel:not([inert]) :is(.wp-group, .wp-tile, .wp-chron > li, .wp-tree > li, .wp-letters [data-c], .wp-time p)');
             for (const el of nodes) {
+                if (el.closest('[inert]')) continue; // a tab that is off to the side
                 const r = el.getBoundingClientRect();
                 if (r.width === 0 || r.height === 0) continue;
                 if (r.right > vw + 1.5 || r.left < -1.5) {
@@ -118,11 +119,16 @@ def check_no_overflow(page, label: str, viewport_name: str, failures: list[str])
         )
 
 
+def open_tab(page, name: str) -> None:
+    page.locator(f"#wp-tab-{name}").click()
+    page.wait_for_timeout(600)
+
+
 def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> None:
     page.set_viewport_size({"width": 360, "height": 800})
     page.goto(f"{base_url}#word/bitter", wait_until="networkidle")
     page.wait_for_selector("h1", timeout=10000)
-    page.wait_for_timeout(350)
+    open_tab(page, "Origin")
 
     # 1. Verify PIE (?) popover clamps inside 360px viewport and closes on click-outside
     pie_btn = page.locator("button[aria-label^='How to read']").first
@@ -140,45 +146,56 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         if not close_box or close_box["width"] < 17:
             failures.append(f"[mobile-360] PIE close X icon too small: {close_box}")
         # Click outside (neutral non-interactive top header area) to close
-        page.mouse.click(200, 24)
+        page.mouse.click(230, 24)
         page.wait_for_timeout(150)
         if popover.is_visible():
             failures.append("[mobile-360] PIE popover did not close when clicking outside")
 
-    # 2. The origin comes first: its heading and the first stage of the line sit on the first screen
+    # 2. The word page: the origin is said on the first screen, and each tab is named there
     page.goto(f"{base_url}#word/mansion", wait_until="networkidle")
     page.wait_for_timeout(350)
-    order = page.evaluate(
-        "() => ['.wp-head', '.wp-origin', '.wp-defs', '.wp-family'].map(s => document.querySelector(s)?.getBoundingClientRect().top ?? -1)"
-    )
-    if order != sorted(order) or -1 in order:
-        failures.append(f"[mobile-360] Word page sections out of order: {order}")
-    first = page.locator(".wp-origin .uet-rung").first.bounding_box()
-    if not first or first["y"] + first["height"] > 800 - 64:
-        failures.append(f"[mobile-360] First stage of the origin line is below the first screen: {first}")
+    why = page.locator(".wp-why").first.bounding_box()
+    if not why or why["y"] + why["height"] > 800 - 64:
+        failures.append(f"[mobile-360] The sentence on the origin is below the first screen: {why}")
+    tabs = page.locator(".wp-tabs [role=tab]").all_inner_texts()
+    if page.locator(".wp-look button").count() != len(tabs) - 1:
+        failures.append(f"[mobile-360] The first tab does not name every other tab: {tabs}")
 
-    # 2b. Word family: the chevron is easy to tap and opens the row in place
-    page.goto(f"{base_url}#word/captain", wait_until="networkidle")
-    page.wait_for_selector(".family-card", timeout=10000)
-    page.wait_for_timeout(350)
-    chev = page.locator(".family-card button.touch-icon-btn").first
-    if chev.count() == 0:
-        failures.append("[mobile-360] Word family has no chevron to open the row")
-    else:
-        chev.scroll_into_view_if_needed()
-        box = chev.bounding_box()
-        if not box or box["width"] < 35 or box["height"] < 35:
-            failures.append(f"[mobile-360] Word family chevron hit target too small: {box}")
-        chev.click()
-        page.wait_for_timeout(250)
-        if page.locator(".family-card .pill-rail-expanded button.chip").count() == 0:
-            failures.append("[mobile-360] Word family row did not open")
-    check_no_overflow(page, "Word: captain (family open)", "mobile-360", failures)
+    # 2b. Tabs open by tapping, fit their row, stay inside the screen and come back with Back
+    for word, want in (
+        ("knight", ["Word", "Origin", "Letters", "Meanings", "Abroad"]),
+        ("second", ["Word", "Origin", "Family", "Abroad"]),
+        ("keyboard", []),
+    ):
+        page.goto(f"{base_url}#word/{word}", wait_until="networkidle")
+        page.wait_for_timeout(450)
+        got = page.locator(".wp-tabs [role=tab]").all_inner_texts()
+        if got != want:
+            failures.append(f"[mobile-360] Tabs of {word} are {got}, not {want}")
+        for t in got[1:]:
+            open_tab(page, t)
+            if page.locator(f".wp-panel[data-tab='{t}']").get_attribute("inert") is not None:
+                failures.append(f"[mobile-360] {word}: the {t} tab did not open")
+            check_no_overflow(page, f"Word: {word}, {t}", "mobile-360", failures)
+            word_top = page.locator(".wp-word").bounding_box()
+            if not word_top or word_top["y"] > 54:
+                failures.append(f"[mobile-360] {word}, {t}: the word did not move into the bar: {word_top}")
+    page.goto(f"{base_url}#word/second", wait_until="networkidle")
+    page.wait_for_timeout(450)
+    open_tab(page, "Family")
+    page.locator(".wp-tree button", has_text="secondary").first.click()
+    page.wait_for_timeout(500)
+    if page.locator(".wp-word").inner_text() != "secondary" or page.locator("#wp-tab-Word").get_attribute("aria-selected") != "true":
+        failures.append("[mobile-360] A relative did not open on its first tab")
+    page.go_back()
+    page.wait_for_timeout(600)
+    if page.locator(".wp-word").inner_text() != "second" or page.locator("#wp-tab-Family").get_attribute("aria-selected") != "true":
+        failures.append("[mobile-360] Back did not return to the Family tab")
 
     # 2c. A form of a word leads to that word, and a word without a page offers near ones
     page.goto(f"{base_url}#word/cajoled", wait_until="networkidle")
     page.wait_for_timeout(500)
-    if page.locator("h1", has_text="cajole").count() == 0 or page.locator(".form-note").count() == 0:
+    if page.locator("h1", has_text="cajole").count() == 0 or page.locator(".wp-notice").count() == 0:
         failures.append("[mobile-360] #word/cajoled did not lead to cajole")
     page.goto(f"{base_url}#word/perspicaceous", wait_until="networkidle")
     page.wait_for_timeout(700)
@@ -198,6 +215,9 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
     ipa_btn.click()
     page.wait_for_timeout(200)
     check_no_overflow(page, "Word: facially (IPA expanded)", "mobile-360", failures)
+
+    page.goto(f"{base_url}#roots", wait_until="networkidle")
+    page.wait_for_timeout(350)
 
     # 4. Verify HeaderBreadcrumb dropdown opens cleanly inside 360px viewport and closes on click outside
     crumb_btn = page.locator("button[aria-label='Navigation path and history']").first
@@ -256,7 +276,7 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         page.locator("[role='dialog'] input").first.fill(text)
         page.wait_for_timeout(450)
 
-    page.locator("button[aria-label='Search words, roots, or IPA']").click()
+    page.locator("button[aria-label='Search words, roots, or IPA']:visible").first.click()
     page.wait_for_selector("[role='dialog'] input", timeout=5000)
     for gone in ("All words", "Has Doublet", "Germanic"):
         if page.locator("[role='dialog'] button.chip", has_text=gone).count() > 0:
@@ -271,7 +291,7 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
             failures.append(f"[mobile-360] Searching '{typed}' did not offer '{want}': {got[:6]}")
     page.locator("[role='dialog'] [data-search-idx='0']").first.click()
     page.wait_for_timeout(250)
-    page.locator("button[aria-label='Search words, roots, or IPA']").click()
+    page.locator("button[aria-label='Search words, roots, or IPA']:visible").first.click()
     page.wait_for_selector("[role='dialog'] input", timeout=5000)
     if page.locator("[role='dialog']", has_text="Recent Searches").count() == 0:
         failures.append("[mobile-360] Search modal did not persist Recent Searches")
@@ -397,7 +417,7 @@ def main() -> int:
             # Prime app load
             page.set_viewport_size({"width": 360, "height": 800})
             page.goto(base_url, wait_until="networkidle")
-            page.wait_for_selector(".app-header", timeout=15000)
+            page.wait_for_selector(".app-header", state="attached", timeout=15000)
 
             for vp_name, w, h in [*MOBILE_VIEWPORTS, DESKTOP_VIEWPORT]:
                 page.set_viewport_size({"width": w, "height": h})
