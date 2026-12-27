@@ -113,8 +113,17 @@ def clean_etymology_prose(text: str) -> str:
     return " ".join(l.strip() for l in lines if l.strip())
 
 
+# "UK standard spelling of odor.": a spelling told in the meaning's own words, without a marked link.
+SPELLING_GLOSS = re.compile(r"^(?:[^.:;]{0,110}\s)?(?:spelling|[Ee]longated form|American form) of ([A-Za-z][A-Za-z'-]*)\s*(?:\([^)]*\))?\.?$")
+
+
+def spelling_target(sense: dict[str, Any]) -> str | None:
+    m = SPELLING_GLOSS.match(((sense.get("glosses") or [""])[0]).strip())
+    return m.group(1) if m else None
+
+
 def is_form_of_sense(sense: dict[str, Any]) -> bool:
-    if sense.get("form_of") or sense.get("alt_of"):
+    if sense.get("form_of") or sense.get("alt_of") or spelling_target(sense):
         return True
     glosses = sense.get("glosses") or []
     if not glosses:
@@ -342,7 +351,7 @@ def order_origins(origs: list[dict[str, Any]]) -> list[dict[str, Any]]:
             score *= 0.1
         if re.match(r"(?:[^.;,]{0,60}, )*from the (?:noun|verb|adjective|adverb)\b", o["text"], re.I):
             score *= 0.4
-        return score / (1.0 if o["order"] == 0 else 2.2)
+        return score / (1.0 if o["order"] == 0 else 1.8)
 
     return sorted(origs, key=lambda o: (-rank(o), o["order"]))
 
@@ -395,8 +404,11 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
                     if kind:
                         for t in (s.get("form_of") or s.get("alt_of") or [])[:1]:
                             target = (t.get("word") or "").strip()
-                            if target and target != word and WORD_RE.match(target):
+                            if target and target.lower() != wid and WORD_RE.match(target):
                                 forms[wid][(target.lower(), kind)] += 1
+                    elif t := spelling_target(s):
+                        if t.lower() != wid:
+                            forms[wid][(t.lower(), "spelling")] += 1
 
             senses = read_senses(raw, pos_label)
             if not senses:
@@ -431,7 +443,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
             # editors translate the common sense first.
             weight = (
                 12.0 * len(modern) + 2.0 * len(faded) + 4.0 * sum(1 for s in senses if s.get("examples"))
-                + (4.0 if pos_raw in ("noun", "verb", "adj") else 1.0) + min(len(raw.get("translations") or []), 60) * 0.6
+                + (4.0 if pos_raw in ("noun", "verb", "adj") else 1.0) + min(len(raw.get("translations") or []), 150) * 0.5
             )
             o["score"] += weight
             o["by_pos"][pos_label] = o["by_pos"].get(pos_label, 0.0) + weight
@@ -444,7 +456,8 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
         for o in origs:
             # The most used part of speech first; a word already in the app keeps the one it had.
             had = old.get(wid, {}).get("primaryPos")
-            o["pos"].sort(key=lambda p: (p != had, -o["by_pos"][p]))
+            best = max(o["by_pos"].values())
+            o["pos"].sort(key=lambda p: (p != had or o["by_pos"][p] < best / 2, -o["by_pos"][p]))
             o["senses"].sort(key=lambda s: (bool(set(s.get("tags") or []) & OBSCURE), o["pos"].index(s["pos"])))
         top = origs[0]
         senses = [dict(s) for s in top["senses"]]
@@ -472,7 +485,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
             d["origins"] = len(origs)
             d["others"] = others
         if top["dates"]:
-            d["attested"] = top["dates"][:4]
+            d["attested"] = list(dict.fromkeys(top["dates"]))[:12]
         d["_rel"] = (top["derived"][:18], top["related"][:14])
         d["_n"] = total
         words[wid] = d
@@ -494,7 +507,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
         return (ranked[0][2], ranked[0][3]) if ranked else None
 
     # A new word that is mostly a form or a spelling of another gets no page of its own; it leads there.
-    keep = curated | set(old) | {c.lower() for c in CAPITALISED}
+    keep = set(old) | {c.lower() for c in CAPITALISED}
     only_forms = set()
     for wid in words:
         if wid in keep or not (f := as_form(wid)) or f[0] not in always:
@@ -515,7 +528,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
             d = words[wid]
             derived, related = d.pop("_rel")
             n = d.pop("_n")
-            if (f := as_form(wid)) and f[0] in selected and f[1] != "misspelling":
+            if (f := as_form(wid)) and f[0] in selected and f[1] in ("past", "plural", "comparison"):
                 d["formOf"] = list(f)
             d["tier"] = 1 if n >= 5 and len(wid) <= 9 else 2 if n >= 2 or (d.get("audio") or {}).get("us") or wid in curated else 3
             if ws := [w for w in related if w in selected and w != wid][:10]:
@@ -524,6 +537,8 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
                 d["derived"] = ws
         else:
             d = old[wid]
+            if (f := as_form(wid)) and f[0] in selected:
+                d["formOf"] = list(f)
             d["origins"] = max(2, d.get("origins", 2))  # not in this dump, so how many origins it has is unknown
         sh = shard_for(wid)
         shards[sh][wid] = d

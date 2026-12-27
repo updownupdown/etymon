@@ -421,7 +421,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
                                       onClick={() => onSelectWord(syn.toLowerCase())}
                                     >
                                       <span>{syn}</span>
-                                      {synEntry && (
+                                      {synEntry && synEntry.origin !== 'Other' && (
                                         <span
                                           style={{
                                             fontFamily: 'var(--font-sans)',

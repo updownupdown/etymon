@@ -184,23 +184,31 @@ def note_date(note: str, lineage: list[dict[str, Any]]) -> str | None:
     y = label_year(label)
     if y is None:
         return None
+    return label if fits_line(y, lineage) else None
+
+
+def fits_line(year: int, lineage: list[dict[str, Any]]) -> bool:
+    """A word that was already in Old or Middle English can't be newer than that: such a date is about one meaning."""
     sure = [st["lang"] for st in lineage if not st.get("uncertain")]
-    if ("ang" in sure and y > 1150) or ("enm" in sure and y > 1550):
-        return None  # the date is about a later sense, not the word
-    return label
+    return not (("ang" in sure and year > 1150) or ("enm" in sure and year > 1500))
 
 
-def sense_date(dates: list[str]) -> str | None:
+def sense_date(dates: list[str], lineage: list[dict[str, Any]]) -> str | None:
     """The earliest date Wiktionary gives beside a meaning, such as "from 14th c."."""
     best: tuple[int, str] | None = None
     for raw in dates:
+        raw = re.sub(r"ᵗʰ", "th", raw or "")
+        raw = re.sub(r"(?<=\d)(st|nd|rd|th)\s*[Cc]\.?(?![\w])", r"\1 c.", raw)
+        raw = re.sub(r"(\d(?:st|nd|rd|th))\s*[–-]\s*\d{1,2}(?:st|nd|rd|th)(?=\s+(?:c\.|century))", r"\1", raw)
         m = re.search(_DATE, raw or "", re.I)
         if m and not re.search(r"\b(?:before|until|to|till)\s*$", raw[: m.start()]):
             label = _date_label(m.group(0))
             y = label_year(label)
             if y and (best is None or y < best[0]):
                 best = (y, label)
-    return best[1] if best else None
+    if not best or not fits_line(best[0], lineage):
+        return None
+    return best[1]
 
 
 # --------------------------------------------------------------------------- living cognates
@@ -496,6 +504,8 @@ def find_base(d: dict[str, Any], words: dict[str, dict[str, Any]], separated: bo
     """The English word this one was built from, when there is exactly one and no doubt which word is meant."""
     if not separated or d.get("doubt") or d.get("mixed"):
         return None
+    if not d.get("etymologyText") and (d.get("formOf") or ["", ""])[1] == "spelling":
+        return d["formOf"][0] if d["formOf"][0] in words and words[d["formOf"][0]].get("origins", 1) == 1 else None
     cand: str | None = None
     line = d.get("lineage") or []
     p = d.get("parts")
@@ -528,7 +538,7 @@ def derive_words(words: dict[str, dict[str, Any]], separated: bool) -> None:
         b = find_base(d, words, separated)
         if b:
             d["base"] = b
-        since = note_date(d.get("etymologyText") or "", d["lineage"]) or sense_date(d.get("attested") or [])
+        since = note_date(d.get("etymologyText") or "", d["lineage"]) or sense_date(d.get("attested") or [], d["lineage"])
         if since:
             d["since"] = since
         lit = literal_of(d)

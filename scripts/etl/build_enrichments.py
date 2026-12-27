@@ -146,6 +146,9 @@ def write_json(path: str, data: Any) -> int:
     return len(payload)
 
 
+NOT_AN_EXAMPLE = re.compile(r"(?:Near-?|Partial )?(?:synonym|antonym|hypernym|hyponym|holonym|meronym|comeronym|troponym|coordinate term|alternative form)s?\b[^:]{0,20}:", re.I)
+
+
 def clean_senses(dossier: dict[str, Any]) -> None:
     """Drop repeated senses, prefer modern examples, and put living senses before dead ones."""
     raw_senses = dossier.get("senses") or []
@@ -164,13 +167,17 @@ def clean_senses(dossier: dict[str, Any]) -> None:
                 for e in exs
                 if e and not e.lstrip().startswith("{{quote-")
             ]
-            filtered_exs = [e for e in filtered_exs if len(e) >= 4]
+            filtered_exs = [e.strip("\"“” ") if e.count('"') + e.count("“") + e.count("”") == 1 else e for e in filtered_exs]
+            filtered_exs = [e for e in filtered_exs if len(e) >= 4 and not NOT_AN_EXAMPLE.match(e)]
             if len(filtered_exs) > 1:
                 modern = [e for e in filtered_exs if not is_archaic_quote(e)]
                 archaic = [e for e in filtered_exs if is_archaic_quote(e)]
                 filtered_exs = modern + archaic
             if filtered_exs != sense.get("examples"):
-                sense["examples"] = filtered_exs
+                if filtered_exs:
+                    sense["examples"] = filtered_exs
+                else:
+                    sense.pop("examples")
                 senses_changed = True
 
         skey = (f"{sense.get('o', 0)}:" + (sense.get("pos") or "").strip().lower(), re.sub(r"\s+", " ", gloss.strip().lower()))

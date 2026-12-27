@@ -194,9 +194,11 @@ export function App() {
         const rid = decodeURIComponent(hash.slice(5));
         if (c.rootMap.has(rid) || !c.isFullLoaded) {
           setSelectedRootId(rid);
-          setTab('roots');
-          return;
+        } else {
+          setSelectedRootId(null); // no family with this address any more: show them all
         }
+        setTab('roots');
+        return;
       } else if (hash.startsWith('collection/')) {
         const cid = decodeURIComponent(hash.slice(11));
         const hasCurated = c.collections.tracks.some((t) => t.id === cid);

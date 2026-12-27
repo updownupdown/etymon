@@ -50,16 +50,19 @@ ROUTES = [
     ("#practice", "Practice"),
     ("#sets", "Sets"),
     ("#games", "Games lobby"),
-    ("#games/kinship", "Game: Root Kinship"),
+    ("#games/kinship", "Game: Root Kinship (paused)"),
     ("#games/forge", "Game: Word Forge"),
     ("#games/connections", "Game: Root Connections"),
     ("#games/cognates", "Game: Cognate Detective"),
-    ("#games/century", "Game: Century Sorter"),
+    ("#games/century", "Game: Century Sorter (paused)"),
     ("#games/doublets", "Game: Doublet Matchmaker"),
     ("#games/registers", "Game: Register Ladder"),
     ("#games/literal", "Game: Literal Match"),
     ("#games/ipa", "Game: IPA Sound Sprint"),
-    ("#word/boast", "Word: boast (US/UK diff)"),
+    ("#word/boast", "Word: boast"),
+    ("#word/bitter", "Word: bitter (two origins)"),
+    ("#word/cajoled", "Word: cajoled (a form of cajole)"),
+    ("#word/perspicaceous", "Word: perspicaceous (no such page)"),
     ("#ipa", "IPA Guide"),
 ]
 
@@ -117,7 +120,7 @@ def check_no_overflow(page, label: str, viewport_name: str, failures: list[str])
 
 def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> None:
     page.set_viewport_size({"width": 360, "height": 800})
-    page.goto(f"{base_url}#word/facially", wait_until="networkidle")
+    page.goto(f"{base_url}#word/bitter", wait_until="networkidle")
     page.wait_for_selector("h1", timeout=10000)
     page.wait_for_timeout(350)
 
@@ -142,50 +145,47 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         if popover.is_visible():
             failures.append("[mobile-360] PIE popover did not close when clicking outside")
 
-    # 2. Verify timeline chevron size (>=36px hit target, >=20px icon), zero-shift rotation, and zero-shift in-place pill expansion
-    chev_btn = page.locator(".uet-rung button.touch-icon-btn").first
-    chev_btn.scroll_into_view_if_needed()
-    page.wait_for_timeout(100)
-    chev_box = chev_btn.bounding_box()
-    if not chev_box or chev_box["width"] < 35 or chev_box["height"] < 35:
-        failures.append(f"[mobile-360] Timeline expand chevron hit target too small: {chev_box}")
-    svg_before = chev_btn.locator("svg").first.bounding_box()
-    first_pill_before = page.locator(".uet-rung .pill-rail button.chip").first.bounding_box()
-    chev_btn.click()
-    page.wait_for_timeout(250)
-    svg_after = chev_btn.locator("svg").first.bounding_box()
-    first_pill_after = page.locator(".uet-rung .pill-rail-expanded button.chip").first.bounding_box()
-    if svg_before and svg_after:
-        cx_before = svg_before["x"] + svg_before["width"] / 2
-        cy_before = svg_before["y"] + svg_before["height"] / 2
-        cx_after = svg_after["x"] + svg_after["width"] / 2
-        cy_after = svg_after["y"] + svg_after["height"] / 2
-        if abs(cx_before - cx_after) > 1.5 or abs(cy_before - cy_after) > 1.5:
-            failures.append(
-                f"[mobile-360] Timeline chevron shifted during toggle: before=({cx_before:.1f},{cy_before:.1f}) after=({cx_after:.1f},{cy_after:.1f})"
-            )
-    if first_pill_before and first_pill_after:
-        if abs(first_pill_before["x"] - first_pill_after["x"]) > 1.5 or abs(first_pill_before["y"] - first_pill_after["y"]) > 1.5:
-            failures.append(
-                f"[mobile-360] First cousin pill shifted on expand: before={first_pill_before} after={first_pill_after}"
-            )
-    check_no_overflow(page, "Word: facially (timeline expanded)", "mobile-360", failures)
-
-    # Verify expanded pills contain ONLY word text (no multi-line definition spans)
-    expanded_pill_lines = page.evaluate(
-        """() => {
-            const pills = document.querySelectorAll('.uet-rung .pill-rail-expanded button.chip');
-            return Array.from(pills).map(p => ({
-                text: (p.textContent || '').trim(),
-                height: Math.round(p.getBoundingClientRect().height),
-            }));
-        }"""
+    # 2. The origin comes first: its heading and the first stage of the line sit on the first screen
+    page.goto(f"{base_url}#word/mansion", wait_until="networkidle")
+    page.wait_for_timeout(350)
+    order = page.evaluate(
+        "() => ['.wp-head', '.wp-origin', '.wp-defs', '.wp-family'].map(s => document.querySelector(s)?.getBoundingClientRect().top ?? -1)"
     )
-    if not expanded_pill_lines:
-        failures.append("[mobile-360] Expected expanded cousin pills after clicking chevron")
-    for p in expanded_pill_lines:
-        if p["height"] > 44:
-            failures.append(f"[mobile-360] Expanded pill looks too tall (may still contain definition): {p}")
+    if order != sorted(order) or -1 in order:
+        failures.append(f"[mobile-360] Word page sections out of order: {order}")
+    first = page.locator(".wp-origin .uet-rung").first.bounding_box()
+    if not first or first["y"] + first["height"] > 800 - 64:
+        failures.append(f"[mobile-360] First stage of the origin line is below the first screen: {first}")
+
+    # 2b. Word family: the chevron is easy to tap and opens the row in place
+    page.goto(f"{base_url}#word/facially", wait_until="networkidle")
+    page.wait_for_selector(".family-card", timeout=10000)
+    page.wait_for_timeout(350)
+    chev = page.locator(".family-card button.touch-icon-btn").first
+    if chev.count() == 0:
+        failures.append("[mobile-360] Word family has no chevron to open the row")
+    else:
+        chev.scroll_into_view_if_needed()
+        box = chev.bounding_box()
+        if not box or box["width"] < 35 or box["height"] < 35:
+            failures.append(f"[mobile-360] Word family chevron hit target too small: {box}")
+        chev.click()
+        page.wait_for_timeout(250)
+        if page.locator(".family-card .pill-rail-expanded button.chip").count() == 0:
+            failures.append("[mobile-360] Word family row did not open")
+    check_no_overflow(page, "Word: facially (family open)", "mobile-360", failures)
+
+    # 2c. A form of a word leads to that word, and a word without a page offers near ones
+    page.goto(f"{base_url}#word/cajoled", wait_until="networkidle")
+    page.wait_for_timeout(500)
+    if page.locator("h1", has_text="cajole").count() == 0 or page.locator(".form-note").count() == 0:
+        failures.append("[mobile-360] #word/cajoled did not lead to cajole")
+    page.goto(f"{base_url}#word/perspicaceous", wait_until="networkidle")
+    page.wait_for_timeout(700)
+    if page.locator(".missing-word button", has_text="perspicacious").count() == 0:
+        failures.append("[mobile-360] No near word offered for a misspelled address")
+    page.goto(f"{base_url}#word/facially", wait_until="networkidle")
+    page.wait_for_timeout(350)
 
     # 3. Verify IPA studio expand chevron is touch-friendly (>=36px hit target, >=21px icon) & no overflow when expanded
     ipa_btn = page.locator("button[aria-label='Expand IPA sound breakdown']").first
@@ -221,51 +221,54 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         if not svg or svg["width"] < 23:
             failures.append(f"[mobile-360] Header '{label}' icon too small: {svg}")
 
-    # 6. Verify Games top bar has NO back chevron, Reveal + enlarged Refresh icon (>=21px), and pre-placed Century Sorter arrows + sticky Next
-    page.goto(f"{base_url}#games/century", wait_until="networkidle")
+    # 6. Verify Games top bar has NO back chevron, Reveal + enlarged Refresh icon (>=21px), and paused games stay out of the way
+    page.goto(f"{base_url}#games/doublets", wait_until="networkidle")
     page.wait_for_timeout(350)
     if page.locator("button[aria-label='Back to all games']").count() > 0:
         failures.append("[mobile-360] Back button left of game dropdown should be removed")
     refresh_svg = page.locator("button[aria-label='New puzzle'] svg").first.bounding_box()
     if not refresh_svg or refresh_svg["width"] < 21:
         failures.append(f"[mobile-360] Game refresh icon too small: {refresh_svg}")
-    if page.locator("button[aria-label='Reveal answer']").count() == 0:
-        failures.append("[mobile-360] Century Sorter missing top-right Reveal button outside card")
-    ups = page.locator("button[aria-label$='earlier']")
-    downs = page.locator("button[aria-label$='later']")
-    if ups.count() != 4 or downs.count() != 4:
-        failures.append(f"[mobile-360] Century Sorter expected 4 pre-placed up/down pairs, got {ups.count()}/{downs.count()}")
-    elif not ups.nth(0).is_disabled() or ups.nth(1).is_disabled() or downs.nth(2).is_disabled() or not downs.nth(3).is_disabled():
-        failures.append("[mobile-360] Century Sorter top/bottom reorder chevron disabled states incorrect")
-    page.locator("button[aria-label='Reveal answer']").click()
-    page.wait_for_timeout(200)
-    if page.locator(".game-stage-center .card", has_text="Tap any word to explore").count() == 0:
-        failures.append("[mobile-360] Century Sorter missing 'Tap any word to explore' prompt when solved")
-    if page.locator(".game-action-bar button", has_text="Next").count() == 0:
-        failures.append("[mobile-360] Century Sorter missing sticky footer Next button when solved")
+
+    # 6b. Paused games say so at their old address and are not offered anywhere
+    for gid, title in (("century", "Century Sorter"), ("kinship", "Root Kinship")):
+        page.goto(f"{base_url}#games/{gid}", wait_until="networkidle")
+        page.wait_for_timeout(250)
+        if page.locator("h1", has_text=f"{title} is paused").count() == 0:
+            failures.append(f"[mobile-360] {title} is not shown as paused")
+    page.goto(f"{base_url}#games", wait_until="networkidle")
+    page.wait_for_timeout(250)
+    for title in ("Century Sorter", "Root Kinship"):
+        if page.locator("main", has_text=title).count() > 0:
+            failures.append(f"[mobile-360] Paused game {title} is still offered")
 
     # 7. Verify Root Tree Visual Explorer renders directly (Tree-only, no List tab) with Origin ancestor & zero overflow
-    page.goto(f"{base_url}#root/ine-pro:*dwoh%E2%82%81", wait_until="networkidle")
+    page.goto(f"{base_url}#root/la:caput", wait_until="networkidle")
     page.wait_for_timeout(350)
     if not page.locator(".root-tree-wrap").first.is_visible():
         failures.append("[mobile-360] Root Tree Explorer did not render directly on root detail page")
     if page.locator("button[role='tab']", has_text="List").count() > 0:
         failures.append("[mobile-360] Root detail List tab should be removed")
-    check_no_overflow(page, "Root Tree (*dwoh1)", "mobile-360", failures)
+    check_no_overflow(page, "Root Tree (caput)", "mobile-360", failures)
 
-    # 8. Verify Search Modal polish: Bookmarked/Learning filters, substring <mark> highlight, and Recent Searches
+    # 8. Search: no filter chips, matches marked, other forms and misspellings found, recent searches kept
+    def search_for(text: str) -> None:
+        page.locator("[role='dialog'] input").first.fill(text)
+        page.wait_for_timeout(450)
+
     page.locator("button[aria-label='Search words, roots, or IPA']").click()
     page.wait_for_selector("[role='dialog'] input", timeout=5000)
-    if page.locator("[role='dialog'] button", has_text="Bookmarked").count() == 0:
-        failures.append("[mobile-360] Search modal missing Bookmarked filter chip")
-    if page.locator("[role='dialog'] button", has_text="Learning").count() == 0:
-        failures.append("[mobile-360] Search modal missing Learning filter chip")
-    search_input = page.locator("[role='dialog'] input").first
-    search_input.fill("spek")
-    page.wait_for_timeout(250)
+    for gone in ("All words", "Has Doublet", "Germanic"):
+        if page.locator("[role='dialog'] button.chip", has_text=gone).count() > 0:
+            failures.append(f"[mobile-360] Search still shows the '{gone}' filter chip")
+    search_for("spect")
     if page.locator("[role='dialog'] mark.search-mark").count() == 0:
         failures.append("[mobile-360] Search modal did not render <mark class='search-mark'> match highlight")
-    # Pick first matching result so "spek" is persisted to Recent Searches
+    for typed, want in (("cajoled", "cajole"), ("children", "child"), ("feet", "foot"), ("recieve", "receive"), ("perspicaceous", "perspicacious")):
+        search_for(typed)
+        got = page.locator("[role='dialog'] [data-search-idx] .word-specimen").all_inner_texts()
+        if want not in got[:6]:
+            failures.append(f"[mobile-360] Searching '{typed}' did not offer '{want}': {got[:6]}")
     page.locator("[role='dialog'] [data-search-idx='0']").first.click()
     page.wait_for_timeout(250)
     page.locator("button[aria-label='Search words, roots, or IPA']").click()
@@ -300,7 +303,7 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
     # 9b. Verify Games dropdown switcher never stalls on loading spinner
     page.goto(f"{base_url}#games/forge", wait_until="networkidle")
     page.wait_for_timeout(250)
-    for game_label in ["Root Kinship", "Root Connections", "IPA Sound Sprint", "Doublet Matchmaker", "Century Sorter", "Cognate Detective", "Word Forge"]:
+    for game_label in ["Root Connections", "IPA Sound Sprint", "Doublet Matchmaker", "Cognate Detective", "Word Forge"]:
         page.locator("button[aria-label='Switch game']").click()
         page.wait_for_timeout(120)
         page.locator("[role='menu'][aria-label='Choose a game'] button", has_text=game_label).click()
@@ -372,7 +375,8 @@ def main() -> int:
     try:
         with sync_playwright() as p:
             chrome_path = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
-            launch_kwargs = {"headless": True}
+            chrome_path = os.environ.get("CHROME_PATH") or chrome_path
+            launch_kwargs = {"headless": True, "args": os.environ.get("CHROME_ARGS", "").split()}
             if chrome_path:
                 launch_kwargs["executable_path"] = chrome_path
             browser = p.chromium.launch(**launch_kwargs)
