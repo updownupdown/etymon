@@ -639,7 +639,7 @@ def main() -> int:
     collections = {
         "tracks": tracks,
         "dailyPool": pool,
-        "kinshipPuzzles": [],  # Root Kinship is paused
+        "kinshipPuzzles": [],  # Root Kinship builds its own, from src/data/games/root-families.json
         "noClozeIds": sorted(w for w in set(pool) | track_words if w not in cloze),
     }
     write_json(at("collections.json"), collections)

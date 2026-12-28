@@ -41,6 +41,7 @@ import { TodayView } from './components/TodayView';
 import { sanitizeHistoricalForm } from './components/LinguisticPrimitives';
 import type { KnowledgeLevel } from './components/KnowledgeBadge';
 import { GAMES_CATALOG, type GameId } from './lib/gamesCatalog';
+import { ownAddress, readAddress } from './lib/everydayForms';
 
 // Code-split secondary heavy views so initial bundle loads cleanly on cellular
 const WordDossierView = lazy(() =>
@@ -407,10 +408,12 @@ export function App() {
         else if (tab === 'games') setWordParent('games');
         else setWordParent('home');
       }
-      setActiveWordId(wid);
+      // A tap is on a word already shown, so it opens that very entry: see everydayForms.
+      const address = ownAddress(wid);
+      setActiveWordId(address);
       setTab('word');
       setActiveModal(null);
-      recordPush(`word/${encodeURIComponent(wid)}`);
+      recordPush(`word/${encodeURIComponent(address)}`);
 
       setRecentWords((prev) => {
         const next = [wid, ...prev.filter((x) => x !== wid)].slice(0, 24);
@@ -678,7 +681,8 @@ export function App() {
     if (tab === 'home') {
       entry = { id: 'home', label: 'Home', section: 'home', hash: '' };
     } else if (tab === 'word') {
-      const wLabel = core.indexMap.get(activeWordId)?.word || activeWordId;
+      const { id } = readAddress(activeWordId);
+      const wLabel = core.indexMap.get(id)?.word || id;
       entry = { id: `word:${activeWordId}`, label: wLabel, section: 'word', hash: `word/${encodeURIComponent(activeWordId)}` };
     } else if (tab === 'roots' && selectedRootId) {
       const rLabel = activeRootObj ? sanitizeHistoricalForm(activeRootObj.form) : selectedRootId;
@@ -769,7 +773,8 @@ export function App() {
       return [homeCrumb, { label: 'Practice' }];
     }
     // tab === 'word'
-    const wordLabel = core?.indexMap.get(activeWordId)?.word || activeWordId;
+    const { id: wordId } = readAddress(activeWordId);
+    const wordLabel = core?.indexMap.get(wordId)?.word || wordId;
     if (wordParent === 'collection' && activeCollection) {
       return [
         homeCrumb,

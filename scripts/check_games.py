@@ -8,7 +8,8 @@ A game's answer has to fit the word data, and no other answer on the screen may 
   false-friends.json    one false friend among three translations, and never one known to be a true match
   register-ladder.json  the middle word's note names French; the last word's note names Latin and not French
   word-forge.json       the parts spell the word, and no wrong tile is the right part under another name
-  root-families.json    every word goes back to its family's root, and to no other family on the board
+  root-families.json    every word goes back to its family's root, and to no other family on the board. Root Kinship
+                        puts words of one family beside another as wrong answers, so each such pair is checked too
 """
 
 from __future__ import annotations
@@ -148,6 +149,59 @@ def families(data: dict, words: dict) -> tuple[list[str], list[str], int]:
     return bad, drift, total
 
 
+NOT_IN_A_GAME = re.compile(r"\b(?:slur|vulgar|sexual (?:act|intercourse|organ)|genital|penis|vagina|prostitut|excrement)", re.I)
+# Where a note stops saying what the word comes from.
+ASIDE = re.compile(r"\b(?:cognates?|compare|cf|akin|related|unrelated|displaced|doublet|whence|influenced|see also)\b", re.I)
+
+
+def ancestry(w: str, words: dict) -> tuple[str, set[str]]:
+    """What a word's note, and the notes of the words it is built from, say it comes from; and its families."""
+    told, roots, seen = [], set(), set()
+    while w in words and w not in seen:
+        seen.add(w)
+        d = words[w]
+        text = d.get("etymologyText") or ""
+        cut = ASIDE.search(text)
+        told.append(text[: cut.start()] if cut else text)
+        roots |= set(d.get("rootIds") or [])
+        w = d.get("base") or ""
+    return " ".join(told), roots
+
+
+def wrong_answers(data: dict, words: dict) -> tuple[list[str], int]:
+    """Every word Root Kinship can show as a wrong answer, against every root it can be shown for."""
+    bad, pairs = [], 0
+    fams, mixed = data["families"], data["mixed"]
+    kins = {f["kin"] for f in fams}
+    all_words = {w for f in fams for w in f["words"]}
+    for w, ks in mixed.items():
+        if w not in all_words or not set(ks) <= kins:
+            bad.append(f"{w}: listed as mixed, but the word or its kin is gone")
+    for i, a in enumerate(fams):
+        for b in fams[i + 1 :]:
+            if a["kin"] != b["kin"] and set(a["deep"]) & set(b["deep"]):
+                bad.append(f"{a['root']} and {b['root']}: one older root, {' '.join(set(a['deep']) & set(b['deep']))}, but two kins")
+    named = {}
+    for f in fams:
+        forms = {k.split(":", 1)[1].split("~")[0] for k in [f["root"], *f.get("also", [])]} | {f["form"], *f["deep"]}
+        named[f["root"]] = re.compile("|".join(rf"(?<![\w*]){re.escape(flat(x))}(?!\w)" for x in forms if len(x.strip("*-")) > 2))
+    for f in fams:
+        for w in f["words"]:
+            if w not in words:
+                continue
+            if NOT_IN_A_GAME.search(words[w]["senses"][0]["gloss"]):
+                bad.append(f"{w}: not a word for a game")
+            text, roots = ancestry(w, words)
+            text = flat(text)
+            for g in fams:
+                if g["kin"] == f["kin"] or g["kin"] in mixed.get(w, []):
+                    continue
+                pairs += 1
+                if roots & {g["root"], *g.get("also", [])} or named[g["root"]].search(text):
+                    bad.append(f"{w}: a wrong answer for {g['root']}, though its own note leads there")
+    return bad, pairs
+
+
 def main() -> int:
     where = sys.argv[1] if len(sys.argv) > 1 else "public/data"
     words: dict = {}
@@ -163,6 +217,8 @@ def main() -> int:
     bad = false_friends(ff, words) + ladder(reg, words) + forge(fo, words)
     more, drift, total = families(fam, words)
     bad += more
+    more, pairs = wrong_answers(fam, words)
+    bad += more
     if len(drift) > total * DRIFT:
         bad += drift
     else:
@@ -173,7 +229,7 @@ def main() -> int:
     if not bad:
         print(
             f"[games] checked {len(ff['rounds'])} false friends, {len(reg['sets'])} ladder sets, "
-            f"{len(fo['words'])} forge words, {len(fam['families'])} root families ({total} words)"
+            f"{len(fo['words'])} forge words, {len(fam['families'])} root families ({total} words, {pairs:,} wrong answers)"
         )
     return 1 if bad else 0
 

@@ -41,7 +41,6 @@ export const GAMES_CATALOG: GameMeta[] = [
     accent: 'var(--root-accent)',
     soft: 'var(--root-soft)',
     icon: Sparkles,
-    paused: true,
   },
   {
     id: 'forge',

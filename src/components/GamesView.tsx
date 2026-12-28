@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useStat
 import { createPortal } from 'react-dom';
 import { ArrowRight, ChevronDown, Dices, Eye, RefreshCw, RotateCcw } from 'lucide-react';
 import type { LexiconCore } from '../lib/lexiconStore';
-import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
+import { getKinshipPuzzle, randomKinshipStep } from '../lib/kinshipGenerator';
 import { GAMES_CATALOG, PLAYABLE_GAMES, type GameId, type GameMeta } from '../lib/gamesCatalog';
 import type { GameStageStatus } from '../lib/gameControls';
 import { LoadingSpinner } from './LoadingSpinner';
@@ -54,13 +54,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
   onSelectWord,
   onSelectRoot,
 }) => {
-  const totalKinship = useMemo(() => Math.max(12, getAvailableKinshipCount(core)), [core]);
-  const [kinshipIdx, setKinshipIdx] = useState(() => {
-    const initialCap = core.isFullLoaded
-      ? Math.max(12, getAvailableKinshipCount(core))
-      : Math.max(1, core.collections.kinshipPuzzles.length);
-    return Math.floor(Math.random() * initialCap);
-  });
+  const [kinshipStep, setKinshipStep] = useState(randomKinshipStep);
   const [resetSignal, setResetSignal] = useState(0);
   const [revealSignal, setRevealSignal] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
@@ -125,23 +119,13 @@ export const GamesView: React.FC<GamesViewProps> = ({
     };
   }, [pickerOpen]);
 
-  const kinshipPuzzle = useMemo(
-    () => getKinshipPuzzle(core, kinshipIdx % totalKinship),
-    [core, kinshipIdx, totalKinship]
-  );
+  const kinshipPuzzle = useMemo(() => getKinshipPuzzle(kinshipStep), [kinshipStep]);
 
-  const nextRandomKinship = useCallback(() => {
-    setKinshipIdx((cur) => {
-      if (totalKinship <= 1) return 0;
-      let next = Math.floor(Math.random() * totalKinship);
-      if (next === cur % totalKinship) next = (cur + 1) % totalKinship;
-      return next;
-    });
-  }, [totalKinship]);
+  const nextKinship = useCallback(() => setKinshipStep((n) => n + 1), []);
 
   const handleResetActive = () => {
     if (activeGameId === 'kinship') {
-      nextRandomKinship();
+      nextKinship();
     } else {
       setResetSignal((n) => n + 1);
     }
@@ -334,23 +318,18 @@ export const GamesView: React.FC<GamesViewProps> = ({
               </div>
             }
           >
-            {activeGameId === 'kinship' &&
-              (kinshipPuzzle ? (
-                <KinshipPuzzleCard
-                  puzzle={kinshipPuzzle}
-                  onNextPuzzle={nextRandomKinship}
-                  onSelectWord={onSelectWord}
-                  clearSignal={clearSignal}
-                  revealSignal={revealSignal}
-                  onStatusChange={handleGameStatus}
-                  hideHeader
-                  stickyFooter
-                />
-              ) : (
-                <div className="card" style={{ padding: '2rem' }}>
-                  <LoadingSpinner size={30} minHeight="180px" label="Loading root puzzle" />
-                </div>
-              ))}
+            {activeGameId === 'kinship' && (
+              <KinshipPuzzleCard
+                puzzle={kinshipPuzzle}
+                onNextPuzzle={nextKinship}
+                onSelectWord={onSelectWord}
+                clearSignal={clearSignal}
+                revealSignal={revealSignal}
+                onStatusChange={handleGameStatus}
+                hideHeader
+                stickyFooter
+              />
+            )}
 
             {activeGameId === 'forge' && (
               <WordForgeGame

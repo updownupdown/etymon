@@ -273,9 +273,11 @@ export const KinshipPuzzleCard: React.FC<KinshipPuzzleCardProps> = ({
             border: isPerfect ? '1.5px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
           }}
         >
-          <p style={{ margin: 0, fontSize: '1.04rem', color: 'var(--ink-primary)', lineHeight: 1.56 }}>
-            {puzzle.explanation}
-          </p>
+          {puzzle.explanation.split('\n').map((line, i) => (
+            <p key={line} style={{ margin: 0, fontSize: i ? '0.98rem' : '1.04rem', color: i ? 'var(--ink-secondary)' : 'var(--ink-primary)', lineHeight: 1.5 }}>
+              {line}
+            </p>
+          ))}
           {!stickyFooter && (
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <button className="btn btn-primary game-next-btn" onClick={onNextPuzzle}>
