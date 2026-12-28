@@ -21,6 +21,7 @@ import { getNuanceGroupForWord } from '../lib/nuancePairs';
 import { abroadHint, familyHint, hasOrigin, insightFor, originHint, relatives, type WordTab } from '../lib/wordStory';
 import { LoadingSpinner } from './LoadingSpinner';
 import { KnowledgeBadge, type KnowledgeLevel } from './KnowledgeBadge';
+import { everydayForm, readAddress } from '../lib/everydayForms';
 import { findWord, FORM_KIND_TEXT, suggestWords, type FoundWord } from '../lib/findWord';
 import { WordPager, type PagerTab } from './word/WordPager';
 import { WordTabMain } from './word/WordTabMain';
@@ -104,7 +105,7 @@ const HearButton: React.FC<{ dossier: WordDossier; accent: 'us' | 'uk' }> = ({ d
 
 export const WordDossierView: React.FC<WordDossierViewProps> = ({
   core,
-  wordId,
+  wordId: address,
   userWords,
   customSets,
   ipaAccent,
@@ -119,6 +120,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
   onOpenSearch,
   onGoHome,
 }) => {
+  const { id: wordId, own } = readAddress(address);
   const [page, setPage] = useState<Loaded | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState<string | null>(null);
@@ -195,7 +197,8 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     setLoading(true);
     setLoadErr(null);
     (async () => {
-      let word = await loadWordDossier(core, wordId);
+      // A spelling that is nearly always a form of another word leads to that word.
+      let word = !own && everydayForm(wordId) ? null : await loadWordDossier(core, wordId);
       let found: FoundWord | null = null;
       if (!word) {
         found = await findWord(wordId);
@@ -225,7 +228,7 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [core, wordId, retryNonce]);
+  }, [core, wordId, own, retryNonce]);
 
   // The tab a reader was on comes back with the phone's Back button; a word opened afresh starts on its first tab.
   const rememberTab = useCallback((id: string) => {
@@ -262,13 +265,27 @@ export const WordDossierView: React.FC<WordDossierViewProps> = ({
         node: <AbroadTab core={core} dossier={d} groups={insight?.abroad?.groups} sources={insight?.sources} items={rel.items} via={rel.via} />,
       });
     }
-    const formOf = !found?.from && d.formOf && core.indexMap.has(d.formOf[0]) ? d.formOf : null;
+    const everyday = everydayForm(d.id);
+    const formTold: [string, string] | undefined = everyday ? [everyday.of, everyday.kind] : d.formOf;
+    const formOf = !found?.from && formTold && core.indexMap.has(formTold[0]) ? formTold : null;
+    // "made" led here: say what else it is, and where that is.
+    const other = found?.from && core.indexMap.has(found.from) ? everydayForm(found.from) : null;
     const notice =
       found?.from || formOf ? (
         <p className="wp-notice" role={found?.from ? 'status' : undefined}>
           {found?.from ? (
             <>
               “{found.from}” is {FORM_KIND_TEXT[found.kind ?? 'form']} <strong>{d.word}</strong>.
+              {other && (
+                <>
+                  {' '}
+                  It also has a page of its own:{' '}
+                  <button type="button" onClick={() => onSelectWord(found.from!)}>
+                    {found.from}
+                  </button>
+                  {other.also && `, “${other.also}”`}.
+                </>
+              )}
             </>
           ) : (
             <>

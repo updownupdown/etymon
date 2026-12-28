@@ -253,7 +253,7 @@ export interface CognatesData {
   byWord: Record<string, CognateTuple[]>;
 }
 
-export type FormKind = 'past' | 'plural' | 'comparison' | 'form' | 'spelling' | 'misspelling';
+export type FormKind = 'past' | 'plural' | 'comparison' | 'form' | 'spelling' | 'misspelling' | 'contraction';
 
 let formsPromise: Promise<Record<string, [string, FormKind]>> | null = null;
 

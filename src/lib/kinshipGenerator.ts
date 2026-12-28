@@ -1,7 +1,26 @@
-import type { IndexEntry, KinshipPuzzle, RootEntry } from '../types/lexicon';
-import type { LexiconCore } from './lexiconStore';
-import { isCleanGameWord } from './gameControls';
-import { sanitizeHistoricalForm } from '../components/LinguisticPrimitives';
+import type { KinshipPuzzle } from '../types/lexicon';
+import familiesJson from '../data/games/root-families.json';
+
+/**
+ * Root Kinship puzzles: three words from one root and two from others.
+ *
+ * Every word on screen, the two wrong ones included, comes from the families in root-families.json, which were read
+ * one by one. So the game knows where a wrong word really comes from, instead of only not knowing a link.
+ * scripts/check_games.py goes through every wrong word this can put beside every family.
+ */
+
+interface Family {
+  root: string;
+  kin: string;
+  form: string;
+  langName: string;
+  meaning: string;
+  words: string[];
+}
+
+const FAMILIES = familiesJson.families as Family[];
+/** Words with a second root of their own, as "logotype" has in logo-, and the kin that second root belongs to. */
+const MIXED = familiesJson.mixed as Record<string, string[]>;
 
 function hashStr(s: string): number {
   let h = 2166136261;
@@ -23,187 +42,77 @@ function seededShuffle<T>(items: T[], seed: number): T[] {
   return arr;
 }
 
-/**
- * Filter a root's descendants down to crisp, recognizable English words that don't
- * trivially share the same 4-letter opening stem (making Root Kinship genuinely fun!).
- */
-function pickDiverseKin(root: RootEntry, core: LexiconCore, seed: number): IndexEntry[] | null {
-  const valid: IndexEntry[] = [];
-  for (const wid of root.wordIds) {
-    const entry = core.indexMap.get(wid);
-    if (!entry) continue;
-    if (entry.word.length < 4 || entry.word.length > 14) continue;
-    if (!/^[a-z]+$/.test(entry.word)) continue;
-    if (!isCleanGameWord(entry.word, entry.shortGloss)) continue;
-    valid.push(entry);
-  }
-  if (valid.length < 3) return null;
+/** Whether two words show the same `n` letters in a row, which would give the family away: "script", "subscript". */
+function shareLetters(a: string, b: string, n: number): boolean {
+  for (let i = 0; i + n <= a.length; i++) if (b.includes(a.slice(i, i + n))) return true;
+  return false;
+}
 
-  // Prefer Tier 1 & 2 words first, shuffled deterministically by seed
-  const t1 = seededShuffle(valid.filter((e) => e.tier === 1), seed + 7);
-  const t2 = seededShuffle(valid.filter((e) => e.tier === 2), seed + 13);
-  const t3 = seededShuffle(valid.filter((e) => e.tier > 2), seed + 29);
-  const ordered = [...t1, ...t2, ...t3];
+const plain = (s: string) => s.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase();
 
-  const chosen: IndexEntry[] = [];
-  const usedStems = new Set<string>();
-  const usedEndings = new Set<string>();
-
-  for (const cand of ordered) {
-    const stem4 = cand.word.slice(0, 4);
-    const end4 = cand.word.length >= 6 ? cand.word.slice(-4) : '';
-    if (usedStems.has(stem4)) continue;
-    if (end4 && usedEndings.has(end4)) continue;
-    chosen.push(cand);
-    usedStems.add(stem4);
-    if (end4) usedEndings.add(end4);
-    if (chosen.length === 3) return chosen;
-  }
-
-  // Relax to 3-letter stem distinctness if root has tight spelling family
-  if (chosen.length < 3) {
-    for (const cand of ordered) {
-      if (chosen.some((c) => c.id === cand.id)) continue;
-      if (chosen.some((c) => c.word.startsWith(cand.word) || cand.word.startsWith(c.word))) continue;
-      chosen.push(cand);
+function pickKin(family: Family, seed: number): string[] | null {
+  const pool = seededShuffle(family.words.filter((w) => w.length > 3 && w !== plain(family.form)), seed + 7);
+  for (let a = 0; a < pool.length; a++) {
+    const chosen = [pool[a]];
+    for (const w of pool.slice(a + 1)) {
+      if (chosen.some((c) => c.slice(0, 3) === w.slice(0, 3) || shareLetters(c, w, 4))) continue;
+      // Three words that all show "run" are no puzzle either.
+      if (chosen.length === 2 && [...w].some((_, i) => i + 3 <= w.length && chosen.every((c) => c.includes(w.slice(i, i + 3))))) continue;
+      chosen.push(w);
       if (chosen.length === 3) return chosen;
     }
   }
-
-  return chosen.length === 3 ? chosen : null;
+  return null;
 }
 
-/**
- * Pick 2 tempting decoys from core.index that do NOT belong to `root` (or any shared root
- * of the kin words), favoring phonetic/orthographic lookalikes (matching opening letters).
- */
-function pickCleverDecoys(
-  root: RootEntry,
-  kin: IndexEntry[],
-  core: LexiconCore,
-  seed: number
-): string[] | null {
-  const kinIds = new Set(kin.map((k) => k.id));
-  const forbiddenRoots = new Set<string>([root.id]);
-  for (const k of kin) {
-    for (const r of k.rootIds) forbiddenRoots.add(r);
-  }
-
-  const targetPrefixes = new Set(kin.map((k) => k.word.slice(0, 2)));
-  const targetFirstLetters = new Set(kin.map((k) => k.word[0]));
-
-  const strongDecoys: IndexEntry[] = [];
-  const fallbackDecoys: IndexEntry[] = [];
-
-  // Sample deterministically across the index without scanning all 28k on every call
-  const total = core.index.length;
-  const stride = Math.max(1, Math.floor(total / 900));
-  const startOffset = seed % stride;
-
-  for (let i = startOffset; i < total; i += stride) {
-    const e = core.index[i];
-    if (e.tier > 2) continue;
-    if (e.word.length < 4 || e.word.length > 13) continue;
-    if (!/^[a-z]+$/.test(e.word)) continue;
-    if (!isCleanGameWord(e.word, e.shortGloss)) continue;
-    if (kinIds.has(e.id)) continue;
-    if (e.rootIds.some((r) => forbiddenRoots.has(r))) continue;
-
-    if (targetPrefixes.has(e.word.slice(0, 2))) {
-      strongDecoys.push(e);
-    } else if (targetFirstLetters.has(e.word[0])) {
-      fallbackDecoys.push(e);
-    }
-  }
-
-  const pool = [...seededShuffle(strongDecoys, seed + 101), ...seededShuffle(fallbackDecoys, seed + 211)];
-  const decoys: string[] = [];
-  const used = new Set<string>();
-
-  for (const d of pool) {
-    if (used.has(d.word.slice(0, 3))) continue;
-    decoys.push(d.id);
-    used.add(d.word.slice(0, 3));
-    if (decoys.length === 2) return decoys;
-  }
-
-  return decoys.length === 2 ? decoys : null;
+interface Decoy {
+  word: string;
+  family: Family;
 }
 
-let cachedEligibleRoots: RootEntry[] | null = null;
-let cachedRootsSourceRef: RootEntry[] | null = null;
+const ALL_WORDS: Decoy[] = FAMILIES.flatMap((family) => family.words.filter((w) => w.length > 3).map((word) => ({ word, family })));
 
-function getEligibleRoots(core: LexiconCore): RootEntry[] {
-  if (cachedEligibleRoots && cachedRootsSourceRef === core.roots) {
-    return cachedEligibleRoots;
+/** Two words from other roots that look as if they might belong: they open like one of the three. */
+function pickDecoys(family: Family, kin: string[], seed: number): Decoy[] | null {
+  const open = new Set(kin.map((w) => w.slice(0, 2)));
+  const first = new Set(kin.map((w) => w[0]));
+  const fits = ALL_WORDS.filter(
+    ({ word, family: f }) => f.kin !== family.kin && !MIXED[word]?.includes(family.kin) && !kin.some((k) => shareLetters(k, word, 4))
+  );
+  const alike = ({ word }: Decoy) => (open.has(word.slice(0, 2)) ? 0 : first.has(word[0]) ? 1 : 2);
+  const out: Decoy[] = [];
+  for (const d of seededShuffle(fits, seed + 101).sort((a, b) => alike(a) - alike(b))) {
+    if (kin.some((k) => k.slice(0, 3) === d.word.slice(0, 3))) continue;
+    if (out.some((o) => o.family.kin === d.family.kin || o.word.slice(0, 3) === d.word.slice(0, 3) || shareLetters(o.word, d.word, 4))) continue;
+    out.push(d);
+    if (out.length === 2) return out;
   }
-  const list = core.roots.filter((r) => {
-    if (r.wordIds.length < 4) return false;
-    const m = (r.meaning || '').trim();
-    if (m.length < 2 || /\broot$/i.test(m)) return false;
-    return true;
-  });
-  // Sort deterministically by rich size so top roots are high-quality, while keeping full variety
-  cachedEligibleRoots = list;
-  cachedRootsSourceRef = core.roots;
-  return list;
+  return null;
 }
 
-/**
- * Total count of distinct procedural + curated puzzles available (easily 1,000+ once full roots load).
- */
-export function getAvailableKinshipCount(core: LexiconCore): number {
-  const curatedCount = core.collections.kinshipPuzzles.length;
-  const eligible = getEligibleRoots(core).length;
-  // Each eligible root supports multiple distinct 3-word samplings across rounds
-  return curatedCount + eligible * 3;
+const PLAYABLE = FAMILIES.filter((f) => pickKin(f, 1));
+
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The puzzle at a place in an endless row. Every family comes up once before any comes back. */
+export function getKinshipPuzzle(step: number): KinshipPuzzle {
+  const round = Math.floor(step / PLAYABLE.length);
+  const family = seededShuffle(PLAYABLE, hashStr(`round ${round}`))[step % PLAYABLE.length];
+  const seed = hashStr(`${family.root}:${round}`);
+  const kin = pickKin(family, seed) ?? pickKin(family, 1)!;
+  const decoys = pickDecoys(family, kin, seed) ?? [];
+  return {
+    id: `${family.root}:${round}`,
+    rootForm: family.form,
+    rootLang: family.langName,
+    rootMeaning: family.meaning,
+    kinWords: kin,
+    decoys: decoys.map((d) => d.word),
+    explanation:
+      `${capital(kin[0])}, ${kin[1]} and ${kin[2]} all go back to ${family.langName} ${family.form} (“${family.meaning}”).` +
+      decoys.map((d) => `\n${capital(d.word)} goes back to ${d.family.langName} ${d.family.form} (“${d.family.meaning}”).`).join(''),
+  };
 }
 
-/**
- * Generates an infinite stream of Root Kinship challenges combining the curated starter puzzles
- * with procedurally synthesized puzzles from Etymon's full PIE / Latin / Greek root graph.
- */
-export function getKinshipPuzzle(core: LexiconCore, stepIndex: number): KinshipPuzzle | null {
-  const curated = core.collections.kinshipPuzzles;
-  const idx = Math.abs(stepIndex);
-
-  if (idx < curated.length) {
-    return curated[idx];
-  }
-
-  const eligible = getEligibleRoots(core);
-  if (eligible.length === 0) {
-    return curated.length > 0 ? curated[idx % curated.length] : null;
-  }
-
-  const procIdx = idx - curated.length;
-  const round = Math.floor(procIdx / eligible.length);
-  const basePos = procIdx % eligible.length;
-
-  // Try a handful of deterministic root slots until we build a crisp puzzle
-  for (let attempt = 0; attempt < 16; attempt++) {
-    const root = eligible[(basePos + attempt * 7) % eligible.length];
-    const seed = hashStr(`${root.id}:${round}:${attempt}`);
-    const kin = pickDiverseKin(root, core, seed);
-    if (!kin) continue;
-    const decoys = pickCleverDecoys(root, kin, core, seed);
-    if (!decoys) continue;
-
-    const cleanForm = sanitizeHistoricalForm(root.form);
-    const kinWords = kin.map((k) => k.id);
-    const meaning = root.meaning.trim();
-    const explanation = `${kinWords[0]}, ${kinWords[1]}, and ${kinWords[2]} all descend from ${root.langName} ${cleanForm} (“${meaning}”). ${decoys[0]} and ${decoys[1]} come from unrelated roots.`;
-
-    return {
-      id: `proc:${root.id}:r${round}`,
-      rootForm: cleanForm,
-      rootLang: root.langName,
-      rootMeaning: meaning,
-      kinWords,
-      decoys,
-      explanation,
-    };
-  }
-
-  return curated.length > 0 ? curated[idx % curated.length] : null;
-}
+/** Somewhere to start, so a new visit doesn't open on the same puzzle. */
+export const randomKinshipStep = (): number => Math.floor(Math.random() * PLAYABLE.length * 40);

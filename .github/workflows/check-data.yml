@@ -8,7 +8,9 @@ on:
     paths:
       - 'scripts/etl/**'
       - 'scripts/check_games.py'
+      - 'scripts/check_everyday_forms.py'
       - 'src/data/games/**'
+      - 'src/data/everyday-forms.json'
       - '.github/workflows/check-data.yml'
   workflow_dispatch:
 
@@ -40,6 +42,7 @@ jobs:
           python3 scripts/etl/build_enrichments.py stored/data
           python3 scripts/etl/check_data.py stored/data --previous current/data
           python3 scripts/check_games.py stored/data
+          python3 scripts/check_everyday_forms.py stored/data
       - uses: actions/cache@v4
         with:
           path: scripts/etl/.cache
@@ -53,6 +56,7 @@ jobs:
         run: |
           python3 scripts/etl/check_data.py fresh/data --previous current/data
           python3 scripts/check_games.py fresh/data
+          python3 scripts/check_everyday_forms.py fresh/data --unread
       - name: Keep the fresh data as a download
         if: always()
         run: tar -czf lexicon-bundle.tar.gz -C fresh data

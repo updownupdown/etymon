@@ -11,7 +11,7 @@ import {
 import type { WordDossier } from '../types/lexicon';
 import type { UserWordRecord } from '../types/user';
 import { getDailyWordId, loadWordDossier, type LexiconCore } from '../lib/lexiconStore';
-import { getAvailableKinshipCount, getKinshipPuzzle } from '../lib/kinshipGenerator';
+import { getKinshipPuzzle, randomKinshipStep } from '../lib/kinshipGenerator';
 import { GAMES_CATALOG, PLAYABLE_GAMES, type GameId } from '../lib/gamesCatalog';
 import type { GameStageStatus } from '../lib/gameControls';
 import { ColoredWord, WordAnatomy } from './WordAnatomy';
@@ -87,15 +87,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const [gameClearSignal, setGameClearSignal] = useState(0);
   const [gameCanClear, setGameCanClear] = useState(false);
   const [gameCanReveal, setGameCanReveal] = useState(false);
-  const totalKinship = useMemo(() => Math.max(12, getAvailableKinshipCount(core)), [core]);
-  // Initialize inside bootCore's static kinshipPuzzles range (0..95) when !isFullLoaded so
-  // `kinshipIdx % totalKinship` is 100% invariant when fullCore arrives in the background.
-  const [kinshipIdx, setKinshipIdx] = useState(() => {
-    const initialCap = core.isFullLoaded
-      ? Math.max(12, getAvailableKinshipCount(core))
-      : Math.max(1, core.collections.kinshipPuzzles.length);
-    return Math.floor(Math.random() * initialCap);
-  });
+  const [kinshipStep, setKinshipStep] = useState(randomKinshipStep);
 
   useEffect(() => {
     if (!dailyWordId) return;
@@ -111,10 +103,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
     };
   }, [dailyWordId]);
 
-  const activeKinship = useMemo(
-    () => getKinshipPuzzle(core, kinshipIdx % totalKinship),
-    [core, kinshipIdx, totalKinship]
-  );
+  const activeKinship = useMemo(() => getKinshipPuzzle(kinshipStep), [kinshipStep]);
 
   const featuredMeta = GAMES_CATALOG.find((g) => g.id === featuredGame) || GAMES_CATALOG[0];
 
@@ -134,9 +123,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
     }
   };
 
-  const advanceKinship = useCallback(() => {
-    setKinshipIdx((n) => (n + 1 + Math.floor(Math.random() * Math.max(11, totalKinship - 1))) % totalKinship);
-  }, [totalKinship]);
+  const advanceKinship = useCallback(() => setKinshipStep((n) => n + 1), []);
 
   const handleResetHomeGame = () => {
     if (featuredGame === 'kinship') {
@@ -357,7 +344,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
             </div>
           }
         >
-          {featuredGame === 'kinship' && activeKinship && (
+          {featuredGame === 'kinship' && (
             <KinshipPuzzleCard
               puzzle={activeKinship}
               onNextPuzzle={advanceKinship}

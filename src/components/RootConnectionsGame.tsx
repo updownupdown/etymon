@@ -28,6 +28,8 @@ interface ConnectionGroup {
 
 /** Read one by one against each word's note; scripts/check_games.py guards the file. */
 const FAMILIES = familiesJson.families as RootFamily[];
+/** Words with a second root of their own, which may be another family on the board. */
+const MIXED = new Set(Object.keys(familiesJson.mixed));
 
 /** Four words with no shared opening or ending, so the spelling alone doesn't give the family away. */
 function pickWords(core: LexiconCore, words: string[]): string[] {
@@ -35,7 +37,7 @@ function pickWords(core: LexiconCore, words: string[]): string[] {
   const stems = new Set<string>();
   const endings = new Set<string>();
   for (const w of words) {
-    if (!core.indexMap.has(w)) continue;
+    if (!core.indexMap.has(w) || MIXED.has(w)) continue;
     const stem = w.slice(0, 3);
     const ending = w.length >= 6 ? w.slice(-4) : '';
     if (stems.has(stem) || (ending && endings.has(ending))) continue;

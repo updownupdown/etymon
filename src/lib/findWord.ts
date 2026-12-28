@@ -1,4 +1,5 @@
 import type { IndexEntry } from '../types/lexicon';
+import { everydayForm } from './everydayForms';
 import { foldDiacritics, loadForms, loadLexiconCore, type FormKind, type LexiconCore } from './lexiconStore';
 
 /** How a typed word or a link reached a page that has another headword. */
@@ -16,6 +17,7 @@ export const FORM_KIND_TEXT: Record<FormKind | 'ending', string> = {
   form: 'a form of',
   spelling: 'another spelling of',
   misspelling: 'a common misspelling of',
+  contraction: 'a contraction built on',
   ending: 'a form of',
 };
 
@@ -76,6 +78,9 @@ function clean(raw: string): string {
 }
 
 function lookUp(core: LexiconCore, forms: FormsMap, q: string): FoundWord | null {
+  const everyday = everydayForm(q);
+  const meant = everyday && core.indexMap.get(everyday.of);
+  if (meant) return { entry: meant, from: q, kind: everyday.kind };
   const exact = core.indexMap.get(q);
   if (exact) return { entry: exact };
   const listed = forms[q];

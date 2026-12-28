@@ -339,7 +339,7 @@ def living(o: dict[str, Any]) -> int:
 
 
 # Spellings where the listed order and the counts both miss the everyday word: a piece of its meaning.
-EVERYDAY = {"found": "an institution"}
+EVERYDAY = {"found": "an institution", "june": "sixth month", "media": "means and institutions"}
 
 
 def order_origins(wid: str, origs: list[dict[str, Any]]) -> list[dict[str, Any]]:

@@ -50,7 +50,7 @@ ROUTES = [
     ("#practice", "Practice"),
     ("#sets", "Sets"),
     ("#games", "Games lobby"),
-    ("#games/kinship", "Game: Root Kinship (paused)"),
+    ("#games/kinship", "Game: Root Kinship"),
     ("#games/forge", "Game: Word Forge"),
     ("#games/connections", "Game: Root Connections"),
     ("#games/cognates", "Game: Cognate Detective"),
@@ -62,6 +62,8 @@ ROUTES = [
     ("#word/boast", "Word: boast"),
     ("#word/bitter", "Word: bitter (two origins)"),
     ("#word/cajoled", "Word: cajoled (a form of cajole)"),
+    ("#word/made", "Word: made (leads to make)"),
+    ("#word/made~", "Word: made (its own page)"),
     ("#word/perspicaceous", "Word: perspicaceous (no such page)"),
     ("#ipa", "IPA Guide"),
 ]
@@ -197,6 +199,20 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
     page.wait_for_timeout(500)
     if page.locator("h1", has_text="cajole").count() == 0 or page.locator(".wp-notice").count() == 0:
         failures.append("[mobile-360] #word/cajoled did not lead to cajole")
+    # "made" is make to nearly everyone; the grub spelled the same stays one tap away, and Back returns
+    page.goto(f"{base_url}#word/made", wait_until="networkidle")
+    page.wait_for_timeout(500)
+    if page.locator(".wp-word").inner_text() != "make":
+        failures.append("[mobile-360] #word/made did not lead to make")
+    else:
+        page.locator(".wp-notice button", has_text="made").click()
+        page.wait_for_timeout(600)
+        if page.locator(".wp-word").inner_text() != "made" or "grub" not in page.locator(".wp-defs").inner_text():
+            failures.append("[mobile-360] The own page of made did not open from make")
+        page.go_back()
+        page.wait_for_timeout(600)
+        if page.locator(".wp-word").inner_text() != "make":
+            failures.append("[mobile-360] Back from the own page of made did not return to make")
     page.goto(f"{base_url}#word/perspicaceous", wait_until="networkidle")
     page.wait_for_timeout(700)
     if page.locator(".missing-word button", has_text="perspicacious").count() == 0:
@@ -251,16 +267,30 @@ def run_interactive_mobile_checks(page, base_url: str, failures: list[str]) -> N
         failures.append(f"[mobile-360] Game refresh icon too small: {refresh_svg}")
 
     # 6b. Paused games say so at their old address and are not offered anywhere
-    for gid, title in (("century", "Century Sorter"), ("kinship", "Root Kinship")):
+    for gid, title in (("century", "Century Sorter"),):
         page.goto(f"{base_url}#games/{gid}", wait_until="networkidle")
         page.wait_for_timeout(250)
         if page.locator("h1", has_text=f"{title} is paused").count() == 0:
             failures.append(f"[mobile-360] {title} is not shown as paused")
     page.goto(f"{base_url}#games", wait_until="networkidle")
     page.wait_for_timeout(250)
-    for title in ("Century Sorter", "Root Kinship"):
-        if page.locator("main", has_text=title).count() > 0:
-            failures.append(f"[mobile-360] Paused game {title} is still offered")
+    if page.locator("main", has_text="Century Sorter").count() > 0:
+        failures.append("[mobile-360] Paused game Century Sorter is still offered")
+    if page.locator("main", has_text="Root Kinship").count() == 0:
+        failures.append("[mobile-360] Root Kinship is not offered")
+
+    # 6c. Root Kinship: Reveal says where all five words come from, and Next brings another puzzle
+    page.goto(f"{base_url}#games/kinship", wait_until="networkidle")
+    page.wait_for_timeout(400)
+    told = []
+    for _ in range(2):
+        page.locator("button[aria-label='Reveal answer']").click()
+        page.wait_for_timeout(250)
+        told.append(" ".join(page.locator(".card-subtle p").all_inner_texts()))
+        page.locator("button", has_text="Next").first.click()
+        page.wait_for_timeout(350)
+    if told[0] == told[1] or not all("all go back to" in t and t.count("goes back to") == 2 for t in told):
+        failures.append(f"[mobile-360] Root Kinship does not explain its answers: {told}")
 
     # 7. Verify Root Tree Visual Explorer renders directly (Tree-only, no List tab) with Origin ancestor & zero overflow
     page.goto(f"{base_url}#root/la:caput", wait_until="networkidle")
