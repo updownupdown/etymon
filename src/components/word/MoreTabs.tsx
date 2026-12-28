@@ -138,7 +138,7 @@ export const MeaningsTab: React.FC<{ story: MeaningStory; sources: string[] }> =
         </div>
       </Group>
       <p className="wp-src">
-        The dates show when a meaning first turns up in writing. {story.note && <>{story.note} </>}
+        The dates show when a meaning first turns up in writing. Round years are approximate. {story.note && <>{story.note} </>}
         {older && 'The sources don’t say when a meaning ended, so the older ones fade. '}
         Checked against {and(sources)}.
       </p>
