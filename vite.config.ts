@@ -50,7 +50,9 @@ export default defineConfig(({ mode }) => {
             urlPattern: /\/data\/(manifest|boot|index|roots|collections|forms|attestations|cognates|formulas|doublets|nuances|quotes|ipa_uk)\.json$/,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'etymon-core-data-v2',
+              cacheName: 'etymon-core-data-v3',
+              // Ask the server each time, or the browser's own cache can hand back data from before an update.
+              fetchOptions: { cache: 'no-cache' },
               expiration: {
                 maxEntries: 24,
                 maxAgeSeconds: 60 * 60 * 24 * 30
@@ -61,7 +63,9 @@ export default defineConfig(({ mode }) => {
             urlPattern: /\/data\/shards\/.*\.json$/,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'etymon-lexicon-shards-v2',
+              cacheName: 'etymon-lexicon-shards-v3',
+              // Ask the server each time, or the browser's own cache can hand back data from before an update.
+              fetchOptions: { cache: 'no-cache' },
               expiration: {
                 maxEntries: 128,
                 maxAgeSeconds: 60 * 60 * 24 * 60

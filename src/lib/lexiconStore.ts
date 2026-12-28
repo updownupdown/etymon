@@ -52,9 +52,10 @@ export function hasClozePrompt(core: LexiconCore, wordId: string): boolean {
 }
 
 /** Names of the on-device copies. Raise the number, here and in vite.config.ts, when old copies must not be shown again. */
-const CORE_CACHE = 'etymon-core-data-v2';
-const SHARD_CACHE = 'etymon-lexicon-shards-v2';
-const RETIRED_CACHES = ['etymon-core-data-v1', 'etymon-lexicon-shards-v1'];
+const CORE_CACHE = 'etymon-core-data-v3';
+const SHARD_CACHE = 'etymon-lexicon-shards-v3';
+const RETIRED_SHARDS = ['etymon-lexicon-shards-v1', 'etymon-lexicon-shards-v2'];
+const RETIRED_CACHES = ['etymon-core-data-v1', 'etymon-core-data-v2', ...RETIRED_SHARDS];
 
 const shardCache = new Map<string, Record<string, WordDossier>>();
 const pendingShardFetches = new Map<string, Promise<Record<string, WordDossier>>>();
@@ -225,7 +226,7 @@ export async function loadWordDossier(core: LexiconCore, wordId: string): Promis
 }
 
 /**
- * Removes copies kept by older versions, whose origins were wrong. If the whole offline pack was on
+ * Removes copies kept by older versions, whose origins or families were wrong. If the whole offline pack was on
  * the device, the new one is fetched first, so the app keeps working offline.
  */
 export async function retireOldCopies(): Promise<void> {
@@ -233,9 +234,10 @@ export async function retireOldCopies(): Promise<void> {
   const old = await caches.keys().then((names) => names.filter((n) => RETIRED_CACHES.includes(n)));
   if (!old.length) return;
   const core = await loadLexiconCore();
-  const oldShards = old.includes('etymon-lexicon-shards-v1')
-    ? (await (await caches.open('etymon-lexicon-shards-v1')).keys()).length
-    : 0;
+  let oldShards = 0;
+  for (const name of old.filter((n) => RETIRED_SHARDS.includes(n))) {
+    oldShards = Math.max(oldShards, (await (await caches.open(name)).keys()).length);
+  }
   if (oldShards >= core.manifest.shardCount) {
     const { succeeded, total } = await downloadFullOfflinePack(core.manifest, () => {});
     if (succeeded < total) return; // offline or interrupted: try again next time
