@@ -32,6 +32,8 @@ npm run dev
 
 `check_data.py` stops the build when, for example, a stage isn't in the word's note, a cognate is read as an ancestor, doubt isn't shown, a date has no source, a word page would disappear, or one of the well-known origins in `known_origins.json` comes out differently. Add a word there whenever a wrong origin is found.
 
+A word joins a family only when its own note names the family's root, or when a person has read each step from its note to that root. Those steps are in `scripts/etl/family_links.json`, listed for the very words they were read for, together with look-alikes to keep apart and wrong families that must not come back. The build stops when a family breaks this or contradicts the word's own origin. After new word data, `python3 scripts/etl/review_links.py public/data` lists the steps nobody has read yet; they are left out until someone adds them.
+
 The Letters and Meanings tabs on a word page, and a few of the sentences on why a word is the way it is, are written by hand in `src/data/insights.json`. Each entry names at least two sources, and `scripts/check_insights.py` stops the build when an entry doesn't fit the word data.
 
 The answers in Cognate Detective, Register Ladder, Word Forge and Root Connections are lists in `src/data/games/`, read one by one against the words’ notes, and against other dictionaries for the false friends and the ladder. `scripts/check_games.py` stops the build when an answer doesn’t fit the word data or when another choice on the screen would be just as right.

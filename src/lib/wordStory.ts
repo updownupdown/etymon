@@ -203,7 +203,12 @@ function branchForm(b: RootBranch): string {
 
 /** Every word a root is known to have given English, grouped by the older word each came through. */
 function familyOf(core: LexiconCore, root: RootEntry, me: string): FamilyNode {
-  const byName = new Map(core.roots.map((r) => [`${r.langName} ${r.form}`, r]));
+  // Two old words can be spelled alike, so a name can have more than one entry: take the one that holds these words.
+  const byName = new Map<string, RootEntry[]>();
+  for (const r of core.roots) {
+    const name = `${r.langName} ${r.form}`;
+    byName.set(name, [...(byName.get(name) ?? []), r]);
+  }
   const leaf = (id: string): FamilyNode | null => {
     const e = core.indexMap.get(id);
     return e
@@ -224,7 +229,7 @@ function familyOf(core: LexiconCore, root: RootEntry, me: string): FamilyNode {
       if (!ids.length) continue;
       ids.forEach((w) => placed.add(w));
       const name = `${b.langName} ${branchForm(b)}`;
-      const deeper = byName.get(name);
+      const deeper = byName.get(name)?.find((r) => ids.every((w) => r.wordIds.includes(w)));
       const inner = deeper && !seen.has(name) ? build(deeper.branches, new Set(ids), new Set([...seen, name])) : ids.map(leaf).filter((n): n is FamilyNode => Boolean(n));
       const kids = inner.sort(order);
       if (!kids.length) continue;

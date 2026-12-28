@@ -30,7 +30,7 @@ WORD_CLASSES = set("noun verb adjective adverb name surname term word phrase par
 NOTE_WORDS = set(
     "language Language languages vocabulary dialect slang student military immigrants medical goddess god city town familiar common strong weak "
     "corresponding antecedent one adjective adjectives noun verb participle past-participle action c ca circa equivalent ancestor "
-    "descendant counterpart derivative cognate suffix prefix compound unattested unrecorded".split()
+    "descendant counterpart derivative cognate suffix prefix compound unattested unrecorded combining dialectal".split()
 )
 
 fails: dict[str, list[str]] = defaultdict(list)
@@ -186,6 +186,88 @@ def check_parts(word: str, note: str, o: dict[str, Any]) -> None:
             fails["word part not in the note"].append(f"{word}: {p['form']}")
 
 
+def form_key(form: str) -> str:
+    """The way family ids are spelled: small letters, no accents."""
+    return plain(re.sub(r"[?.,;:]+$", "", form.strip())).lower().strip()
+
+
+BESIDE = re.compile(r"\b(?:cognates?|compare|cf|related|doublets?|displaced|replaced|akin|whence|influenced|confused|equivalent|surface analysis)\b", re.I)
+EARLY = ("Old English", "Old Norse", "Proto-West Germanic", "Proto-Germanic", "Proto-Italic", "Proto-Hellenic", "Proto-Indo-European")
+
+
+def other_source(note: str, line: list[dict[str, Any]], lang: str, form: str) -> str | None:
+    """Another form of the same early language that the word's own note gives where its line stops."""
+    if lang not in EARLY or not line:
+        return None
+    top = nfc(line[0]["form"])
+    rest = nfc(note)
+    rest = re.sub(r"“[^“”]*”", "", rest[rest.find(top) + len(top) :])
+    m = BESIDE.search(rest)
+    rest = rest[: m.start()] if m else rest
+    known = {form_key(st["form"]) for st in line} | {form_key(form)}
+    for m in re.finditer(re.escape(lang) + r"\s+(\*[^\s,;.“”]+|(?=[^\x00-\x7f]*[a-z])[^\s,;.()“”]+)", rest):
+        f = form_key(m.group(1))
+        if len(f) > 2 and f not in known and not f.lstrip("*").startswith("-") and not f.endswith("-") and f not in {"and", "or", "form"}:
+            return m.group(1)
+    return None
+
+
+def check_families(words: dict[str, Any], roots: list[dict[str, Any]]) -> None:
+    """A word belongs to a family when its own note names the family's root, or when every step from its note
+    to that root is one a person has read (family_links.json). And its note may not say anything else."""
+    data = load(os.path.join(HERE, "family_links.json"))
+    steps: dict[str, dict[str, str]] = defaultdict(dict)
+    for link, heads in data["links"].items():
+        child, parent = link.split(" < ")
+        for h in heads.split():
+            steps[h][child] = parent
+    names = {r["lang"]: r["langName"] for r in roots}
+    alone = lambda key, text: re.search(r"(?<![\w*])" + re.escape(key) + r"(?!\w)", text) is not None
+    texts: dict[str, str] = {}
+    n = borrowed = 0
+    for r in roots:
+        rid = re.sub(r"~[23]$", "", r["id"])
+        key = rid.split(":", 1)[1]
+        members = set(r["wordIds"])
+        for w in r["wordIds"]:
+            n += 1
+            d = words[w]
+            settled = [s for s in d["lineage"] if not s.get("uncertain") and s["lang"] != "en"]
+            owner = d["base"] if d.get("base") and not settled else w
+            own = words[owner]
+            if owner not in texts:
+                texts[owner] = plain(nfc(own.get("etymologyText") or "")).lower()
+            if rid in data["never"].get(owner, "").split():
+                fails["known wrong family came back"].append(f"{w}: {rid}")
+            if owner in data["apart"].get(rid, {}):
+                fails["word in the family of a look-alike"].append(f"{w}: {rid}")
+            if alone(key, texts[owner]):
+                continue
+            borrowed += 1
+            at, way, seen = None, [], set()
+            for child in steps[owner]:
+                if alone(child.split(":", 1)[1], texts[owner]) and child not in steps[owner].values():
+                    at = child
+            while at in steps[owner] and at not in seen and at != rid:
+                seen.add(at)
+                at = steps[owner][at]
+                way.append(at)
+            if at != rid:
+                fails["family root not in the word's note, and the way there not read"].append(f"{w}: {rid}")
+                continue
+            if own.get("end") or any(s.get("uncertain") for s in own["lineage"]):
+                fails["family goes past a doubt in the word's note"].append(f"{w}: {rid}")
+            for st in way:
+                lang, f = st.split(":", 1)
+                says = other_source(own.get("etymologyText") or "", own["lineage"], names.get(lang, ""), f)
+                if says and owner not in data["agrees"]:
+                    fails["family contradicts the word's own origin"].append(f"{w}: {names[lang]} {f}, but its note says {says}")
+        for b in r["branches"]:
+            if not set(b["wordIds"]) <= members:
+                fails["branch holds a word from outside the family"].append(b["id"])
+    print(f"[check] {len(roots):,} families, {n:,} places in them, {borrowed:,} over steps read by hand")
+
+
 def check_known(words: dict[str, Any]) -> None:
     path = os.path.join(HERE, "known_origins.json")
     known = load(path)["words"]
@@ -273,6 +355,7 @@ def main() -> int:
         for rid in d.get("rootIds") or []:
             if rid not in root_ids:
                 fails["word names a missing family"].append(f"{wid}: {rid}")
+    check_families(words, load(at("roots.json")))
     # The files agree with each other
     index = load(at("index.json"))
     if len(index) != len(words) or any(shard_of.get(r[0]) != r[8] for r in index):
