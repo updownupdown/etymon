@@ -419,7 +419,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
                             forms[wid][(t.lower(), "spelling")] += 1
                             told.setdefault(wid, t.lower())
 
-            if wid in common and wid in old:
+            if wid in old and any(s.get("attestations") for s in raw.get("senses") or []):
                 full.append(json.dumps([word, pos_raw, raw.get("etymology_number"), raw.get("etymology_text"), [
                     [(s.get("raw_glosses") or s.get("glosses") or [""])[-1][:160], [a.get("date") for a in s.get("attestations") or [] if isinstance(a, dict)], [t for t in s.get("tags") or [] if t in ("obsolete", "archaic", "historical", "dated", "rare", "dialectal")]]
                     for s in raw.get("senses") or [] if s.get("attestations")]], ensure_ascii=False))
