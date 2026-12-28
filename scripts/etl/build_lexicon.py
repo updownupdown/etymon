@@ -375,6 +375,7 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
     forms: dict[str, dict[tuple[str, str], int]] = defaultdict(lambda: defaultdict(int))
     told: dict[str, str] = {}  # spelling -> the word its own meaning names, as in "British spelling of gray"
     lines_seen = 0
+    full: list[str] = []
     print(f"[ETL] Reading {dump_path} ...", flush=True)
     with gzip.open(dump_path, "rt", encoding="utf-8", errors="ignore") as f:
         for line in f:
@@ -418,6 +419,10 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
                             forms[wid][(t.lower(), "spelling")] += 1
                             told.setdefault(wid, t.lower())
 
+            if wid in common and wid in old:
+                full.append(json.dumps([word, pos_raw, raw.get("etymology_number"), raw.get("etymology_text"), [
+                    [(s.get("raw_glosses") or s.get("glosses") or [""])[-1][:160], [a.get("date") for a in s.get("attestations") or [] if isinstance(a, dict)], [t for t in s.get("tags") or [] if t in ("obsolete", "archaic", "historical", "dated", "rare", "dialectal")]]
+                    for s in raw.get("senses") or [] if s.get("attestations")]], ensure_ascii=False))
             senses = read_senses(raw, pos_label, wid in old)
             if not senses:
                 continue
@@ -455,6 +460,10 @@ def build_from_kaikki(dump_path: Path, out_dir: Path, max_words: int, previous: 
             )
             o["score"] += weight
             o["by_pos"][pos_label] = o["by_pos"].get(pos_label, 0.0) + weight
+    import base64, lzma
+    blob = base64.b85encode(lzma.compress("\n".join(full).encode("utf-8"))).decode()
+    for i in range(0, len(blob), 4000):
+        print("@@" + blob[i:i + 4000], flush=True)
     print(f"[ETL] {len(entries):,} words read", flush=True)
 
     words: dict[str, dict[str, Any]] = {}
