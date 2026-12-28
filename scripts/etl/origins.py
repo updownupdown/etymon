@@ -414,7 +414,7 @@ class _Reader:
             lang, pos = L[1], L[2]
             pos = re.compile(r"\s*(?:(?:noun|verb|adjective|prefix|suffix|stem|root|word|ending)\s+)?").match(flat, pos, end).end()
         else:
-            pos = re.compile(r"\s*(?:(?:the|a|an|prefix|suffix|combining form|stem|noun|verb|adjective|root|word|obsolete|archaic|dialectal|earlier)\s+)*").match(flat, pos, end).end()
+            pos = re.compile(r"\s*(?:(?:the|a|an|compar\.|superl\.|comparative|superlative|prefix|suffix|combining form|stem|noun|verb|adjective|root|word|obsolete|archaic|dialectal|earlier)\s+)*").match(flat, pos, end).end()
         m = _TOKEN.match(flat, pos, end)
         if not m:
             return None
@@ -745,11 +745,11 @@ class _Reader:
         return False
 
 
-_NEVER_FORM = {"origin", "origins", "source", "sources", "speakers", "etc", "word", "words", "root", "roots", "dialect", "dialects", "language", "languages", "etymology", "from", "via", "and", "or", "of", "of", "ultimately", "itself", "unknown", "uncertain", "possibly", "perhaps", "probably"} - {"language"}
+_NEVER_FORM = {"compar", "superl", "origin", "origins", "source", "sources", "speakers", "etc", "word", "words", "root", "roots", "dialect", "dialects", "language", "languages", "etymology", "from", "via", "and", "or", "of", "of", "ultimately", "itself", "unknown", "uncertain", "possibly", "perhaps", "probably"} - {"language"}
 # Ordinary words of the notes themselves. As an old form they are only believed for a word spelled the same way.
 _NOTE_WORDS = set("""language Language languages vocabulary dialect slang student military immigrants medical goddess god city town familiar
 common strong weak corresponding antecedent one adjective adjectives noun verb participle past-participle action c ca circa equivalent
-ancestor descendant counterpart derivative cognate suffix prefix c. ca. compound unattested unrecorded""".split())
+ancestor descendant counterpart derivative cognate suffix prefix c. ca. compound unattested unrecorded combining dialectal""".split())
 _LATIN_GREEK = re.compile(r"\b(?:Latin|Ancient Greek|Koine Greek|Byzantine Greek|Medieval Greek)\b")
 _ENGLISH_ONLY = {"-ic", "-ous", "-y", "-ly", "-ness", "-ism", "-ist", "-er", "-ed", "-ing", "-al", "-ize", "-ise", "-ate", "-ation", "-ity", "-ive", "-ical", "-ology", "-logy", "-ish", "-less", "-ful", "-ite", "-ide", "-ine", "-oid", "-ian", "-an", "-ary", "-ory", "-ic acid", "-gen", "-meter", "-graph", "-scope"}
 _ENGLISH_STAGE = {"English", "Middle English", "Late Middle English", "Early Middle English", "Old English", "Early Modern English"}

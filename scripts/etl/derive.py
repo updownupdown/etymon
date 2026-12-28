@@ -7,6 +7,8 @@ from the notes and never from its own earlier output.
 
 from __future__ import annotations
 
+import json
+import os
 import re
 import unicodedata
 from collections import Counter, defaultdict
@@ -285,10 +287,20 @@ def _sense_keys(g: str) -> set[str]:
     return {w[:4] for w in ws if w not in _STOP}
 
 
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "family_links.json"), encoding="utf-8") as _fh:
+    FAMILY_LINKS: dict[str, Any] = json.load(_fh)
+
 ROOT_PRIORITY = {
     "ine-pro": 100, "gem-pro": 88, "grc": 85, "la": 84, "sa": 80, "ar": 78, "non": 75, "ang": 74, "fro": 68,
     "la-med": 65, "la-lat": 65, "la-new": 64, "la-vul": 64, "fr": 60, "it": 58, "de": 58, "es": 58, "nl": 56, "xno": 55, "enm": 45,
 }
+
+
+def line_owner(wid: str, words: dict[str, dict[str, Any]]) -> str:
+    """The word whose own note gives this word's line: itself, or the English word it was built from."""
+    d = words[wid]
+    own = any(not s.get("uncertain") and s["lang"] != "en" for s in d.get("lineage") or [])
+    return d["base"] if not own and d.get("base") in words else wid
 
 
 def sure_line(d: dict[str, Any], words: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
@@ -300,10 +312,6 @@ def sure_line(d: dict[str, Any], words: dict[str, dict[str, Any]]) -> list[dict[
     return line
 
 
-def _key(st: dict[str, Any]) -> tuple[str, str]:
-    return st["lang"], norm_form(st["form"])
-
-
 def _core_part(d: dict[str, Any], line: list[dict[str, Any]], words: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
     """For "afflīgō, from ad- + flīgō": flīgō, the one part that is a word of its own."""
     if d.get("base") in words and not [s for s in d.get("lineage") or [] if s["lang"] != "en"]:
@@ -311,77 +319,98 @@ def _core_part(d: dict[str, Any], line: list[dict[str, Any]], words: dict[str, d
     p = d.get("parts")
     if not line or not p or p.get("uncertain") or p["kind"] != "formed" or p.get("of") != line[0]["form"]:
         return None
-    whole = [i for i in p["items"] if not i["form"].startswith("-") and not i["form"].endswith("-")]
+    # A reconstructed root is written with a hyphen at its end (*ǵenh₁-); a suffix has one in front.
+    whole = [i for i in p["items"] if not i["form"].lstrip("*").startswith("-") and (i["form"].startswith("*") or not i["form"].endswith("-"))]
     if len(whole) != 1 or whole[0].get("lang") not in CODES:
         return None
     return {**whole[0], "langName": whole[0]["lang"], "lang": CODES[whole[0]["lang"]]}
 
 
-class _Ancestry:
-    """Parents of historical forms, pooled from all notes.
+def name_of(st: dict[str, Any]) -> str:
+    return f"{st['lang']}:{norm_form(st['form'])}"
 
-    One note stops at Latin capiō; another carries on from Latin capiō to its Indo-European root.
-    The parent is used only when the notes that name one agree on it, and only when both notes
-    mean the same form. It feeds the word families, never the line printed for a word.
+
+def _same_spelling(a: str, b: str) -> bool:
+    """False when two notes mark the letters differently, as Latin populus "people" and pōpulus "poplar" do."""
+    def marks(f: str) -> str:
+        f = unicodedata.normalize("NFC", re.sub(r"[?.,;:()]+", "", f).strip().lower())
+        f = f.replace("ċ", "c").replace("ġ", "g")  # modern dots on Old English letters
+        if re.search(r"[\u0370-\u03ff\u1f00-\u1fff]", f):  # Greek: vowel length is optional, accents are not
+            f = re.sub("[\u0304\u0306]", "", unicodedata.normalize("NFD", f))
+        return unicodedata.normalize("NFC", f)
+
+    a, b = marks(a), marks(b)
+    bare = lambda f: f == "".join(c for c in unicodedata.normalize("NFD", f) if unicodedata.category(c) != "Mn")
+    return a == b or (not a.startswith("*") and (bare(a) or bare(b)))
+
+
+class _Ancestry:
+    """Carries a word's line further back than its own note does.
+
+    One note stops at Latin capiō; another goes on from capiō to its Indo-European root. Old forms that are
+    spelled alike can be different words, though, so a step is only borrowed from another note when it is on
+    the list in family_links.json, for this very word. Every link there was read by a person against both notes.
+    A borrowed step feeds the word families, never the line printed for a word.
     """
 
-    def __init__(self, lines: Iterable[list[dict[str, Any]]]):
-        parents: dict[tuple[str, str], Counter] = defaultdict(Counter)
-        step: dict[tuple[tuple[str, str], tuple[str, str]], dict[str, Any]] = {}
-        self.senses: dict[tuple[str, str], list[set[str]]] = defaultdict(list)
-        for line in lines:
-            for st in line:
-                k = _key(st)
-                keys = _sense_keys(st.get("meaning") or "")
-                if keys:
-                    hit = [c for c in self.senses[k] if c & keys]
-                    if hit:
-                        hit[0].update(keys)
-                    else:
-                        self.senses[k].append(set(keys))
+    def __init__(self, lines: dict[str, list[dict[str, Any]]], reviewed: dict[str, str]):
+        self.step: dict[tuple[str, str], dict[str, Any]] = {}
+        self.parents: dict[str, Counter] = defaultdict(Counter)
+        for line in lines.values():
             for older, newer in zip(line, line[1:]):
-                pair = (_key(newer), _key(older))
-                parents[pair[0]][pair[1]] += 1
+                pair = (name_of(newer), name_of(older))
+                self.parents[pair[0]][pair[1]] += 1
                 # Keep the parent as a note that names this very link describes it.
-                if pair not in step or (older.get("meaning") and not step[pair].get("meaning")):
-                    step[pair] = older
-        self.parent: dict[tuple[str, str], dict[str, Any]] = {}
-        for child, ps in parents.items():
-            top, n = ps.most_common(1)[0]
-            if n == sum(ps.values()) and not too_young(top[0], child[0]):
-                self.parent[child] = step[(child, top)]
+                if pair not in self.step or (older.get("meaning") and not self.step[pair].get("meaning")):
+                    self.step[pair] = older
+        self.links: dict[tuple[str, str], str] = {}
+        for link, heads in reviewed.items():
+            child, parent = link.split(" < ")
+            for h in heads.split():
+                self.links[(h, child)] = parent
 
-    def extend(self, line: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def extend(self, line: list[dict[str, Any]], owner: str) -> list[dict[str, Any]]:
         out = list(line)
-        seen = {_key(s) for s in out}
+        seen = {name_of(s) for s in out}
         while out and len(out) < 14:
-            k = _key(out[0])
-            if len(self.senses[k]) > 1:
-                break  # one spelling, several meanings: can't tell which is meant
-            up = self.parent.get(k)
-            if not up or _key(up) in seen or (len(self.senses[_key(up)]) > 1 and not up.get("meaning")):
+            k = name_of(out[0])
+            up = self.links.get((owner, k))
+            if not up or up in seen or (k, up) not in self.step:
                 break
-            seen.add(_key(up))
-            out.insert(0, up)
+            seen.add(up)
+            out.insert(0, self.step[(k, up)])
         return out
 
 
-def build_roots(words: dict[str, dict[str, Any]], rank: dict[str, float]) -> list[dict[str, Any]]:
-    """Group words that share a settled ancestor. A form with two unrelated meanings makes two families."""
-    buckets: dict[str, list[tuple[str, dict[str, Any], dict[str, Any] | None]]] = defaultdict(list)
+def _open_end(d: dict[str, Any]) -> bool:
+    """The note itself says that the trail stops or divides here, so no other note may carry it on."""
+    return bool(d.get("end")) or any(s.get("uncertain") for s in d.get("lineage") or [])
+
+
+def family_lines(words: dict[str, dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     lines: dict[str, list[dict[str, Any]]] = {}
     for wid, d in words.items():
         line = sure_line(d, words)
         core = _core_part(d, line, words)
         lines[wid] = [core, *line] if core else line
-    ancestry = _Ancestry(lines.values())
-    for wid, d in words.items():
-        line = ancestry.extend(lines[wid])
+    return lines
+
+
+def build_roots(words: dict[str, dict[str, Any]], rank: dict[str, float]) -> list[dict[str, Any]]:
+    """Group words that share a settled ancestor. A form with two unrelated meanings makes two families."""
+    buckets: dict[str, list[tuple[str, dict[str, Any], dict[str, Any] | None]]] = defaultdict(list)
+    lines = family_lines(words)
+    ancestry = _Ancestry(lines, FAMILY_LINKS["links"])
+    for wid in words:
+        owner = line_owner(wid, words)
+        line = lines[wid] if _open_end(words[owner]) else ancestry.extend(lines[wid], owner)
         cands = []
         for i, st in enumerate(line):
             nf = norm_form(st["form"])
-            if len(nf.lstrip("*")) < 2 or st["lang"] == "en":
+            if len(nf.lstrip("*")) < 2 or st["lang"] == "en" or nf.lstrip("*").startswith("-"):
                 continue
+            if owner in FAMILY_LINKS["apart"].get(f"{st['lang']}:{nf}", {}):
+                continue  # spelled like the family's root, but another word
             nxt = line[i + 1] if i + 1 < len(line) else None
             cands.append((ROOT_PRIORITY.get(st["lang"], 20) + (15 if i == 0 else 0), f"{st['lang']}:{nf}", st, nxt))
         cands.sort(key=lambda c: -c[0])
@@ -418,10 +447,15 @@ def build_roots(words: dict[str, dict[str, Any]], rank: dict[str, float]) -> lis
             else:
                 clusters.append({"keys": set(keys), "m": [m]})
         clusters.sort(key=lambda c: -len(c["m"]))
-        if len(clusters) <= 1:
-            clusters = [{"keys": set(), "m": (clusters[0]["m"] if clusters else []) + blank}]
-        elif len(clusters[0]["m"]) >= 4 * sum(len(c["m"]) for c in clusters[1:]):
-            clusters[0]["m"] += blank
+        # A note that gives no meaning joins the family of its spelling, unless there are two to choose from.
+        clear = len(clusters) <= 1 or len(clusters[0]["m"]) >= 4 * sum(len(c["m"]) for c in clusters[1:])
+        for m in blank:
+            home = next((c for c in clusters if any(_same_spelling(m[1]["form"], x[1]["form"]) for x in c["m"])), None)
+            if home is None:
+                clusters.append({"keys": set(), "m": [m]})
+            elif clear or not home["keys"]:
+                home["m"].append(m)
+        clusters.sort(key=lambda c: -len(c["m"]))
         for n, c in enumerate(clusters[:3]):
             ms = c["m"]
             wids = sorted({m[0] for m in ms}, key=lambda w: (-rank.get(w, 0), w))
@@ -517,6 +551,8 @@ def find_base(d: dict[str, Any], words: dict[str, dict[str, Any]], separated: bo
         cand = line[0]["form"].lower()
     if not cand or cand == d["id"] or cand not in words:
         return None
+    if d["id"] in FAMILY_LINKS["notBase"] or f"{cand}(" in d.get("etymologyText", "").lower():
+        return None  # "from ar(omatic)", "from un- + made": the entry spelled like the base is another word
     b = words[cand]
     if b.get("origins", 1) != 1:
         return None  # one spelling, several words: the note doesn't say which
@@ -573,7 +609,7 @@ def shared_step(a: dict[str, Any], b: dict[str, Any], words: dict[str, dict[str,
     lb = {(s["lang"], norm_form(s["form"])): s for s in sure_line(b, words)}
     for s in reversed(sure_line(a, words)):
         t = lb.get((s["lang"], norm_form(s["form"])))
-        if t:
+        if t and _same_spelling(s["form"], t["form"]):
             ka, kb = _sense_keys(s.get("meaning") or ""), _sense_keys(t.get("meaning") or "")
             if ka and kb and not ka & kb:
                 continue
