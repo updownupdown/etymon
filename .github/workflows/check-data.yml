@@ -1,64 +1,31 @@
 name: Check word data
-
-# Builds the word data from a fresh Wiktionary dump on a branch, checks it, and keeps it as a
-# download. It never touches the release or the live site.
 on:
   push:
-    branches-ignore: ['main']
-    paths:
-      - 'scripts/etl/**'
-      - 'scripts/check_games.py'
-      - 'src/data/games/**'
-      - '.github/workflows/check-data.yml'
-  workflow_dispatch:
-
+    branches: ['list-hidden-forms']
 permissions:
   contents: read
-
-concurrency:
-  group: check-data-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  check:
+  list:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch the current word data
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p current
-          gh release download lexicon-latest -p lexicon-bundle.tar.gz -O current/lexicon-bundle.tar.gz
-          tar -xzf current/lexicon-bundle.tar.gz -C current
-      - name: Deploy path - rebuild the stored data and check it
-        run: |
-          cp -r current stored
-          python3 scripts/etl/build_enrichments.py stored/data
-          python3 scripts/etl/check_data.py stored/data --previous current/data
-          python3 scripts/check_games.py stored/data
-      - uses: actions/cache@v4
+          gh release download lexicon-latest -p lexicon-bundle.tar.gz -O current/b.tar.gz
+          tar -xzf current/b.tar.gz -C current
+      - uses: actions/cache/restore@v4
         with:
           path: scripts/etl/.cache
-          key: kaikki-${{ github.run_id }}
+          key: kaikki-none
           restore-keys: kaikki-
-      - name: Refresh path - build from the dump
-        run: |
-          python3 scripts/etl/build_lexicon.py --out fresh/data --previous current/data
-          python3 scripts/etl/build_enrichments.py fresh/data
-      - name: Check the fresh data
-        run: |
-          python3 scripts/etl/check_data.py fresh/data --previous current/data
-          python3 scripts/check_games.py fresh/data
-      - name: Keep the fresh data as a download
-        if: always()
-        run: tar -czf lexicon-bundle.tar.gz -C fresh data
+      - run: python3 scripts/etl/list_hidden_forms.py current/data hidden.json
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: fresh-word-data
-          path: lexicon-bundle.tar.gz
+          name: hidden-forms
+          path: hidden.json
           retention-days: 7
