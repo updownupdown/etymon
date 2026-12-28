@@ -1022,3 +1022,16 @@ button.wp-tile:active {
 .wp .wp-tabs button:focus-visible {
   outline-offset: -5px;
 }
+
+/* Narrow phones: long labels and old spellings still fit */
+@media (max-width: 380px) {
+  .wp-time .bar b {
+    font-size: 15px;
+  }
+  .wp-letters [data-c] {
+    font-size: clamp(21px, calc(40px - var(--n) * 2px), 34px);
+  }
+  .wp-letters [data-c].long {
+    font-size: 21px;
+  }
+}

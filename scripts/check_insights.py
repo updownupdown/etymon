@@ -43,7 +43,7 @@ def check(entries: dict, words: dict) -> list[str]:
             for when, cells in rows:
                 form = "".join(c for c in cells if c != "_")
                 if when.endswith("today"):
-                    if not when.startswith("Said") and form != w:
+                    if not when.startswith("Said") and form not in (w, d["word"]):
                         bad.append(f"{w}: today's row spells {form}")
                 elif not re.search(rf"(?<!\w){re.escape(flat(form))}(?!\w)", note):
                     bad.append(f"{w}: {when} {form} is not in the word's note")
